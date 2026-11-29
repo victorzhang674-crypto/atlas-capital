@@ -115,3 +115,15 @@ def test_ungrounded_numbers_checks_each_known_tag_of_the_sentence_only() -> None
 def test_ungrounded_numbers_is_public_and_the_analysts_use_it() -> None:
     assert "ungrounded_numbers" in checks.__all__
     assert fundamental.ungrounded_numbers is checks.ungrounded_numbers
+
+
+def test_section_text_is_the_text_up_to_the_next_section() -> None:
+    from atlas.agents.research.checks import section_text
+
+    labels = ("Alpha", "Beta", "Gamma")
+    summary = "Alpha: one [E:x].\nmore of one\n**Beta**: two\nGamma: three"
+    assert section_text(summary, "Alpha", labels) == "one [E:x].\nmore of one"
+    assert section_text(summary, "Beta", labels) == "two"
+    assert section_text(summary, "Gamma", labels) == "three"
+    assert section_text("Beta: two", "Alpha", labels) == ""
+    assert section_text("Alpha: a\nGamma: c", "Alpha", labels) == "a"  # Beta missing

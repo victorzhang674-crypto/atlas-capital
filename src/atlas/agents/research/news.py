@@ -15,10 +15,10 @@ description's numbers to the item it cites. Problems get the framework's repair 
 make the report `low_quality` (confidence capped).
 
 The empty-news guard (the brief): with no company article (or no news table: a gap), the
-report must say so, its `news_flow` must be FLAT, and its confidence is at most
-`empty_news_confidence_cap` (`agents.news`). `check_output` asks for it (repair turn);
-`finalize` enforces the cap whatever the model answered. A blocked symbol fails the run
-(`DataError`): no report, no new risk.
+report must say so in its "Material vs noise:" section, its `news_flow` must be FLAT, and its
+confidence is at most `empty_news_confidence_cap` (`agents.news`). `check_output` asks for
+it (repair turn); `finalize` enforces the cap whatever the model answered. A blocked symbol
+fails the run (`DataError`): no report, no new risk.
 """
 
 import re
@@ -195,7 +195,7 @@ class NewsAnalyst(BaseAgent[NewsReport]):
     def _empty_news_problems(output: NewsReport, settings: NewsAnalystConfig) -> list[str]:
         cap = settings.empty_news_confidence_cap
         problems = []
-        if not says_no_news(output.summary):
+        if not says_no_news(checks.section_text(output.summary, SECTIONS[0], SECTIONS)):
             problems.append(
                 "there is no company news in the window (its coverage item says 0 articles): "
                 'say so plainly in "Material vs noise:" (for example "There are no news '

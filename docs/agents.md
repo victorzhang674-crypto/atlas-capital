@@ -317,9 +317,9 @@ A catalyst's `evidence_id` is a citation: an id the run never showed is repaired
 `low_quality`.
 
 **No news.** When there is no company article in the window (the coverage item says 0), or the
-news table was never written (a `gap:` item), the report must say so, its `news_flow` must be
-FLAT and its confidence at most `empty_news_confidence_cap` (0.2). The checks ask for it with
-the repair turn; `finalize` enforces the ceiling whatever the model answered, below the
+news table was never written (a `gap:` item), the report must say so in "Material vs noise:",
+its `news_flow` must be FLAT and its confidence at most `empty_news_confidence_cap` (0.2). The
+checks ask for it with the repair turn; `finalize` enforces the ceiling whatever the model answered, below the
 framework's 0.3 low-quality cap. Upcoming events and past reactions are still reported and can
 still be catalysts.
 

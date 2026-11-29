@@ -1,0 +1,5 @@
+$ uv run pytest tests/unit/agents/research/test_news.py -q -p no:cacheprovider
+.............................................................            [100%]
+61 passed in 4.73s
+
+exit 0

@@ -561,3 +561,39 @@ def test_the_view_is_asked_for_one_article_more_than_the_cap_and_for_the_peers_s
         ("P01", 30, 3 + 3),  # per-peer cap 3 plus the 3 company articles
         ("P02", 30, 3 + 3),
     ]
+
+
+# --- re-audit 2026-11-28: dates are New York calendar dates ------------------------------------
+
+
+def _evening_lake(root: Path) -> Lake:
+    """The clean world plus an AAA article and an H01 schedule published on a New York
+    evening, after midnight UTC (so the UTC date is the next day)."""
+    from news_world import EVENT_COLUMNS, RAW_COLUMNS, _article, _stamps, normalize_news
+
+    lake = Lake(root, registry=DEFAULT_REGISTRY.copy())
+    write_world(lake, future=False)
+    late = _article("alpaca-a9", utc(2024, 3, 1, 1), "AAA wins an award", ["AAA"])
+    lake.write_table("news", normalize_news(pd.DataFrame([late], columns=list(RAW_COLUMNS))),
+                     mode="upsert")  # fmt: skip
+    row = _event("yahoo-H01-2024-03-12", "H01", "earnings", date(2024, 3, 12),
+                 utc(2024, 3, 12, 21), "AMC", "yahoo", utc(2024, 2, 21, 2))  # fmt: skip
+    frame = pd.DataFrame([row], columns=list(EVENT_COLUMNS))
+    for col in ("event_time", "available_at"):
+        frame[col] = _stamps(list(frame[col]))
+    lake.write_table("events", frame, mode="upsert")
+    return lake
+
+
+def test_newest_published_is_the_new_york_date(tmp_path: Path) -> None:
+    """2024-03-01 01:00Z is 2024-02-29 20:00 in New York: the article is from 02-29."""
+    view = DataView(_evening_lake(tmp_path / "lake"), AS_OF, AtlasConfig())
+    cov = nt.company_news(view, "AAA")[0]
+    assert "4 articles" in cov.text
+    assert cov.text.endswith("newest published 2024-02-29")
+
+
+def test_latest_published_of_an_event_is_the_new_york_date(tmp_path: Path) -> None:
+    view = DataView(_evening_lake(tmp_path / "lake"), AS_OF, AtlasConfig())
+    (item,) = nt.upcoming_events(view, "H01")
+    assert item.text.endswith("(latest published 2024-02-20)")
