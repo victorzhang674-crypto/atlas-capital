@@ -150,6 +150,22 @@ def missing_sections(summary: str, sections: Sequence[str]) -> list[str]:
     return missing
 
 
+def section_text(summary: str, label: str, sections: Sequence[str]) -> str:
+    """The text of the `label` section of `summary`: after its `label:` up to the next of the
+    other `sections` labels found after it (or the end), stripped; "" when `label` is absent."""
+    found = _section_re(label).search(summary)
+    if found is None:
+        return ""
+    end = len(summary)
+    for other in sections:
+        if other == label:
+            continue
+        after = _section_re(other).search(summary, found.end())
+        if after is not None:
+            end = min(end, after.start())
+    return summary[found.end() : end].strip()
+
+
 def quote(sentences_: Sequence[str]) -> str:
     """At most `MAX_LISTED` of `sentences_`, quoted and cut at `QUOTE_CHARS` characters,
     joined by "; ", with " and N more" when some are left out."""
@@ -164,6 +180,7 @@ __all__ = [
     "grounding_problems",
     "missing_sections",
     "quote",
+    "section_text",
     "sentences",
     "uncited_numbers",
     "ungrounded_numbers",

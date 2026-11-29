@@ -735,3 +735,21 @@ def test_the_missing_symbol_error_is_exact(nworld: NewsWorld) -> None:
     with pytest.raises(ConfigError) as caught:
         NewsAnalyst.symbol(AgentContext(nworld.view()))
     assert str(caught.value) == "news_analyst needs inputs['symbol'] (a ticker)"
+
+
+# --- re-audit 2026-11-28: the empty-news statement belongs in "Material vs noise:" -------------
+
+
+def test_with_no_news_saying_so_in_another_section_is_not_enough(nworld: NewsWorld) -> None:
+    tag = "[E:ncov:P03:2024-03-01:company]"
+    lines = {
+        "Material vs noise": f"The flow is quiet and routine {tag}.",
+        "Catalysts": "Earnings are the only catalyst [E:evt:P03:earnings:2024-03-06].",
+        "Event calendar": f"There is no news of an ex-dividend date {tag}.",
+    }
+    summary = "\n".join(f"{s}: {lines.get(s, f'Nothing to add {tag}.')}" for s in SECTIONS)
+    good = no_news_report()
+    fake = FakeLLM({STEP: no_news_report(summary=summary), (AGENT, "output_repair"): good})
+    out = analyst(fake).run(ctx(nworld, "P03"))
+    assert out.trace.status == "ok" and out.output == no_news_report()
+    assert 'say so plainly in "Material vs noise:"' in fake.calls[1].messages[-1].content

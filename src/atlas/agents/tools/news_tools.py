@@ -23,7 +23,8 @@ Evidence, one item per article, event or reaction, with a stable id from the sou
 
 Coverage, `none`, summary and gap items are timed one microsecond before the decision cutoff
 (computed at the decision moment from data known then, Stage 29's convention); articles carry
-their publish time, events and reactions the time their row became known. Windows and counts:
+their publish time, events and reactions the time their row became known; the dates written in
+item texts are New York calendar dates (`market_date`). Windows and counts:
 `agents.news` (`config/fund.yaml`). The sector's peers are the members of the factor universe
 in the stock's GICS sector, the `sector_peers` with the highest average dollar volume first;
 articles already in the company list are left out of the sector list.
@@ -147,7 +148,7 @@ def company_news(view: DataView, symbol: str) -> list[Evidence]:
         f"{settings.lookback_days} calendar days to {day} (duplicates and roundups removed)"
     )
     if shown:
-        text += f"; newest published {max(e.as_of for e in shown).date().isoformat()}"
+        text += f"; newest published {market_date(max(e.as_of for e in shown)).isoformat()}"
     if capped:
         text += (
             f"; more articles exist than the {settings.max_articles} shown "
@@ -245,7 +246,7 @@ def _event_item(row: pd.Series, symbol: str, today: date) -> Evidence:
     kind, when_day = str(row["event_type"]), _day(row["event_date"])
     source = str(row["source"])
     ahead = _ahead((when_day - today).days)
-    published = _day(row["available_at"]).isoformat()
+    published = market_date(_instant(row["available_at"])).isoformat()
     when = WHEN.get(str(row["time_of_day"]), WHEN["unknown"])
     if kind == "earnings" and source == "estimated":
         text = (
