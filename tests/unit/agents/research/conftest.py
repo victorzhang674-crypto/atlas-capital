@@ -1,11 +1,13 @@
 """Fixtures for the research-agent tests: the Stage 29 world (`fundamental_world`), the
-Stage 30 world (`technical_world`) and the Stage 31 world (`news_world`)."""
+Stage 30 world (`technical_world`), the Stage 31 world (`news_world`) and the Stage 32 world
+(`sentiment_world`)."""
 
 from pathlib import Path
 
 import pytest
 from fundamental_world import FundamentalWorld, build_fundamental_world
 from news_world import NewsWorld, build_news_world
+from sentiment_world import SentimentWorld, build_sentiment_world
 from technical_world import TechnicalWorld, build_technical_world
 
 
@@ -26,3 +28,9 @@ def tworld(tmp_path_factory: pytest.TempPathFactory) -> TechnicalWorld:
 def nworld(tmp_path_factory: pytest.TempPathFactory) -> NewsWorld:
     """The Stage 31 world (clean and dirty lakes), built once per test module."""
     return build_news_world(tmp_path_factory.mktemp("news-world"))
+
+
+@pytest.fixture(scope="module")
+def sworld(tmp_path_factory: pytest.TempPathFactory) -> SentimentWorld:
+    """The Stage 32 world (clean and dirty lakes, the excerpt lexicon), built once per module."""
+    return build_sentiment_world(tmp_path_factory.mktemp("sentiment-world"))

@@ -41,29 +41,29 @@ The brief asks for "the LLM's sentiment score" and a validator that keeps it wit
 
 ### Task 4 — Test world
 - Files: create `tests/unit/agents/research/sentiment_world.py`, extend `conftest.py` · test `test_sentiment_world.py`
-- [ ] A clean lake: a stock with articles over ~100 sessions (positive, then turning negative, hand-computable lexicon scores with a tiny test lexicon), a stock with no news in the last 14 days but older news, a stock with no news at all, prices for the stock and the benchmark, stored social posts; a dirty copy adds rows known only after the as-of
-- [ ] A smoke test that the world builds and `DataView` reads it
+- [x] A clean lake: a stock with articles over ~100 sessions (positive, then turning negative, hand-computable lexicon scores with a tiny test lexicon), a stock with no news in the last 14 days but older news, a stock with no news at all, prices for the stock and the benchmark, stored social posts; a dirty copy adds rows known only after the as-of
+- [x] A smoke test that the world builds and `DataView` reads it
 
 ### Task 5 — `get_sentiment_series`
 - Files: create `src/atlas/agents/tools/sentiment_tools.py` · test `tests/unit/agents/research/test_sentiment_tools.py`
-- [ ] Failing tests: level item (score, articles, weight, percentile hand-computed, mean/std, "extreme" marking at both ends, "n/a" below `min_history`), trend item (values and changes, high/low with dates, n/a when the earlier session had no articles), series item (step, oldest first), price item (returns hand-computed, benchmark, missing prices say so), `lexs` + `news:` items (top by weight, shares, same text as `DataView.news`), no articles → baseline "none" texts; no news table / no lexicon → `DataError`; blocked symbol → `DataError`
-- [ ] Run → FAIL · implement · run → PASS
+- [x] Failing tests: level item (score, articles, weight, percentile hand-computed, mean/std, "extreme" marking at both ends, "n/a" below `min_history`), trend item (values and changes, high/low with dates, n/a when the earlier session had no articles), series item (step, oldest first), price item (returns hand-computed, benchmark, missing prices say so), `lexs` + `news:` items (top by weight, shares, same text as `DataView.news`), no articles → baseline "none" texts; no news table / no lexicon → `DataError`; blocked symbol → `DataError`
+- [x] Run → FAIL · implement · run → PASS
 
 ### Task 6 — `get_social_posts`, `get_short_interest_proxy`, `prefetch`, the `Tool`s
 - Files: modify `sentiment_tools.py`, `src/atlas/agents/tools/__init__.py` docstring · tests `test_sentiment_tools.py`, `test_sentiment_tools_pit.py`
-- [ ] Failing tests: social off → one coverage item saying so; on → posts newest first, capped, coverage counts by source; none → count 0; short interest → the stub item; prefetch = series + social + short interest, a tool's `DataError` → its `gap:` item, a blocked symbol propagates; three `Tool`s (names, args, version 1); point in time: the dirty lake gives exactly the clean lake's evidence, every item at or before the cutoff
-- [ ] Run → FAIL · implement · run → PASS
+- [x] Failing tests: social off → one coverage item saying so; on → posts newest first, capped, coverage counts by source; none → count 0; short interest → the stub item; prefetch = series + social + short interest, a tool's `DataError` → its `gap:` item, a blocked symbol propagates; three `Tool`s (names, args, version 1); point in time: the dirty lake gives exactly the clean lake's evidence, every item at or before the cutoff
+- [x] Run → FAIL · implement · run → PASS
 
 ### Task 7 — The validator, the prompt and `SentimentAnalyst`
 - Files: create `src/atlas/agents/prompts/sentiment_analyst.j2`, `src/atlas/agents/research/sentiment.py`; modify `src/atlas/agents/research/__init__.py` · tests `tests/unit/agents/research/test_sentiment.py` (the brief's Verify file), golden `golden/sentiment_analyst_prompt.txt`
-- [ ] Failing tests: `anchoring_problems` (inside the band; on the edge; outside without / with an invalid / with a valid divergence; null score with a baseline; a score without a baseline); FakeLLM runs: golden prompt; every prefetched item in the prompt; the three tools offered; a cited, anchored report is `ok` and `baseline_score` is the true baseline; an out-of-band report gets the repair turn and, when repaired, passes; when not repaired it is `low_quality` and clamped; a justified divergence keeps its score; a divergence citing a computed item or a peer's article does not count; the no-baseline path (say so, FLAT, cap, null score); sections, signals, every number cited and grounded
-- [ ] Run → FAIL · implement · run → PASS
+- [x] Failing tests: `anchoring_problems` (inside the band; on the edge; outside without / with an invalid / with a valid divergence; null score with a baseline; a score without a baseline); FakeLLM runs: golden prompt; every prefetched item in the prompt; the three tools offered; a cited, anchored report is `ok` and `baseline_score` is the true baseline; an out-of-band report gets the repair turn and, when repaired, passes; when not repaired it is `low_quality` and clamped; a justified divergence keeps its score; a divergence citing a computed item or a peer's article does not count; the no-baseline path (say so, FLAT, cap, null score); sections, signals, every number cited and grounded
+- [x] Run → FAIL · implement · run → PASS
 
 ### Task 8 — Recorded live fixture (D9)
 - Files: create `Planning/stages/stage-32-sentiment-analyst/artifacts/record_fixture.py`, `tests/fixtures/recorded/stage-32-sentiment-aapl-2024-05-01/` (`lake/`, `llm_cache.jsonl`, `expected_report.json`, `run.json`, `README.md`), `tests/unit/agents/research/recorded_sentiment.py`, `tests/unit/agents/research/test_sentiment_analyst_live.py` (marker `llm`)
-- [ ] Steps: `fixture` (main lake → slice) → `compare` (AAPL prefetch on the main lake with the full dictionary vs the slice with the excerpt, item by item, equal) → `live` (DeepSeek quick tier on a copy of the slice, cache `read_write`) → `export`
-- [ ] Failing replay test in `test_sentiment.py`: no keys, `OfflineProvider`, `replay_only`, the recorded report equals `expected_report.json`, citations ok, anchored, cost 0
-- [ ] Live test run once with the key (`-m llm -s`), output saved
+- [x] Steps: `fixture` (main lake → slice) → `compare` (AAPL prefetch on the main lake with the full dictionary vs the slice with the excerpt, item by item, equal) → `live` (DeepSeek quick tier on a copy of the slice, cache `read_write`) → `export`
+- [x] Failing replay test in `test_sentiment.py`: no keys, `OfflineProvider`, `replay_only`, the recorded report equals `expected_report.json`, citations ok, anchored, cost 0
+- [x] Live test run once with the key (`-m llm -s`), output saved
 
 ### Task 9 — Docs and real-lake check
 - Files: modify `docs/agents.md` ("The sentiment analyst"), `docs/data-limitations.md` (short interest, social posts off)

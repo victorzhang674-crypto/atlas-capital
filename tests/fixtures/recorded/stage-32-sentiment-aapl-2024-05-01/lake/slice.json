@@ -1,0 +1,45 @@
+{
+  "as_of": "2024-05-01",
+  "cutoff": "2024-05-01T12:00:00+00:00",
+  "news_sentiment": "the stored scores of exactly the sliced articles",
+  "since": {
+    "corporate_actions": "2023-01-01",
+    "index_membership": null,
+    "instruments": null,
+    "news": "2023-11-01",
+    "news_sentiment": "2023-11-01",
+    "prices_daily": "2023-01-01"
+  },
+  "symbols": {
+    "corporate_actions": [
+      "AAPL",
+      "SPY"
+    ],
+    "index_membership": [
+      "AAPL",
+      "SPY"
+    ],
+    "instruments": [
+      "AAPL",
+      "SPY"
+    ],
+    "news": [
+      "AAPL"
+    ],
+    "news_sentiment": [
+      "AAPL"
+    ],
+    "prices_daily": [
+      "AAPL",
+      "SPY"
+    ]
+  },
+  "tables": {
+    "corporate_actions": 10,
+    "index_membership": 1,
+    "instruments": 2,
+    "news": 2103,
+    "news_sentiment": 2103,
+    "prices_daily": 666
+  }
+}

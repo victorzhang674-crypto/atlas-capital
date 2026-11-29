@@ -1,0 +1,84 @@
+{
+  "symbol": "AAPL",
+  "as_of": "2024-05-01",
+  "recorded_on": "2026-11-29",
+  "provider": "openai_compatible",
+  "model": "deepseek-flash",
+  "prompt_version": "sentiment_analyst.j2@v1|get_sentiment_series@v1,get_short_interest_proxy@v1,get_social_posts@v1",
+  "status": "ok",
+  "llm_calls": 2,
+  "tool_calls": [],
+  "evidence_items": 17,
+  "cited": [
+    "sent:AAPL:2024-05-01:level",
+    "sent:AAPL:2024-05-01:trend",
+    "sent:AAPL:2024-05-01:series",
+    "sent:AAPL:2024-05-01:price",
+    "lexs:AAPL:2024-05-01",
+    "soc:AAPL:2024-05-01:coverage",
+    "si:AAPL:2024-05-01:unavailable",
+    "news:alpaca-38526799",
+    "news:alpaca-38533634",
+    "news:alpaca-38511556",
+    "news:alpaca-38542253",
+    "news:alpaca-38540655",
+    "news:alpaca-38520908",
+    "news:alpaca-38530062",
+    "news:alpaca-38491899"
+  ],
+  "problems": [],
+  "usage": {
+    "input_tokens": 8481,
+    "cached_input_tokens": 1920,
+    "cache_write_tokens": 0,
+    "output_tokens": 2168,
+    "reasoning_tokens": 0
+  },
+  "cost_usd": 0.0025787099999999997,
+  "seconds": 12.7
+}
+{
+  "ticker": "AAPL",
+  "as_of": "2024-05-01",
+  "analyst": "sentiment_analyst",
+  "summary": "Level vs trend: The news sentiment baseline sits at +0.10 from 104 articles over the last 14 days [E:sent:AAPL:2024-05-01:level], up from +0.06 five sessions ago and -0.04 twenty sessions ago [E:sent:AAPL:2024-05-01:trend]. The series shows a steady climb from negative readings in March to +0.10 on 2024-05-01 [E:sent:AAPL:2024-05-01:series].\nDivergence from price: The stock returned +2.1% over 5 sessions (SPY -0.7%) and +0.9% over 20 sessions (SPY -3.2%) while sentiment improved +0.04 and +0.15 respectively [E:sent:AAPL:2024-05-01:price], so the recent mood and price confirm each other. Over 89 sessions, however, the stock returned -12.5% (SPY +7.5%) while sentiment changed only +0.04 [E:sent:AAPL:2024-05-01:price], a longer-run gap where price is far weaker than the mood.\nExtremes and contrarian risk: The reading is at percentile 98 of its last 90 sessions (mean -0.04, standard deviation 0.08), an extreme high [E:sent:AAPL:2024-05-01:level], and it is near the 90-session high of +0.13 [E:sent:AAPL:2024-05-01:trend]. That makes the news crowd crowded on the long side, a contrarian risk into earnings.\nSource quality: 104 articles in the last 14 days, with 90 of 90 sessions covered [E:sent:AAPL:2024-05-01:level][E:sent:AAPL:2024-05-01:trend], but the baseline rests on a handful of heavily weighted items [E:lexs:AAPL:2024-05-01]. Social posts are off [E:soc:AAPL:2024-05-01:coverage] and short interest is unavailable [E:si:AAPL:2024-05-01:unavailable], so the crowd and crowding measures are missing.\nScore vs baseline: I agree with the baseline's mildly positive tone but read the articles as more mixed than the baseline: bullish AI-lab and China items [E:news:alpaca-38526799][E:news:alpaca-38533634] sit against a 16% iPhone decline [E:news:alpaca-38511556], an alarm bug with no fix timeline [E:news:alpaca-38542253] and warnings of a brutal earnings print [E:news:alpaca-38540655]. Several top-weighted items are only tangentially about Apple (PayPal, Corning, a trading memo) [E:news:alpaca-38520908][E:news:alpaca-38530062][E:news:alpaca-38491899], so I shade my score slightly below the baseline.",
+  "signals": [
+    {
+      "name": "sentiment_level",
+      "direction": "LONG",
+      "strength": 0.45,
+      "evidence_ids": [
+        "sent:AAPL:2024-05-01:level",
+        "lexs:AAPL:2024-05-01"
+      ]
+    },
+    {
+      "name": "sentiment_trend",
+      "direction": "LONG",
+      "strength": 0.6,
+      "evidence_ids": [
+        "sent:AAPL:2024-05-01:trend",
+        "sent:AAPL:2024-05-01:series"
+      ]
+    },
+    {
+      "name": "contrarian",
+      "direction": "SHORT",
+      "strength": 0.5,
+      "evidence_ids": [
+        "sent:AAPL:2024-05-01:level",
+        "sent:AAPL:2024-05-01:trend"
+      ]
+    }
+  ],
+  "risks": [
+    "Sentiment is at percentile 98 [E:sent:AAPL:2024-05-01:level], so any earnings disappointment could unwind the crowded optimism quickly.",
+    "The 89-session return of -12.5% versus SPY +7.5% [E:sent:AAPL:2024-05-01:price] shows price has not confirmed the improving mood.",
+    "With social posts off [E:soc:AAPL:2024-05-01:coverage] and short interest unavailable [E:si:AAPL:2024-05-01:unavailable], crowding on either side may be understated.",
+    "Several top-weighted articles are only loosely about Apple [E:news:alpaca-38520908][E:news:alpaca-38530062], so the baseline may overstate Apple-specific sentiment."
+  ],
+  "confidence": 0.55,
+  "sentiment_score": 0.02,
+  "baseline_score": 0.10389518219981414,
+  "divergence": null
+}

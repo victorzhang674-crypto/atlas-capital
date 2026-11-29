@@ -1,0 +1,5 @@
+news: {'news': 2103} in 0.4 s
+prices: {'prices_daily': 666, 'corporate_actions': 10} in 0.0 s
+static: {'instruments': 2, 'index_membership': 1} in 0.0 s
+fixture lake: 0.76 MB; rows {'news': 2103, 'prices_daily': 666, 'corporate_actions': 10, 'instruments': 2, 'index_membership': 1, 'news_sentiment': 2103}
+articles 2103, scored versions 2103
