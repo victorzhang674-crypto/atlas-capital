@@ -67,8 +67,8 @@ The brief asks for "the LLM's sentiment score" and a validator that keeps it wit
 
 ### Task 9 — Docs and real-lake check
 - Files: modify `docs/agents.md` ("The sentiment analyst"), `docs/data-limitations.md` (short interest, social posts off)
-- [ ] Docs tests green
-- [ ] Prefetch on the main lake (read-only) for several symbols and days (AAPL; a thinly covered name; a day before the news history; a crash day), output saved and read
+- [x] Docs tests green
+- [x] Prefetch on the main lake (read-only) for several symbols and days (AAPL; a thinly covered name; a day before the news history; a crash day), output saved and read ([real-lake-check.txt](artifacts/real-lake-check.txt))
 
 ### Task 10 — Verification, audit, records, git
 - [ ] `uv run pytest tests/unit/agents/research/test_sentiment.py -q`, `uv run pytest -q`, `make check`, `make test-integration`, coverage of the new modules, mutation testing of the new modules (survivors classified)

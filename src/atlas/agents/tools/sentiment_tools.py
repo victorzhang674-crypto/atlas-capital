@@ -307,6 +307,33 @@ def _compound(returns: pd.DataFrame, symbol: str, k: int) -> float:
     return math.prod(1.0 + float(r) for r in tail) - 1.0
 
 
+def _last_return(returns: pd.DataFrame, symbol: str) -> date | None:
+    """The session of `symbol`'s last known (finite) daily return in `returns`, if any."""
+    if symbol not in returns.columns:
+        return None
+    known = returns[symbol].dropna()
+    return known.index[-1].date() if len(known.index) else None
+
+
+def _price_span(returns: pd.DataFrame, symbol: str, bench: str) -> str:
+    """What the returns run to: "the last bar" when the stock's (and the benchmark's) last
+    known return is the window's last session, each one's own last bar otherwise, and a plain
+    statement when the stock has none (a day before its first bar, say)."""
+    mine = _last_return(returns, symbol)
+    if mine is None:
+        return f"no daily return of {symbol} is known in the window"
+    session = returns.index[-1].date()
+    theirs = None if symbol == bench else _last_return(returns, bench)
+    if mine == session and (symbol == bench or theirs == session):
+        return f"returns to the last bar, {session.isoformat()}"
+    span = f"returns to its last bar, {mine.isoformat()}"
+    if symbol == bench:
+        return span
+    if theirs is None:
+        return span + f"; no {bench} return is known"
+    return span + f"; {bench} to {theirs.isoformat()}"
+
+
 def _price(view: DataView, symbol: str, history: list[tuple[date, float, int]]) -> Evidence:
     settings = _settings(view)
     day = view.day.isoformat()
@@ -314,7 +341,6 @@ def _price(view: DataView, symbol: str, history: list[tuple[date, float, int]]) 
     wanted = [symbol] if symbol == bench else [symbol, bench]
     windows = (settings.trend_short, settings.trend_long, settings.series_days - 1)
     returns = view.returns(wanted, settings.series_days)
-    last = returns.index[-1].date().isoformat() if len(returns.index) else "n/a"
     now = history[-1][1]
     parts = []
     for k in windows:
@@ -327,7 +353,7 @@ def _price(view: DataView, symbol: str, history: list[tuple[date, float, int]]) 
             part += f" ({bench} {fmt_pct(_compound(returns, bench, k), signed=True)})"
         parts.append(part + f" while its news sentiment changed {fmt_score(change)}")
     text = (
-        f"{symbol} price against news sentiment on {day} (returns to the last bar, {last}): "
+        f"{symbol} price against news sentiment on {day} ({_price_span(returns, symbol, bench)}): "
         + "; ".join(parts)
     )
     return _computed(view, f"sent:{symbol}:{day}:price", text)
@@ -460,8 +486,8 @@ GET_SENTIMENT_SERIES = Tool(
     name="get_sentiment_series",
     description=(
         "One stock's numeric news sentiment known today: the lexicon baseline, its percentile "
-        "and trend over the last 90 sessions, the price move over the same windows and the "
-        "articles behind the baseline with their scores."
+        "and trend over its recent daily history, the price move over the same windows and "
+        "the articles behind the baseline with their scores."
     ),
     args=SentimentArgs,
     fn=lambda ctx, args: sentiment_series(ctx.view, args.symbol),

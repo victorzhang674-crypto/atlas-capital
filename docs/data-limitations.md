@@ -413,6 +413,31 @@ Loughran-McDonald word lists (`atlas.data.sentiment`). Query them with
    in time (`Social(lake).evidence`); their free APIs serve recent posts only, so a backtest
    sees only posts stored before its dates. Reddit's public search is rate-limited and
    StockTwits may refuse automated clients; a failing provider is recorded and skipped.
+   The sentiment analyst (Stage 32) reads them only when `data.sentiment.social.enabled`;
+   with the default (off) its `get_social_posts` says so, and no post history has been
+   recorded in the main lake, so every backtest's crowd mood comes from the news alone.
+9. **Short interest is a stub.** No short-interest source is connected (paid data,
+   Backlog); the sentiment analyst's `get_short_interest_proxy` always answers
+   "unavailable", so short-side crowding is never measured.
+10. **Relevance is the vendor's tags, so off-topic articles carry weight** (seen in Stage 32's
+    main-lake check, `stages/stage-32-sentiment-analyst/artifacts/real-lake-check.txt`). An
+    article tagged with the ticker gets relevance 0.5 even when it is about another company,
+    and 1.0 when its headline names the ticker, even in a multi-ticker trading memo (Stage 11
+    drops an article with more than 10 tags only when its headline does not name the
+    ticker). On AAPL 2024-05-01 the heaviest article (lexicon
+    +1.00, 4% of the weight) was "Market Clubhouse Morning Memo … (Trade Strategy For SPY,
+    QQQ, AAPL, MSFT, …)"; on 2020-03-16 a Starbucks and a Nike store-closure story carried 6%
+    and 5% of AAPL's weight. Recent articles weigh most (half-life 3 days), so one such story
+    can move a thin name's baseline. The analyst reads the articles and may leave the ±0.3
+    band only by citing them (the anchoring validator).
+11. **The percentile is against the stock's own history only.** The level item ranks today's
+    baseline among the stock's last 90 sessions (mid-rank, at least 20 sessions with
+    articles); there is no cross-sectional percentile against the universe (Backlog). A
+    thinly covered stock whose articles all score 0 (VRSN 2024-05-01: 32 of 90 sessions with
+    articles, every one +0.00) sits at percentile 50 with a standard deviation of 0, which says
+    "no signal", not "neutral crowd". Before the news history (it starts 2015-01-01) and on
+    the first sessions after it there is no percentile, and before the first price bar
+    (2015-01-02) the price item says no return is known.
 
 ## Data quality and DataView (Stage 13)
 

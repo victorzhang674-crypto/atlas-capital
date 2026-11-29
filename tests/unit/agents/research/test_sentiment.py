@@ -214,6 +214,13 @@ def test_the_three_tools_are_offered_and_versioned(sworld: SentimentWorld) -> No
     assert set(sentiment_registry().names) >= {"get_sentiment_series", "news", "price_history"}
 
 
+def test_no_tool_description_hard_codes_a_setting() -> None:
+    """Audit A2: the windows are settings (`agents.sentiment`), so a tool's description, sent
+    to the model with every request, names none of their values (Stage 31's tools neither)."""
+    for tool in st.SENTIMENT_TOOLS:
+        assert not any(ch.isdigit() for ch in tool.description), tool.name
+
+
 def test_the_symbol_is_normalised_and_required(sworld: SentimentWorld) -> None:
     fake = FakeLLM({STEP: report()})
     assert analyst(fake).run(ctx(sworld, " aaa ")).output.ticker == STOCK

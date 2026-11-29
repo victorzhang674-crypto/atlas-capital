@@ -1,0 +1,4 @@
+
+LIVE sentiment: status=low_quality llm_calls=2 tools=[] cited=13 problems=['every number must be stated by an evidence item cited in the same sentence: put the [E:<id>] of the item that states each number in that sentence (several tags are fine), or drop the number. These sentences state a number that the evidence they cite does not hold: "Source quality: There are 104 articles in the last 14 days [E:sent:AAPL:2024-05-01:level], and 90 of 90 sessions had art"'] tokens=1533+2335 cost_usd=0.001658 score=0.08 baseline=0.10389518219981414 divergence=None signals=[('sentiment_level', 'LONG'), ('sentiment_trend', 'LONG'), ('contrarian', 'SHORT')]
+.
+1 passed in 13.37s

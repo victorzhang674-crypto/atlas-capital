@@ -328,3 +328,82 @@ AAPL for 2024-05-01: the lake slice (the 65 Information Technology members and S
 2024-04-01, events and reactions since 2022, prices since 2024-03-01), the exported LLM cache
 and the report. Its test replays it with no lake, no key and no provider call. The next
 earnings date it shows is an estimate: the lake holds no Yahoo schedule from 2024.
+
+## The sentiment analyst
+
+Stage 32, `atlas.agents.research.SentimentAnalyst` (quick tier, `SentimentReport`). It reads one
+stock's news sentiment (the numeric lexicon baseline, its level and trend over the last
+`series_days` sessions, its extremes against the stock's own history, set against the price),
+its social posts when they are enabled and the short-interest stub, and gives its own sentiment
+score anchored on the baseline.
+
+```python
+analyst = SentimentAnalyst(build_gateway(cfg, lake=lake), config=cfg)
+out = analyst.run(AgentContext(DataView(lake, day, cfg), inputs={"symbol": "AAPL"}))
+out.output  # SentimentReport: sentiment_score, baseline_score, divergence; signals
+# sentiment_level, sentiment_trend, contrarian
+```
+
+**Output.** `SentimentReport` is an `AnalystReport` (spec §7) plus `sentiment_score` (the
+analyst's read in [-1, 1], on the lexicon's scale: -1 all negative words, +1 all positive;
+`None` only without a baseline), `baseline_score` (the numeric baseline, **set by the agent**:
+the model's value is replaced, so a consumer always sees the true anchor) and `divergence`
+(a `ScoreDivergence`: an `explanation` and at least one `evidence_ids`, why the score leaves
+the band). Every consumer of an `AnalystReport` takes it. The summary has five sections (level
+vs trend, divergence from price, extremes and contrarian risk, source quality, score vs
+baseline); the model's own score is a field and never appears in the text.
+
+**The baseline** is Stage 12's decayed lexicon score at the decision cutoff
+(`DataView.sentiment`): the relevance- and age-weighted mean of the Loughran-McDonald scores of
+the stock's articles of the last `data.sentiment.lookback_days` (14) calendar days, half-life
+`data.sentiment.half_life_days` (3) days; none without an article. The articles behind it, with
+their own scores and weights, come from `DataView.sentiment_detail` (the same rows as the
+aggregate, so the scores shown and the baseline cannot disagree).
+
+**Tools** (`agents/tools/sentiment_tools.py`; settings `agents.sentiment`):
+
+| Tool | Evidence ids | What it shows |
+|---|---|---|
+| `get_sentiment_series` | `sent:<SYM>:<day>:level`, `:trend`, `:series`, `:price`, `lexs:<SYM>:<day>`, `news:<article_id>` | The baseline (score, articles, total weight) and its mid-rank percentile in the stock's own last `series_days` (90) sessions, their mean and standard deviation, "extreme" at or beyond `extreme_percentile` (0.9) either way, n/a below `min_history` (20) sessions with articles; the score `trend_short` (5) and `trend_long` (20) sessions ago and the changes, the high and low with their dates; one session in every `series_step` (5); the stock's and SPY's simple returns over the same windows beside the sentiment change; the `articles_shown` (10) articles with the most weight, each with its lexicon score and weight share, and the articles themselves (Stage 11's `to_evidence`) |
+| `get_social_posts` | `soc:<SYM>:<day>:coverage`, `social:<post_id>` | When `data.sentiment.social.enabled`: the stock's stored posts of the last `social_lookback_days` (7), newest first, at most `social_limit` (20), counted by source; otherwise one coverage item saying social posts are off |
+| `get_short_interest_proxy` | `si:<SYM>:<day>:unavailable` | The brief's stub: short interest is unavailable (no source is connected) |
+
+Every statistic is computed by the tools, never by the model. Computed items are timed one
+microsecond before the cutoff; articles and posts carry their own publish time. The run
+prefetches all three tools and still offers them for a comparison with another stock. A tool
+that cannot be computed leaves a `gap:` item; a blocked symbol fails the run.
+
+**The anchoring validator** (`anchoring_problems`, the brief's acceptance criterion). With a
+baseline the score is required and must lie within `anchor_band` (0.3) of it, unless the
+`divergence` cites at least one *justifier*: an article (`news:`) or a social post (`social:`)
+of the stock shown by the prefetch. A computed item (`sent:`, `lexs:`, `soc:`, `si:`, `gap:`)
+or another stock's article cannot justify leaving the stock's own baseline. Without a baseline
+the score must be `null` unless justified the same way. `check_output` runs it (problems get
+the repair turn, which names the band with its ends rounded inwards; any left make the report
+`low_quality`), and `finalize` **enforces** it whatever the model answered: a missing score
+becomes the baseline, an unjustified score outside the band moves to the nearest edge of the
+band, an unjustified score without a baseline becomes `null`, and a divergence that cites no
+justifier is dropped (so `divergence` always means a justified departure). Every report that
+leaves the agent is anchored. The divergence's explanation is held to "every number cited" and
+to the items it cites like the summary.
+
+**The contrarian rule** (`contrarian_problems`). The `contrarian` signal is FLAT unless the
+baseline is extreme against the stock's own history (the level item's percentile), never LONG
+at an extreme high (optimism may be overdone) and never SHORT at an extreme low; FLAT when
+there is no percentile. The rule reads the tool's own numbers (`sentiment_tools.reading`), not
+the text.
+
+**No baseline.** When no article falls in the window, or the series cannot be computed (a
+`gap:` item), the report must say so in "Level vs trend:", its `sentiment_level` must be FLAT,
+its score `null` (unless the stock's own articles or posts justify one) and its confidence at
+most `no_baseline_confidence_cap` (0.2): the checks ask for it with the repair turn, `finalize`
+enforces the ceiling.
+
+**Recorded run.** `tests/fixtures/recorded/stage-32-sentiment-aapl-2024-05-01/` holds a live run
+on AAPL for 2024-05-01: the lake slice (AAPL's news since 2023-11-01 with their stored lexicon
+scores, prices of AAPL and SPY since 2023-01-01), the exported LLM cache and the report
+(baseline +0.104 from 104 articles at percentile 98, an extreme high; score +0.05; contrarian
+SHORT). The Loughran-McDonald dictionary is licensed and never committed: the replay uses the
+committed test excerpt, and the slice's stored scores override it for every article; the
+evidence is equal item by item to the main lake's with the full dictionary. Its test replays
+the run with no lake, no key and no provider call.

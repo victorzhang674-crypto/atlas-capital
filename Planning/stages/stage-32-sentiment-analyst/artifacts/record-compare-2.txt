@@ -1,0 +1,55 @@
+main: 17 items in 2.8 s; blocked []; baseline SentimentAggregate(score=0.10389518219981414, articles=104, weight=15.506658107103574)
+fixture: 17 items in 0.7 s; blocked []; baseline SentimentAggregate(score=0.10389518219981414, articles=104, weight=15.506658107103574)
+equal items: 17 of 17
+
+[sent:AAPL:2024-05-01:level] 2024-05-01 11:59Z AAPL news sentiment on 2024-05-01 (the numeric lexicon baseline): +0.10 from 104 articles of the last 14 calendar days (decay half-life 3 days), total weight 15.51; percentile 98 of its last 90 sessions (90 with articles; mean -0.04, standard deviation 0.08): an extreme high (at or above percentile 90)
+
+[sent:AAPL:2024-05-01:trend] 2024-05-01 11:59Z AAPL news sentiment trend on 2024-05-01: now +0.10; 5 sessions ago (2024-04-24) +0.06, change since +0.04; 20 sessions ago (2024-04-03) -0.04, change since +0.15; over the last 90 sessions the high was +0.13 (2024-04-23) and the low -0.20 (2024-03-07); 90 of 90 sessions had articles
+
+[sent:AAPL:2024-05-01:series] 2024-05-01 11:59Z AAPL daily news sentiment, one session in every 5 of the last 90, oldest first: 2023-12-28 -0.07 (134 articles); 2024-01-05 -0.14 (123 articles); 2024-01-12 -0.09 (124 articles); 2024-01-22 -0.10 (131 articles); 2024-01-29 +0.02 (162 articles); 2024-02-05 -0.02 (178 articles); 2024-02-12 +0.03 (177 articles); 2024-02-20 -0.10 (114 articles); 2024-02-27 -0.08 (87 articles); 2024-03-05 -0.07 (110 articles); 2024-03-12 +0.00 (131 articles); 2024-03-19 +0.02 (136 articles); 2024-03-26 -0.07 (157 articles); 2024-04-03 -0.04 (138 articles); 2024-04-10 +0.09 (105 articles); 2024-04-17 +0.01 (103 articles); 2024-04-24 +0.06 (100 articles); 2024-05-01 +0.10 (104 articles)
+
+[sent:AAPL:2024-05-01:price] 2024-05-01 11:59Z AAPL price against news sentiment on 2024-05-01 (returns to the last bar, 2024-04-30): over 5 sessions the stock returned +2.1% (SPY -0.7%) while its news sentiment changed +0.04; over 20 sessions the stock returned +0.9% (SPY -3.2%) while its news sentiment changed +0.15; over 89 sessions the stock returned -12.5% (SPY +7.5%) while its news sentiment changed +0.04
+
+[lexs:AAPL:2024-05-01] 2024-05-01 11:59Z AAPL articles behind the news sentiment baseline on 2024-05-01: 104 articles in the last 14 calendar days; the 10 articles with the most weight: news:alpaca-38491899 lexicon +1.00 (weight share 4%); news:alpaca-38542253 lexicon -1.00 (weight share 3%); news:alpaca-38540655 lexicon +0.00 (weight share 3%); news:alpaca-38533634 lexicon +1.00 (weight share 3%); news:alpaca-38530062 lexicon +0.33 (weight share 3%); news:alpaca-38526799 lexicon +1.00 (weight share 3%); news:alpaca-38520908 lexicon +1.00 (weight share 3%); news:alpaca-38520025 lexicon -1.00 (weight share 3%); news:alpaca-38512134 lexicon +0.00 (weight share 2%); news:alpaca-38511556 lexicon -1.00 (weight share 2%)
+
+[news:alpaca-38491899] 2024-04-29 14:15Z Market Clubhouse Morning Memo - April 29th, 2024 (Trade Strategy For SPY, QQQ, AAPL, MSFT, NVDA, GOOGL, META, And TSLA)
+
+Good Morning Traders! In today&#39;s Market Clubhouse Morning Memo, we will discuss SPY, QQQ, AAPL, MSFT, NVDA, GOOGL, META, and TSLA.
+
+[news:alpaca-38542253] 2024-05-01 08:08Z iPhone Alarms On Mute Again: Apple Acknowledges Issue, But No Fix Timeline Yet
+
+In 2017, a bug in iOS 11 caused alarms to switch to silent mode, and similar complaints arose with iOS 17 updates last year.
+
+[news:alpaca-38540655] 2024-05-01 04:53Z Wall Street Braces For Brutal Apple Earnings, But Top Analyst Gives 6 Reasons To Stay Bullish On iPhone Maker
+
+Apple may not see a growth inflection until the end of the June quarter, says an analyst.
+
+[news:alpaca-38533634] 2024-04-30 20:13Z China Stock Ideas For Tech Resurgence: Tesla, Apple Make Strategic Moves; Goldman Sachs Projects 40% Upside Potential
+
+&#34;There&#39;s only two companies able to thread the needle in terms of China-US. It&#39;s Cook in Cupertino, and Musk and Tesla,&#34; said Wedbush&#39;s Dan Ives.
+
+[news:alpaca-38530062] 2024-04-30 17:45Z Apple's Glass Supplier Corning Outperforms in Tough Market, Eyes $3B Sales Boost in Three Years
+
+Corning Inc reported Q1 2024 core sales decline of 3% YoY to $3.26B, beating consensus of $3.12B. Core EPS of $0.38 also beat consensus of $0.35.
+
+[news:alpaca-38526799] 2024-04-30 16:07Z Apple's Secret AI Lab in Zurich Poised to Enhance iPhone Capabilities, Poach Google Staff
+
+Apple intensifies AI efforts, poaches experts from Google to lead secretive AI lab in Zurich, plans to showcase new generative AI features at WWDC.
+
+[news:alpaca-38520908] 2024-04-30 13:33Z PayPal Raises Annual Outlook, Expands Q1 Margins Amid Competitive Pressure from Apple
+
+PayPal (PYPL) reported Q1 revenue of $7.7B, beating estimates. Total payment volumes increased 14% and operating margin expanded. Q2 and FY24 outlook positive.
+
+[news:alpaca-38520025] 2024-04-30 13:13Z Apple's iPads Playing Crucial Role In Russia-Ukraine War: Kyiv Is Using Them To Control Western Weapons, Says US Defense Undersecretary
+
+Apple&#39;s iPads are being retrofitted in Ukraine Air Force&#39;s fighter jets. This allows iPads to be used to control Western weapons in the ongoing Russia-Ukraine war.
+
+[news:alpaca-38512134] 2024-04-30 09:22Z Financial Times Reported Earlier, Apple Has Poached Dozens Of AI Experts From Google; Created European Lab In Zurich
+
+[news:alpaca-38511556] 2024-04-30 08:29Z What Is Going On With Apple? iPhone Sales Drop By Staggering 9.3M Units Globally In Q1 2024 Because Of This Even As Industry Grows 10%: Report
+
+Apple iPhone sales have plummeted 16% in the first three months of 2024, starting the year on a bad note for the Tim Cook-led company.
+
+[soc:AAPL:2024-05-01:coverage] 2024-05-01 11:59Z Social posts are turned off in the fund's settings (data.sentiment.social is not enabled): no StockTwits or Reddit post about AAPL was read, so the crowd's mood is known only through the news
+
+[si:AAPL:2024-05-01:unavailable] 2024-05-01 11:59Z Short interest of AAPL is unavailable: no short-interest source is connected (a paid data adapter is in the backlog), so crowding on the short side cannot be measured here

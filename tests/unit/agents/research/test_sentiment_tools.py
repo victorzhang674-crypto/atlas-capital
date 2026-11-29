@@ -22,6 +22,7 @@ from sentiment_world import (
     SOCIAL_CONFIG,
     STOCK,
     SentimentWorld,
+    bar_days,
     closes,
     news_days,
     write_world,
@@ -247,6 +248,31 @@ def test_the_price_item_sets_returns_beside_the_sentiment_change(sworld: Sentime
         f"{STOCK} price against news sentiment on {DAY} (returns to the last bar, 2024-05-31): "
         + "; ".join(parts)
     )
+
+
+def test_the_price_item_names_the_stocks_own_last_bar(sworld: SentimentWorld, tmp_path: Path):
+    """Audit A1: "the last bar" is the stock's last known return, not the last session."""
+    lake = Lake(tmp_path, registry=DEFAULT_REGISTRY.copy())
+    write_world(lake, future=False)
+    bars = lake.read_table("prices_daily")
+    gone = (bars["symbol"] == STOCK) & (bars["date"] > date(2024, 5, 28))
+    lake.write_table("prices_daily", bars[~gone], mode="overwrite")
+    view = DataView(lake, AS_OF, CONFIG, lexicon=sworld.lexicon)
+    text = by_id(st.sentiment_series(view, STOCK))[f"sent:{STOCK}:{DAY}:price"].text
+    assert f"(returns to its last bar, 2024-05-28; {BENCHMARK} to 2024-05-31)" in text
+    assert "over 5 sessions the stock returned n/m" in text
+
+
+def test_the_price_item_says_when_no_return_is_known(sworld: SentimentWorld) -> None:
+    """Audit A1: before the first bar is known (the main lake's prices start 2015-01-02) the
+    item says no return is known instead of naming a bar that does not exist."""
+    first = bar_days()[0]
+    text = by_id(st.sentiment_series(sworld.view(day=first), STOCK))[
+        f"sent:{STOCK}:{first.isoformat()}:price"
+    ].text
+    assert f"(no daily return of {STOCK} is known in the window)" in text
+    assert "last bar" not in text
+    assert "over 5 sessions the stock returned n/m" in text
 
 
 def test_a_benchmark_without_prices_says_so(sworld: SentimentWorld) -> None:

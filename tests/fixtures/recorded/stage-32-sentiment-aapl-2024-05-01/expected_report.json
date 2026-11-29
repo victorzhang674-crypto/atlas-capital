@@ -2,7 +2,7 @@
   "ticker": "AAPL",
   "as_of": "2024-05-01",
   "analyst": "sentiment_analyst",
-  "summary": "Level vs trend: The news sentiment baseline sits at +0.10 from 104 articles over the last 14 days [E:sent:AAPL:2024-05-01:level], up from +0.06 five sessions ago and -0.04 twenty sessions ago [E:sent:AAPL:2024-05-01:trend]. The series shows a steady climb from negative readings in March to +0.10 on 2024-05-01 [E:sent:AAPL:2024-05-01:series].\nDivergence from price: The stock returned +2.1% over 5 sessions (SPY -0.7%) and +0.9% over 20 sessions (SPY -3.2%) while sentiment improved +0.04 and +0.15 respectively [E:sent:AAPL:2024-05-01:price], so the recent mood and price confirm each other. Over 89 sessions, however, the stock returned -12.5% (SPY +7.5%) while sentiment changed only +0.04 [E:sent:AAPL:2024-05-01:price], a longer-run gap where price is far weaker than the mood.\nExtremes and contrarian risk: The reading is at percentile 98 of its last 90 sessions (mean -0.04, standard deviation 0.08), an extreme high [E:sent:AAPL:2024-05-01:level], and it is near the 90-session high of +0.13 [E:sent:AAPL:2024-05-01:trend]. That makes the news crowd crowded on the long side, a contrarian risk into earnings.\nSource quality: 104 articles in the last 14 days, with 90 of 90 sessions covered [E:sent:AAPL:2024-05-01:level][E:sent:AAPL:2024-05-01:trend], but the baseline rests on a handful of heavily weighted items [E:lexs:AAPL:2024-05-01]. Social posts are off [E:soc:AAPL:2024-05-01:coverage] and short interest is unavailable [E:si:AAPL:2024-05-01:unavailable], so the crowd and crowding measures are missing.\nScore vs baseline: I agree with the baseline's mildly positive tone but read the articles as more mixed than the baseline: bullish AI-lab and China items [E:news:alpaca-38526799][E:news:alpaca-38533634] sit against a 16% iPhone decline [E:news:alpaca-38511556], an alarm bug with no fix timeline [E:news:alpaca-38542253] and warnings of a brutal earnings print [E:news:alpaca-38540655]. Several top-weighted items are only tangentially about Apple (PayPal, Corning, a trading memo) [E:news:alpaca-38520908][E:news:alpaca-38530062][E:news:alpaca-38491899], so I shade my score slightly below the baseline.",
+  "summary": "Level vs trend: The news sentiment baseline sits at +0.10 from 104 articles over the last 14 days [E:sent:AAPL:2024-05-01:level], up from +0.06 five sessions ago and -0.04 twenty sessions ago [E:sent:AAPL:2024-05-01:trend]. The series shows a steady climb from negative readings in December-February to +0.09/+0.01/+0.06/+0.10 in the last four sampled sessions [E:sent:AAPL:2024-05-01:series]. The mood is mildly positive and improving.\nDivergence from price: Over 5 sessions the stock returned +2.1% (SPY -0.7%) while sentiment changed +0.04, and over 20 sessions it returned +0.9% (SPY -3.2%) while sentiment changed +0.15, so price and mood broadly agree near term [E:sent:AAPL:2024-05-01:price]. Over 89 sessions, however, the stock returned -12.5% (SPY +7.5%) while sentiment changed only +0.04, a long-run gap between improving tone and weak price [E:sent:AAPL:2024-05-01:price].\nExtremes and contrarian risk: The reading is at percentile 98 of its last 90 sessions (mean -0.04, standard deviation 0.08), an extreme high [E:sent:AAPL:2024-05-01:level]. Even though the absolute level is only +0.10, that is near the 90-session high of +0.13 (2024-04-23) [E:sent:AAPL:2024-05-01:trend], so the crowd is crowded on the optimistic side and a contrarian short bias is warranted.\nSource quality: 104 articles in the last 14 days, with 90 of 90 sessions carrying articles [E:sent:AAPL:2024-05-01:level][E:sent:AAPL:2024-05-01:trend]; the baseline rests on the 10 heaviest articles, each with weight shares of 2-4% [E:lexs:AAPL:2024-05-01]. Social posts are turned off and short interest is unavailable, so the crowd's own voice and short-side crowding cannot be measured [E:soc:AAPL:2024-05-01:coverage][E:si:AAPL:2024-05-01:unavailable].\nScore vs baseline: I largely agree with the baseline but shade it slightly lower, because several of the highest-weighted articles are only tangentially about Apple (a trading memo, a PayPal story, a Corning supplier story) or negative (iPhone sales down 16% in Q1) [E:lexs:AAPL:2024-05-01][E:news:alpaca-38491899][E:news:alpaca-38520908][E:news:alpaca-38530062][E:news:alpaca-38511556], while the genuinely positive items are AI-lab and China-optimism pieces [E:news:alpaca-38526799][E:news:alpaca-38533634].",
   "signals": [
     {
       "name": "sentiment_level",
@@ -16,7 +16,7 @@
     {
       "name": "sentiment_trend",
       "direction": "LONG",
-      "strength": 0.6,
+      "strength": 0.55,
       "evidence_ids": [
         "sent:AAPL:2024-05-01:trend",
         "sent:AAPL:2024-05-01:series"
@@ -33,13 +33,13 @@
     }
   ],
   "risks": [
-    "Sentiment is at percentile 98 [E:sent:AAPL:2024-05-01:level], so any earnings disappointment could unwind the crowded optimism quickly.",
-    "The 89-session return of -12.5% versus SPY +7.5% [E:sent:AAPL:2024-05-01:price] shows price has not confirmed the improving mood.",
-    "With social posts off [E:soc:AAPL:2024-05-01:coverage] and short interest unavailable [E:si:AAPL:2024-05-01:unavailable], crowding on either side may be understated.",
-    "Several top-weighted articles are only loosely about Apple [E:news:alpaca-38520908][E:news:alpaca-38530062], so the baseline may overstate Apple-specific sentiment."
+    "Earnings coverage is framed as 'brutal' expectations, so a beat could extend the already extreme optimism further [E:news:alpaca-38540655].",
+    "The extreme percentile 98 reading rests on a small absolute level (+0.10) and a tight 0.08 standard deviation, so it can mean-revert quickly [E:sent:AAPL:2024-05-01:level].",
+    "Weak iPhone demand headlines (sales down 16% in Q1) could pull the tone back down [E:news:alpaca-38511556].",
+    "With social posts off and short interest unavailable, crowding on either side is unmeasured [E:soc:AAPL:2024-05-01:coverage][E:si:AAPL:2024-05-01:unavailable]."
   ],
   "confidence": 0.55,
-  "sentiment_score": 0.02,
+  "sentiment_score": 0.05,
   "baseline_score": 0.10389518219981414,
   "divergence": null
 }

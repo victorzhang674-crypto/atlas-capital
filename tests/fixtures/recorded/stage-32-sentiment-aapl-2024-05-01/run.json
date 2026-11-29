@@ -17,23 +17,22 @@
     "lexs:AAPL:2024-05-01",
     "soc:AAPL:2024-05-01:coverage",
     "si:AAPL:2024-05-01:unavailable",
-    "news:alpaca-38526799",
-    "news:alpaca-38533634",
-    "news:alpaca-38511556",
-    "news:alpaca-38542253",
-    "news:alpaca-38540655",
+    "news:alpaca-38491899",
     "news:alpaca-38520908",
     "news:alpaca-38530062",
-    "news:alpaca-38491899"
+    "news:alpaca-38511556",
+    "news:alpaca-38526799",
+    "news:alpaca-38533634",
+    "news:alpaca-38540655"
   ],
   "problems": [],
   "usage": {
-    "input_tokens": 8481,
-    "cached_input_tokens": 1920,
+    "input_tokens": 4200,
+    "cached_input_tokens": 6272,
     "cache_write_tokens": 0,
-    "output_tokens": 2168,
+    "output_tokens": 2312,
     "reasoning_tokens": 0
   },
-  "cost_usd": 0.0025787099999999997,
-  "seconds": 12.7
+  "cost_usd": 0.002036016,
+  "seconds": 13.2
 }

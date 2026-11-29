@@ -1,0 +1,102 @@
+
+===== AAPL 2024-05-01 — the fixture's day, heavily covered
+prefetch: 17 items in 2.9 s (view included); repeat 0.00 s; equal on repeat: True; blocked: False
+baseline: 0.10389518219981414; justifiers: 10
+reading: SentimentReading(score=0.10389518219981414, articles=104, weight=15.506658107103574, sessions=90, scored=90, percentile=0.9833333333333333, mean=-0.03565664799531421, std=0.07608657813815771, extreme='high')
+items after the cutoff: []
+[sent:AAPL:2024-05-01:level] AAPL news sentiment on 2024-05-01 (the numeric lexicon baseline): +0.10 from 104 articles of the last 14 calendar days (decay half-life 3 days), total weight 15.51; percentile 98 of its last 90 sessions (90 with articles; mean -0.04, standard deviation 0.08): an extreme high (at or above percentile 90)
+[sent:AAPL:2024-05-01:trend] AAPL news sentiment trend on 2024-05-01: now +0.10; 5 sessions ago (2024-04-24) +0.06, change since +0.04; 20 sessions ago (2024-04-03) -0.04, change since +0.15; over the last 90 sessions the high was +0.13 (2024-04-23) and the low -0.20 (2024-03-07); 90 of 90 sessions had articles
+[sent:AAPL:2024-05-01:series] AAPL daily news sentiment, one session in every 5 of the last 90, oldest first: 2023-12-28 -0.07 (134 articles); 2024-01-05 -0.14 (123 articles); 2024-01-12 -0.09 (124 articles); 2024-01-22 -0.10 (131 articles); 2024-01-29 +0.02 (162 articles); 2024-02-05 -0.02 (178 articles); 2024-02-12 +0.03 (177 articles); 2024-02-20 -0.10 (114 articles); 2024-02-27 -0.08 (87 articles); 2024-03-05 -0.07 (110 articles); 2024-03-12 +0.00 (131 articles); 2024-03-19 +0.02 (136 articles); 2024-03-26 -0.07 (157 articles); 2024-04-03 -0.04 (138 articles); 2024-04-10 +0.09 (105 articles); 2024-04-17 +0.01 (103 articles); 2024-04-24 +0.06 (100 articles); 2024-05-01 +0.10 (104 articles)
+[sent:AAPL:2024-05-01:price] AAPL price against news sentiment on 2024-05-01 (returns to the last bar, 2024-04-30): over 5 sessions the stock returned +2.1% (SPY -0.7%) while its news sentiment changed +0.04; over 20 sessions the stock returned +0.9% (SPY -3.2%) while its news sentiment changed +0.15; over 89 sessions the stock returned -12.5% (SPY +7.5%) while its news sentiment changed +0.04
+[lexs:AAPL:2024-05-01] AAPL articles behind the news sentiment baseline on 2024-05-01: 104 articles in the last 14 calendar days; the 10 articles with the most weight: news:alpaca-38491899 lexicon +1.00 (weight share 4%); news:alpaca-38542253 lexicon -1.00 (weight share 3%); news:alpaca-38540655 lexicon +0.00 (weight share 3%); news:alpaca-38533634 lexicon +1.00 (weight share 3%); news:alpaca-38530062 lexicon +0.33 (weight share 3%); news:alpaca-38526799 lexicon +1.00 (weight share 3%); news:alpaca-38520908 lexicon +1.00 (weight share 3%); news:alpaca-38520025 lexicon -1.00 (weight share 3%); news:alpaca-38512134 lexicon +0.00 (weight share 2%); news:alpaca-38511556 lexicon -1.00 (weight share 2%)
+[soc:AAPL:2024-05-01:coverage] Social posts are turned off in the fund's settings (data.sentiment.social is not enabled): no StockTwits or Reddit post about AAPL was read, so the crowd's mood is known only through the news
+[si:AAPL:2024-05-01:unavailable] Short interest of AAPL is unavailable: no short-interest source is connected (a paid data adapter is in the backlog), so crowding on the short side cannot be measured here
+[news:alpaca-38491899] 2024-04-29 14:15Z Market Clubhouse Morning Memo - April 29th, 2024 (Trade Strategy For SPY, QQQ, AAPL, MSFT, NVDA, GOOGL, META, And TSLA)
+
+Good Morning Traders! In today&#39;s Ma
+[news:alpaca-38542253] 2024-05-01 08:08Z iPhone Alarms On Mute Again: Apple Acknowledges Issue, But No Fix Timeline Yet
+
+In 2017, a bug in iOS 11 caused alarms to switch to silent mode, and similar com
+[news:alpaca-38540655] 2024-05-01 04:53Z Wall Street Braces For Brutal Apple Earnings, But Top Analyst Gives 6 Reasons To Stay Bullish On iPhone Maker
+
+Apple may not see a growth inflection until the e
+[news:alpaca-38533634] 2024-04-30 20:13Z China Stock Ideas For Tech Resurgence: Tesla, Apple Make Strategic Moves; Goldman Sachs Projects 40% Upside Potential
+
+&#34;There&#39;s only two companies able 
+[news:alpaca-38530062] 2024-04-30 17:45Z Apple's Glass Supplier Corning Outperforms in Tough Market, Eyes $3B Sales Boost in Three Years
+
+Corning Inc reported Q1 2024 core sales decline of 3% YoY to $3
+
+===== VRSN 2024-05-01 — thinly covered: 9 articles from 2023-12 to the as-of, 2 in 14 days
+prefetch: 9 items in 2.4 s (view included); repeat 0.00 s; equal on repeat: True; blocked: False
+baseline: 0.0; justifiers: 2
+reading: SentimentReading(score=0.0, articles=2, weight=0.2932658421990537, sessions=90, scored=32, percentile=0.5, mean=0.0, std=0.0, extreme=None)
+items after the cutoff: []
+[sent:VRSN:2024-05-01:level] VRSN news sentiment on 2024-05-01 (the numeric lexicon baseline): +0.00 from 2 articles of the last 14 calendar days (decay half-life 3 days), total weight 0.29; percentile 50 of its last 90 sessions (32 with articles; mean +0.00, standard deviation 0.00): not extreme
+[sent:VRSN:2024-05-01:trend] VRSN news sentiment trend on 2024-05-01: now +0.00; 5 sessions ago (2024-04-24) n/a, change since n/a; 20 sessions ago (2024-04-03) +0.00, change since +0.00; over the last 90 sessions the high was +0.00 (2024-05-01) and the low +0.00 (2024-05-01); 32 of 90 sessions had articles
+[sent:VRSN:2024-05-01:series] VRSN daily news sentiment, one session in every 5 of the last 90, oldest first: 2023-12-28 +0.00 (1 article); 2024-01-05 n/a (0 articles); 2024-01-12 n/a (0 articles); 2024-01-22 n/a (0 articles); 2024-01-29 n/a (0 articles); 2024-02-05 n/a (0 articles); 2024-02-12 +0.00 (2 articles); 2024-02-20 +0.00 (2 articles); 2024-02-27 n/a (0 articles); 2024-03-05 n/a (0 articles); 2024-03-12 n/a (0 articles); 2024-03-19 n/a (0 articles); 2024-03-26 n/a (0 articles); 2024-04-03 +0.00 (1 article); 2024-04-10 +0.00 (1 article); 2024-04-17 n/a (0 articles); 2024-04-24 n/a (0 articles); 2024-05-01 +0.00 (2 articles)
+[sent:VRSN:2024-05-01:price] VRSN price against news sentiment on 2024-05-01 (returns to the last bar, 2024-04-30): over 5 sessions the stock returned -8.4% (SPY -0.7%) while its news sentiment changed n/a; over 20 sessions the stock returned -11.5% (SPY -3.2%) while its news sentiment changed +0.00; over 89 sessions the stock returned -17.0% (SPY +7.5%) while its news sentiment changed n/a
+[lexs:VRSN:2024-05-01] VRSN articles behind the news sentiment baseline on 2024-05-01: 2 articles in the last 14 calendar days; the 2 articles with the most weight: news:alpaca-38458300 lexicon +0.00 (weight share 54%); news:alpaca-38443547 lexicon +0.00 (weight share 46%)
+[soc:VRSN:2024-05-01:coverage] Social posts are turned off in the fund's settings (data.sentiment.social is not enabled): no StockTwits or Reddit post about VRSN was read, so the crowd's mood is known only through the news
+[si:VRSN:2024-05-01:unavailable] Short interest of VRSN is unavailable: no short-interest source is connected (a paid data adapter is in the backlog), so crowding on the short side cannot be measured here
+[news:alpaca-38458300] 2024-04-26 12:25Z Baird Maintains Neutral on VeriSign, Lowers Price Target to $200
+[news:alpaca-38443547] 2024-04-25 20:05Z VeriSign Q1 Adj $1.92 Beats $1.86 Estimate, Sales $384.30M Beat $381.85M Estimate
+
+===== NI 2024-05-01 — thinly covered: 8 articles since 2023-12, none in the last 14 days
+prefetch: 7 items in 2.5 s (view included); repeat 0.00 s; equal on repeat: True; blocked: False
+baseline: None; justifiers: 0
+reading: SentimentReading(score=None, articles=0, weight=0.0, sessions=90, scored=21, percentile=None, mean=None, std=None, extreme=None)
+items after the cutoff: []
+[sent:NI:2024-05-01:level] NI news sentiment on 2024-05-01 (the numeric lexicon baseline): none: no article in the last 14 calendar days (decay half-life 3 days), so there is no baseline today
+[sent:NI:2024-05-01:trend] NI news sentiment trend on 2024-05-01: now n/a; 5 sessions ago (2024-04-24) n/a, change since n/a; 20 sessions ago (2024-04-03) n/a, change since n/a; over the last 90 sessions the high was +0.00 (2024-03-06) and the low -0.67 (2024-02-21); 21 of 90 sessions had articles
+[sent:NI:2024-05-01:series] NI daily news sentiment, one session in every 5 of the last 90, oldest first: 2023-12-28 n/a (0 articles); 2024-01-05 n/a (0 articles); 2024-01-12 n/a (0 articles); 2024-01-22 +0.00 (1 article); 2024-01-29 +0.00 (1 article); 2024-02-05 n/a (0 articles); 2024-02-12 n/a (0 articles); 2024-02-20 n/a (0 articles); 2024-02-27 -0.47 (4 articles); 2024-03-05 -0.47 (4 articles); 2024-03-12 n/a (0 articles); 2024-03-19 n/a (0 articles); 2024-03-26 n/a (0 articles); 2024-04-03 n/a (0 articles); 2024-04-10 n/a (0 articles); 2024-04-17 n/a (0 articles); 2024-04-24 n/a (0 articles); 2024-05-01 n/a (0 articles)
+[sent:NI:2024-05-01:price] NI price against news sentiment on 2024-05-01 (returns to the last bar, 2024-04-30): over 5 sessions the stock returned +0.7% (SPY -0.7%) while its news sentiment changed n/a; over 20 sessions the stock returned +2.3% (SPY -3.2%) while its news sentiment changed n/a; over 89 sessions the stock returned +8.9% (SPY +7.5%) while its news sentiment changed n/a
+[lexs:NI:2024-05-01] NI articles behind the news sentiment baseline on 2024-05-01: 0 articles in the last 14 calendar days: nothing to score
+[soc:NI:2024-05-01:coverage] Social posts are turned off in the fund's settings (data.sentiment.social is not enabled): no StockTwits or Reddit post about NI was read, so the crowd's mood is known only through the news
+[si:NI:2024-05-01:unavailable] Short interest of NI is unavailable: no short-interest source is connected (a paid data adapter is in the backlog), so crowding on the short side cannot be measured here
+
+===== AAPL 2015-01-02 — the news history starts 2015-01-01: one day of articles
+prefetch: 8 items in 0.2 s (view included); repeat 0.00 s; equal on repeat: True; blocked: False
+baseline: 0.0; justifiers: 1
+reading: SentimentReading(score=0.0, articles=1, weight=0.4214072491396932, sessions=90, scored=1, percentile=None, mean=None, std=None, extreme=None)
+items after the cutoff: []
+[sent:AAPL:2015-01-02:level] AAPL news sentiment on 2015-01-02 (the numeric lexicon baseline): +0.00 from 1 article of the last 14 calendar days (decay half-life 3 days), total weight 0.42; percentile n/a: only 1 of its last 90 sessions had articles (at least 20 needed)
+[sent:AAPL:2015-01-02:trend] AAPL news sentiment trend on 2015-01-02: now +0.00; 5 sessions ago (2014-12-24) n/a, change since n/a; 20 sessions ago (2014-12-03) n/a, change since n/a; over the last 90 sessions the high was +0.00 (2015-01-02) and the low +0.00 (2015-01-02); 1 of 90 sessions had articles
+[sent:AAPL:2015-01-02:series] AAPL daily news sentiment, one session in every 5 of the last 90, oldest first: 2014-09-02 n/a (0 articles); 2014-09-09 n/a (0 articles); 2014-09-16 n/a (0 articles); 2014-09-23 n/a (0 articles); 2014-09-30 n/a (0 articles); 2014-10-07 n/a (0 articles); 2014-10-14 n/a (0 articles); 2014-10-21 n/a (0 articles); 2014-10-28 n/a (0 articles); 2014-11-04 n/a (0 articles); 2014-11-11 n/a (0 articles); 2014-11-18 n/a (0 articles); 2014-11-25 n/a (0 articles); 2014-12-03 n/a (0 articles); 2014-12-10 n/a (0 articles); 2014-12-17 n/a (0 articles); 2014-12-24 n/a (0 articles); 2015-01-02 +0.00 (1 article)
+[sent:AAPL:2015-01-02:price] AAPL price against news sentiment on 2015-01-02 (returns to the last bar, 2014-12-31): over 5 sessions the stock returned n/m (SPY n/m) while its news sentiment changed n/a; over 20 sessions the stock returned n/m (SPY n/m) while its news sentiment changed n/a; over 89 sessions the stock returned n/m (SPY n/m) while its news sentiment changed n/a
+[lexs:AAPL:2015-01-02] AAPL articles behind the news sentiment baseline on 2015-01-02: 1 article in the last 14 calendar days; the 1 article with the most weight: news:alpaca-5114288 lexicon +0.00 (weight share 100%)
+[soc:AAPL:2015-01-02:coverage] Social posts are turned off in the fund's settings (data.sentiment.social is not enabled): no StockTwits or Reddit post about AAPL was read, so the crowd's mood is known only through the news
+[si:AAPL:2015-01-02:unavailable] Short interest of AAPL is unavailable: no short-interest source is connected (a paid data adapter is in the backlog), so crowding on the short side cannot be measured here
+[news:alpaca-5114288] 2015-01-01 19:14Z CNBC's Biggest Pops & Drops of 2014
+
+===== AAPL 2014-12-15 — before the news history: no article at all
+prefetch: 7 items in 0.2 s (view included); repeat 0.00 s; equal on repeat: True; blocked: False
+baseline: None; justifiers: 0
+reading: SentimentReading(score=None, articles=0, weight=0.0, sessions=90, scored=0, percentile=None, mean=None, std=None, extreme=None)
+items after the cutoff: []
+[sent:AAPL:2014-12-15:level] AAPL news sentiment on 2014-12-15 (the numeric lexicon baseline): none: no article in the last 14 calendar days (decay half-life 3 days), so there is no baseline today
+[sent:AAPL:2014-12-15:trend] AAPL news sentiment trend on 2014-12-15: now n/a; 5 sessions ago (2014-12-08) n/a, change since n/a; 20 sessions ago (2014-11-14) n/a, change since n/a; no article in any of the last 90 sessions
+[sent:AAPL:2014-12-15:series] AAPL daily news sentiment, one session in every 5 of the last 90, oldest first: 2014-08-14 n/a (0 articles); 2014-08-21 n/a (0 articles); 2014-08-28 n/a (0 articles); 2014-09-05 n/a (0 articles); 2014-09-12 n/a (0 articles); 2014-09-19 n/a (0 articles); 2014-09-26 n/a (0 articles); 2014-10-03 n/a (0 articles); 2014-10-10 n/a (0 articles); 2014-10-17 n/a (0 articles); 2014-10-24 n/a (0 articles); 2014-10-31 n/a (0 articles); 2014-11-07 n/a (0 articles); 2014-11-14 n/a (0 articles); 2014-11-21 n/a (0 articles); 2014-12-01 n/a (0 articles); 2014-12-08 n/a (0 articles); 2014-12-15 n/a (0 articles)
+[sent:AAPL:2014-12-15:price] AAPL price against news sentiment on 2014-12-15 (returns to the last bar, 2014-12-12): over 5 sessions the stock returned n/m (SPY n/m) while its news sentiment changed n/a; over 20 sessions the stock returned n/m (SPY n/m) while its news sentiment changed n/a; over 89 sessions the stock returned n/m (SPY n/m) while its news sentiment changed n/a
+[lexs:AAPL:2014-12-15] AAPL articles behind the news sentiment baseline on 2014-12-15: 0 articles in the last 14 calendar days: nothing to score
+[soc:AAPL:2014-12-15:coverage] Social posts are turned off in the fund's settings (data.sentiment.social is not enabled): no StockTwits or Reddit post about AAPL was read, so the crowd's mood is known only through the news
+[si:AAPL:2014-12-15:unavailable] Short interest of AAPL is unavailable: no short-interest source is connected (a paid data adapter is in the backlog), so crowding on the short side cannot be measured here
+
+===== AAPL 2020-03-16 — a crash day (S&P 500 -12%)
+prefetch: 17 items in 2.2 s (view included); repeat 0.00 s; equal on repeat: True; blocked: False
+baseline: -0.2172511010043594; justifiers: 10
+reading: SentimentReading(score=-0.2172511010043594, articles=53, weight=8.191328522630371, sessions=90, scored=90, percentile=0.12777777777777777, mean=-0.03113805565762887, std=0.1398028404807779, extreme=None)
+items after the cutoff: []
+[sent:AAPL:2020-03-16:level] AAPL news sentiment on 2020-03-16 (the numeric lexicon baseline): -0.22 from 53 articles of the last 14 calendar days (decay half-life 3 days), total weight 8.19; percentile 13 of its last 90 sessions (90 with articles; mean -0.03, standard deviation 0.14): not extreme
+[sent:AAPL:2020-03-16:trend] AAPL news sentiment trend on 2020-03-16: now -0.22; 5 sessions ago (2020-03-09) -0.08, change since -0.14; 20 sessions ago (2020-02-14) -0.21, change since -0.01; over the last 90 sessions the high was +0.26 (2019-11-13) and the low -0.35 (2020-02-18); 90 of 90 sessions had articles
+[sent:AAPL:2020-03-16:series] AAPL daily news sentiment, one session in every 5 of the last 90, oldest first: 2019-11-11 +0.07 (73 articles); 2019-11-18 +0.05 (61 articles); 2019-11-25 +0.00 (70 articles); 2019-12-03 -0.00 (37 articles); 2019-12-10 -0.33 (36 articles); 2019-12-17 +0.00 (48 articles); 2019-12-24 +0.18 (56 articles); 2020-01-02 +0.03 (33 articles); 2020-01-09 -0.05 (57 articles); 2020-01-16 +0.06 (74 articles); 2020-01-24 +0.11 (61 articles); 2020-01-31 +0.11 (126 articles); 2020-02-07 -0.06 (122 articles); 2020-02-14 -0.21 (57 articles); 2020-02-24 -0.30 (79 articles); 2020-03-02 -0.06 (87 articles); 2020-03-09 -0.08 (58 articles); 2020-03-16 -0.22 (53 articles)
+[sent:AAPL:2020-03-16:price] AAPL price against news sentiment on 2020-03-16 (returns to the last bar, 2020-03-13): over 5 sessions the stock returned -3.8% (SPY -9.5%) while its news sentiment changed -0.14; over 20 sessions the stock returned -14.4% (SPY -20.1%) while its news sentiment changed -0.01; over 89 sessions the stock returned +8.5% (SPY -11.9%) while its news sentiment changed -0.30
+[lexs:AAPL:2020-03-16] AAPL articles behind the news sentiment baseline on 2020-03-16: 53 articles in the last 14 calendar days; the 10 articles with the most weight: news:alpaca-15555514 lexicon -1.00 (weight share 6%); news:alpaca-15555021 lexicon +0.00 (weight share 6%); news:alpaca-15554996 lexicon +0.00 (weight share 6%); news:alpaca-15554389 lexicon +0.00 (weight share 5%); news:alpaca-15554595 lexicon +0.00 (weight share 5%); news:alpaca-15554232 lexicon +0.00 (weight share 4%); news:alpaca-15548103 lexicon +0.00 (weight share 3%); news:alpaca-15549133 lexicon +0.00 (weight share 3%); news:alpaca-15548662 lexicon +0.00 (weight share 3%); news:alpaca-15546714 lexicon -1.00 (weight share 3%)
+[soc:AAPL:2020-03-16:coverage] Social posts are turned off in the fund's settings (data.sentiment.social is not enabled): no StockTwits or Reddit post about AAPL was read, so the crowd's mood is known only through the news
+[si:AAPL:2020-03-16:unavailable] Short interest of AAPL is unavailable: no short-interest source is connected (a paid data adapter is in the backlog), so crowding on the short side cannot be measured here
+[news:alpaca-15555514] 2020-03-16 09:42Z Apple Fined €1.1B byFrench Competition Authority for Anti-competitive Behaviour in Its Distribution Network
+[news:alpaca-15555021] 2020-03-16 02:54Z Starbucks Switches To 'To Go' Model As Coronavirus Spreads, Closes Some Stores
+[news:alpaca-15554996] 2020-03-16 02:16Z Loup Ventures' Munster Says Apple 'Is Doing It Right' With Coronavirus Response
+[news:alpaca-15554389] 2020-03-15 13:45Z Bulls And Bears Of The Week: Apple, Boeing, FANGs And More
+[news:alpaca-15554595] 2020-03-15 13:21Z Nike Stores Across The World To Temporally Close
+uv run python   13.15s user 0.67s system 108% cpu 12.703 total
