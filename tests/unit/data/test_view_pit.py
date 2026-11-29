@@ -360,6 +360,11 @@ def test_sentiment_matches_reader(world: World) -> None:
     assert view.sentiment("AAA") == reader.at("AAA", AS_OF)
     assert view.sentiment("AAA").score > 0
     pd.testing.assert_frame_equal(view.sentiment_daily("AAA", 5), reader.daily("AAA", AS_OF, 5))
+    detail = view.sentiment_detail("AAA")  # Stage 32
+    pd.testing.assert_frame_equal(detail, reader.detail("AAA", AS_OF))
+    assert len(detail) == view.sentiment("AAA").articles > 0
+    detail.loc[0, "score"] = 9.0  # a copy: the cached frame is not changed
+    assert view.sentiment_detail("AAA").loc[0, "score"] != 9.0
 
 
 def test_events_matches_reader(world: World) -> None:
@@ -420,6 +425,7 @@ METHODS: dict[str, Callable[[DataView], Any]] = {
     "market_news": lambda v: v.market_news(),
     "sentiment": lambda v: v.sentiment("AAA"),
     "sentiment_daily": lambda v: v.sentiment_daily("AAA", 10),
+    "sentiment_detail": lambda v: v.sentiment_detail("AAA"),  # Stage 32
     "events": lambda v: v.events(horizon_days=30),
     "past_events": lambda v: v.past_events("AAA"),
     "earnings_reactions": lambda v: v.earnings_reactions("AAA"),
@@ -593,6 +599,7 @@ LEAKS: dict[str, Callable[[pytest.MonkeyPatch], None]] = {
     "market_news": lambda mp: _wrap(mp, News, "market", _late_evidence),
     "sentiment": _leak_news_window,
     "sentiment_daily": _leak_news_window,
+    "sentiment_detail": _leak_news_window,  # Stage 32
     "events": lambda mp: _wrap(mp, Events, "upcoming", _late_frame),
     "past_events": lambda mp: _wrap(mp, Events, "past", _late_frame),
     "earnings_reactions": lambda mp: _wrap(mp, Events, "reactions", _late_frame),
@@ -638,6 +645,7 @@ SINGLE = {
     "news": lambda v: v.news("BAD"),
     "sentiment": lambda v: v.sentiment("BAD"),
     "sentiment_daily": lambda v: v.sentiment_daily("BAD", 5),
+    "sentiment_detail": lambda v: v.sentiment_detail("BAD"),  # Stage 32
     "past_events": lambda v: v.past_events("BAD"),
     "earnings_reactions": lambda v: v.earnings_reactions("BAD"),
     "social": lambda v: v.social("BAD"),

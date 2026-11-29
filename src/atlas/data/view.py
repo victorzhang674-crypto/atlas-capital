@@ -816,6 +816,16 @@ class DataView:
             "sentiment_daily", (sym, days), lambda: self._sentiment.daily(sym, self._as_of, days)
         )
 
+    def sentiment_detail(self, symbol: str) -> pd.DataFrame:
+        """The articles behind `sentiment(symbol)` (`Sentiment.detail`: each with its lexicon
+        `score` and decay `weight`, the most weight first; Stage 32)."""
+        sym = self._one(symbol)
+        return self._cached(
+            "sentiment_detail",
+            (sym,),
+            lambda: guard_frame(self._sentiment.detail(sym, self._as_of), self._as_of),
+        )
+
     def social(
         self, symbol: str, lookback: int | None = None, limit: int | None = None
     ) -> list[Evidence]:

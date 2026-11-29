@@ -554,6 +554,19 @@ agents:
     sector_articles: 10  # most sector articles in all
     max_catalysts: 8  # most catalysts in a report
     empty_news_confidence_cap: 0.2  # highest confidence (0-1) of a report written without any company article
+  # The sentiment analyst's tools and report checks (Stage 32).
+  sentiment:
+    series_days: 90  # sessions of daily sentiment history read (the brief's 90 days), the as-of day included
+    trend_short: 5  # sessions back of the short trend comparison (and price window)
+    trend_long: 20  # sessions back of the long trend comparison (and price window); trend_short < trend_long < series_days
+    series_step: 5  # the history is shown every this many sessions
+    min_history: 20  # sessions with a score needed before a percentile is given
+    extreme_percentile: 0.9  # a percentile at or above this (or at or below 1 minus it) is an extreme reading
+    anchor_band: 0.3  # largest distance (score points on -1..1) of the analyst's score from the lexicon baseline without a cited divergence
+    articles_shown: 10  # articles behind the baseline listed with their lexicon scores (most weight first)
+    social_lookback_days: 7  # calendar days of social posts read (when data.sentiment.social is enabled)
+    social_limit: 20  # most social posts shown
+    no_baseline_confidence_cap: 0.2  # highest confidence (0-1) of a report written without a baseline (no article in the window)
 
 # Fund graph (Stage 28): LangGraph research fan-out, checkpoints in data/runs/<run_id>/.
 orchestration:

@@ -130,6 +130,31 @@ class NewsReport(AnalystReport):
     catalysts: tuple[NewsCatalyst, ...] = ()
 
 
+SentimentScore = Annotated[float, BeforeValidator(reject_bool), Field(ge=-1, le=1)]
+"""A sentiment score on the lexicon's scale: -1 all negative, 0 neutral, +1 all positive."""
+
+
+class ScoreDivergence(AtlasModel):
+    """Why the sentiment analyst's score leaves the band around the numeric baseline
+    (Stage 32): an `explanation` and the `evidence_ids` it rests on (at least one: a claim for
+    the citation check). Which ids may justify a divergence is the analyst's rule."""
+
+    explanation: NonEmptyStr
+    evidence_ids: Annotated[tuple[NonEmptyStr, ...], Field(min_length=1)]
+
+
+class SentimentReport(AnalystReport):
+    """The sentiment analyst's report (Stage 32): an `AnalystReport` plus the analyst's
+    `sentiment_score`, the numeric `baseline_score` it is anchored on (Stage 12's lexicon
+    sentiment, set by the analyst, never taken from the model) and an optional `divergence`.
+    Both scores are on the lexicon's scale, [-1, 1]; `None` means there is no score (no
+    article in the baseline's window). Every consumer of an `AnalystReport` takes it."""
+
+    sentiment_score: SentimentScore | None = None
+    baseline_score: SentimentScore | None = None
+    divergence: ScoreDivergence | None = None
+
+
 class AssetView(AtlasModel):
     """The macro economist's view on one ETF; `conviction` in [0, 1]; horizon in trading
     days."""

@@ -1,0 +1,130 @@
+"""Stage 32 D6: the articles behind a symbol's sentiment (`Sentiment.detail`): the rows the
+aggregate is computed from, each with its lexicon score and decay weight."""
+
+import math
+from datetime import date
+from pathlib import Path
+
+import pandas as pd
+import pytest
+from sentiment_helpers import article, articles, sample_lexicon, utc
+
+from atlas.core.errors import DataError, LookAheadError
+from atlas.core.pit import AsOf
+from atlas.core.storage import Lake
+from atlas.data.news import NEWS
+from atlas.data.sentiment import Lexicon
+from atlas.data.sentiment.aggregate import DETAIL_SCORE_COLUMNS, Sentiment
+
+AS_OF = AsOf.for_session(date(2024, 3, 8))  # Friday 08:00 EST = 13:00 UTC
+
+
+@pytest.fixture
+def lexicon(tmp_path: Path) -> Lexicon:
+    return sample_lexicon(tmp_path)
+
+
+def _seed(lake: Lake) -> None:
+    rows = [
+        article(article_id="alpaca-1", published_at=utc(2024, 3, 7, 13), headline="Strong gains"),
+        article(article_id="alpaca-2", published_at=utc(2024, 3, 4, 13),
+                headline="Weak demand and a decline"),
+        article(article_id="alpaca-3", published_at=utc(2024, 3, 1, 13),
+                headline="Apple results", symbols=["AAPL", "MSFT"]),
+        article(article_id="alpaca-4", published_at=utc(2024, 3, 8, 13, 30),
+                headline="Bankruptcy"),  # after the cutoff
+        article(article_id="alpaca-5", published_at=utc(2024, 2, 1, 13), headline="Loss"),  # old
+    ]  # fmt: skip
+    lake.write_table(NEWS.name, articles(rows), mode="upsert")
+
+
+def test_detail_rows_are_the_aggregates_articles(tmp_lake: Lake, lexicon: Lexicon) -> None:
+    _seed(tmp_lake)
+    reader = Sentiment(tmp_lake, lexicon=lexicon)
+    rows = reader.detail("AAPL", AS_OF)
+    agg = reader.at("AAPL", AS_OF)
+    assert list(rows.columns) == list(DETAIL_SCORE_COLUMNS)
+    assert set(rows["article_id"]) == {"alpaca-1", "alpaca-2", "alpaca-3"}
+    assert len(rows) == agg.articles
+    assert math.fsum(rows["weight"]) == pytest.approx(agg.weight, abs=1e-12)
+    weighted = math.fsum(w * s for w, s in zip(rows["weight"], rows["score"], strict=True))
+    assert weighted / math.fsum(rows["weight"]) == pytest.approx(agg.score, abs=1e-12)
+
+
+def test_detail_scores_and_weights_known_answer(tmp_lake: Lake, lexicon: Lexicon) -> None:
+    _seed(tmp_lake)
+    rows = Sentiment(tmp_lake, lexicon=lexicon).detail("AAPL", AS_OF).set_index("article_id")
+    assert rows.loc["alpaca-1", "score"] == 1.0  # STRONG, GAINS
+    assert rows.loc["alpaca-2", "score"] == -1.0  # WEAK, DECLINE
+    assert rows.loc["alpaca-3", "score"] == 0.0  # no list word
+    half_life = 3.0  # data.sentiment.half_life_days
+    # alpaca-1: one day before the cutoff, relevance as Stage 11 scores it
+    relevance = rows.loc["alpaca-1", "relevance"]
+    assert rows.loc["alpaca-1", "weight"] == pytest.approx(relevance * 0.5 ** (1 / half_life))
+    age_2 = 4.0  # 2024-03-04 13:00 to 2024-03-08 13:00
+    assert rows.loc["alpaca-2", "weight"] == pytest.approx(
+        rows.loc["alpaca-2", "relevance"] * 0.5 ** (age_2 / half_life)
+    )
+
+
+def test_detail_is_sorted_by_weight_then_newest(tmp_lake: Lake, lexicon: Lexicon) -> None:
+    _seed(tmp_lake)
+    rows = Sentiment(tmp_lake, lexicon=lexicon).detail("AAPL", AS_OF)
+    weights = list(rows["weight"])
+    assert weights == sorted(weights, reverse=True)
+    assert rows["article_id"].iloc[0] == "alpaca-1"
+
+
+def test_detail_ties_are_newest_first_then_by_id(tmp_lake: Lake, lexicon: Lexicon) -> None:
+    rows = [
+        article(article_id="alpaca-b", published_at=utc(2024, 3, 7, 13), headline="Gain"),
+        article(article_id="alpaca-a", published_at=utc(2024, 3, 7, 13), headline="Weak"),
+    ]
+    tmp_lake.write_table(NEWS.name, articles(rows), mode="upsert")
+    got = Sentiment(tmp_lake, lexicon=lexicon).detail("AAPL", AS_OF)
+    assert got["article_id"].tolist() == ["alpaca-a", "alpaca-b"]
+
+
+def test_detail_without_articles_is_empty(tmp_lake: Lake, lexicon: Lexicon) -> None:
+    _seed(tmp_lake)
+    rows = Sentiment(tmp_lake, lexicon=lexicon).detail("MSFT", date(2024, 2, 1))
+    assert rows.empty and list(rows.columns) == list(DETAIL_SCORE_COLUMNS)
+
+
+def test_detail_never_shows_a_later_article(tmp_lake: Lake, lexicon: Lexicon) -> None:
+    _seed(tmp_lake)
+    rows = Sentiment(tmp_lake, lexicon=lexicon).detail("AAPL", AS_OF)
+    assert "alpaca-4" not in set(rows["article_id"])
+    assert (rows["available_at"] < pd.Timestamp(AS_OF.cutoff)).all()
+
+
+def test_detail_without_news_raises(tmp_lake: Lake, lexicon: Lexicon) -> None:
+    with pytest.raises(DataError, match="ingest_news"):
+        Sentiment(tmp_lake, lexicon=lexicon).detail("AAPL", AS_OF)
+
+
+def test_detail_guard_raises_if_filter_bypassed(
+    tmp_lake: Lake, lexicon: Lexicon, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _seed(tmp_lake)
+    monkeypatch.setattr("atlas.data.news.pit.pit_filter", lambda df, as_of, *a: df.copy())
+    monkeypatch.setattr(
+        "atlas.data.news.pit.News.articles",
+        lambda self, start, end: self._lake.read_table(NEWS.name),
+    )
+    with pytest.raises(LookAheadError):
+        Sentiment(tmp_lake, lexicon=lexicon).detail("AAPL", AS_OF)
+
+
+def test_a_stored_score_wins_in_the_detail_too(tmp_lake: Lake, lexicon: Lexicon) -> None:
+    from atlas.data.sentiment.lexicon import NEWS_SENTIMENT, score_articles
+
+    _seed(tmp_lake)
+    stored = score_articles(tmp_lake.read_table(NEWS.name), lexicon)
+    stored.loc[stored["article_id"] == "alpaca-3", "score"] = 0.5
+    tmp_lake.write_table(NEWS_SENTIMENT.name, stored, mode="upsert")
+    reader = Sentiment(tmp_lake, lexicon=lexicon)
+    rows = reader.detail("AAPL", AS_OF).set_index("article_id")
+    assert rows.loc["alpaca-3", "score"] == 0.5
+    weighted = math.fsum(rows["weight"] * rows["score"]) / math.fsum(rows["weight"])
+    assert reader.at("AAPL", AS_OF).score == pytest.approx(weighted, abs=1e-12)

@@ -5,7 +5,9 @@ roundup: Stage 11's `news_pit_detail`) has weight `relevance_i * 0.5 ** (age_i /
 half_life_days)`, `age_i = c - available_at_i` in days. The score is the weighted mean of the
 article scores (`score_text`, in [-1, 1]); with no article it is NaN (unknown, never 0). Sums
 use `math.fsum`, so the result does not depend on row order. The daily series evaluates this
-at each session's decision cutoff.
+at each session's decision cutoff. `Sentiment.detail` returns the rows behind one aggregate
+(each article with its score and weight, Stage 32), computed by the same code, so the two never
+disagree.
 """
 
 import math
@@ -19,6 +21,7 @@ from atlas.core.config import AtlasConfig
 from atlas.core.pit import AsOf, assert_no_lookahead
 from atlas.core.storage import AVAILABLE_AT, Lake
 from atlas.data.news import News, news_pit_detail
+from atlas.data.news.pit import DETAIL_COLUMNS
 from atlas.data.sentiment.lexicon import (
     NEWS_SENTIMENT,
     Lexicon,
@@ -27,6 +30,10 @@ from atlas.data.sentiment.lexicon import (
 )
 
 _DAY_SECONDS = 86_400.0
+
+DETAIL_SCORE_COLUMNS = (*DETAIL_COLUMNS, "score", "weight")
+"""Columns of `Sentiment.detail`: Stage 11's article detail (`news_pit_detail`) plus the
+article's lexicon `score` and its decay `weight` (`relevance * 0.5 ** (age / half-life)`)."""
 
 
 @dataclass(frozen=True)
@@ -39,21 +46,28 @@ class SentimentAggregate:
     weight: float
 
 
+def decay_weights(detail: pd.DataFrame, as_of: AsOf, *, half_life_days: float) -> list[float]:
+    """The weight of each row of `detail` (columns `available_at`, `relevance`) at `as_of`, in
+    row order: `relevance * 0.5 ** (age / half_life_days)`, the age in days before the cutoff.
+    A row not known at `as_of` raises `LookAheadError`."""
+    assert_no_lookahead(detail, as_of)
+    cutoff = pd.Timestamp(as_of.cutoff)
+    ages = [(cutoff - t).total_seconds() / _DAY_SECONDS for t in detail["available_at"]]
+    return [
+        float(r) * 0.5 ** (age / half_life_days)
+        for r, age in zip(detail["relevance"], ages, strict=True)
+    ]
+
+
 def decayed_sentiment(
     detail: pd.DataFrame, as_of: AsOf, *, half_life_days: float
 ) -> SentimentAggregate:
     """The weighted mean score of `detail` (columns `available_at`, `relevance`, `score`)
     at `as_of` (see the module docstring); `half_life_days` in days. A row not known at
     `as_of` raises `LookAheadError`."""
-    assert_no_lookahead(detail, as_of)
-    if detail.empty:
+    weights = decay_weights(detail, as_of, half_life_days=half_life_days)
+    if not weights:
         return SentimentAggregate(float("nan"), 0, 0.0)
-    cutoff = pd.Timestamp(as_of.cutoff)
-    ages = [(cutoff - t).total_seconds() / _DAY_SECONDS for t in detail["available_at"]]
-    weights = [
-        float(r) * 0.5 ** (age / half_life_days)
-        for r, age in zip(detail["relevance"], ages, strict=True)
-    ]
     total = math.fsum(weights)
     weighted = math.fsum(w * float(s) for w, s in zip(weights, detail["score"], strict=True))
     return SentimentAggregate(weighted / total, len(detail), total)
@@ -111,13 +125,14 @@ class Sentiment:
             scores[(str(row["article_id"]), pd.Timestamp(row[AVAILABLE_AT]))] = float(row["score"])
         return frame, scores
 
-    def _aggregate(
+    def _chosen(
         self,
         frame: pd.DataFrame,
         scores: dict[tuple[str, pd.Timestamp], float],
         symbol: str,
         point: AsOf,
-    ) -> SentimentAggregate:
+    ) -> pd.DataFrame:
+        """The articles about `symbol` the aggregate at `point` uses, with their `score`."""
         chosen = news_pit_detail(
             frame,
             symbol,
@@ -126,12 +141,25 @@ class Sentiment:
             limit=self._settings.max_articles,
             settings=self._cfg.data.news,
         )
-        chosen = chosen.assign(
-            score=[
-                scores[(str(a), pd.Timestamp(t))]
-                for a, t in zip(chosen["article_id"], chosen["available_at"], strict=True)
-            ]
+        return chosen.assign(
+            score=pd.Series(
+                [
+                    scores[(str(a), pd.Timestamp(t))]
+                    for a, t in zip(chosen["article_id"], chosen["available_at"], strict=True)
+                ],
+                index=chosen.index,
+                dtype="float64",
+            )
         )
+
+    def _aggregate(
+        self,
+        frame: pd.DataFrame,
+        scores: dict[tuple[str, pd.Timestamp], float],
+        symbol: str,
+        point: AsOf,
+    ) -> SentimentAggregate:
+        chosen = self._chosen(frame, scores, symbol, point)
         return decayed_sentiment(chosen, point, half_life_days=self._settings.half_life_days)
 
     def _span(self) -> timedelta:
@@ -145,6 +173,22 @@ class Sentiment:
         point = self._as_of(as_of)
         frame, scores = self._scored(point.cutoff - self._span(), point.cutoff)
         return self._aggregate(frame, scores, symbol, point)
+
+    def detail(self, symbol: str, as_of: date | AsOf) -> pd.DataFrame:
+        """The articles behind `at(symbol, as_of)`: `DETAIL_SCORE_COLUMNS`, the most weight
+        first (then the newest, then by `article_id`); empty without articles. Their weighted
+        mean score is `at`'s score and their weights sum to its weight."""
+        point = self._as_of(as_of)
+        frame, scores = self._scored(point.cutoff - self._span(), point.cutoff)
+        chosen = self._chosen(frame, scores, symbol, point)
+        weights = decay_weights(chosen, point, half_life_days=self._settings.half_life_days)
+        out = chosen.assign(weight=pd.Series(weights, index=chosen.index, dtype="float64"))
+        out = out.sort_values(
+            ["weight", "available_at", "article_id"],
+            ascending=[False, False, True],
+            kind="stable",
+        )
+        return out[list(DETAIL_SCORE_COLUMNS)].reset_index(drop=True)
 
     def daily(self, symbol: str, as_of: date | AsOf, days: int | None = None) -> pd.DataFrame:
         """The sentiment of `symbol` at the decision cutoff of each of the last `days` sessions
