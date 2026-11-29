@@ -1,0 +1,49 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "test -f \"$CLAUDE_PROJECT_DIR/tools/context_guard.py\" && python3 \"$CLAUDE_PROJECT_DIR/tools/context_guard.py\" post-tool-use || true",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "test -f \"$CLAUDE_PROJECT_DIR/tools/context_guard.py\" && python3 \"$CLAUDE_PROJECT_DIR/tools/context_guard.py\" user-prompt-submit || true",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "test -f \"$CLAUDE_PROJECT_DIR/tools/context_guard.py\" && python3 \"$CLAUDE_PROJECT_DIR/tools/context_guard.py\" pre-compact || true",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "test -f \"$CLAUDE_PROJECT_DIR/tools/context_guard.py\" && python3 \"$CLAUDE_PROJECT_DIR/tools/context_guard.py\" session-start || true",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}

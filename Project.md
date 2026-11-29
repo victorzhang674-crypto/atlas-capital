@@ -207,7 +207,15 @@ The owner never runs git commands or inspects git state by hand. The AI does eve
 
 When a chat's context is close to full, the AI does **not** let the conversation be compacted (summarised) and carry on in the same chat. Instead it writes a **hand-off file** and starts a **new chat** that continues the work from that file. The new chat is a continuation of the original one.
 
-1. **When to hand off.** As soon as the context is close to full, at the next safe boundary (see 2). Signs include a warning that compaction is near, a very long session with many large outputs, or a large remaining workload that clearly will not fit. Hand off early rather than late: a hand-off written before compaction is accurate; one written after it is not.
+0. **The context guard makes this mechanical.** The AI cannot see how full its own context is, and the app compacts a long chat on its own. The Stage 31 chat, for example, was compacted at 538,794 tokens with no warning, and no hand-off happened. So the hooks in `.claude/settings.json` run `tools/context_guard.py`:
+   - after every tool call and every owner message, it reads the real context size from the chat transcript;
+   - at 60% of the compaction point it tells the AI to **plan the hand-off**;
+   - at 75% it tells the AI to **HAND OFF NOW**, and repeats this every 5 tool calls until the continuation chat has been started;
+   - just before a compaction it saves a snapshot in `.context-guard/` (gitignored);
+   - right after a compaction it tells the AI that 7.7 applies.
+
+   A context-guard message is an instruction under this rule and is obeyed at once. Settings: `ATLAS_CONTEXT_*` environment variables, documented in the script.
+1. **When to hand off.** As soon as the context guard says so, or earlier at a safe boundary (see 2) when other signs show the context is close to full: a very long session with many large outputs, or a large remaining workload that clearly will not fit. Hand off early rather than late: a hand-off written before compaction is accurate; one written after it is not.
 2. **Reach a safe boundary first.**
    - Finish or cleanly back out of the current step, so the code is in a consistent state. Never hand off in the middle of an edit or of a running check whose result is unknown.
    - Run the tests covering what changed, and note the result.
@@ -232,10 +240,20 @@ When a chat's context is close to full, the AI does **not** let the conversation
    - Files to read first: Project.md, PROGRESS.md, brief.md, plan.md, worklog.md, <others>
    - Not yet verified (must be re-run in the new chat before any DONE claim): …
    ```
-4. **Start the new chat yourself** (Rule 6). Use the session tools: hand the task off to a new session, or start a session linked to this one. Give it a prompt telling it to read `Project.md`, then `Planning/PROGRESS.md`, then the hand-off file, and to continue from "Next steps". Only if no session tool is available does the AI give the owner the exact one-line prompt to paste into a new chat.
+4. **Start the new chat yourself** (Rule 6), so that it actually runs rather than waiting as a suggestion card:
+   - In the Claude desktop app, load the tool with ToolSearch `select:mcp__ccd_session__start_session`, then call it with:
+     - `initiation: "user_asked"` (this rule is the owner's explicit, standing instruction to start it);
+     - `context: "fresh"`;
+     - `use_worktree: false`, so it continues on the same branch and worktree;
+     - a `title` such as "Continue Stage NN (part k+1)";
+     - a `prompt` telling it to read `Project.md`, then `Planning/PROGRESS.md`, then the hand-off file, to check the recorded state, and to continue from "Next steps";
+     - a `background` of at least 80 characters.
+   - **Never** use `hand_off_to_session` for this. It forks the whole current conversation, which is exactly what is full. Never use `initiation: "own_initiative"` either: that only shows a card, and nothing starts.
+   - If the app refuses the start because the current turn was started by a background-task notification rather than by the owner, end the turn naming the hand-off file, and start the chat as the very first action of the owner's next turn.
+   - Only if no session tool exists at all does the AI give the owner the exact one-line prompt to paste into a new chat.
 5. **The original chat stops working on the task** once the new chat has started. It tells the owner where the hand-off file is and links the new chat. Only one chat works on a task at a time.
 6. **The new chat checks before it continues.** It follows Rule 0, reads the hand-off file, then confirms the stated state is true: the branch, `git status` and `git log` match, and the tests named as green are still green. Any mismatch is investigated and recorded first. It never relies on the old chat's results for a `DONE` claim: verification is re-run in the chat that claims `DONE` (Rule 1.2).
-7. **If compaction happens anyway,** the AI treats the summary as unreliable. It rebuilds the true state from the files and git (`plan.md`, `worklog.md`, `git log`, `git status`), writes the hand-off file from those, and continues in a new chat as above.
+7. **If compaction happens anyway,** the AI treats the summary as unreliable. It rebuilds the true state from the files and git (`plan.md`, `worklog.md`, `git log`, `git status`), plus the context guard's pre-compaction snapshot and the full pre-compaction transcript the guard names. It then writes the hand-off file from those and continues in a new chat as above.
 
 ---
 

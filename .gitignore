@@ -32,4 +32,5 @@ htmlcov/
 # OS / editor / assistant local state
 .DS_Store
 .claude/settings.local.json
+.context-guard/
 **/.claude/.cc-writes/
