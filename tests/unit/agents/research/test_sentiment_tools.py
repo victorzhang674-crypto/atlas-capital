@@ -281,6 +281,30 @@ def test_a_benchmark_without_prices_says_so(sworld: SentimentWorld) -> None:
     assert "(QQQ n/m)" in text and f"{_ret(STOCK, 5) * 100:+.1f}%" in text
 
 
+def test_a_blocked_benchmark_says_so(
+    sworld: SentimentWorld, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Re-audit (coverage): a benchmark blocked by data quality has no column in
+    `DataView.returns`; the item says its returns are unknown and keeps the stock's own."""
+    monkeypatch.setattr(DataView, "blocked", property(lambda self: frozenset({BENCHMARK})))
+    text = st.sentiment_series(sworld.view(), STOCK)[3].text
+    assert f"(returns to its last bar, 2024-05-31; no {BENCHMARK} return is known)" in text
+    assert f"({BENCHMARK} n/m)" in text and f"{_ret(STOCK, 5) * 100:+.1f}%" in text
+
+
+def test_the_benchmarks_own_item_names_its_last_bar(sworld: SentimentWorld, tmp_path: Path) -> None:
+    """Re-audit (coverage): the benchmark's own price item, its last bars missing."""
+    lake = Lake(tmp_path, registry=DEFAULT_REGISTRY.copy())
+    write_world(lake, future=False)
+    bars = lake.read_table("prices_daily")
+    gone = (bars["symbol"] == BENCHMARK) & (bars["date"] > date(2024, 5, 28))
+    lake.write_table("prices_daily", bars[~gone], mode="overwrite")
+    view = DataView(lake, AS_OF, CONFIG, lexicon=sworld.lexicon)
+    text = st.sentiment_series(view, BENCHMARK)[3].text
+    assert "(returns to its last bar, 2024-05-28):" in text
+    assert f"; {BENCHMARK} to" not in text
+
+
 def test_the_benchmark_itself_has_no_comparison(sworld: SentimentWorld) -> None:
     text = st.sentiment_series(sworld.view(), BENCHMARK)[3].text
     assert f"over 5 sessions the stock returned {_ret(BENCHMARK, 5) * 100:+.1f}% while" in text
@@ -520,3 +544,57 @@ def test_reading_holds_the_level_items_numbers(sworld: SentimentWorld) -> None:
 )  # fmt: skip
 def test_extremes_are_at_or_beyond_the_threshold(p: float, expected: str | None) -> None:
     assert st.extreme_side(p, 0.9) == expected
+
+
+@pytest.mark.parametrize(
+    ("p", "threshold", "shown"),
+    [
+        (0.976, 0.9, "98"),
+        (0.9, 0.9, "90"),
+        (0.1, 0.9, "10"),
+        (0.5, 0.9, "50"),
+        (145 / 162, 0.9, "89.5"),  # 89.506: as a whole number "90", which reads as extreme
+        (17 / 162, 0.9, "10.5"),  # 10.494: as a whole number "10", which reads as extreme
+        (0.925, 0.925, "92.5"),  # round(92.5) is 92 (half to even), below the threshold
+        (0.075, 0.925, "7.5"),  # round(7.5) is 8, above the low bound
+        (0.92, 0.925, "92"),
+        (57.5 / 71, 0.81, "80.99"),  # 80.986: "81" and "81.0" both read as extreme
+        (0.8999999999, 0.9, "89.99999999"),  # six decimals still read 90: the full number
+    ],
+)
+def test_a_shown_percentile_never_reads_across_the_threshold(
+    p: float, threshold: float, shown: str
+) -> None:
+    """Re-audit R1: a percentile is written as a whole number unless that number would sit on
+    the other side of the extreme threshold than the percentile itself; then with as many
+    decimals as it takes. A reader comparing the written percentile with the written bounds
+    gets the tool's own classification."""
+    assert st.fmt_percentile(p, threshold) == shown
+    high, low = (float(b) for b in st.percentile_bounds(threshold))
+    read = "high" if float(shown) >= high else "low" if float(shown) <= low else None
+    assert read == st.extreme_side(p, threshold)
+
+
+def test_the_percentile_bounds_are_written_exactly() -> None:
+    assert st.percentile_bounds(0.9) == ("90", "10")
+    assert st.percentile_bounds(0.925) == ("92.5", "7.5")
+    assert st.percentile_bounds(0.8) == ("80", "20")
+
+
+def test_the_level_item_never_contradicts_its_extreme_label(sworld: SentimentWorld) -> None:
+    """Re-audit R1 on the world: AAA's percentile 80.986 on 2024-04-22 is below a threshold of
+    0.81, so it is not extreme; written as "81" it would read as one."""
+    view = sworld.view(day=next_after(70), config=configured(extreme_percentile=0.81))
+    r = st.reading(view, STOCK)
+    assert r.extreme is None and r.shown == "80.99"
+    level = st.sentiment_series(view, STOCK)[0].text
+    assert "percentile 80.99 of its last 90 sessions" in level and level.endswith(": not extreme")
+    extreme = sworld.view(day=next_after(70), config=configured(extreme_percentile=0.8))
+    assert st.reading(extreme, STOCK).shown == "81"
+    # AAA's 8.3 on the as-of day sits above a low bound of 8: as a whole number "8" it would
+    # read as an extreme low
+    odd = st.sentiment_series(sworld.view(config=configured(extreme_percentile=0.92)), STOCK)
+    assert "percentile 8.3 of its last 90 sessions" in odd[0].text
+    assert odd[0].text.endswith(": not extreme")
+    low = st.sentiment_series(sworld.view(config=configured(extreme_percentile=0.9)), STOCK)
+    assert low[0].text.endswith(": an extreme low (at or below percentile 10)")

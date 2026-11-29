@@ -46,6 +46,7 @@ from atlas.agents.tools.sentiment_tools import (
     baseline,
     fmt_score,
     justifiers,
+    percentile_bounds,
     prefetch,
     reading,
 )
@@ -88,9 +89,11 @@ def _justified(report: SentimentReport, allowed: frozenset[str]) -> bool:
 
 def _band(baseline_score: float, band: float) -> str:
     """The band around `baseline_score` with its ends rounded inwards to two decimals (the
-    lower end up, the upper end down), so a score written as either end is inside it."""
-    low = math.ceil(round((baseline_score - band) * 100, 6)) / 100
-    high = math.floor(round((baseline_score + band) * 100, 6)) / 100
+    lower end up, the upper end down), so a score written as either end is inside it, and cut
+    to the scale [-1, 1] (a score beyond it fails the schema). Never empty for a band of at
+    least 0.01 (the settings' least)."""
+    low = max(-1.0, math.ceil(round((baseline_score - band) * 100, 6)) / 100)
+    high = min(1.0, math.floor(round((baseline_score + band) * 100, 6)) / 100)
     return f"[{fmt_score(low)}, {fmt_score(high)}]"
 
 
@@ -139,8 +142,8 @@ def anchoring_problems(
 
 def contrarian_problems(report: SentimentReport, level: SentimentReading) -> list[str]:
     """The contrarian rule: FLAT unless the baseline is extreme against the stock's own history
-    (the level item's percentile); never LONG after extreme optimism nor SHORT after extreme
-    pessimism."""
+    (the level item's percentile, written as the level item writes it); never LONG after extreme
+    optimism nor SHORT after extreme pessimism."""
     problems = []
     for signal in report.signals:
         if signal.name != "contrarian":
@@ -156,19 +159,19 @@ def contrarian_problems(report: SentimentReport, level: SentimentReading) -> lis
             if direction is not Direction.FLAT:
                 problems.append(
                     "contrarian: the baseline is not extreme against the stock's own history "
-                    f"(percentile {round(level.percentile * 100)}), so the contrarian signal "
+                    f"(percentile {level.shown}), so the contrarian signal "
                     f"must be FLAT, not {direction.value}"
                 )
         elif level.extreme == "high" and direction is Direction.LONG:
             problems.append(
                 "contrarian: the baseline is an extreme high (percentile "
-                f"{round(level.percentile * 100)}), so a contrarian signal is SHORT (optimism "
+                f"{level.shown}), so a contrarian signal is SHORT (optimism "
                 "may be overdone) or FLAT, not LONG"
             )
         elif level.extreme == "low" and direction is Direction.SHORT:
             problems.append(
                 "contrarian: the baseline is an extreme low (percentile "
-                f"{round(level.percentile * 100)}), so a contrarian signal is LONG (pessimism "
+                f"{level.shown}), so a contrarian signal is LONG (pessimism "
                 "may be overdone) or FLAT, not SHORT"
             )
     return problems
@@ -218,14 +221,14 @@ class SentimentAnalyst(BaseAgent[SentimentReport]):
         config = ctx.view.config
         settings = config.agents.sentiment
         memories = ctx.recall(self.name, MEMORY_QUERY.format(symbol=symbol), symbol=symbol)
-        high = settings.extreme_percentile
+        high, low = percentile_bounds(settings.extreme_percentile)
         return {
             "symbol": symbol,
             "memories": memories,
             "series_days": settings.series_days,
             "band": f"{settings.anchor_band:g}",
-            "extreme_high": round(high * 100),
-            "extreme_low": round((1 - high) * 100),
+            "extreme_high": high,
+            "extreme_low": low,
             "lookback_days": config.data.sentiment.lookback_days,
             "empty_cap": f"{settings.no_baseline_confidence_cap:g}",
         }

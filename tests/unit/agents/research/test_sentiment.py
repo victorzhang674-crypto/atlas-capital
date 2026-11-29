@@ -550,10 +550,11 @@ def test_contrarian_problems_unit() -> None:
     def sig(d: Direction) -> SentimentReport:
         return report(sigs=signals(contrarian=d))
 
-    low = st.SentimentReading(-0.7, 9, 1.8, 90, 90, 0.08, -0.1, 0.5, "low")
-    high = low.__class__(0.9, 9, 1.8, 90, 90, 0.95, 0.1, 0.5, "high")
-    plain = low.__class__(0.1, 9, 1.8, 90, 90, 0.5, 0.1, 0.5, None)
-    thin = low.__class__(0.1, 9, 1.8, 90, 10, None, None, None, None)
+    low = st.SentimentReading(-0.7, 9, 1.8, 90, 90, 0.08, -0.1, 0.5, "low", "8")
+    high = low.__class__(0.9, 9, 1.8, 90, 90, 0.95, 0.1, 0.5, "high", "95")
+    plain = low.__class__(0.1, 9, 1.8, 90, 90, 0.5, 0.1, 0.5, None, "50")
+    thin = low.__class__(0.1, 9, 1.8, 90, 10, None, None, None, None, None)
+    near = low.__class__(0.1, 9, 1.8, 90, 81, 145 / 162, 0.1, 0.5, None, "89.5")
     assert contrarian_problems(sig(Direction.LONG), low) == []
     assert contrarian_problems(sig(Direction.FLAT), low) == []
     assert contrarian_problems(sig(Direction.SHORT), high) == []
@@ -572,6 +573,12 @@ def test_contrarian_problems_unit() -> None:
         "contrarian signal must be FLAT, not LONG"
     ]
     assert contrarian_problems(sig(Direction.FLAT), thin) == []
+    # re-audit R1: the message writes the percentile as the level item does (89.506 is not
+    # "90", which would read as an extreme)
+    assert contrarian_problems(sig(Direction.SHORT), near) == [
+        "contrarian: the baseline is not extreme against the stock's own history (percentile "
+        "89.5), so the contrarian signal must be FLAT, not SHORT"
+    ]
 
 
 def test_a_contrarian_call_on_a_reading_that_is_not_extreme_is_repaired(
@@ -716,6 +723,17 @@ def test_a_blocked_symbol_fails_the_run_with_a_failed_trace(
     assert trace.status == "failed" and "blocked" in (trace.error or "")
 
 
+def test_the_contrarian_reading_never_hides_a_blocked_symbol(
+    sworld: SentimentWorld, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Re-audit (coverage): `_reading` turns a gap into "no reading" but lets a blocked
+    symbol's `DataError` through (a run never reaches it: the prefetch fails first)."""
+    context = ctx(sworld)
+    monkeypatch.setattr(DataView, "blocked", property(lambda self: frozenset({STOCK})))
+    with pytest.raises(DataError, match="blocked"):
+        analyst(FakeLLM({}))._reading(context)
+
+
 def test_the_model_may_compare_with_another_stock(sworld: SentimentWorld) -> None:
     call = ToolCall(id="t1", name="get_sentiment_series", arguments={"symbol": QUIET})
     fake = FakeLLM({STEP: FakeReply(tool_calls=(call,)), (AGENT, "round-2"): report()})
@@ -795,6 +813,38 @@ def test_the_band_in_the_messages_is_rounded_inwards() -> None:
     assert anchoring_problems(report(score=-1.0), -0.6954, BAND, JUST) != []
     (exact,) = anchoring_problems(report(score=0.5), -0.7, BAND, JUST)
     assert "[-1.00, -0.40]" in exact  # ends that are exact stay as they are
+
+
+def test_the_band_in_the_messages_stays_on_the_scale() -> None:
+    """Re-audit R2: a baseline near +1 or -1 has a band that runs past the scale; the message
+    names only the part of it a score can take (a score beyond [-1, 1] fails the schema)."""
+    (missing,) = anchoring_problems(report(score=None), 0.9, BAND, JUST)
+    assert "give your score in [+0.60, +1.00]" in missing
+    (low,) = anchoring_problems(report(score=0.0), -0.85, BAND, JUST)
+    assert "move it into [-1.00, -0.55]" in low
+    (wide,) = anchoring_problems(report(score=None), 0.0, 2.0, JUST)
+    assert "give your score in [-1.00, +1.00]" in wide
+
+
+@pytest.mark.parametrize("baseline", [-1.0, -0.6954, -0.0049, 0.0, 0.1015, 0.333, 0.9951, 1.0])
+def test_the_narrowest_band_still_names_a_score(baseline: float) -> None:
+    """Re-audit R2: with the smallest band the settings allow (0.01) the inward-rounded band
+    is never empty, and both its ends are anchored scores."""
+    (missing,) = anchoring_problems(report(score=None), baseline, 0.01, JUST)
+    ends = missing.split("give your score in [")[1].split("]")[0].split(", ")
+    low, high = (float(e) for e in ends)
+    assert low <= high
+    for end in (low, high):
+        assert anchoring_problems(report(score=end), baseline, 0.01, JUST) == []
+
+
+def test_non_round_extreme_bounds_reach_the_prompt(sworld: SentimentWorld) -> None:
+    """Re-audit R1: the prompt writes the bounds exactly (0.925 is 92.5, not 92)."""
+    config = AtlasConfig.model_validate({"agents": {"sentiment": {"extreme_percentile": 0.925}}})
+    fake = FakeLLM({STEP: report(), REPAIR: report()})  # AAA is not extreme at 0.925
+    analyst(fake, config).run(ctx(sworld, config=config))
+    system = fake.calls[0].messages[0].content
+    assert "at or above percentile 92.5" in system and "at or below percentile 7.5" in system
 
 
 def test_the_prompt_warns_that_the_baseline_is_shown_rounded(sworld: SentimentWorld) -> None:

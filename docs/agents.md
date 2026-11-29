@@ -364,7 +364,7 @@ aggregate, so the scores shown and the baseline cannot disagree).
 
 | Tool | Evidence ids | What it shows |
 |---|---|---|
-| `get_sentiment_series` | `sent:<SYM>:<day>:level`, `:trend`, `:series`, `:price`, `lexs:<SYM>:<day>`, `news:<article_id>` | The baseline (score, articles, total weight) and its mid-rank percentile in the stock's own last `series_days` (90) sessions, their mean and standard deviation, "extreme" at or beyond `extreme_percentile` (0.9) either way, n/a below `min_history` (20) sessions with articles; the score `trend_short` (5) and `trend_long` (20) sessions ago and the changes, the high and low with their dates; one session in every `series_step` (5); the stock's and SPY's simple returns over the same windows beside the sentiment change; the `articles_shown` (10) articles with the most weight, each with its lexicon score and weight share, and the articles themselves (Stage 11's `to_evidence`) |
+| `get_sentiment_series` | `sent:<SYM>:<day>:level`, `:trend`, `:series`, `:price`, `lexs:<SYM>:<day>`, `news:<article_id>` | The baseline (score, articles, total weight) and its mid-rank percentile in the stock's own last `series_days` (90) sessions, their mean and standard deviation, "extreme" at or beyond `extreme_percentile` (0.9) either way (the percentile is written as a whole number unless that number would read across the bound, then with decimals: 89.5, never "90"), n/a below `min_history` (20) sessions with articles; the score `trend_short` (5) and `trend_long` (20) sessions ago and the changes, the high and low with their dates; one session in every `series_step` (5); the stock's and SPY's simple returns over the same windows beside the sentiment change; the `articles_shown` (10) articles with the most weight, each with its lexicon score and weight share, and the articles themselves (Stage 11's `to_evidence`) |
 | `get_social_posts` | `soc:<SYM>:<day>:coverage`, `social:<post_id>` | When `data.sentiment.social.enabled`: the stock's stored posts of the last `social_lookback_days` (7), newest first, at most `social_limit` (20), counted by source; otherwise one coverage item saying social posts are off |
 | `get_short_interest_proxy` | `si:<SYM>:<day>:unavailable` | The brief's stub: short interest is unavailable (no source is connected) |
 
@@ -379,8 +379,8 @@ baseline the score is required and must lie within `anchor_band` (0.3) of it, un
 of the stock shown by the prefetch. A computed item (`sent:`, `lexs:`, `soc:`, `si:`, `gap:`)
 or another stock's article cannot justify leaving the stock's own baseline. Without a baseline
 the score must be `null` unless justified the same way. `check_output` runs it (problems get
-the repair turn, which names the band with its ends rounded inwards; any left make the report
-`low_quality`), and `finalize` **enforces** it whatever the model answered: a missing score
+the repair turn, which names the band with its ends rounded inwards and cut to [-1, 1]; any
+left make the report `low_quality`), and `finalize` **enforces** it whatever the model answered: a missing score
 becomes the baseline, an unjustified score outside the band moves to the nearest edge of the
 band, an unjustified score without a baseline becomes `null`, and a divergence that cites no
 justifier is dropped (so `divergence` always means a justified departure). Every report that

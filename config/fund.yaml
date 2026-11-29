@@ -562,7 +562,7 @@ agents:
     series_step: 5  # the history is shown every this many sessions
     min_history: 20  # sessions with a score needed before a percentile is given
     extreme_percentile: 0.9  # a percentile at or above this (or at or below 1 minus it) is an extreme reading
-    anchor_band: 0.3  # largest distance (score points on -1..1) of the analyst's score from the lexicon baseline without a cited divergence
+    anchor_band: 0.3  # largest distance (score points on -1..1) of the analyst's score from the lexicon baseline without a cited divergence (0.01-2)
     articles_shown: 10  # articles behind the baseline listed with their lexicon scores (most weight first)
     social_lookback_days: 7  # calendar days of social posts read (when data.sentiment.social is enabled)
     social_limit: 20  # most social posts shown

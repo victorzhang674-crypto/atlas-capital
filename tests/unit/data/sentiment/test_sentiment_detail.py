@@ -2,6 +2,7 @@
 aggregate is computed from, each with its lexicon score and decay weight."""
 
 import math
+import random
 from datetime import date
 from pathlib import Path
 
@@ -11,8 +12,9 @@ from sentiment_helpers import article, articles, sample_lexicon, utc
 
 from atlas.core.errors import DataError, LookAheadError
 from atlas.core.pit import AsOf
-from atlas.core.storage import Lake
+from atlas.core.storage import DEFAULT_REGISTRY, Lake
 from atlas.data.news import NEWS
+from atlas.data.news.dedup import content_hash
 from atlas.data.sentiment import Lexicon
 from atlas.data.sentiment.aggregate import DETAIL_SCORE_COLUMNS, Sentiment
 
@@ -85,6 +87,32 @@ def test_detail_ties_are_newest_first_then_by_id(tmp_lake: Lake, lexicon: Lexico
     assert got["article_id"].tolist() == ["alpaca-a", "alpaca-b"]
 
 
+@pytest.mark.parametrize("seed", [0, 1, 2])
+def test_detail_does_not_depend_on_the_row_order(
+    tmp_path: Path, lexicon: Lexicon, seed: int
+) -> None:
+    """Re-audit R3 (plan Task 2 "row order independent"): the same articles written in another
+    order give the same rows, in the same order, and the same aggregate."""
+    rows = [
+        article(article_id="alpaca-1", published_at=utc(2024, 3, 7, 13), headline="Strong gains"),
+        article(article_id="alpaca-2", published_at=utc(2024, 3, 4, 13), headline="Weak demand"),
+        article(article_id="alpaca-3", published_at=utc(2024, 3, 6, 13), headline="Apple results",
+                symbols=["AAPL", "MSFT"]),
+        article(article_id="alpaca-4", published_at=utc(2024, 3, 6, 13), headline="Gain"),
+        article(article_id="alpaca-5", published_at=utc(2024, 3, 6, 13), headline="Decline"),
+    ]  # fmt: skip
+    base = Lake(tmp_path / "base", registry=DEFAULT_REGISTRY.copy())
+    base.write_table(NEWS.name, articles(rows), mode="upsert")
+    order = list(range(len(rows)))
+    random.Random(seed).shuffle(order)
+    other = Lake(tmp_path / "other", registry=DEFAULT_REGISTRY.copy())
+    other.write_table(NEWS.name, articles([rows[i] for i in order]), mode="upsert")
+    want = Sentiment(base, lexicon=lexicon)
+    got = Sentiment(other, lexicon=lexicon)
+    pd.testing.assert_frame_equal(got.detail("AAPL", AS_OF), want.detail("AAPL", AS_OF))
+    assert got.at("AAPL", AS_OF) == want.at("AAPL", AS_OF)
+
+
 def test_detail_without_articles_is_empty(tmp_lake: Lake, lexicon: Lexicon) -> None:
     _seed(tmp_lake)
     rows = Sentiment(tmp_lake, lexicon=lexicon).detail("MSFT", date(2024, 2, 1))
@@ -128,3 +156,23 @@ def test_a_stored_score_wins_in_the_detail_too(tmp_lake: Lake, lexicon: Lexicon)
     assert rows.loc["alpaca-3", "score"] == 0.5
     weighted = math.fsum(rows["weight"] * rows["score"]) / math.fsum(rows["weight"])
     assert reader.at("AAPL", AS_OF).score == pytest.approx(weighted, abs=1e-12)
+
+
+def test_an_edit_shows_only_once_it_is_known(tmp_lake: Lake, lexicon: Lexicon) -> None:
+    """Re-audit: an article edited after the cutoff shows its original text and score (the
+    rows behind the analyst's `lexs:` and `news:` items); once the edit is known, only the edit."""
+    original = articles(
+        [article(headline="Apple posts strong gains", published_at=utc(2024, 3, 7, 15))]
+    )
+    revision = original.copy()
+    revision["headline"] = "Apple posts weak decline"
+    revision["content_hash"] = content_hash("Apple posts weak decline", "")
+    revision["available_at"] = pd.to_datetime([utc(2024, 3, 8, 14)], utc=True).as_unit("us")
+    tmp_lake.write_table(
+        NEWS.name, pd.concat([original, revision], ignore_index=True), mode="upsert"
+    )
+    reader = Sentiment(tmp_lake, lexicon=lexicon)
+    before = reader.detail("AAPL", AS_OF)  # cutoff 2024-03-08 13:00 UTC, before the edit
+    assert before[["headline", "score"]].values.tolist() == [["Apple posts strong gains", 1.0]]
+    after = reader.detail("AAPL", AsOf(day=date(2024, 3, 8), cutoff=utc(2024, 3, 8, 15)))
+    assert after[["headline", "score"]].values.tolist() == [["Apple posts weak decline", -1.0]]

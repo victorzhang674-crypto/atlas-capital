@@ -1248,7 +1248,8 @@ class SentimentAnalystConfig(_Frozen):
     the history is shown. `min_history`: sessions with a score needed before a percentile is
     given. `extreme_percentile`: a percentile at or above it (or at or below one minus it) is
     an extreme reading. `anchor_band`: the largest distance, in score points on [-1, 1], of the
-    analyst's score from the numeric baseline without a cited divergence. `articles_shown`:
+    analyst's score from the numeric baseline without a cited divergence (at least 0.01: the
+    texts write scores with two decimals). `articles_shown`:
     articles behind the baseline listed with their scores. `social_lookback_days` (calendar
     days) and `social_limit`: the social posts read when they are enabled
     (`data.sentiment.social`). `no_baseline_confidence_cap`: the highest `confidence` (in
@@ -1261,7 +1262,7 @@ class SentimentAnalystConfig(_Frozen):
     series_step: Annotated[int, BeforeValidator(reject_bool), Field(ge=1)] = 5
     min_history: Annotated[int, BeforeValidator(reject_bool), Field(ge=2)] = 20
     extreme_percentile: Annotated[float, BeforeValidator(reject_bool), Field(gt=0.5, lt=1)] = 0.9
-    anchor_band: Annotated[float, BeforeValidator(reject_bool), Field(gt=0, le=2)] = 0.3
+    anchor_band: Annotated[float, BeforeValidator(reject_bool), Field(ge=0.01, le=2)] = 0.3
     articles_shown: Annotated[int, BeforeValidator(reject_bool), Field(ge=1, le=50)] = 10
     social_lookback_days: Annotated[int, BeforeValidator(reject_bool), Field(ge=1, le=90)] = 7
     social_limit: Annotated[int, BeforeValidator(reject_bool), Field(ge=1, le=100)] = 20

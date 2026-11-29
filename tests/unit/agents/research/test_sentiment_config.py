@@ -59,6 +59,7 @@ def test_every_key_of_the_sentiment_block_is_commented_in_fund_yaml() -> None:
         {"extreme_percentile": 0.5},
         {"extreme_percentile": 1.0},
         {"anchor_band": 0.0},
+        {"anchor_band": 0.009},  # re-audit R2: below 0.01 a two-decimal band can be empty
         {"anchor_band": 2.01},
         {"articles_shown": 0},
         {"articles_shown": 51},
@@ -90,4 +91,5 @@ def test_edge_settings_are_kept() -> None:
     )
     assert (edge.trend_long, edge.anchor_band, edge.no_baseline_confidence_cap) == (2, 2.0, 0.0)
     assert SentimentAnalystConfig(min_history=90).min_history == 90
+    assert SentimentAnalystConfig(anchor_band=0.01).anchor_band == 0.01
     assert SentimentAnalystConfig(no_baseline_confidence_cap=1.0).no_baseline_confidence_cap == 1.0

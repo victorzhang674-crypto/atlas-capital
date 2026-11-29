@@ -150,7 +150,8 @@ class SentimentReading:
     `articles` and total `weight`; the `sessions` of the history and the `scored` ones (with
     articles); the baseline's `percentile` in (0, 1] among them, its `mean` and sample `std`
     (`None` without a baseline or below `min_history` scored sessions); `extreme` "high" or
-    "low" at or beyond `extreme_percentile`, else `None`."""
+    "low" at or beyond `extreme_percentile`, else `None`; `shown`, the percentile as the texts
+    write it (`fmt_percentile`), `None` without one."""
 
     score: float | None
     articles: int
@@ -161,6 +162,7 @@ class SentimentReading:
     mean: float | None
     std: float | None
     extreme: Literal["high", "low"] | None
+    shown: str | None
 
 
 def extreme_side(p: float, threshold: float) -> Literal["high", "low"] | None:
@@ -173,6 +175,29 @@ def extreme_side(p: float, threshold: float) -> Literal["high", "low"] | None:
     return None
 
 
+def percentile_bounds(threshold: float) -> tuple[str, str]:
+    """The extreme bounds of `threshold` (`extreme_percentile`) as the texts write them, in
+    percent: a percentile at or above the first is an extreme high, at or below the second an
+    extreme low (0.9 gives "90" and "10", 0.925 gives "92.5" and "7.5")."""
+    return f"{round(threshold * 100, 6):g}", f"{round((1 - threshold) * 100, 6):g}"
+
+
+def fmt_percentile(p: float, threshold: float) -> str:
+    """The percentile `p` (a fraction) in percent as the texts write it: a whole number, unless
+    that number would sit on the other side of `percentile_bounds(threshold)` than `p` itself
+    (`extreme_side`); then with as many decimals as it takes (0.8951 is "89.5", never "90",
+    when 90 is the bound). So a reader comparing the written numbers gets the tool's own
+    classification."""
+    side = extreme_side(p, threshold)
+    high, low = (float(b) for b in percentile_bounds(threshold))
+    for places in range(7):
+        shown = round(p * 100, places)
+        read = "high" if shown >= high else "low" if shown <= low else None
+        if read == side:
+            return f"{shown:.{places}f}"
+    return f"{p * 100:.12g}"  # within a millionth of a point of the bound
+
+
 def _reading(
     view: DataView, symbol: str, history: list[tuple[date, float, int]]
 ) -> SentimentReading:
@@ -182,11 +207,13 @@ def _reading(
     finite = math.isfinite(agg.score)
     p = mean = std = None
     side: Literal["high", "low"] | None = None
+    shown = None
     if finite and len(scored) >= settings.min_history:
         p = percentile(agg.score, scored)
         mean = math.fsum(scored) / len(scored)
         std = math.sqrt(math.fsum((s - mean) ** 2 for s in scored) / (len(scored) - 1))
         side = extreme_side(p, settings.extreme_percentile)
+        shown = fmt_percentile(p, settings.extreme_percentile)
     return SentimentReading(
         score=agg.score if finite else None,
         articles=agg.articles,
@@ -197,6 +224,7 @@ def _reading(
         mean=mean,
         std=std,
         extreme=side,
+        shown=shown,
     )
 
 
@@ -223,30 +251,30 @@ def _level(view: DataView, symbol: str, history: list[tuple[date, float, int]]) 
         f"{fmt_score(r.score)} from {_count(r.articles, 'article')} of {window}, total weight "
         f"{r.weight:.2f}"
     )
-    if r.percentile is None or r.mean is None or r.std is None:
+    if r.shown is None or r.mean is None or r.std is None:
         text += (
             f"; percentile n/a: only {r.scored} of its last {r.sessions} sessions had articles "
             f"(at least {settings.min_history} needed)"
         )
         return _computed(view, f"sent:{symbol}:{day}:level", text)
     text += (
-        f"; percentile {round(r.percentile * 100)} of its last {r.sessions} sessions "
+        f"; percentile {r.shown} of its last {r.sessions} sessions "
         f"({r.scored} with articles; mean {fmt_score(r.mean)}, standard deviation {r.std:.2f})"
     )
-    high = settings.extreme_percentile
+    high, low = percentile_bounds(settings.extreme_percentile)
     if r.extreme == "high":
-        text += f": an extreme high (at or above percentile {round(high * 100)})"
+        text += f": an extreme high (at or above percentile {high})"
     elif r.extreme == "low":
-        text += f": an extreme low (at or below percentile {round((1 - high) * 100)})"
+        text += f": an extreme low (at or below percentile {low})"
     else:
         text += ": not extreme"
     return _computed(view, f"sent:{symbol}:{day}:level", text)
 
 
-def _ago(history: list[tuple[date, float, int]], k: int) -> tuple[date, float] | None:
-    """The `(day, score)` `k` sessions before the last row of `history`, if it holds one."""
-    if k >= len(history):
-        return None
+def _ago(history: list[tuple[date, float, int]], k: int) -> tuple[date, float]:
+    """The `(day, score)` `k` sessions before the last row of `history`. The history holds
+    `series_days` rows (`_history`) and every window is shorter (`trend_short < trend_long <
+    series_days`, `SentimentAnalystConfig`), so the row exists."""
     when, score, _ = history[-1 - k]
     return when, score
 
@@ -257,11 +285,7 @@ def _trend(view: DataView, symbol: str, history: list[tuple[date, float, int]]) 
     now = history[-1][1]
     parts = []
     for k in (settings.trend_short, settings.trend_long):
-        back = _ago(history, k)
-        if back is None:
-            parts.append(f"{k} sessions ago: n/a (no history)")
-            continue
-        when, then = back
+        when, then = _ago(history, k)
         change = now - then if math.isfinite(now) and math.isfinite(then) else math.nan
         parts.append(
             f"{k} sessions ago ({when.isoformat()}) {fmt_score(then)}, change since "
@@ -345,8 +369,7 @@ def _price(view: DataView, symbol: str, history: list[tuple[date, float, int]]) 
     parts = []
     for k in windows:
         stock = _compound(returns, symbol, k)
-        back = _ago(history, k)
-        then = back[1] if back is not None else math.nan
+        then = _ago(history, k)[1]
         change = now - then if math.isfinite(now) and math.isfinite(then) else math.nan
         part = f"over {k} sessions the stock returned {fmt_pct(stock, signed=True)}"
         if symbol != bench:
@@ -523,9 +546,11 @@ __all__ = [
     "SentimentReading",
     "baseline",
     "extreme_side",
+    "fmt_percentile",
     "fmt_score",
     "justifiers",
     "percentile",
+    "percentile_bounds",
     "prefetch",
     "reading",
     "sentiment_series",

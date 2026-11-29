@@ -94,3 +94,33 @@ Dated, in order. Branch `claude/stage-32-planning-audit-02f852` (worktree `.clau
 ### Part 3 stopped (usage limit); safe boundary taken by the part 2 chat
 - The part 3 chat ended mid-Task 10 on the account's 5-hour usage limit, with its work above uncommitted (after finding A3; coverage and mutation not run: only `artifacts/mutation/mutmut-setup.cfg` exists). The part 2 chat (itself compacted, Rule 7.7) checked the tree and took the safe boundary: `ruff check .` clean; `ruff format --check .` flagged a comment indent in a code block of the new `docs/agents.md` section → `ruff format docs/agents.md`, then 559 files formatted; `mypy src/atlas` no issues (196 files); `tests/unit/agents tests/unit/data/sentiment tests/unit/data/test_view_pit.py tests/unit/core/types tests/unit/test_repo_docs.py -n 4` → 1587 passed ([part3-boundary-tests.txt](artifacts/part3-boundary-tests.txt)); key scan of the stage folder, tests, docs and src: none.
 - Owner, 2026-11-29: "please re-audit the entire stage." Committed as `stage-32 (part 3)`; hand-off [handoffs/handoff-3.md](handoffs/handoff-3.md).
+
+## 2026-11-29 (part 4, new chat from [handoff-3.md](handoffs/handoff-3.md)): the re-audit
+
+### Rule 7.6 checks
+- `git status` clean, `git log -1` = `72130b2b4ead06de110fc1980a77162b4e067bc4` on `claude/stage-32-planning-audit-02f852`, equal to `origin/claude/stage-32-planning-audit-02f852`; `origin/main` = `main` = `97e3c69`.
+- `uv run pytest tests/unit/agents/research -q -n 4` → 670 passed in 38 s.
+- CI on `72130b2` (by full SHA): run 46259530665 `in_progress` at the start, then `completed` / `success` (11:54 → 12:10 UTC). No mismatch.
+
+### Re-audit (owner: "please re-audit the entire stage")
+- Read every line of the stage's source diff `97e3c69..HEAD` (27 files), the brief, plan, hand-offs, the draft audit, the recorded fixture, and what the tools rely on (`Sentiment.daily`, `DataView.returns`, `AsOf.for_session`, Stage 11 relevance, `Social.evidence`, `checks`). The draft audit was treated as unverified; [artifacts/audit-report.md](artifacts/audit-report.md) is rewritten.
+- **R1** (defect): a percentile written as a whole number could read across the extreme bound (89.506 → "90 … not extreme"; 92.5 → "92" by half-to-even; AAA's 8.3 → "8" against a bound of 8 at threshold 0.92), in the level item, the contrarian messages and the prompt's bounds. Tests first (red: `AttributeError` for `fmt_percentile` / `percentile_bounds`, the level text, the prompt text, the contrarian message), then `fmt_percentile`, `percentile_bounds`, `SentimentReading.shown` in `sentiment_tools`, used by `_level`, `contrarian_problems` and `prompt_inputs`. Two of my new tests were wrong at first (a contrarian repair the fake had no answer for; AAA's percentile is 8.3, not 8) and were corrected; the second one shows the defect on the test world.
+- **R2** (defect): the repair messages' band ran past [-1, 1] (baseline +0.90 → "[+0.60, +1.20]"), and a band below 0.01 could print empty. Tests first (red at ±1 and for 0.009), then `_band` cuts its ends to [-1, 1] and `anchor_band` needs at least 0.01 (`core/config.py`, the `fund.yaml` comment).
+- **R3**: plan Task 2's "row order independent" had no test: `test_detail_does_not_depend_on_the_row_order` (3 shuffles) passed at once.
+- Ran: research, data/sentiment, view PIT, core tests (`-n 4`) → 1987 passed with the 2 corrected tests failing, then research + sentiment + config → 1079 passed; ruff, format, mypy clean. The replay passes: the recorded request is unchanged (AAPL's percentile 98 and bounds 90/10 are written as before).
+- Docs: `docs/agents.md` notes the percentile display and the band cut to [-1, 1].
+- Real-lake check of Stage 12's `max_articles` cap (R6, read only, [max_articles_check.py](artifacts/max_articles_check.py) → [max-articles-check.txt](artifacts/max-articles-check.txt)): the most article versions in 14 days for an analysed stock is 399 (TSLA); only GME (529) and SPY pass 500. No change.
+
+### Coverage
+- First run: `research/sentiment.py` 99% (the blocked re-raise in `_reading`), `sentiment_tools.py` 98% (`_ago`'s "no history" branch, a blocked benchmark's missing column twice, the benchmark's own item with missing last bars), `aggregate.py` 100%.
+- **R4**: `_ago`'s branch is dead (`Sentiment.daily` returns exactly `series_days` sessions; the config keeps every window shorter): removed. **R5**: tests for the three real paths (`test_a_blocked_benchmark_says_so`, `test_the_benchmarks_own_item_names_its_last_bar`, `test_the_contrarian_reading_never_hides_a_blocked_symbol`).
+- Second run → 100% / 100% / 100%, 1274 passed ([artifacts/coverage.txt](artifacts/coverage.txt)).
+- Point in time, new test `test_an_edit_shows_only_once_it_is_known` (`Sentiment.detail` shows an edit only once it is known): passed.
+
+### Mutation testing, run 1
+- Scratch copy `$TMPDIR/s32/mutcopy` after R1–R5; mutmut 3.8.1 over `sentiment_tools.py`, `research/sentiment.py`, `aggregate.py` → 1,456 mutants, 1,322 killed, 2 survived, 132 suspicious (66 min). Plain-process re-run of the 134 → 9 killed, 125 survived; harness checked (231 tests collected in both places; a survivor is active in the copy). Details and the survivors by function: [artifacts/mutation/mutation-summary.md](artifacts/mutation/mutation-summary.md).
+- Also written in this part (drafts until the final numbers): the rewritten [audit-report.md](artifacts/audit-report.md), PROGRESS.md's Decisions log row (2026-11-29, stage 32) and five Backlog items (A3 grounding message, checkpoint allow-list, cross-sectional percentile, relevance, social history and short interest), the M4 Backlog line updated (31 and 32 override `check_evidence`); [artifacts/verify.sh](artifacts/verify.sh) for the final runs.
+
+### Part 4 safe boundary (context guard at 60%)
+- `ruff check .` clean; `ruff format --check .` 559 files formatted; `mypy src/atlas` no issues in 196 files; `tests/unit/agents tests/unit/data/sentiment tests/unit/data/test_view_pit.py tests/unit/core tests/unit/test_repo_docs.py -n 4` → 2336 passed ([artifacts/part4-boundary-tests.txt](artifacts/part4-boundary-tests.txt)).
+- Committed as `stage-32 (part 4)`; hand-off [handoffs/handoff-4.md](handoffs/handoff-4.md).
