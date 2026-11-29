@@ -36,4 +36,4 @@ Full tables: `Planning/02-stage-protocol.md` §4–§5.
 5. Only then tick the stage `DONE` in `PROGRESS.md` and commit `stage-NN: <title>`.
 6. Do every git step yourself and verify it (Project.md Rule 6A): review the staged diff, commit, check `git status` / `git log`, merge into `main`, re-run `uv run pytest -q` and `make check` on the merged result, and record the hashes. Never ask the owner to run git.
 
-Throughout: quality over convenience in every task (Project.md Rule 8). When the context is close to full, never compact: commit at a safe boundary, write a hand-off file and start the new chat yourself (Project.md Rule 7).
+Throughout: quality over convenience in every task (Project.md Rule 8). Obey `[context-guard]` messages at once. When the context is close to full, never compact: commit at a safe boundary, write a hand-off file and start the new chat yourself with `start_session` (`user_asked`, `fresh`, `use_worktree: false`) (Project.md Rule 7).
