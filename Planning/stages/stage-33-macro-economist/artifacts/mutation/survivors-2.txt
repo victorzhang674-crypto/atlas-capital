@@ -1,0 +1,14 @@
+atlas.agents.tools.macro_tools.x__growth_text__mutmut_6
+atlas.agents.tools.macro_tools.x__growth_text__mutmut_4
+atlas.agents.tools.macro_tools.x__growth_text__mutmut_10
+atlas.agents.tools.macro_tools.x__growth_text__mutmut_14
+atlas.agents.tools.macro_tools.x__growth_text__mutmut_17
+atlas.agents.tools.macro_tools.x__growth_text__mutmut_19
+atlas.agents.tools.macro_tools.x__growth_text__mutmut_20
+atlas.agents.tools.macro_tools.x__growth_text__mutmut_24
+atlas.agents.tools.macro_tools.x__growth_text__mutmut_26
+atlas.agents.tools.macro_tools.x__growth_text__mutmut_27
+atlas.agents.tools.macro_tools.x__growth_text__mutmut_28
+atlas.agents.tools.macro_tools.x__change_text__mutmut_7
+atlas.agents.tools.macro_tools.x__change_text__mutmut_17
+atlas.agents.tools.macro_tools.x__change_text__mutmut_16

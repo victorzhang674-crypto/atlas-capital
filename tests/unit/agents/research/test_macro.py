@@ -810,6 +810,117 @@ def test_the_cache_passes_the_regime_and_the_memory(mworld: MacroWorld) -> None:
     assert memory.asked == 1
 
 
+# --- mutation-testing gaps (part 6) -------------------------------------------------------------
+
+
+def test_the_stress_messages_say_exactly_what_to_do() -> None:
+    needless = stress_problems(outlook(stress_override=override(HY)), False, CAP, ALLOWED)
+    assert needless == [
+        "stress_override: the regime's stress flag is off today, so no override is needed: "
+        "set stress_override to null"
+    ]
+    unjustified = stress_problems(
+        outlook(risk_appetite=0.3, stress_override=override(REGIME, REGIME_GAP)), True, CAP, ALLOWED
+    )
+    assert len(unjustified) == 1
+    assert unjustified[0].startswith(f"stress_override: its evidence_ids ({REGIME}, {REGIME_GAP}) ")
+    assert unjustified[0].endswith(
+        ": the regime item, a gap: item or a coverage item cannot justify it"
+    )
+
+
+@pytest.mark.parametrize("over", [RISK_SLACK, RISK_SLACK / 2])
+def test_a_risk_appetite_within_the_slack_of_the_cap_is_kept(
+    mworld: MacroWorld, over: float
+) -> None:
+    appetite = CAP + over
+    assert stress_problems(outlook(risk_appetite=appetite), True, CAP, ALLOWED) == []
+    config = AtlasConfig.model_validate({"agents": {"macro": {"low_quality_risk_appetite_cap": 1}}})
+    context = AgentContext(mworld.view(config=config), inputs={"regime": regime(stress=True)})
+    out = economist(FakeLLM({STEP: outlook(risk_appetite=appetite)}), config).run(context)
+    assert out.trace.status == "ok"
+    assert out.output.risk_appetite == appetite  # not lowered to the cap
+
+
+def test_the_regime_messages_and_the_stress_word_in_any_case(mworld: MacroWorld) -> None:
+    summary = f"The volatility regime is CRISIS and the trend regime DOWN [E:{REGIME}]."
+    assert problems_of(mworld, outlook(regime_summary=summary)) == [
+        "regime_summary must say that the regime's stress flag is ON"
+    ]
+    shouting = outlook(regime_summary=summary.replace("DOWN", "DOWN, STRESS flag on"))
+    assert problems_of(mworld, shouting) == []
+    agent = economist(FakeLLM({}))
+    gap_ctx = ctx(mworld, **{mt.REGIME_ERROR: "too little history"})
+    assert (
+        f"regime_summary must cite [E:{REGIME_GAP}]: the regime could not be computed today, "
+        "so say so (the market is treated as stressed)"
+    ) in agent.check_output(gap_ctx, outlook())
+
+
+def test_the_list_messages_are_comma_separated(mworld: MacroWorld) -> None:
+    problems = problems_of(
+        mworld,
+        outlook(
+            asset_views=(view_on("ZZZ"),),
+            sector_tilts={"Nowhere": 0.5},
+            growth=f"Payrolls rose by 273 thousand [E:{CPI}]. Output fell 4.5 percent.",
+        ),
+    )
+    assert any("is not one of the macro ETFs (SPY, QQQ, IWM, " in p for p in problems)
+    assert any(", ".join(sorted(set(SECTORS.values()))[:2]) in p for p in problems)
+    assert any(
+        p.startswith(
+            "every sentence that states a number needs an [E:<id>] tag of its evidence; "
+            "these have none: "
+        )
+        for p in problems
+    )
+
+
+def test_a_given_tool_registry_is_kept() -> None:
+    registry = macro_registry()
+    assert economist(FakeLLM({}), tool_registry=registry)._registry is registry
+
+
+def test_a_regime_error_given_in_the_inputs_is_not_computed_again(
+    mworld: MacroWorld, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls = counting_regime(monkeypatch, regime())
+    agent = economist(FakeLLM({}))
+    prepared = agent.prepare(ctx(mworld, **{mt.REGIME_ERROR: "too little history"}))
+    assert calls == []
+    assert prepared.inputs == {mt.REGIME_ERROR: "too little history"}
+
+
+def test_the_cache_size_edges_and_the_config_message(mworld: MacroWorld) -> None:
+    assert MacroOutlookCache(economist(FakeLLM({})), size=1).size == 1
+    with pytest.raises(ConfigError, match="positive integer, got True"):
+        MacroOutlookCache(economist(FakeLLM({})), size=True)
+    cache = MacroOutlookCache(economist(FakeLLM({STEP: outlook()})))
+    cache.get(mworld.view(), regime=regime())
+    other = AtlasConfig.model_validate({"agents": {"macro": {"stress_risk_appetite_cap": 0.4}}})
+    with pytest.raises(
+        ConfigError,
+        match=re.escape(
+            f"the macro outlook of {DAY} was made with another config than this view's; "
+            "invalidate the day first"
+        ),
+    ):
+        cache.get(mworld.view(config=other), regime=regime())
+
+
+def test_a_consumer_of_a_failed_day_sees_where_the_run_failed(mworld: MacroWorld) -> None:
+    import traceback
+
+    cache = MacroOutlookCache(economist(FakeLLM({STEP: LLMError("provider down")})))
+    for _ in range(2):
+        with pytest.raises(LLMError) as excinfo:
+            cache.get(mworld.view(), regime=regime())
+        frames = traceback.extract_tb(excinfo.value.__traceback__)
+        # The run's own frames (down to the fake provider that raised) are kept.
+        assert any("/llm/" in f.filename for f in frames), [f.filename for f in frames]
+
+
 # --- the recorded live run --------------------------------------------------------------------
 
 

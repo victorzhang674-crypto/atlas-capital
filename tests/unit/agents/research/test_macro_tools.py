@@ -25,6 +25,7 @@ from atlas.agents.tools.technical_tools import regime_item
 from atlas.core.config import AtlasConfig
 from atlas.core.errors import ConfigError, DataError
 from atlas.core.types.research import Evidence
+from atlas.data.macro.transforms import annualized_3m_pct, months_ago, yoy_pct
 from atlas.quant.regime import RegimeState
 
 DAY = AS_OF.isoformat()
@@ -492,6 +493,276 @@ def test_an_etf_universe_without_tickers_is_a_config_error(mworld: MacroWorld) -
     with pytest.raises(ConfigError, match="lists no ETFs"):
         mt.cross_asset_moves(view)
     assert len(mt.cross_asset_moves(view, ["TLT"])) == 2  # symbols by argument need no universe
+
+
+# --- mutation-testing gaps (part 6) -------------------------------------------------------------
+
+
+def test_the_macro_settings_reach_the_transforms(mworld: MacroWorld) -> None:
+    # `data.macro` (Stage 10): the z-score window and the lag tolerance of "months ago" values.
+    day = date(
+        2020, 3, 10
+    )  # DGS10's last value is for Monday 2020-03-09: a month earlier is a Sunday
+    config = AtlasConfig.model_validate(
+        {
+            "data": {
+                "macro": {
+                    "zscore_window_years": 3,
+                    "zscore_min_years": 1,
+                    "transform_lag_tolerance_days": 0,
+                }
+            },
+            "agents": {"macro": {"dashboard": {"DGS10": "level", "DTWEXBGS": "growth"}}},
+        }
+    )
+    default = by_id(mt.macro_dashboard(mworld.view(day=day), ["DGS10", "DTWEXBGS"]))
+    custom = by_id(mt.macro_dashboard(mworld.view(day=day, config=config)))
+    dgs10, dgs10_custom = (x["macro:DGS10:2020-03-10"].text for x in (default, custom))
+    assert "since 1 month earlier -0.69 (from 2.02)" in dgs10
+    assert "since 1 month earlier n/a" in dgs10_custom  # no value on the day itself
+    assert "against the trailing 10 years: -2.86" in dgs10
+    known = known_series("DGS10")
+    known = known[known.index <= pd.Timestamp("2020-03-09")]
+    window = known[known.index > known.index[-1] - pd.Timedelta(days=round(365.25 * 3))]
+    z3 = (known.iloc[-1] - window.mean()) / window.std(ddof=1)
+    assert number_after(dgs10_custom, "against the trailing 3 years:") == pytest.approx(
+        z3, abs=0.006
+    )
+    # A daily series read as `growth`: with no lag tolerance its YoY and 3-month values need an
+    # observation exactly a year / three months earlier.
+    dollar = custom["macro:DTWEXBGS:2020-03-10"].text
+    assert "YoY" in dollar and "z-score of the YoY against the trailing 3 years" in dollar
+    tolerant = AtlasConfig.model_validate(
+        {
+            "data": {"macro": {"zscore_window_years": 3, "zscore_min_years": 1}},
+            "agents": {"macro": {"dashboard": {"DGS10": "level", "DTWEXBGS": "growth"}}},
+        }
+    )
+    tolerant_text = by_id(mt.macro_dashboard(mworld.view(day=day, config=tolerant)))[
+        "macro:DTWEXBGS:2020-03-10"
+    ].text
+    assert dollar != tolerant_text
+
+
+def monthly(start: str, periods: int, drop: tuple[str, ...] = ()) -> pd.Series:
+    index = pd.date_range(start, periods=periods, freq="MS")
+    series = pd.Series([100.0 + i for i in range(periods)], index=index)
+    return series.drop(pd.DatetimeIndex(list(drop))) if drop else series
+
+
+def test_the_latest_value_is_never_replaced_by_an_older_one(mworld: MacroWorld) -> None:
+    view = mworld.view()
+    window = "the trailing 10 years"
+    # No observation within the tolerance a month before the last one, while the one before
+    # it has its own: the change is n/a, not the previous observation's change.
+    level = pd.Series(
+        [1.0, 2.0, 3.0],
+        index=pd.DatetimeIndex(["2019-01-15", "2019-02-15", "2019-03-25"]),
+    )
+    assert mt._level_text(level, view, window).startswith(
+        "Change since 1 month earlier n/a; since 3 months earlier n/a"
+    )
+    # The observation a year before the last is missing: its YoY is n/a (the month before
+    # has one, which must not stand in for it).
+    growth = monthly("2018-12-01", 15, drop=("2019-02-01",))
+    text = mt._growth_text(growth, view, window)
+    assert text.startswith("YoY n/a; 3-month annualised ")
+    # A z-score whose window holds a single observation is n/a, not the previous one's.
+    lone = pd.concat([monthly("2000-01-01", 132), pd.Series([500.0], [pd.Timestamp("2025-06-01")])])
+    assert mt._z(lone, view) == "n/a"
+    assert mt._z(lone.iloc[:-1], view) != "n/a"
+
+
+def test_growth_text_components_use_the_macro_settings(mworld: MacroWorld) -> None:
+    # A business-day series read as `growth` with no lag tolerance: each of YoY, its value a
+    # year earlier and the 3-month rate needs an observation exactly that far back. Expected
+    # values come from Stage 10's transforms with the same settings; an end date is chosen
+    # where each component differs from the default tolerance's, and where the latest value is
+    # missing while the one before is not, so a stale value would show.
+    strict = AtlasConfig.model_validate({"data": {"macro": {"transform_lag_tolerance_days": 0}}})
+    view = mworld.view(config=strict)
+    days = pd.bdate_range("2015-01-01", "2019-12-31")
+    full = pd.Series([100.0 * 1.0002**i for i in range(len(days))], index=days)
+    tight, loose = strict.data.macro, CONFIG.data.macro
+
+    def parts(values: pd.Series, config: Any) -> tuple[float, float, float]:
+        growth = yoy_pct(values, config)
+        known = growth.dropna()
+        earlier = months_ago(known, 12, config)
+        return (
+            growth.iloc[-1],
+            earlier.iloc[-1] if len(earlier) else math.nan,
+            annualized_3m_pct(values, config).iloc[-1],
+        )
+
+    shown_re = re.compile(r"^YoY (\S+); 3-month annualised (\S+); YoY 12 months earlier (\S+);")
+    stale = [0, 0, 0]  # per component: days where only the default tolerance has a value
+    for end in days[-200:]:
+        values = full[full.index <= end]
+        strict_parts, loose_parts = parts(values, tight), parts(values, loose)
+        match = shown_re.match(mt._growth_text(values, view, "w"))
+        assert match is not None
+        yoy, three, earlier = match.groups()
+        for i, (shown, value, other) in enumerate(
+            zip((yoy, earlier, three), strict_parts, loose_parts, strict=True)
+        ):
+            assert shown == mt.fmt_pct(None if math.isnan(value) else value)
+            stale[i] += math.isnan(value) and not math.isnan(other)
+    assert all(stale), stale
+
+
+def test_a_change_series_with_fewer_than_three_changes_has_no_mean(mworld: MacroWorld) -> None:
+    values = monthly("2019-01-01", 3)  # two changes only
+    text = mt._change_text(values, mworld.view(), "w")
+    assert text.startswith(
+        "Its change from the previous observation +1.00; mean change over the last 3 "
+        "observations n/a;"
+    )
+    assert "observations +1.00;" in mt._change_text(monthly("2019-01-01", 4), mworld.view(), "w")
+
+
+def test_the_real_rate_has_its_sign_and_both_inputs(mworld: MacroWorld) -> None:
+    view = mworld.view()
+    pce = monthly("2019-01-01", 13)  # YoY on 2020-01-01: 112 / 100 - 1 = 12%
+    nominal = pd.Series([14.5], index=pd.DatetimeIndex(["2020-03-13"]))
+    wide = pd.DataFrame({"DGS10": nominal, "PCEPILFE": pce}).sort_index()
+    text = mt._real_rate_item(view, wide).text
+    assert text == (
+        "10-year real rate (DGS10 minus core PCE inflation YoY): +2.50 percentage points for "
+        "2020-03-13 (DGS10 14.50 minus core PCE inflation YoY +12.00% for 2020-01-01)."
+    )
+
+
+def test_a_dashboard_of_exactly_the_real_rate_inputs_has_the_real_rate(mworld: MacroWorld) -> None:
+    config = AtlasConfig.model_validate(
+        {"agents": {"macro": {"dashboard": {"DGS10": "level", "PCEPILFE": "growth"}}}}
+    )
+    items = mt.macro_dashboard(mworld.view(config=config))
+    assert [e.id for e in items][-1] == f"macro:real_rate_10y:{DAY}"
+    assert "percentage points for 2020-03-13" in items[-1].text
+
+
+@pytest.mark.parametrize(
+    ("value", "text"),
+    [
+        (1000.0, "1,000"),
+        (999.96, "1000.0"),
+        (100.0, "100.0"),
+        (99.996, "100.00"),
+        (-1000.0, "-1,000"),
+    ],
+)
+def test_value_formats_switch_at_100_and_1000(value: float, text: str) -> None:
+    assert mt.fmt_value(value) == text
+
+
+def test_ny_dates_are_new_york_dates() -> None:
+    # 22:30 New York on 2020-03-15 is already 2020-03-16 in UTC.
+    assert mt._ny_date(pd.Timestamp("2020-03-16 02:30", tz="UTC")) == "2020-03-15"
+
+
+def test_exactly_the_item_limit_is_allowed_and_the_errors_say_what_to_do(
+    mworld: MacroWorld,
+) -> None:
+    view = mworld.view()
+    ten = list(view.config.agents.macro.dashboard)[:10]
+    assert len(mt.macro_dashboard(view, ten)) == 10
+    assert len(mt.cross_asset_moves(view, list(mt.macro_etfs(view))[:10])) == 11
+    with pytest.raises(DataError, match=r"^ask for at least one series$"):
+        mt.macro_dashboard(view, [])
+    with pytest.raises(DataError, match=r"^ask for at least one symbol$"):
+        mt.cross_asset_moves(view, [])
+    with pytest.raises(DataError, match=r"^lookback_days must be between 1 and 14, got 0$"):
+        mt.market_news(view, 0)
+    with pytest.raises(DataError, match=r"^horizon_days must be between 1 and 60, got 0$"):
+        mt.event_calendar(view, 0)
+    # The lowest allowed value, 1, is allowed.
+    assert mt.market_news(view, 1)[0].id == f"mnews:{DAY}:1d"
+    assert mt.event_calendar(view, 1)[-1].id == f"evt:macro:{DAY}:none:1d"
+
+
+def test_no_market_news_text_in_full(mworld: MacroWorld) -> None:
+    assert mt.market_news(mworld.view(day=date(2020, 1, 6)))[0].text == (
+        "Market-wide news (untagged, or tagged SPY, QQQ) known today from the last 3 calendar "
+        "days: no market-wide article."
+    )
+
+
+def test_symbols_left_out_are_listed_and_the_rest_still_shown(mworld: MacroWorld) -> None:
+    # A blocked symbol asked for by argument is a `DataError`; in the universe it is left out.
+    universes = {name: u.model_dump() for name, u in CONFIG.data.universes.items()}
+    universes["few"] = {"description": "three", "tickers": ["E01", "FXY", "GLD"]}
+    config = AtlasConfig.model_validate(
+        {"data": {"universes": universes}, "agents": {"macro": {"etf_universe": "few"}}}
+    )
+    items = mt.cross_asset_moves(mworld.view(config=config))
+    assert [e.id for e in items] == [f"xasset:{DAY}:coverage", f"xasset:GLD:{DAY}"]
+    assert items[0].text.endswith(
+        "; left out: E01 (no bars), FXY (blocked by a data-quality issue)."
+    )
+    early = mt.cross_asset_moves(mworld.view(day=date(2020, 1, 2)))
+    assert len(early) == 30  # XLC has no bar yet: the 29 others are all shown
+    assert "xasset:BIL:2020-01-02" in {e.id for e in early}
+    assert early[0].text.endswith("; left out: XLC (no bars).")
+
+
+def test_vol_at_the_exact_window_and_away_from_the_last_session(mworld: MacroWorld) -> None:
+    grid = list(mworld.view().sessions(40))
+    closes_ = pd.Series([100.0 * 1.01 ** (i % 7) for i in range(len(grid))], index=grid)
+
+    def manual(end: int) -> float:
+        days = grid[end - 21 : end + 1]
+        return 100 * float(closes_[days].pct_change().dropna().std(ddof=1)) * math.sqrt(252)
+
+    assert mt._vol(closes_, grid, 21, 21, 252) == pytest.approx(manual(21))  # 22 bars: enough
+    end = len(grid) - 6  # an ETF whose last bar is five sessions before the grid's end
+    assert mt._vol(closes_, grid, end, 21, 252) == pytest.approx(manual(end))
+
+
+def event_row(event_type: str, day: date) -> dict[str, Any]:
+    return {
+        "event_id": f"{event_type}-{day.isoformat()}",
+        "event_type": event_type,
+        "event_date": day,
+        "event_time": pd.Timestamp("2020-03-16 12:30", tz="UTC"),
+        "available_at": pd.Timestamp("2020-01-02 15:00", tz="UTC"),
+    }
+
+
+def test_event_texts_today_tomorrow_and_an_unlabelled_type(mworld: MacroWorld) -> None:
+    view = mworld.view()
+    today = event_row("cpi", AS_OF)
+    assert (
+        ": ahead (today); scheduled since 2020-01-02."
+        in mt._event_item(view, today, past=False).text
+    )
+    assert ": already happened (today); first known" in mt._event_item(view, today, past=True).text
+    tomorrow = event_row("nfp", AS_OF + timedelta(days=1))
+    assert ": ahead (in 1 calendar day);" in mt._event_item(view, tomorrow, past=False).text
+    other = mt._event_item(view, event_row("gdp", AS_OF), past=False).text
+    assert other.startswith("gdp on 2020-03-16 at 08:30 New York: ahead (today)")
+
+
+@pytest.mark.parametrize(
+    ("tool", "function"),
+    [
+        ("get_macro_dashboard", "macro_dashboard"),
+        ("get_market_news", "market_news"),
+        ("get_cross_asset_moves", "cross_asset_moves"),
+        ("get_event_calendar", "event_calendar"),
+    ],
+)
+def test_each_failing_tool_is_a_gap_item_naming_its_error(
+    mworld: MacroWorld, monkeypatch: pytest.MonkeyPatch, tool: str, function: str
+) -> None:
+    def broken(*a: Any, **k: Any) -> list[Evidence]:
+        raise DataError("table unreadable")
+
+    monkeypatch.setattr(mt, function, broken)
+    gaps = [e for e in mt.prefetch(mworld.view(), regime()) if e.id.startswith("gap:")]
+    assert [(e.id, e.text) for e in gaps] == [
+        (f"gap:macro:{DAY}:{tool}", f"{tool} could not gather its data: table unreadable")
+    ]
 
 
 # --- prefetch, justifiers, the tools -----------------------------------------------------------

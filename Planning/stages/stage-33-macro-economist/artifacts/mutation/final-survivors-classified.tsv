@@ -1,0 +1,28 @@
+mutant	class	reason
+research.macro.x__override_texts__mutmut_5	equivalent in practice	tags joined by "XX XX" instead of " ": every [E:id] tag is still found by TAG_RE, and the override text only feeds the number/tag checks
+research.macro.xǁMacroEconomistǁ_error__mutmut_3	equivalent in practice	returns "None" instead of None when no error; prepare always puts either the regime or the error into the inputs, and with a regime the error is never read (regime_tool uses the regime)
+research.macro.xǁMacroEconomistǁ_regime_problems__mutmut_31	equivalent	"stress" -> "STRESS" under re.IGNORECASE matches the same texts
+research.macro.xǁMacroEconomistǁcap_low_quality__mutmut_10	equivalent	conviction >= cap instead of >: at equality the copy sets the same value, the result compares equal
+research.macro.xǁMacroEconomistǁcap_low_quality__mutmut_16	equivalent	risk_appetite >= cap instead of >: same as above
+research.macro.xǁMacroEconomistǁcheck_evidence__mutmut_19	equivalent	the summary argument "" -> "XXXX": a text with no number and no sentence to ground
+research.macro.xǁMacroOutlookCacheǁ_entry__mutmut_9	equivalent	popitem(last=None): None is falsy, same as last=False (oldest dropped)
+research.macro.xǁMacroOutlookCacheǁget__mutmut_5	equivalent	inputs {"regime": None} instead of {}: given_regime treats None as no regime
+tools.macro_tools.x__change_text__mutmut_16	equivalent	diffs.iloc[+1:]: diffs come from a dropna'd series, so its last value is finite whenever any is (and all NaN with one observation)
+tools.macro_tools.x__change_text__mutmut_17	equivalent	diffs.iloc[-2:]: same reason
+tools.macro_tools.x__growth_text__mutmut_10	equivalent	`len(known) or True`: months_ago of an empty series is empty, _last gives None either way
+tools.macro_tools.x__last__mutmut_2	equivalent	to_numpy(dtype=None) on a float64 series is float64
+tools.macro_tools.x__real_rate_item__mutmut_20	equivalent in practice	yoy_pct of core PCE with the default macro settings: a monthly series dated the 1st has its year-earlier value exactly 12 months back, so the lag tolerance never matters
+tools.macro_tools.x__real_rate_item__mutmut_22	equivalent in practice	same as 20
+tools.macro_tools.x__real_rate_item__mutmut_36	equivalent in practice	PCE obs <= vs < the last DGS10 date: a core PCE observation dated the 1st of month M is first published about a month after M ends, so it is never dated on the last known DGS10 day
+tools.macro_tools.x__real_rate_item__mutmut_46	equivalent	rate.iloc[-2:]: real_rate is NaN only before the first inflation value, so its last value is finite whenever any is
+tools.macro_tools.x__regime_tool__mutmut_5	equivalent in practice	`regime is None or error is not None`: prepare never passes both a regime and an error
+tools.macro_tools.x_cross_asset_moves__mutmut_15	equivalent	one more session read: every window is measured from the ETF's last bar on the same grid
+tools.macro_tools.x_cross_asset_moves__mutmut_41	equivalent	to_numpy(dtype=None) on float adj_close is float64
+tools.macro_tools.x_event_calendar__mutmut_17	equivalent	events(None) reads company events too, which the next line drops (symbol must be null)
+tools.macro_tools.x_event_calendar__mutmut_34	equivalent	pandas reads to_dict's orient ignoring case
+tools.macro_tools.x_event_calendar__mutmut_39	equivalent	past=None is falsy like past=False
+tools.macro_tools.x_event_calendar__mutmut_46	equivalent	pandas reads to_dict's orient ignoring case
+tools.macro_tools.x_market_news__mutmut_16	equivalent	the +1 only tells whether more articles exist; reading all (no limit) gives the same shown list and the same "more exist"
+tools.macro_tools.x_market_news__mutmut_18	equivalent	same as 16
+tools.macro_tools.x_market_news__mutmut_20	equivalent	limit + 2: same shown list and the same "more exist"
+tools.macro_tools.x_prefetch__mutmut_6	equivalent	items = instead of items += on the still-empty list
