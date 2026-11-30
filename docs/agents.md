@@ -429,8 +429,9 @@ regime labels (and the stress flag when it is on). An `AssetView` (an ETF of
 `agents.macro.etf_universe`, at most once; LONG, SHORT or FLAT; a conviction in [0, 1]; a
 horizon of `min_horizon_days`..`max_horizon_days`, 5..126 sessions) cites the items it rests on
 (`evidence_ids`). Sector tilts are in [-1, 1], keyed by sectors of the
-`agents.macro.sector_universe` members (today's sectors, matched ignoring case).
-`risk_appetite` is in [0, 1] (0 none, 0.5 neutral). `evidence` is completed by the agent: the
+`agents.macro.sector_universe` members (today's sectors, matched ignoring case). Both names
+must be universes of `data.universes`, and the ETF universe a ticker list: the config is
+refused when it loads otherwise. `risk_appetite` is in [0, 1] (0 none, 0.5 neutral). `evidence` is completed by the agent: the
 model's list followed by every other id the outlook cites, without repeats.
 
 **Tools** (`agents/tools/macro_tools.py`; settings `agents.macro`; all five are prefetched at

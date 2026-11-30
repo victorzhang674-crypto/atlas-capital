@@ -1,11 +1,13 @@
 """Stage 33 Task 3: the macro economist's settings (`agents.macro`, plan D14)."""
 
+import re
 from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
 
 from atlas.core.config import AtlasConfig, MacroEconomistConfig, load_config
+from atlas.core.errors import ConfigError
 from atlas.data.macro import load_macro_series
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
@@ -163,3 +165,52 @@ def test_edge_settings_are_kept() -> None:
     assert MacroEconomistConfig(max_horizon_days=252).max_horizon_days == 252
     assert MacroEconomistConfig(news_limit=200, max_news_lookback_days=90).news_limit == 200
     assert MacroEconomistConfig(max_events_horizon_days=366).max_events_horizon_days == 366
+
+
+# --- the universes it names (audit A6) ----------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("macro", "message"),
+    [
+        ({"etf_universe": "nope"}, "agents.macro.etf_universe: unknown universe 'nope'"),
+        ({"etf_universe": "sp500"}, "agents.macro.etf_universe: universe 'sp500' has no tickers"),
+        ({"sector_universe": "nope"}, "agents.macro.sector_universe: unknown universe 'nope'"),
+    ],
+)
+def test_the_universes_it_names_must_exist_when_the_config_loads(
+    macro: dict[str, object], message: str
+) -> None:
+    # An unknown name used to fail only in the middle of a run (the pods' universes are
+    # checked at load, so these are too); the ETF universe must list its ETFs.
+    with pytest.raises(ValidationError, match=re.escape(message)):
+        AtlasConfig.model_validate({"agents": {"macro": macro}})
+
+
+def test_other_known_universes_are_accepted() -> None:
+    universes = {name: u.model_dump() for name, u in AtlasConfig().data.universes.items()}
+    universes["rates"] = {"description": "Rates ETFs", "tickers": ["TLT"]}
+    config = AtlasConfig.model_validate(
+        {
+            "data": {"universes": universes},
+            "agents": {"macro": {"etf_universe": "rates", "sector_universe": "macro_etfs"}},
+        }
+    )
+    assert config.agents.macro.etf_universe == "rates"
+    assert config.agents.macro.sector_universe == "macro_etfs"
+
+
+def test_a_universe_file_without_the_macro_etfs_is_refused_at_load(tmp_path: Path) -> None:
+    config_dir = tmp_path / "config"
+    (config_dir / "pods").mkdir(parents=True)
+    (config_dir / "universe.yaml").write_text(
+        "sp500: {description: S&P 500, index: SP500}\netfs: {description: ETFs, tickers: [SPY]}\n"
+    )
+    (config_dir / "pods" / "macro.yaml").write_text(
+        "name: Macro\nrisk_budget: 1.0\nrebalance: daily\nuniverse: etfs\n"
+    )
+    message = "agents.macro.etf_universe: unknown universe 'macro_etfs'"
+    with pytest.raises(ConfigError, match=re.escape(message)):
+        load_config(config_dir=config_dir)
+    (config_dir / "fund.yaml").write_text("agents: {macro: {etf_universe: etfs}}\n")
+    assert load_config(config_dir=config_dir).agents.macro.etf_universe == "etfs"

@@ -436,6 +436,22 @@ def test_a_needless_override_on_a_calm_day_is_dropped(mworld: MacroWorld) -> Non
     assert out.output.risk_appetite == pytest.approx(0.8)  # stress cap: stress only
 
 
+@pytest.mark.parametrize("justify", [None, (REGIME,)])
+def test_the_stress_rule_alone_lowers_an_unjustified_risk_appetite(
+    mworld: MacroWorld, justify: tuple[str, ...] | None
+) -> None:
+    # Audit A4: with the low-quality cap at 1 the low-quality hook leaves 0.9 alone, so the
+    # enforcement in `finalize_with_evidence` is the only guard: it must lower 0.9 to the
+    # stress cap and drop an override that cites no justifier.
+    high = outlook(risk_appetite=0.9, stress_override=override(*justify) if justify else None)
+    config = AtlasConfig.model_validate({"agents": {"macro": {"low_quality_risk_appetite_cap": 1}}})
+    context = AgentContext(mworld.view(config=config), inputs={"regime": regime(stress=True)})
+    out = economist(FakeLLM({STEP: high, REPAIR: high}), config).run(context)
+    assert out.low_quality
+    assert out.output.stress_override is None
+    assert out.output.risk_appetite == pytest.approx(CAP)
+
+
 @pytest.mark.parametrize("appetite", [0.0, 0.25, 0.5, 0.51, 0.7, 1.0])
 @pytest.mark.parametrize("justify", [None, (REGIME,), (HY,)])
 @pytest.mark.parametrize("stress", [True, False])

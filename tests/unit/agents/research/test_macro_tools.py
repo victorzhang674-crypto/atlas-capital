@@ -10,6 +10,7 @@ import pandas as pd
 import pytest
 from macro_world import (
     AS_OF,
+    CONFIG,
     CUTOFF,
     MISSING_SERIES,
     REVISED,
@@ -364,6 +365,133 @@ def test_events_ahead_within_a_longer_horizon(mworld: MacroWorld) -> None:
     for bad in (0, 61):
         with pytest.raises(DataError, match="horizon_days"):
             mt.event_calendar(mworld.view(), bad)
+
+
+# --- missing data and fail-safe paths (audit A5) ----------------------------------------------
+
+
+def critical_age(**ages: int) -> AtlasConfig:
+    """A config whose macro-gap check is critical, with the given `macro_max_age_days`: a series
+    whose last observation is older than its limit is blocked for the day (Stage 13)."""
+    limits = {"daily": 10, "weekly": 21, "monthly": 100, "quarterly": 230, "annual": 550}
+    return AtlasConfig.model_validate(
+        {
+            "data": {
+                "quality": {
+                    "severity": {"macro_gap": "critical"},
+                    "macro_max_age_days": limits | ages,
+                }
+            }
+        }
+    )
+
+
+def test_a_blocked_series_is_left_out_and_the_real_rate_says_its_input_is_blocked(
+    mworld: MacroWorld,
+) -> None:
+    view = mworld.view(config=critical_age(daily=1))  # Friday's yields are 3 days old on Monday
+    assert {"DGS10", "VIXCLS"} <= view.blocked and "PCEPILFE" not in view.blocked
+    items = by_id(mt.macro_dashboard(view))
+    assert items[f"macro:DGS10:{DAY}"].text == (
+        "DGS10 (10-year Treasury constant maturity yield, percent (H.15)): left out, a critical "
+        "data-quality issue blocks it today."
+    )
+    assert "PCEPILFE" in items[f"macro:PCEPILFE:{DAY}"].text and "left out" not in (
+        items[f"macro:PCEPILFE:{DAY}"].text
+    )
+    assert items[f"macro:real_rate_10y:{DAY}"].text == (
+        "10-year real rate (DGS10 minus core PCE inflation YoY): n/a, an input is blocked today."
+    )
+    # The other input blocked instead gives the same text.
+    monthly = by_id(mt.macro_dashboard(mworld.view(config=critical_age(monthly=1))))
+    assert "an input is blocked today" in monthly[f"macro:real_rate_10y:{DAY}"].text
+    assert "left out" in monthly[f"macro:PCEPILFE:{DAY}"].text
+
+
+def test_too_short_a_history_gives_n_a_never_a_guess(mworld: MacroWorld) -> None:
+    early = date(2008, 6, 2)  # five months after the world's first FRED observation
+    items = by_id(mt.macro_dashboard(mworld.view(day=early)))
+    dgs10 = items["macro:DGS10:2008-06-02"].text
+    assert "since 1 month earlier -0.14 (from 2.54)" in dgs10
+    assert "since 12 months earlier n/a" in dgs10
+    assert "Z-score of the level against the trailing 10 years: n/a" in dgs10
+    assert "YoY n/a" in items["macro:PCEPILFE:2008-06-02"].text
+    # Core PCE has no YoY yet, so the real rate has no value.
+    assert items["macro:real_rate_10y:2008-06-02"].text == (
+        "10-year real rate (DGS10 minus core PCE inflation YoY): n/a, an input has no value."
+    )
+
+
+def test_an_etf_with_fewer_sessions_than_a_window_has_n_a_for_it(mworld: MacroWorld) -> None:
+    day = date(2020, 2, 3)  # XLC has 11 sessions then: shorter than 21
+    text = by_id(mt.cross_asset_moves(mworld.view(day=day)))["xasset:XLC:2020-02-03"].text
+    assert "21 sessions n/a, 63 sessions n/a" in text
+    assert "21-session realised volatility n/a annualised" in text
+    xlc = mworld.view(day=day).prices(["XLC"], 300)["adj_close"].to_numpy()
+    assert number_after(text, "5 sessions") == pytest.approx(
+        100 * (xlc[-1] / xlc[-6] - 1), abs=0.006
+    )
+
+
+def test_a_missing_bar_in_a_window_gives_n_a(mworld: MacroWorld) -> None:
+    grid = list(mworld.view().sessions(30))
+    full = pd.Series([100.0 + i for i in range(len(grid))], index=grid)
+    position = len(grid) - 1
+    assert mt._vol(full, grid, position, 21, 252) is not None
+    assert mt._window_return(full, grid, position, 21) == pytest.approx(
+        100 * (full.iloc[-1] / full.iloc[-22] - 1)
+    )
+    # One bar missing inside the vol window: no volatility (a gap is never bridged).
+    holed = full.drop(grid[position - 3])
+    assert mt._vol(holed, grid, position, 21, 252) is None
+    # The bar a return starts from missing: no return, while the other windows keep theirs.
+    assert mt._window_return(full.drop(grid[position - 21]), grid, position, 21) is None
+    assert mt._window_return(full.drop(grid[position - 21]), grid, position, 5) is not None
+    # A window longer than the grid: none.
+    assert mt._vol(full, grid, 10, 21, 252) is None
+    assert mt._window_return(full, grid, 10, 21) is None
+
+
+@pytest.mark.parametrize("value", [None, math.nan, math.inf, -math.inf])
+def test_a_value_that_is_not_finite_is_written_n_a(value: float | None) -> None:
+    assert mt.fmt_value(value) == "n/a"
+    assert mt.fmt_value(value, sign=True) == "n/a"
+    assert mt.fmt_pct(value) == "n/a"
+    assert mt.fmt_z(value) == "n/a"
+
+
+@pytest.mark.parametrize("stamp", [None, pd.NaT])
+def test_an_event_without_a_time_says_the_time_is_not_known(
+    mworld: MacroWorld, stamp: object
+) -> None:
+    view = mworld.view()
+    row = {
+        "event_id": "cpi-2020-04-10",
+        "event_type": "cpi",
+        "event_date": date(2020, 4, 10),
+        "event_time": stamp,
+        "available_at": pd.Timestamp("2019-12-01 14:00", tz="UTC"),
+    }
+    ahead = mt._event_item(view, row, past=False)
+    assert ahead.id == "evt:macro:cpi-2020-04-10"
+    assert ahead.text.startswith("CPI release (BLS) on 2020-04-10 at time not known")
+    assert "on 2020-04-10 at time not known: ahead (in 25 calendar days)" in ahead.text
+    past = mt._event_item(view, row | {"event_date": date(2020, 3, 11)}, past=True)
+    assert "on 2020-03-11 at time not known: already happened (5 calendar days ago)" in past.text
+
+
+def test_an_etf_universe_without_tickers_is_a_config_error(mworld: MacroWorld) -> None:
+    # `AtlasConfig` refuses such a config when it loads (audit A6); a config built without
+    # validation still fails safe here, in the tools and in the agent.
+    assert mt.macro_etfs(mworld.view())[:2] == ("SPY", "QQQ")
+    macro = CONFIG.agents.macro.model_copy(update={"etf_universe": "sp500"})
+    config = CONFIG.model_copy(update={"agents": CONFIG.agents.model_copy(update={"macro": macro})})
+    view = mworld.view(config=config)
+    with pytest.raises(ConfigError, match="'sp500' lists no ETFs"):
+        mt.macro_etfs(view)
+    with pytest.raises(ConfigError, match="lists no ETFs"):
+        mt.cross_asset_moves(view)
+    assert len(mt.cross_asset_moves(view, ["TLT"])) == 2  # symbols by argument need no universe
 
 
 # --- prefetch, justifiers, the tools -----------------------------------------------------------

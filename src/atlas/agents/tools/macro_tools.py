@@ -374,13 +374,21 @@ def market_news(view: DataView, lookback_days: int | None = None) -> list[Eviden
 # --- get_cross_asset_moves --------------------------------------------------------------------
 
 
+def macro_etfs(view: DataView) -> tuple[str, ...]:
+    """The ETFs of `agents.macro.etf_universe`, in config order. `AtlasConfig` checks the
+    name when it loads (audit A6); a config built without validation that names an unknown or
+    index universe is a `ConfigError` here."""
+    name = _settings(view).etf_universe
+    universe = view.config.data.universes.get(name)
+    if universe is None or not universe.tickers:
+        raise ConfigError(f"agents.macro.etf_universe {name!r} lists no ETFs")
+    return universe.tickers
+
+
 def _symbols(view: DataView, symbols: Sequence[str] | None) -> list[str]:
     settings = _settings(view)
     if symbols is None:
-        universe = view.config.data.universes.get(settings.etf_universe)
-        if universe is None or not universe.tickers:
-            raise ConfigError(f"agents.macro.etf_universe {settings.etf_universe!r} lists no ETFs")
-        return list(universe.tickers)
+        return list(macro_etfs(view))
     wanted = list(dict.fromkeys(normalize_symbol(s) for s in symbols))
     if not wanted:
         raise DataError("ask for at least one symbol")
@@ -694,6 +702,7 @@ __all__ = [
     "gap_item",
     "justifiers",
     "macro_dashboard",
+    "macro_etfs",
     "market_news",
     "prefetch",
     "regime_evidence",

@@ -203,11 +203,7 @@ class MacroEconomist(BaseAgent[MacroOutlook]):
         return justifiers(self.gather(ctx))
 
     def _etfs(self, ctx: AgentContext) -> tuple[str, ...]:
-        name = self._options(ctx).etf_universe
-        universe = ctx.view.config.data.universes.get(name)
-        if universe is None or not universe.tickers:
-            raise ConfigError(f"agents.macro.etf_universe {name!r} lists no ETFs")
-        return tuple(universe.tickers)
+        return macro_tools.macro_etfs(ctx.view)
 
     def _sectors(self, ctx: AgentContext) -> tuple[str, ...]:
         """The sectors of the `sector_universe` members at the as-of, sorted (reference data:

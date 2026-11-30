@@ -2303,6 +2303,24 @@ class AtlasConfig(BaseSettings):
                 )
         return self
 
+    @model_validator(mode="after")
+    def _check_macro_universes(self) -> Self:
+        """`agents.macro.etf_universe` and `sector_universe` name universes of
+        `data.universes`, and the ETF universe is a ticker list (Stage 33 audit A6: an unknown
+        name would otherwise fail only in the middle of a run)."""
+        macro = self.agents.macro
+        known = ", ".join(sorted(self.data.universes))
+        for key in ("etf_universe", "sector_universe"):
+            name = getattr(macro, key)
+            if name not in self.data.universes:
+                raise ValueError(f"agents.macro.{key}: unknown universe {name!r}; known: {known}")
+        if not self.data.universes[macro.etf_universe].tickers:
+            raise ValueError(
+                f"agents.macro.etf_universe: universe {macro.etf_universe!r} has no tickers "
+                "(the macro economist needs a fixed list of ETFs)"
+            )
+        return self
+
     @classmethod
     def settings_customise_sources(
         cls,

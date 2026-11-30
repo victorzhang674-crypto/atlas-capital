@@ -1,0 +1,17 @@
+$ pytest tests/unit/agents tests/unit/data/events tests/unit/core tests/unit/llm tests/unit/orchestration tests/unit/test_repo_docs.py -n 4 --cov=src/atlas/agents --cov=src/atlas/core --cov=src/atlas/llm (2026-11-30, part 5, after A4-A6)
+                    "macro_etfs: {description: an index now, index: R1000}\n"
+/Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/stage-33-planning-audit-129e0f/tests/unit/core/test_config.py:762: 
+E             <root>: Value error, agents.macro.etf_universe: universe 'macro_etfs' has no tickers (the macro economist needs a fixed list of ETFs)
+/Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/stage-33-planning-audit-129e0f/src/atlas/core/config.py:2597: ConfigError
+                "pods/macro.yaml": "name: Macro\nrisk_budget: 1.0\nrebalance: daily\nuniverse: etfs\n",
+/Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/stage-33-planning-audit-129e0f/tests/unit/core/test_config.py:1439: 
+E             <root>: Value error, agents.macro.etf_universe: unknown universe 'macro_etfs'; known: etfs, sp500
+/Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/stage-33-planning-audit-129e0f/src/atlas/core/config.py:2597: ConfigError
+src/atlas/agents/research/macro.py                 259      0   100%
+src/atlas/agents/tools/macro_tools.py              316      0   100%
+src/atlas/core/config.py                          1234     23    98%   391, 889, 1419, 1618, 1852, 1920, 1925, 1996, 2044, 2047, 2049, 2130, 2132, 2163, 2235, 2237, 2239, 2244, 2249, 2251, 2353, 2395-2396
+src/atlas/llm/gateway.py                           267      0   100%
+TOTAL                                             8252     81    99%
+FAILED tests/unit/core/test_config.py::test_universe_file_replaces_default_universes
+FAILED tests/unit/core/test_config.py::test_yaml_merge_key_in_a_config_file
+2 failed, 3067 passed in 107.62s (0:01:47)

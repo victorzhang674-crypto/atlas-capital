@@ -756,7 +756,10 @@ def test_universe_file_replaces_default_universes(tmp_path: Path) -> None:
             "universe.yaml": (
                 "sp500: {description: two names, tickers: [AAPL, MSFT]}\n"
                 "macro_etfs: {description: an index now, index: R1000}\n"
-            )
+                "etfs: {description: ETFs, tickers: [SPY]}\n"
+            ),
+            # The macro economist needs a ticker universe (Stage 33 audit A6).
+            "fund.yaml": "agents: {macro: {etf_universe: etfs}}\n",
         },
     )
     universes = load_config(config_dir=d).data.universes
@@ -1434,6 +1437,8 @@ def test_yaml_merge_key_in_a_config_file(tmp_path: Path) -> None:
                 "sp500:\n  <<: *etfs\n  description: S&P 500\n  index: SP500\n  tickers: []\n"
             ),
             "pods/macro.yaml": "name: Macro\nrisk_budget: 1.0\nrebalance: daily\nuniverse: etfs\n",
+            # The default `macro_etfs` is gone; the macro economist uses `etfs` (Stage 33 A6).
+            "fund.yaml": "agents: {macro: {etf_universe: etfs}}\n",
         },
     )
     universes = load_config(config_dir=d).data.universes
