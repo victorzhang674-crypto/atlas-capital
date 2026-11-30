@@ -168,3 +168,10 @@ Dated, in order. Branch `claude/stage-32-planning-audit-02f852` (worktree `.clau
 - Secrets scan: every `.env` value searched in `Planning/ tests/ src/ docs/ config/` → 0 files.
 - CI on the part 5 commit `f7e20ca` (by full SHA): run 46338895838 `completed` / `success`.
 - Records: `verification.md` (ALL CRITERIA VERIFIED), PROGRESS.md (DONE, checkbox, current stage 33, 32 / 66, handoff note and evidence block, Decisions log row + R13), plan.md Task 10. Only records changed after `verify.sh` (the tests it ran are the committed ones).
+
+### Git (Rule 6A)
+- Staged diff reviewed (19 files: the two test files, records, artifacts; no `data/`, `.env` or caches); committed **`d48be5e`** `stage-32: Sentiment analyst agent` (hooks passed); `git status` clean.
+- `git fetch`: `origin/main` = `97e3c69`, an ancestor of `d48be5e` → `main` fast-forwarded to `d48be5e` in the owner's Terminal panel (`git merge --ff-only`; main checkout clean after). Pushed the branch and `main`; both level with `origin`; `git branch --merged main` lists the stage branch.
+- Merged result `d48be5e`: `uv run pytest -q` → 6196 passed, 85 deselected, exit 0; `make check` → exit 0 ([artifacts/merged-pytest.txt](artifacts/merged-pytest.txt), [artifacts/merged-make-check.txt](artifacts/merged-make-check.txt)).
+- CI on `d48be5ec78f50aa867b27e465f9f8b118ed069a5` (by full SHA): 46343750871 (main) success, 46343659040 (branch) success ([artifacts/ci-runs-d48be5e.json](artifacts/ci-runs-d48be5e.json)).
+- Records commit follows (this entry); its push and CI are reported in the final reply.
