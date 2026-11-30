@@ -517,6 +517,17 @@ def _events(future: bool) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
                 "withdrawn_at": None,
             }
         )
+        macro.append(  # Stage 33: a release known only after the cutoff, past by WORLD_LATER
+            {
+                "event_id": "fomc-2024-03-06",
+                "event_type": "fomc",
+                "event_date": date(2024, 3, 6),
+                "event_time": utc(2024, 3, 6, 19),
+                "source": "test",
+                "available_at": utc(2024, 3, 1, 15),
+                "withdrawn_at": None,
+            }
+        )
         reactions.append(
             {
                 "symbol": "AAA",

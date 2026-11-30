@@ -96,3 +96,26 @@ def test_transforms_reject_unsorted_or_non_datetime_index() -> None:
         yoy_pct(s)
     with pytest.raises(ValueError, match="DatetimeIndex"):
         zscore(pd.Series([1.0], index=[date(2020, 1, 1)]))
+
+
+# --- Stage 33: the value some months earlier ----------------------------------------------------
+
+
+def test_months_ago_finds_the_latest_value_within_the_tolerance() -> None:
+    from atlas.core.config import MacroConfig
+    from atlas.data.macro.transforms import months_ago
+
+    days = pd.DatetimeIndex(["2024-01-02", "2024-01-31", "2024-02-29", "2024-03-29"])
+    series = pd.Series([1.0, 2.0, 3.0, 4.0], index=days)
+    out = months_ago(series, 1)
+    # 2024-03-29 - 1 month = 2024-02-29 (found); 2024-02-29 -> 2024-01-29: 2024-01-02 is 27
+    # days early (beyond the default 7-day tolerance); 2024-01-31 -> 2023-12-31: nothing.
+    assert out.index.equals(days)
+    assert out.iloc[3] == 3.0
+    assert np.isnan(out.iloc[2]) and np.isnan(out.iloc[1])
+    wide = months_ago(series, 1, MacroConfig(transform_lag_tolerance_days=30))
+    assert wide.iloc[2] == 1.0
+    with pytest.raises(ValueError, match="months"):
+        months_ago(series, 0)
+    with pytest.raises(ValueError, match="ascending"):
+        months_ago(series.iloc[::-1], 1)

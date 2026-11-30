@@ -15,6 +15,9 @@ row is known at `as_of` iff `available_at < as_of.cutoff` (`pit_filter`, checked
   a past report date plus 52 weeks, from known events only; `source` `estimated`).
 - `past_events`: the symbol's known events that happened before the cutoff, scheduled rows
   excluded, newest first.
+- `past_macro_events`: macro events (FOMC, CPI, NFP) that happened before the cutoff and are
+  dated within the last `days` calendar days, newest first (Stage 33: the macro economist
+  reads the decisions and releases just past next to the calendar ahead).
 - `known_reactions`: the symbol's earnings reactions known at `as_of`, newest first.
 """
 
@@ -246,6 +249,33 @@ def past_events(view: pd.DataFrame, symbol: str, as_of: AsOf, n: int) -> pd.Data
     return chosen.head(n)[list(EVENT_COLUMNS)].reset_index(drop=True)
 
 
+def _happened(frame: pd.DataFrame, as_of: AsOf) -> pd.Series:
+    """Rows of `frame` that happened before `as_of.cutoff`: timed ones before the cutoff,
+    untimed ones dated before `as_of.day`."""
+    cutoff = pd.Timestamp(as_of.cutoff)
+    timed = frame["event_time"].notna() & (frame["event_time"] < cutoff)
+    dated = frame["event_time"].isna() & frame["event_date"].map(lambda d: d < as_of.day)
+    return (timed | dated.astype(bool)).astype(bool)
+
+
+def past_macro_events(view: pd.DataFrame, as_of: AsOf, days: int) -> pd.DataFrame:
+    """Macro events (rows without a symbol) known at `as_of` that happened before its cutoff
+    (see `_happened`) and are dated on or after `as_of.day - days` (calendar days), newest
+    first, as `EVENT_COLUMNS`. A meeting withdrawn before the cutoff never shows."""
+    _positive("days", days)
+    known = _known(view, as_of)
+    macro = known.loc[known["symbol"].isna()]
+    start = as_of.day - timedelta(days=days)
+    recent = macro["event_date"].map(lambda d: d >= start).astype(bool)
+    chosen = macro.loc[recent & _happened(macro, as_of)].sort_values(
+        ["event_date", "event_time", "event_id"],
+        ascending=[False, False, True],
+        kind="stable",
+        na_position="last",
+    )
+    return chosen[list(EVENT_COLUMNS)].reset_index(drop=True)
+
+
 def known_reactions(reactions: pd.DataFrame, symbol: str, as_of: AsOf, n: int) -> pd.DataFrame:
     """The last `n` earnings reactions of `symbol` known at `as_of` (`REACTION_COLUMNS`),
     newest reaction session first."""
@@ -322,6 +352,15 @@ class Events:
         count = self._settings.past_n if n is None else n
         _positive("n", count)
         return past_events(self.view([symbol]), symbol, point, count)
+
+    def past_macro(self, as_of: date | AsOf, days: int) -> pd.DataFrame:
+        """`past_macro_events` at `as_of`: macro events of the last `days` calendar days that
+        happened before the cutoff, newest first (company events are never read)."""
+        point = self._as_of(as_of)
+        _positive("days", days)
+        macro = self._lake.read_table(MACRO_EVENTS.name)
+        view = event_view(_empty_view(), macro, _empty_view(), self._cal)
+        return past_macro_events(view, point, days)
 
     def reactions(self, symbol: str, as_of: date | AsOf, n: int | None = None) -> pd.DataFrame:
         """`known_reactions` of `symbol` at `as_of` (default `n` = `data.events.past_n`)."""

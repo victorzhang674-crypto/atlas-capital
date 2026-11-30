@@ -51,6 +51,7 @@ from atlas.core.types import (
     Severity,
     Side,
     Signal,
+    StressOverride,
     TargetPortfolio,
     TechnicalReport,
     TechnicalSignal,
@@ -76,7 +77,10 @@ TECH_SIGNAL = TechnicalSignal(
     suggested_stop_pct=0.08,
 )
 VIEW = View(ticker="MSFT", exp_return=0.12, confidence=0.55, horizon_days=63)
-ASSET_VIEW = AssetView(etf="TLT", direction=Direction.SHORT, conviction=0.7, horizon_days=40)
+ASSET_VIEW = AssetView(
+    etf="TLT", direction=Direction.SHORT, conviction=0.7, horizon_days=40, evidence_ids=("x:1",)
+)
+STRESS_OVERRIDE = StressOverride(explanation="The Fed cut to zero", evidence_ids=("evt:1",))
 CLAIM = Claim(text="Margins expand", evidence_ids=("news:1",), strength=0.8)
 BREACH = Breach(limit="max_gross", value=2.1, threshold=2.0, detail="gross 210%")
 VIOLATION_B = Violation(
@@ -180,6 +184,7 @@ SAMPLES: list[AtlasModel] = [
         divergence=ScoreDivergence(explanation="Beats read as neutral", evidence_ids=("news:1",)),
     ),
     ASSET_VIEW,
+    STRESS_OVERRIDE,
     MacroOutlook(
         as_of=D,
         regime_summary="Late cycle",
@@ -192,6 +197,7 @@ SAMPLES: list[AtlasModel] = [
         sector_tilts={"Energy": 0.5, "Tech": -0.25},
         risk_appetite=0.4,
         evidence=("fred:CPI:2024-01",),
+        stress_override=STRESS_OVERRIDE,
     ),
     CLAIM,
     DebateTurn(

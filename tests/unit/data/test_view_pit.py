@@ -386,6 +386,22 @@ def test_past_events_and_reactions(world: World) -> None:
     assert list(view.earnings_reactions("AAA", n=1)["event_id"]) == ["sec-aaa-1"]
 
 
+def test_past_macro_events_matches_reader(world: World) -> None:
+    view = world.view(world.clean, WORLD_LATER)
+    expected = Events(world.clean).past_macro(WORLD_LATER, 14)
+    pd.testing.assert_frame_equal(view.past_macro_events(14), expected)
+    assert view.past_macro_events(14)["event_id"].tolist() == ["cpi-2024-03-12"]
+    assert world.view(world.clean).past_macro_events(14).empty
+    with pytest.raises(ValueError, match="days"):
+        view.past_macro_events(0)
+
+
+def test_macro_catalog_is_the_readers_catalog(world: World) -> None:
+    view = world.view(world.clean)
+    assert view.macro_catalog() is world.catalog
+    assert "DGS10" in view.macro_catalog()
+
+
 def test_social_matches_reader(world: World) -> None:
     view = world.view(world.clean)
     assert view.social("AAA") == Social(world.clean).evidence("AAA", AS_OF)
@@ -447,6 +463,8 @@ METHODS: dict[str, Callable[[DataView], Any]] = {
     # process, so the dirty lake's extra filings shift them (same filings, other numbers).
     "fundamentals_detail": lambda v: v.fundamentals_detail("AAA").drop(columns="accn"),
     "mda": lambda v: v.mda("AAA"),  # Stage 29 follow-up 2
+    "past_macro_events": lambda v: v.past_macro_events(14),  # Stage 33
+    "macro_catalog": lambda v: [v.macro_catalog().get(s) for s in v.macro_catalog().ids],
 }
 """Every public data method of `DataView`, called as strategy or agent code would."""
 
@@ -498,6 +516,7 @@ def test_future_rows_never_leak(world: World, method: str) -> None:
 STATIC = {
     "instrument": "instruments is static reference data (no knowledge time to inject)",
     "sessions": "the session grid moves with the as-of and the calendar, not with lake rows",
+    "macro_catalog": "the macro series catalog is a static file (Stage 33)",
     "ciks": "an issuer's CIK never changes: a later fact carries the same one (the leak and "
     "future-row suites still cover the method)",
 }
@@ -587,6 +606,17 @@ def _leak_history(mp: pytest.MonkeyPatch) -> None:  # Stage 16
     _wrap(mp, view_module, "concept_history", _late_frame)
 
 
+def _late_macro_event(frame: pd.DataFrame) -> pd.DataFrame:  # Stage 33
+    """`frame` plus a macro event known only after the cutoff (the view's frame is empty at
+    the world's as-of, so `_late_frame` would add nothing)."""
+    late = pd.DataFrame(
+        [{"event_id": "late", "symbol": None, "event_type": "cpi", "event_date": AS_OF.day,
+          "event_time": LATE, "time_of_day": "unknown", "source": "test", "available_at": LATE}],
+        columns=list(frame.columns),
+    )  # fmt: skip
+    return pd.concat([frame, late], ignore_index=True)
+
+
 LEAKS: dict[str, Callable[[pytest.MonkeyPatch], None]] = {
     "prices": _leak_bars,
     "returns": _leak_bars,
@@ -613,6 +643,7 @@ LEAKS: dict[str, Callable[[pytest.MonkeyPatch], None]] = {
     "macro_vintages": lambda mp: _wrap(mp, Macro, "vintages", _late_frame),  # Stage 21
     "ciks": _leak_ciks,
     "mda": _leak_ciks,  # Stage 29 follow-up 2: `_known` (pit_filter + assert_no_lookahead)
+    "past_macro_events": lambda mp: _wrap(mp, Events, "past_macro", _late_macro_event),  # S33
 }
 """How to make each method's delegate leak a row from after the cutoff."""
 
@@ -620,6 +651,7 @@ NO_TIMESTAMPS = {
     "universe": "membership is dated by start/end dates, covered by the leak suite",
     "instrument": "static reference data, no knowledge time",
     "members_on": "membership is dated by start/end dates, as universe (Stage 21)",
+    "macro_catalog": "the static series catalog file, no knowledge time (Stage 33)",
 }
 
 
@@ -677,6 +709,8 @@ NOT_PER_SYMBOL = {
     "quality_issues": "the report itself names the blocked symbol",
     "blocked": "the blocked set itself",
     "sessions": "the session grid, about no symbol",
+    "past_macro_events": "macro events, about no symbol (Stage 33)",
+    "macro_catalog": "the series catalog, about no symbol (Stage 33)",
 }
 
 

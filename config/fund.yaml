@@ -567,6 +567,47 @@ agents:
     social_lookback_days: 7  # calendar days of social posts read (when data.sentiment.social is enabled)
     social_limit: 20  # most social posts shown
     no_baseline_confidence_cap: 0.2  # highest confidence (0-1) of a report written without a baseline (no article in the window)
+  # The macro economist's tools and outlook checks (Stage 33).
+  macro:
+    dashboard:  # FRED series of get_macro_dashboard (macro catalog ids, shown in this order) and how each is shown
+      DGS3MO: level  # level: value, changes over change_months, z-score of the level
+      DGS2: level  # 2-year Treasury yield
+      DGS10: level  # 10-year Treasury yield
+      T10Y2Y: level  # 10y-2y curve slope
+      T10Y3M: level  # 10y-3m curve slope
+      FEDFUNDS: level  # effective fed funds rate
+      CPIAUCSL: growth  # growth: an index, shown as YoY %, 3-month annualised %, z-score of the YoY
+      CPILFESL: growth  # core CPI
+      PCEPILFE: growth  # core PCE prices (also the real rate's inflation)
+      UNRATE: level  # unemployment rate
+      PAYEMS: change  # change: a stock, shown as the latest period change, its 3-period average, z-score of the change
+      ICSA: level  # initial jobless claims
+      INDPRO: growth  # industrial production
+      RSAFS: growth  # retail sales
+      UMCSENT: level  # consumer sentiment
+      BAMLH0A0HYM2: level  # high-yield OAS
+      BAMLC0A0CM: level  # investment-grade OAS
+      VIXCLS: level  # VIX
+      DTWEXBGS: level  # broad dollar index
+      NFCI: level  # Chicago Fed financial conditions
+      WALCL: growth  # Fed balance sheet
+      M2SL: growth  # M2 money stock
+    change_months: [1, 3, 12]  # months back of a level series' changes (strictly ascending, 1-120)
+    cross_asset_windows: [5, 21, 63]  # sessions of the ETF total returns (1w, 1m, 3m; strictly ascending)
+    vol_window: 21  # sessions of the annualised realised vol of each ETF
+    etf_universe: macro_etfs  # universe whose ETFs get_cross_asset_moves shows and asset views may name
+    news_lookback_days: 3  # calendar days of market news read
+    news_limit: 40  # most market news articles shown
+    max_news_lookback_days: 14  # largest lookback the model may ask get_market_news for
+    events_horizon_days: 14  # calendar days of the macro calendar ahead (the brief's 2 weeks)
+    max_events_horizon_days: 60  # largest horizon the model may ask get_event_calendar for
+    recent_event_days: 7  # calendar days of macro events just past shown too (an unscheduled cut the evening before)
+    stress_risk_appetite_cap: 0.5  # highest risk_appetite (0-1) while the regime's stress flag is set (or the regime is unknown), unless justified
+    low_quality_risk_appetite_cap: 0.5  # highest risk_appetite (0-1) of a low-quality outlook
+    min_horizon_days: 5  # shortest asset-view horizon, in sessions
+    max_horizon_days: 126  # longest asset-view horizon, in sessions (spec section 8: weeks to months)
+    max_tool_items: 10  # most series or symbols one tool call may ask for
+    cache_size: 8  # most decision days whose outlook MacroOutlookCache keeps
 
 # Fund graph (Stage 28): LangGraph research fan-out, checkpoints in data/runs/<run_id>/.
 orchestration:

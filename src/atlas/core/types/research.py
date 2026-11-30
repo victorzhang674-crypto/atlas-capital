@@ -157,12 +157,24 @@ class SentimentReport(AnalystReport):
 
 class AssetView(AtlasModel):
     """The macro economist's view on one ETF; `conviction` in [0, 1]; horizon in trading
-    days."""
+    days. `evidence_ids` (Stage 33) makes a view a claim for the citation check: it must cite
+    the evidence it rests on."""
 
     etf: Symbol
     direction: Direction
     conviction: UnitInterval
     horizon_days: HorizonDays
+    evidence_ids: tuple[NonEmptyStr, ...] = ()
+
+
+class StressOverride(AtlasModel):
+    """Why the macro economist's `risk_appetite` stays above the stress cap although the
+    regime's stress flag is set (Stage 33, the brief's "unless justified"): an `explanation`
+    and the `evidence_ids` it rests on (at least one: a claim for the citation check). Which
+    ids may justify an override is the economist's rule."""
+
+    explanation: NonEmptyStr
+    evidence_ids: Annotated[tuple[NonEmptyStr, ...], Field(min_length=1)]
 
 
 class MacroOutlook(AtlasModel):
@@ -171,7 +183,9 @@ class MacroOutlook(AtlasModel):
     `growth`, `inflation`, `policy` and `credit` are short narrative assessments;
     `sector_tilts` maps a sector (unique ignoring case) to a tilt in [-1, 1];
     `risk_appetite` is in [0, 1];
-    `evidence` cites `Evidence.id`s.
+    `evidence` cites `Evidence.id`s;
+    `stress_override` (Stage 33) justifies a `risk_appetite` above the stress cap while the
+    regime's stress flag is set; `None` when no justification is given.
     """
 
     as_of: date
@@ -185,6 +199,7 @@ class MacroOutlook(AtlasModel):
     sector_tilts: NameMap[Annotated[Real, Field(ge=-1, le=1)]]
     risk_appetite: UnitInterval
     evidence: tuple[NonEmptyStr, ...]
+    stress_override: StressOverride | None = None
 
 
 class DebateRole(StrEnum):

@@ -36,6 +36,7 @@ from atlas.data.macro.series import (
 from atlas.data.macro.transforms import (
     annualized_3m_pct,
     curve_slope,
+    months_ago,
     real_rate,
     yoy_pct,
     zscore,
@@ -65,6 +66,7 @@ __all__ = [
     "macro_pit",
     "macro_pit_detail",
     "macro_vintages",
+    "months_ago",
     "parse_observations",
     "parse_series_metadata",
     "real_rate",

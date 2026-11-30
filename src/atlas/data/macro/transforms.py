@@ -1,4 +1,5 @@
-"""Derived macro series: YoY %, 3-month annualised %, z-score, curve slope, real rate.
+"""Derived macro series: YoY %, 3-month annualised %, z-score, curve slope, real rate, the
+value some months earlier.
 
 Every function takes one series of a point-in-time frame (`macro_pit`: a float `pd.Series`
 indexed by an ascending, tz-naive `DatetimeIndex` of observation dates) and only looks
@@ -38,6 +39,16 @@ def _lagged(series: pd.Series, months: int, tolerance_days: int) -> pd.Series:
 
 def _settings(config: MacroConfig | None) -> MacroConfig:
     return config if config is not None else MacroConfig()
+
+
+def months_ago(series: pd.Series, months: int, config: MacroConfig | None = None) -> pd.Series:
+    """For each date t, the value of `series` `months` months before t: the latest observation
+    on or before t - `months` months, at most `transform_lag_tolerance_days` early; NaN without
+    one (Stage 33: the dashboard's changes). The lag behind `yoy_pct` and `annualized_3m_pct`."""
+    _check(series)
+    if months < 1:
+        raise ValueError(f"months must be at least 1, got {months}")
+    return _lagged(series, months, _settings(config).transform_lag_tolerance_days)
 
 
 def yoy_pct(series: pd.Series, config: MacroConfig | None = None) -> pd.Series:

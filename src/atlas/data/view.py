@@ -755,6 +755,11 @@ class DataView:
 
         return self._cached("macro", (ids, span), compute)
 
+    def macro_catalog(self) -> MacroCatalog:
+        """The macro series catalog the view reads with (static reference data: each series'
+        id, kind, release time and description; Stage 33)."""
+        return self._macro.catalog
+
     def macro_vintages(self, series: Sequence[str], lookback: timedelta | int) -> pd.DataFrame:
         """Every vintage of `series` known at `as_of` (`Macro.vintages`, Stage 21): rows of
         `macro_observations` (`series_id`, `obs_date`, `value`, `realtime_start`,
@@ -867,6 +872,16 @@ class DataView:
             "past_events",
             (sym, n),
             lambda: guard_frame(self._events.past(sym, self._as_of, n), self._as_of),
+        )
+
+    def past_macro_events(self, days: int) -> pd.DataFrame:
+        """Macro events (FOMC, CPI, NFP) of the last `days` calendar days that happened before
+        the cutoff (`Events.past_macro`, Stage 33), newest first; a meeting withdrawn before
+        the cutoff never shows."""
+        return self._cached(
+            "past_macro_events",
+            (days,),
+            lambda: guard_frame(self._events.past_macro(self._as_of, days), self._as_of),
         )
 
     def earnings_reactions(self, symbol: str, n: int | None = None) -> pd.DataFrame:

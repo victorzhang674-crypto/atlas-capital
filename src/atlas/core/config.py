@@ -15,7 +15,7 @@ from datetime import date, time
 from decimal import Decimal
 from itertools import pairwise
 from pathlib import Path, PurePosixPath
-from typing import Annotated, Any, Literal, Self
+from typing import Annotated, Any, Final, Literal, Self
 
 import yaml
 from dotenv import dotenv_values
@@ -1286,6 +1286,125 @@ class SentimentAnalystConfig(_Frozen):
         return self
 
 
+DashboardKind = Literal["level", "growth", "change"]
+"""How the macro dashboard shows a series (Stage 33): `level` (the value, its changes and the
+z-score of the level), `growth` (an index: YoY %, 3-month annualised % and the z-score of the
+YoY) or `change` (a stock such as payrolls: the latest period change, its 3-period average and
+the z-score of the period change)."""
+
+_DEFAULT_DASHBOARD: Final[dict[str, DashboardKind]] = {
+    "DGS3MO": "level",
+    "DGS2": "level",
+    "DGS10": "level",
+    "T10Y2Y": "level",
+    "T10Y3M": "level",
+    "FEDFUNDS": "level",
+    "CPIAUCSL": "growth",
+    "CPILFESL": "growth",
+    "PCEPILFE": "growth",
+    "UNRATE": "level",
+    "PAYEMS": "change",
+    "ICSA": "level",
+    "INDPRO": "growth",
+    "RSAFS": "growth",
+    "UMCSENT": "level",
+    "BAMLH0A0HYM2": "level",
+    "BAMLC0A0CM": "level",
+    "VIXCLS": "level",
+    "DTWEXBGS": "level",
+    "NFCI": "level",
+    "WALCL": "growth",
+    "M2SL": "growth",
+}
+
+_PosInt = Annotated[int, BeforeValidator(reject_bool), Field(ge=1)]
+_Fraction = Annotated[float, BeforeValidator(reject_bool), Field(ge=0, le=1)]
+
+
+def _ascending(name: str, values: tuple[int, ...], high: int) -> None:
+    if not values:
+        raise ValueError(f"{name} must not be empty")
+    if any(v < 1 or v > high for v in values):
+        raise ValueError(f"{name} must be in 1..{high}, got {values}")
+    if any(a >= b for a, b in pairwise(values)):
+        raise ValueError(f"{name} must be strictly ascending, got {values}")
+
+
+class MacroEconomistConfig(_Frozen):
+    """The macro economist's tools and outlook checks (Stage 33).
+
+    `dashboard`: the FRED series of `get_macro_dashboard` (ids of the macro catalog, shown in
+    this order) and how each is shown (`DashboardKind`). `change_months`: months back of a
+    `level` series' changes. `cross_asset_windows`: sessions of the ETF returns (1w/1m/3m);
+    `vol_window`: sessions of the annualised realised vol. `etf_universe`: the universe whose
+    ETFs `get_cross_asset_moves` shows and asset views may name. `news_lookback_days` (calendar
+    days) and `news_limit`: the market news read; `max_news_lookback_days` bounds the tool's
+    argument. `events_horizon_days` (calendar days; the brief's 2 weeks) and
+    `max_events_horizon_days`: the macro calendar ahead; `recent_event_days`: calendar days of
+    macro events just past shown too. `stress_risk_appetite_cap`: the highest `risk_appetite`
+    (in [0, 1]) of an outlook while the regime's stress flag is set (or the regime is
+    unknown), unless a justified override is given. `low_quality_risk_appetite_cap`: the
+    highest `risk_appetite` of a low-quality outlook (each asset view's conviction is capped at
+    `agents.low_quality_confidence_cap`). `min_horizon_days` .. `max_horizon_days`: the
+    allowed horizons of an asset view, in sessions (spec §8: weeks to months).
+    `max_tool_items`: the most series or symbols one tool call may ask for. `cache_size`: the
+    most decision days whose outlook `MacroOutlookCache` keeps.
+    """
+
+    dashboard: FrozenMap[str, DashboardKind] = Field(
+        default_factory=lambda: FrozenDict(_DEFAULT_DASHBOARD)
+    )
+    change_months: tuple[int, ...] = (1, 3, 12)
+    cross_asset_windows: tuple[int, ...] = (5, 21, 63)
+    vol_window: Annotated[int, BeforeValidator(reject_bool), Field(ge=2, le=252)] = 21
+    etf_universe: Annotated[str, Field(min_length=1)] = "macro_etfs"
+    news_lookback_days: _PosInt = 3
+    news_limit: Annotated[int, BeforeValidator(reject_bool), Field(ge=1, le=200)] = 40
+    max_news_lookback_days: Annotated[int, BeforeValidator(reject_bool), Field(ge=1, le=90)] = 14
+    events_horizon_days: _PosInt = 14
+    max_events_horizon_days: Annotated[int, BeforeValidator(reject_bool), Field(ge=1, le=366)] = 60
+    recent_event_days: Annotated[int, BeforeValidator(reject_bool), Field(ge=1, le=60)] = 7
+    stress_risk_appetite_cap: _Fraction = 0.5
+    low_quality_risk_appetite_cap: _Fraction = 0.5
+    min_horizon_days: _PosInt = 5
+    max_horizon_days: Annotated[int, BeforeValidator(reject_bool), Field(ge=1, le=252)] = 126
+    max_tool_items: Annotated[int, BeforeValidator(reject_bool), Field(ge=1, le=50)] = 10
+    cache_size: _PosInt = 8
+
+    @field_validator("dashboard", mode="before")
+    @classmethod
+    def _normalise_ids(cls, value: object) -> object:
+        if not isinstance(value, Mapping):
+            return value
+        out: dict[str, object] = {}
+        for raw, kind in value.items():
+            key = str(raw).strip().upper()
+            if not key:
+                raise ValueError("dashboard series ids must not be empty")
+            if key in out:
+                raise ValueError(f"dashboard lists {key} twice")
+            out[key] = kind
+        if not out:
+            raise ValueError("dashboard must list at least one series")
+        return out
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        _ascending("change_months", self.change_months, 120)
+        _ascending("cross_asset_windows", self.cross_asset_windows, 1000)
+        pairs = (
+            ("news_lookback_days", "max_news_lookback_days"),
+            ("events_horizon_days", "max_events_horizon_days"),
+            ("min_horizon_days", "max_horizon_days"),
+        )
+        for low, high in pairs:
+            if getattr(self, low) > getattr(self, high):
+                raise ValueError(
+                    f"{low} ({getattr(self, low)}) must not exceed {high} ({getattr(self, high)})"
+                )
+        return self
+
+
 class AgentsConfig(_Frozen):
     """The agent framework (Stage 26).
 
@@ -1300,6 +1419,7 @@ class AgentsConfig(_Frozen):
     `technical`: the technical analyst's tools and report checks (Stage 30).
     `news`: the news analyst's tools and report checks (Stage 31).
     `sentiment`: the sentiment analyst's tools and report checks (Stage 32).
+    `macro`: the macro economist's tools and outlook checks (Stage 33).
     """
 
     max_tool_rounds: Annotated[int, Field(ge=1)] = 4
@@ -1310,6 +1430,7 @@ class AgentsConfig(_Frozen):
     technical: TechnicalAnalystConfig = Field(default_factory=TechnicalAnalystConfig)
     news: NewsAnalystConfig = Field(default_factory=NewsAnalystConfig)
     sentiment: SentimentAnalystConfig = Field(default_factory=SentimentAnalystConfig)
+    macro: MacroEconomistConfig = Field(default_factory=MacroEconomistConfig)
 
 
 class OrchestrationConfig(_Frozen):
