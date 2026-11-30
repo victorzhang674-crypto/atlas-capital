@@ -69,7 +69,7 @@ None. Roadmap row 33 (M, depends on 21, 28); spec §5 step 4 "Write the macro br
 - [ ] Run → FAIL · implement · run → PASS
 
 ### Task 9 — Recorded live fixture (D15)
-- Files: create `Planning/stages/stage-33-macro-economist/artifacts/record_fixture.py`, `tests/fixtures/recorded/stage-33-macro-2020-03-16/` (`lake/`, `regime.json`, `llm_cache.jsonl`, `expected_report.json`, `run.json`, `README.md`), `tests/unit/agents/research/recorded_macro.py`, `tests/unit/agents/research/test_macro_live.py` (marker `llm`)
+- Files: create `Planning/stages/stage-33-macro-economist/artifacts/record_fixture.py`, `tests/fixtures/recorded/stage-33-macro-2020-03-16/` (`lake/`, `regime.json`, `llm_cache.jsonl`, `expected_report.json`, `run.json`, `README.md`), `tests/unit/agents/research/recorded_macro.py`, `tests/unit/agents/research/test_macro_economist_live.py` (marker `llm`)
 - [ ] Steps `regime` → `fixture` → `compare` (equal) → `live` → `export`
 - [ ] Failing replay test in `test_macro.py`: no keys, `replay_only`, the recorded outlook equals `expected_report.json`, citations ok, valid, risk appetite ≤ 0.3, cost 0
 - [ ] Live test run once with the key (`-m llm -s`), output saved
