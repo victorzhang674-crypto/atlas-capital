@@ -82,8 +82,8 @@ Errors = Annotated[list[NodeError], append_errors]
 class FundState(TypedDict, total=False):
     """The fund graph's state for one decision day `as_of`.
 
-    `regime` (Stage 21), `macro_outlook` (Stage 32), `research_queue` (symbols to research
-    today, Stage 33), `reports` and `theses` (written by the research subgraphs), `proposals`
+    `regime` (Stage 21), `macro_outlook` (Stage 33), `research_queue` (symbols to research
+    today, Stage 37), `reports` and `theses` (written by the research subgraphs), `proposals`
     (pod id → proposal, Stages 39-44), `allocation` (CIO), `target` (portfolio
     construction), `risk_decision`, `compliance`, `orders`, `errors` (failed nodes).
     """

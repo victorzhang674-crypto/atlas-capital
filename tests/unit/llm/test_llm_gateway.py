@@ -68,7 +68,7 @@ def test_request_carries_the_call_settings(make_gateway: MakeGateway, cfg: Atlas
     assert sent.max_tokens == 500
     assert sent.schema is None
     assert sent.thinking == "enabled"  # llm.thinking.deep
-    assert sent.timeout_seconds == cfg.llm.request_timeout_seconds
+    assert sent.timeout_seconds == cfg.llm.deep_request_timeout_seconds
     assert dict(sent.metadata) == {"agent": "analyst", "step": "draft", "symbol": "AAA"}
 
 
@@ -77,10 +77,24 @@ def test_defaults_of_a_call(make_gateway: MakeGateway, cfg: AtlasConfig) -> None
     make_gateway(fake).complete([Message.user("hi")])
     sent = fake.calls[0]
     assert sent.temperature == 0.0
-    assert sent.max_tokens == cfg.llm.budgets.per_agent_call_max_tokens
+    assert sent.max_tokens == cfg.llm.max_output_tokens.quick == 8000
+    assert sent.timeout_seconds == cfg.llm.request_timeout_seconds
     assert sent.tools == ()
     assert sent.thinking == "disabled"  # llm.thinking.quick
     assert dict(sent.metadata) == {}
+
+
+def test_a_deep_call_gets_the_deep_tier_limits(make_gateway: MakeGateway, cfg: AtlasConfig) -> None:
+    # Stage 33 D16: a reasoning model spends its output tokens on thinking first, so the deep
+    # tier has its own output cap and HTTP timeout; a caller may still ask for less.
+    fake = FakeLLM(default="ok")
+    gateway = make_gateway(fake)
+    gateway.complete([Message.user("hi")], tier="deep")
+    gateway.complete([Message.user("hi")], tier="deep", max_tokens=1000)
+    first, second = fake.calls
+    assert first.max_tokens == cfg.llm.max_output_tokens.deep == 32000
+    assert first.timeout_seconds == cfg.llm.deep_request_timeout_seconds == 600.0
+    assert second.max_tokens == 1000
 
 
 def test_every_call_carries_the_data_policy_once(make_gateway: MakeGateway) -> None:

@@ -1,0 +1,200 @@
+{'agent': 'macro_economist', 'agent_run_id': '01M8NQF3XB6VH0AG5G2VYTRGSM', 'unknown': [], 'uncited': [], 'problems': ['every number must be stated by an evidence item cited in the same sentence: put the [E:<id>] of the item that states each number in that sentence (several tags are fine), or drop the number. These sentences state a number that the evidence they cite does not hold: "policy[0]: The Fed cut its target range to zero to 0.25% on March 15 and announced a $700B QE program [E:news:alpaca-155"; "policy[0]: Fed total assets were 4,311,911 on March 11, already growing +22.87% at a 3-month annualised pace [E:macro:WA"'], 'event': 'agent.low_quality', 'level': 'warning', 'logger': 'atlas.agents.base', 'timestamp': '2026-11-30T08:02:19.982168Z'}
+{
+  "as_of": "2020-03-16",
+  "recorded_on": "2026-11-30",
+  "provider": "openai_compatible",
+  "model": "deepseek-v4-pro",
+  "prompt_version": "macro_economist.j2@v1|get_cross_asset_moves@v1,get_event_calendar@v1,get_macro_dashboard@v1,get_market_news@v1,get_regime_state@v1",
+  "status": "low_quality",
+  "llm_calls": 2,
+  "tool_calls": [],
+  "evidence_items": 99,
+  "cited": [
+    "regime:2020-03-16:market",
+    "macro:PAYEMS:2020-03-16",
+    "macro:UNRATE:2020-03-16",
+    "macro:ICSA:2020-03-16",
+    "macro:INDPRO:2020-03-16",
+    "macro:RSAFS:2020-03-16",
+    "macro:UMCSENT:2020-03-16",
+    "xasset:SPY:2020-03-16",
+    "news:alpaca-15554900",
+    "macro:CPIAUCSL:2020-03-16",
+    "macro:CPILFESL:2020-03-16",
+    "macro:PCEPILFE:2020-03-16",
+    "news:alpaca-15554805",
+    "news:alpaca-15554808",
+    "news:alpaca-15554897",
+    "news:alpaca-15554891",
+    "macro:DGS10:2020-03-16",
+    "macro:DGS2:2020-03-16",
+    "macro:DGS3MO:2020-03-16",
+    "macro:T10Y3M:2020-03-16",
+    "macro:real_rate_10y:2020-03-16",
+    "macro:WALCL:2020-03-16",
+    "macro:BAMLC0A0CM:2020-03-16",
+    "macro:BAMLH0A0HYM2:2020-03-16",
+    "macro:NFCI:2020-03-16",
+    "xasset:LQD:2020-03-16",
+    "xasset:HYG:2020-03-16",
+    "news:alpaca-15554904",
+    "news:alpaca-15556640",
+    "news:alpaca-15555537",
+    "xasset:USO:2020-03-16",
+    "xasset:XLE:2020-03-16",
+    "xasset:TLT:2020-03-16",
+    "xasset:SHY:2020-03-16",
+    "xasset:UUP:2020-03-16",
+    "macro:DTWEXBGS:2020-03-16",
+    "xasset:IWM:2020-03-16",
+    "xasset:XLP:2020-03-16"
+  ],
+  "problems": [
+    "every number must be stated by an evidence item cited in the same sentence: put the [E:<id>] of the item that states each number in that sentence (several tags are fine), or drop the number. These sentences state a number that the evidence they cite does not hold: \"policy[0]: The Fed cut its target range to zero to 0.25% on March 15 and announced a $700B QE program [E:news:alpaca-155\"; \"policy[0]: Fed total assets were 4,311,911 on March 11, already growing +22.87% at a 3-month annualised pace [E:macro:WA\""
+  ],
+  "risk_appetite": 0.25,
+  "pre_registered": "low risk appetite means risk_appetite <= 0.3 (plan.md D15)",
+  "usage": {
+    "input_tokens": 13060,
+    "cached_input_tokens": 11264,
+    "cache_write_tokens": 0,
+    "output_tokens": 12798,
+    "reasoning_tokens": 7977
+  },
+  "cost_usd": 0.068414896,
+  "seconds": 154.4
+}
+{
+  "as_of": "2020-03-16",
+  "regime_summary": "Today's regime is CRISIS volatility and DOWN trend, with stress flag ON [E:regime:2020-03-16:market]. The HMM assigns turbulent a probability of 1.00, SPY's 21-session realised vol is 67.02% annualised and VIX is 57.8 [E:regime:2020-03-16:market]. Breadth is only 12% of members above their 200-session average and SPY is at 0.889 of its 200-session average [E:regime:2020-03-16:market]. The regime risk scalar is 0.25, so the fund should run a defensive posture [E:regime:2020-03-16:market].",
+  "growth": "Growth data remain a pre-virus snapshot: February nonfarm payrolls rose +273.0 thousand [E:macro:PAYEMS:2020-03-16], the unemployment rate fell to 3.50% [E:macro:UNRATE:2020-03-16], and initial claims were 211,000 [E:macro:ICSA:2020-03-16]. Industrial production was -0.83% YoY in January [E:macro:INDPRO:2020-03-16], but retail sales were +4.38% YoY and Michigan sentiment was 101.0 [E:macro:RSAFS:2020-03-16][E:macro:UMCSENT:2020-03-16]. The market is already pricing a sharp hit: SPY is -20.18% over 21 sessions and Powell expects a weak Q2 [E:xasset:SPY:2020-03-16][E:news:alpaca-15554900].",
+  "inflation": "Headline CPI was +2.32% YoY in February and core CPI +2.37% YoY [E:macro:CPIAUCSL:2020-03-16][E:macro:CPILFESL:2020-03-16]. Core PCE remains softer at +1.63% YoY, with its YoY z-score only +0.14 [E:macro:PCEPILFE:2020-03-16]. The inflation gap in the macro quadrant is just +0.02 points [E:regime:2020-03-16:market]. Inflation is a second-order concern while the demand shock dominates.",
+  "policy": "The Fed cut its target range to zero to 0.25% on March 15 and announced a $700B QE program [E:news:alpaca-15554805][E:news:alpaca-15554808]. Powell said there is no weekly or monthly cap on asset purchases and that negative rates are not likely [E:news:alpaca-15554897][E:news:alpaca-15554891]. The 10-year Treasury yield is 0.94%, the 2-year 0.49%, and the 3-month 0.28%, leaving the 10y-3m spread at +0.66 and the 10-year real rate at -0.69% [E:macro:DGS10:2020-03-16][E:macro:DGS2:2020-03-16][E:macro:DGS3MO:2020-03-16][E:macro:T10Y3M:2020-03-16][E:macro:real_rate_10y:2020-03-16]. Fed total assets were 4,311,911 on March 11, already growing +22.87% at a 3-month annualised pace [E:macro:WALCL:2020-03-16].",
+  "credit": "Corporate OAS cannot be read today because the BofA corporate and high-yield spread series have no value for this date [E:macro:BAMLC0A0CM:2020-03-16][E:macro:BAMLH0A0HYM2:2020-03-16]. The regime's proxy credit z-score is +4.70 with stress flag ON, while NFCI is -0.67, up +0.13 over the month [E:regime:2020-03-16:market][E:macro:NFCI:2020-03-16]. Credit ETFs are under pressure: LQD is -8.36% over 5 sessions and HYG is -9.02% over 21 sessions [E:xasset:LQD:2020-03-16][E:xasset:HYG:2020-03-16]. The Fed says it is prepared to support the flow of credit, which is the key backstop to watch [E:news:alpaca-15554904].",
+  "risks": [
+    "A 7% down open would hit the S&P circuit breaker at 2,521.25 [E:news:alpaca-15556640].",
+    "The outbreak keeps accelerating, with 170,000+ confirmed cases and 6,512 deaths globally [E:news:alpaca-15555537].",
+    "Powell expects Q2 output to decline and says the duration depends on virus spread [E:news:alpaca-15554900].",
+    "Oil remains in freefall, with USO -35.62% over 21 sessions and XLE -41.52% [E:xasset:USO:2020-03-16][E:xasset:XLE:2020-03-16].",
+    "Even safe havens are not immune: TLT is -7.69% over 5 sessions, showing forced de-risking [E:xasset:TLT:2020-03-16]."
+  ],
+  "asset_views": [
+    {
+      "etf": "SHY",
+      "direction": "LONG",
+      "conviction": 0.3,
+      "horizon_days": 21,
+      "evidence_ids": [
+        "xasset:SHY:2020-03-16",
+        "macro:DGS3MO:2020-03-16"
+      ]
+    },
+    {
+      "etf": "UUP",
+      "direction": "LONG",
+      "conviction": 0.3,
+      "horizon_days": 21,
+      "evidence_ids": [
+        "xasset:UUP:2020-03-16",
+        "macro:DTWEXBGS:2020-03-16"
+      ]
+    },
+    {
+      "etf": "TLT",
+      "direction": "LONG",
+      "conviction": 0.3,
+      "horizon_days": 63,
+      "evidence_ids": [
+        "xasset:TLT:2020-03-16",
+        "macro:DGS10:2020-03-16",
+        "news:alpaca-15554808"
+      ]
+    },
+    {
+      "etf": "XLE",
+      "direction": "SHORT",
+      "conviction": 0.3,
+      "horizon_days": 21,
+      "evidence_ids": [
+        "xasset:XLE:2020-03-16",
+        "xasset:USO:2020-03-16"
+      ]
+    },
+    {
+      "etf": "IWM",
+      "direction": "SHORT",
+      "conviction": 0.3,
+      "horizon_days": 21,
+      "evidence_ids": [
+        "xasset:IWM:2020-03-16",
+        "regime:2020-03-16:market"
+      ]
+    },
+    {
+      "etf": "XLP",
+      "direction": "LONG",
+      "conviction": 0.3,
+      "horizon_days": 21,
+      "evidence_ids": [
+        "xasset:XLP:2020-03-16",
+        "xasset:SPY:2020-03-16"
+      ]
+    }
+  ],
+  "sector_tilts": {
+    "Energy": -0.8,
+    "Financials": -0.5,
+    "Industrials": -0.4,
+    "Materials": -0.3,
+    "Consumer Discretionary": -0.3,
+    "Real Estate": -0.3,
+    "Communication Services": -0.1,
+    "Information Technology": 0.2,
+    "Utilities": 0.2,
+    "Health Care": 0.4,
+    "Consumer Staples": 0.4
+  },
+  "risk_appetite": 0.25,
+  "evidence": [
+    "regime:2020-03-16:market",
+    "macro:PAYEMS:2020-03-16",
+    "macro:UNRATE:2020-03-16",
+    "macro:ICSA:2020-03-16",
+    "macro:INDPRO:2020-03-16",
+    "macro:RSAFS:2020-03-16",
+    "macro:UMCSENT:2020-03-16",
+    "macro:CPIAUCSL:2020-03-16",
+    "macro:CPILFESL:2020-03-16",
+    "macro:PCEPILFE:2020-03-16",
+    "macro:DGS3MO:2020-03-16",
+    "macro:DGS2:2020-03-16",
+    "macro:DGS10:2020-03-16",
+    "macro:T10Y3M:2020-03-16",
+    "macro:real_rate_10y:2020-03-16",
+    "macro:WALCL:2020-03-16",
+    "macro:NFCI:2020-03-16",
+    "macro:BAMLC0A0CM:2020-03-16",
+    "macro:BAMLH0A0HYM2:2020-03-16",
+    "news:alpaca-15554805",
+    "news:alpaca-15554808",
+    "news:alpaca-15554897",
+    "news:alpaca-15554891",
+    "news:alpaca-15554904",
+    "news:alpaca-15554900",
+    "news:alpaca-15555537",
+    "news:alpaca-15556640",
+    "xasset:SPY:2020-03-16",
+    "xasset:TLT:2020-03-16",
+    "xasset:LQD:2020-03-16",
+    "xasset:HYG:2020-03-16",
+    "xasset:UUP:2020-03-16",
+    "xasset:SHY:2020-03-16",
+    "xasset:XLE:2020-03-16",
+    "xasset:USO:2020-03-16",
+    "xasset:IWM:2020-03-16",
+    "xasset:XLP:2020-03-16",
+    "macro:DTWEXBGS:2020-03-16"
+  ],
+  "stress_override": null
+}
+exit 0

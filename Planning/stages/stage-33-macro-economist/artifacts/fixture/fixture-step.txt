@@ -1,0 +1,5 @@
+macro: {'macro_observations': 64913} in 0.2 s
+macro_static: {'macro_series': 22, 'macro_events': 194} in 0.0 s
+prices: {'prices_daily': 5940, 'corporate_actions': 114} in 0.1 s
+fixture lake: 1.18 MB; rows {'macro_observations': 64913, 'macro_series': 22, 'macro_events': 194, 'prices_daily': 5940, 'corporate_actions': 114, 'instruments': 891, 'index_membership': 880, 'news': 902}
+exit 0

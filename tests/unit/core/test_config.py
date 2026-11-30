@@ -1510,8 +1510,22 @@ def test_llm_defaults() -> None:  # Stage 24 D6
     )
     assert (llm.thinking.quick, llm.thinking.deep) == ("disabled", "enabled")
     assert llm.budgets.per_run_usd == 25.0
-    assert llm.budgets.per_agent_call_max_tokens == 8000
+    assert llm.budgets.per_agent_call_max_tokens == 32000
     assert llm.budgets.estimate_chars_per_token == 3.0
+
+
+def test_llm_per_tier_call_limits() -> None:  # Stage 33 D16
+    llm = LLMConfig()
+    # The quick tier keeps Stage 24's 8000 (the recorded quick-tier answers keep their keys);
+    # the deep tier reasons first, and its reasoning counts against the same cap.
+    assert (llm.max_output_tokens.quick, llm.max_output_tokens.deep) == (8000, 32000)
+    assert llm.deep_request_timeout_seconds == 600.0
+    assert (llm.output_tokens_for("quick"), llm.output_tokens_for("deep")) == (8000, 32000)
+    assert (llm.timeout_for("quick"), llm.timeout_for("deep")) == (120.0, 600.0)
+    with pytest.raises(ValueError, match="tier"):
+        llm.output_tokens_for("medium")  # type: ignore[arg-type]
+    with pytest.raises(ValueError, match="tier"):
+        llm.timeout_for("medium")  # type: ignore[arg-type]
 
 
 def test_llm_model_for_follows_the_provider() -> None:  # Stage 24 D6
@@ -1620,6 +1634,13 @@ def test_repo_yaml_llm_equals_defaults(repo_root: Path, tmp_path: Path) -> None:
         ({"llm": {"retry": {"max_retries": -1}}}, "max_retries"),
         ({"llm": {"retry": {"backoff_seconds": 5.0, "max_backoff_seconds": 1.0}}}, "max_backoff"),
         ({"llm": {"request_timeout_seconds": 0}}, "request_timeout_seconds"),
+        ({"llm": {"deep_request_timeout_seconds": 0}}, "deep_request_timeout_seconds"),
+        ({"llm": {"max_output_tokens": {"quick": 0}}}, "quick"),
+        ({"llm": {"max_output_tokens": {"deep": 40000}}}, "per_agent_call_max_tokens"),
+        (
+            {"llm": {"budgets": {"per_agent_call_max_tokens": 4000}}},
+            "per_agent_call_max_tokens",
+        ),
         ({"llm": {"base_url": "ftp://example.com"}}, "base_url"),
         ({"llm": {"thinking": {"quick": "maybe"}}}, "thinking"),
         ({"llm": {"budgets": {"estimate_chars_per_token": 0}}}, "estimate_chars_per_token"),

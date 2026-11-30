@@ -407,3 +407,79 @@ SHORT). The Loughran-McDonald dictionary is licensed and never committed: the re
 committed test excerpt, and the slice's stored scores override it for every article; the
 evidence is equal item by item to the main lake's with the full dictionary. Its test replays
 the run with no lake, no key and no provider call.
+
+## The macro economist
+
+Stage 33, `atlas.agents.research.MacroEconomist` (deep tier, `MacroOutlook`). Once per decision
+day it writes the fund's macro briefing (spec §5 step 4): what the market regime means, the
+growth, inflation, policy and credit picture, the risks, views on liquid ETFs, sector tilts and
+how much risk the fund should take. The CIO, the macro pod and the analysts read it.
+
+```python
+economist = MacroEconomist(build_gateway(cfg, lake=lake), config=cfg)
+cache = MacroOutlookCache(economist)  # one run per as-of for every consumer
+out = cache.get(DataView(lake, day, cfg), regime=state)  # state: the day's RegimeState
+out.output  # MacroOutlook: regime_summary, growth, inflation, policy, credit, risks,
+# asset_views, sector_tilts, risk_appetite, stress_override, evidence
+```
+
+**Output.** `MacroOutlook` has the brief's fields; each narrative field cites at least one item
+inline, and `regime_summary` cites the regime item and names the day's volatility and trend
+regime labels (and the stress flag when it is on). An `AssetView` (an ETF of
+`agents.macro.etf_universe`, at most once; LONG, SHORT or FLAT; a conviction in [0, 1]; a
+horizon of `min_horizon_days`..`max_horizon_days`, 5..126 sessions) cites the items it rests on
+(`evidence_ids`). Sector tilts are in [-1, 1], keyed by sectors of the
+`agents.macro.sector_universe` members (today's sectors, matched ignoring case).
+`risk_appetite` is in [0, 1] (0 none, 0.5 neutral). `evidence` is completed by the agent: the
+model's list followed by every other id the outlook cites, without repeats.
+
+**Tools** (`agents/tools/macro_tools.py`; settings `agents.macro`; all five are prefetched at
+their defaults, and the model may call them again for other series, symbols or windows):
+
+| Tool | Evidence ids | What it shows |
+|---|---|---|
+| `get_regime_state` | `regime:<day>:market` | Stage 21's `RegimeState` for the day (Stage 30's text): the one the fund graph passed in (`inputs["regime"]`), else `regime_at` computed once per run in the `prepare` hook |
+| `get_macro_dashboard` | `macro:<SERIES>:<day>`, `macro:real_rate_10y:<day>` | The 22 dashboard series by kind: `level` (value, changes over 1, 3 and 12 months, the 10-year z-score of the level), `growth` (index, YoY %, 3-month annualised %, z-score of the YoY), `change` (payrolls: the period change, its 3-period mean, z-score); the observation date, when that value was first published, and a revision; the 10-year real rate (DGS10 minus core PCE YoY) |
+| `get_market_news` | `mnews:<day>:<N>d`, `news:<article_id>` | Market-wide articles (untagged, or tagged with `data.news.market_symbols`) of the last `news_lookback_days` (3), newest first, at most `news_limit` (40), and whether more exist |
+| `get_cross_asset_moves` | `xasset:<ETF>:<day>`, `xasset:<day>:coverage` | Per ETF of the macro universe: simple total returns over 5, 21 and 63 sessions to its last bar (n/a when its history is shorter), 21-session realised vol annualised; the coverage item names blocked or bar-less symbols |
+| `get_event_calendar` | `evt:macro:<event_id>`, `evt:macro:<day>:none:<N>d` | FOMC decisions, CPI and payrolls releases known at the cutoff: those of the last `recent_event_days` (7) that already happened (an unscheduled cut the evening before matters) and those ahead within `events_horizon_days` (14) |
+
+A tool that fails leaves a `gap:macro:<day>:<tool>` item; a regime that cannot be computed is
+treated as **stressed** (fail safe).
+
+**The stress validator** (`stress_problems`, the brief's acceptance criterion). While the
+regime's stress flag is on, or the regime is unknown, `risk_appetite` must be at most
+`stress_risk_appetite_cap` (0.5) unless `stress_override` (an explanation and evidence ids)
+cites at least one *justifier*: a market article, a dashboard series, an ETF's moves or a macro
+event of the prefetch, never the regime item, a `gap:` item or a coverage item. An override on a
+calm day, or one citing no justifier, is itself a problem. `check_output` runs it (problems get
+the repair turn; any left make the run `low_quality`), and `finalize` **enforces** it: an
+invalid or needless override is dropped and an unjustified risk appetite above the cap is
+lowered to the cap. Every outlook that leaves the agent obeys the rule.
+
+**Other checks.** Every sentence that states a number carries the tag of an item that states
+it (Stage 29's grounding check, risks and the override included); dates are written as
+YYYY-MM-DD (a day written in words would read as a number). A `low_quality` run caps each view's
+conviction at `low_quality_confidence_cap` and the risk appetite at
+`low_quality_risk_appetite_cap` (0.5, neutral): an outlook has no confidence field, so the
+agent overrides `BaseAgent.cap_low_quality`.
+
+**Cache** (`MacroOutlookCache`, the brief's "cached once per as_of for all consumers"). Keyed by
+the decision cutoff: the first caller runs the agent, concurrent callers of the same day wait
+for that one run (a lock per day, so parallel graph branches make one LLM run), later callers
+get the same object. A failed run is cached as its error (no repeated spend); `invalidate(day)`
+forgets a day; a view with another config is refused (`ConfigError`); at most `cache_size` (8)
+days are kept (least recently used out). Across processes the LLM cache replays the answer.
+
+**Deep tier.** DeepSeek-V4-Pro reasons before it answers and its reasoning tokens count against
+the call's output cap, so the deep tier has its own limits (`llm.max_output_tokens.deep` 32000,
+`llm.deep_request_timeout_seconds` 600; [llm.md](llm.md)).
+
+**Recorded run.** `tests/fixtures/recorded/stage-33-macro-2020-03-16/` holds a live run for
+2020-03-16, the Monday after the Fed's Sunday cut to zero: the lake slice (the dashboard series
+since 2008, the macro calendar, the 30 ETFs' prices since 2019-06, market-wide news since
+2020-02-29, instruments and membership), the day's regime (`regime.json`: CRISIS / DOWN, stress
+on, passed in as the fund graph does), the exported LLM cache and the outlook (status `ok`,
+risk appetite 0.25: the pre-registered "low risk appetite" is at most 0.3; UUP and SHY LONG,
+XLE SHORT, SPY FLAT). The slice's evidence equals the main lake's item by item. Its test replays
+the run with no lake, no key and no provider call.

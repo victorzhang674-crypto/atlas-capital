@@ -832,6 +832,17 @@ class LLMThinking(_Frozen):
     deep: _ThinkingMode = "enabled"
 
 
+class LLMOutputTokens(_Frozen):
+    """The output token cap of one call per tier when its caller names none (Stage 33 D16),
+    reasoning tokens included. A reasoning model spends its output tokens on thinking before it
+    answers, so the deep tier needs more room; the quick tier keeps Stage 24's 8000 (its
+    recorded answers keep their cache keys). Each is at most `budgets.per_agent_call_max_tokens`.
+    """
+
+    quick: Annotated[int, Field(gt=0)] = 8000
+    deep: Annotated[int, Field(gt=0)] = 32000
+
+
 class LLMRetry(_Frozen):
     """Retries of a rate-limited, 5xx, timed-out or dropped LLM call. The wait before retry
     `n` (1-based) is `backoff_seconds * 2**(n-1)` seconds, at most `max_backoff_seconds`, and
@@ -955,7 +966,7 @@ class LLMBudgets(_Frozen):
 
     daily_usd: Annotated[float, Field(gt=0)] = 5.0
     per_run_usd: Annotated[float, Field(gt=0)] = 25.0
-    per_agent_call_max_tokens: Annotated[int, Field(gt=0)] = 8000
+    per_agent_call_max_tokens: Annotated[int, Field(gt=0)] = 32000
     estimate_chars_per_token: Annotated[float, Field(gt=0)] = 3.0
 
 
@@ -985,7 +996,9 @@ class LLMConfig(_Frozen):
     `provider` picks the client: `openai_compatible` posts to `base_url` (DeepSeek by default,
     spec A2) with the models in `tiers`; `anthropic` uses the official SDK with
     `anthropic_tiers`. `cache` configures the record/replay cache. `request_timeout_seconds`
-    bounds one HTTP call. `prices` maps a model
+    bounds one quick-tier HTTP call and `deep_request_timeout_seconds` one deep-tier call (a
+    reasoning answer of tens of thousands of tokens takes minutes). `max_output_tokens` is the
+    output token cap per tier of a call that names none. `prices` maps a model
     id to its price; every tier model of both providers must have one.
     """
 
@@ -995,6 +1008,8 @@ class LLMConfig(_Frozen):
     anthropic_tiers: AnthropicTiers = Field(default_factory=AnthropicTiers)
     thinking: LLMThinking = Field(default_factory=LLMThinking)
     request_timeout_seconds: Annotated[float, Field(gt=0)] = 120.0
+    deep_request_timeout_seconds: Annotated[float, Field(gt=0)] = 600.0
+    max_output_tokens: LLMOutputTokens = Field(default_factory=LLMOutputTokens)
     retry: LLMRetry = Field(default_factory=LLMRetry)
     budgets: LLMBudgets = Field(default_factory=LLMBudgets)
     cache: LLMCacheConfig = Field(default_factory=LLMCacheConfig)
@@ -1011,6 +1026,30 @@ class LLMConfig(_Frozen):
                     f"model {model!r} has no price in llm.prices; every call must be costed"
                 )
         return self
+
+    @model_validator(mode="after")
+    def _tier_caps_within_the_budget(self) -> Self:
+        cap = self.budgets.per_agent_call_max_tokens
+        for tier in ("quick", "deep"):
+            tokens = getattr(self.max_output_tokens, tier)
+            if tokens > cap:
+                raise ValueError(
+                    f"llm.max_output_tokens.{tier} ({tokens}) exceeds "
+                    f"llm.budgets.per_agent_call_max_tokens ({cap})"
+                )
+        return self
+
+    def output_tokens_for(self, tier: LLMTier) -> int:
+        """The output token cap of a `tier` call whose caller names none (Stage 33 D16)."""
+        if tier not in ("quick", "deep"):
+            raise ValueError(f"unknown tier {tier!r}; use 'quick' or 'deep'")
+        return self.max_output_tokens.deep if tier == "deep" else self.max_output_tokens.quick
+
+    def timeout_for(self, tier: LLMTier) -> float:
+        """The HTTP timeout in seconds of one `tier` call (Stage 33 D16)."""
+        if tier not in ("quick", "deep"):
+            raise ValueError(f"unknown tier {tier!r}; use 'quick' or 'deep'")
+        return self.deep_request_timeout_seconds if tier == "deep" else self.request_timeout_seconds
 
     def model_for(self, tier: LLMTier) -> str:
         """The model id of `tier` for the configured provider."""

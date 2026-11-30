@@ -297,6 +297,16 @@ revision was published, then the revised value (`Macro(lake).pit(series_ids, as_
 7. **Missing values.** FRED's "." (a holiday, no quote) is stored as NaN; such an observation
    is left out of point-in-time results, and a later vintage that blanks a value hides the old
    one.
+8. **What the macro economist (Stage 33) sees of this.** Its dashboard shows "no value known"
+   for the ICE BofA spreads on every day before late 2023 (item 3), so in a 2018–2023 backtest
+   its credit picture rests on NFCI, the HYG/LQD moves and the news, never on the spreads. Its
+   sector tilts may only name sectors of today's S&P 500 members (`agents.macro.sector_universe`;
+   sectors are today's, item 7 of the universe section). Its market news is the untagged and
+   `data.news.market_symbols`-tagged articles only (a macro story tagged with one stock is not
+   seen), and its event calendar knows FOMC, CPI and payrolls only (Stage 12's macro calendar:
+   no PCE, GDP, ISM or retail sales dates). The regime it reads is Stage 21's, passed in by the
+   fund graph; the recorded 2020-03-16 fixture stores that regime (`regime.json`) instead of
+   the prices of every member it was computed from.
 
 ## News (Stage 11)
 

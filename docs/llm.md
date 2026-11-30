@@ -57,7 +57,8 @@ Without `lake`, the ledger and the cache are in memory and are gone with the pro
 `LLMGateway.complete(messages, *, tier, schema, tools, temperature, max_tokens, metadata)`:
 
 1. **Resolve.** The tier's model and its price (a model without a price in `prices` is a
-   `ConfigError`; nothing is sent). `max_tokens` defaults to, and may not exceed,
+   `ConfigError`; nothing is sent). `max_tokens` defaults to the tier's
+   `max_output_tokens` (quick 8000, deep 32000) and may not exceed
    `per_agent_call_max_tokens`. `temperature` is in [0, 2] (default 0) and is a hint.
 2. **Data policy.** `DATA_POLICY` is appended to the leading system message, or added as one.
 3. **Cache.** With a cache, a recorded answer is returned at cost 0 (see
@@ -95,7 +96,7 @@ Hard caps in USD (spec A8), checked before anything is sent, under `budgets`:
 |---|---|---|
 | `daily_usd` | 5.0 (`dev` profile: 1.0) | spend per UTC calendar day of the wall clock |
 | `per_run_usd` | 25.0 | spend per `run_id`; calls outside a run share one bucket |
-| `per_agent_call_max_tokens` | 8000 | output tokens of one provider response, reasoning included |
+| `per_agent_call_max_tokens` | 32000 | output tokens of one provider response, reasoning included (the hard cap) |
 | `estimate_chars_per_token` | 3.0 | prompt characters per token in the pre-call estimate (lower = more cautious) |
 
 Before each attempt the gateway estimates the call's worst case: `max_tokens` output tokens
@@ -108,6 +109,12 @@ with scope `per_agent_call_max_tokens`. Cache hits are free and check no budget.
 
 `per_run_usd` and `per_agent_call_max_tokens` are provisional: they are revisited with the
 first real agent prompts (Stage 29) and the first LLM backtest (Stage 56).
+
+The output token cap of a call that names none is per tier, `max_output_tokens` (Stage 33
+D16): quick 8000 (Stage 24's cap, so the recorded quick-tier answers keep their cache keys)
+and deep 32000. A reasoning model spends its output tokens on thinking before it answers:
+the macro economist's first live call (deep tier, 99 evidence items) spent all 8000 tokens of
+the old cap on reasoning and the repair retry was cut off mid-answer. DeepSeek allows 384K.
 
 ## Prices and the usage ledger
 
@@ -155,7 +162,10 @@ that needs the provider raises `LLMError` at once, also in the middle of a retry
 dead vendor costs minutes rather than hours of backoff; cache hits are still served. After
 the cool-down the next call tries again, and one more failure marks the vendor down again.
 
-`request_timeout_seconds` (120) bounds one HTTP request. It is the only time limit on a call:
+`request_timeout_seconds` (120) bounds one quick-tier HTTP request and
+`deep_request_timeout_seconds` (600) one deep-tier request (a reasoning answer of tens of
+thousands of tokens takes minutes, and the gateway does not stream: the answer arrives whole).
+They are the only time limits on a call:
 there is no per-node timeout in the research graph yet (Backlog, Stage 55).
 
 ## Untrusted text
@@ -221,7 +231,9 @@ reads live data and a recorded answer must never stand in for a new call).
 | `tiers` | `deep`, `quick` | model id per tier for `openai_compatible` |
 | `anthropic_tiers` | `deep`, `quick` | model id per tier for `anthropic` |
 | `thinking` | `quick: disabled`, `deep: enabled` | reasoning mode per tier: `enabled`, `disabled` or `omit` |
-| `request_timeout_seconds` | 120 | timeout of one HTTP call, in seconds |
+| `request_timeout_seconds` | 120 | timeout of one quick-tier HTTP call, in seconds |
+| `deep_request_timeout_seconds` | 600 | timeout of one deep-tier HTTP call, in seconds |
+| `max_output_tokens` | `quick: 8000`, `deep: 32000` | output token cap per tier of a call that names none (at most `budgets.per_agent_call_max_tokens`) |
 | `retry` | see above | retries and the outage guard |
 | `budgets` | see above | spend caps and the output token cap |
 | `cache` | `mode: read_write` | record/replay cache: `mode`, `compress_min_bytes` ([llm-cache.md](llm-cache.md)) |

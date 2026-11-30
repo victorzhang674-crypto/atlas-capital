@@ -1,0 +1,203 @@
+main: 99 items in 2.4 s; blocked ['EOG', 'HP']
+fixture: 99 items in 0.6 s; blocked []
+equal items: 99 of 99
+prompt lists equal: True {'etfs': 'SPY, QQQ, IWM, EFA, EEM, XLB, XLC, XLE, XLF, XLI, XLK, XLP, XLRE, XLU, XLV, XLY, TLT, IEF, SHY, LQD, HYG, GLD, SLV, USO, DBC, UUP, FXE, FXY, VNQ, BIL', 'sectors': 'Communication Services, Consumer Discretionary, Consumer Staples, Energy, Financials, Health Care, Industrials, Information Technology, Materials, Real Estate, Utilities', 'stress_cap': '0.5'}
+
+[regime:2020-03-16:market] 2020-03-16 11:59Z Market regime for decisions on 2020-03-16 (data through 2020-03-13; benchmark SPY): volatility regime CRISIS (vol score 100, SPY 21-session realised vol 67.02% annualised, VIX 57.8); trend regime DOWN (SPY / its 200-session average 0.889, SPY 12-1 momentum +22.28%, breadth 12% of members above their 200-session average); HMM state probabilities calm 0.00, normal 0.00, turbulent 1.00; macro quadrant Reflation (growth score +1.00, inflation gap +0.02 points); stress flag ON (credit z-score +4.70 from proxy, NFCI -0.67); risk scalar 0.25 (fraction of normal fund risk).
+
+[macro:DGS3MO:2020-03-16] 2020-03-16 11:59Z DGS3MO (3-month Treasury constant maturity yield, percent (H.15)): 0.28 for 2020-03-13 (first published 2020-03-14). Change since 1 month earlier -1.31 (from 1.59); since 3 months earlier -1.29 (from 1.57); since 12 months earlier -2.17 (from 2.45). Z-score of the level against the trailing 10 years: -0.40.
+
+[macro:DGS2:2020-03-16] 2020-03-16 11:59Z DGS2 (2-year Treasury constant maturity yield, percent (H.15)): 0.49 for 2020-03-13 (first published 2020-03-14). Change since 1 month earlier -0.95 (from 1.44); since 3 months earlier -1.12 (from 1.61); since 12 months earlier -1.96 (from 2.45). Z-score of the level against the trailing 10 years: -0.64.
+
+[macro:DGS10:2020-03-16] 2020-03-16 11:59Z DGS10 (10-year Treasury constant maturity yield, percent (H.15)): 0.94 for 2020-03-13 (first published 2020-03-14). Change since 1 month earlier -0.67 (from 1.61); since 3 months earlier -0.88 (from 1.82); since 12 months earlier -1.67 (from 2.61). Z-score of the level against the trailing 10 years: -2.63.
+
+[macro:T10Y2Y:2020-03-16] 2020-03-16 11:59Z T10Y2Y (10-year minus 2-year Treasury spread, percentage points): 0.45 for 2020-03-13 (first published 2020-03-14). Change since 1 month earlier +0.28 (from 0.17); since 3 months earlier +0.24 (from 0.21); since 12 months earlier +0.29 (from 0.16). Z-score of the level against the trailing 10 years: -1.18.
+
+[macro:T10Y3M:2020-03-16] 2020-03-16 11:59Z T10Y3M (10-year minus 3-month Treasury spread, percentage points): 0.66 for 2020-03-13 (first published 2020-03-14). Change since 1 month earlier +0.64 (from 0.02); since 3 months earlier +0.41 (from 0.25); since 12 months earlier +0.50 (from 0.16). Z-score of the level against the trailing 10 years: -1.20.
+
+[macro:FEDFUNDS:2020-03-16] 2020-03-16 11:59Z FEDFUNDS (Effective federal funds rate, monthly average, percent): 1.58 for 2020-02-01 (first published 2020-03-02). Change since 1 month earlier +0.03 (from 1.55); since 3 months earlier +0.03 (from 1.55); since 12 months earlier -0.82 (from 2.40). Z-score of the level against the trailing 10 years: +1.23.
+
+[macro:CPIAUCSL:2020-03-16] 2020-03-16 11:59Z CPIAUCSL (CPI-U all items, index 1982-84=100, SA (BLS)): 259.1 for 2020-02-01 (first published 2020-03-11). YoY +2.32%; 3-month annualised +1.92%; YoY 12 months earlier +1.49%; z-score of the YoY against the trailing 10 years: +0.64.
+
+[macro:CPILFESL:2020-03-16] 2020-03-16 11:59Z CPILFESL (CPI-U less food and energy, index 1982-84=100, SA (BLS)): 267.1 for 2020-02-01 (first published 2020-03-11). YoY +2.37%; 3-month annualised +2.38%; YoY 12 months earlier +2.08%; z-score of the YoY against the trailing 10 years: +1.25.
+
+[macro:PCEPILFE:2020-03-16] 2020-03-16 11:59Z PCEPILFE (PCE price index excluding food and energy, index, SA (BEA)): 112.7 for 2020-01-01 (first published 2020-02-28). YoY +1.63%; 3-month annualised +1.58%; YoY 12 months earlier +1.77%; z-score of the YoY against the trailing 10 years: +0.14.
+
+[macro:UNRATE:2020-03-16] 2020-03-16 11:59Z UNRATE (Unemployment rate, percent, SA (BLS)): 3.50 for 2020-02-01 (first published 2020-03-06). Change since 1 month earlier -0.10 (from 3.60); since 3 months earlier +0.00 (from 3.50); since 12 months earlier -0.30 (from 3.80). Z-score of the level against the trailing 10 years: -1.28.
+
+[macro:PAYEMS:2020-03-16] 2020-03-16 11:59Z PAYEMS (All employees, total nonfarm, thousands, SA (BLS)): 152,544 for 2020-02-01 (first published 2020-03-06). Its change from the previous observation +273.0; mean change over the last 3 observations +243.3; z-score of the change against the trailing 10 years: +0.86.
+
+[macro:ICSA:2020-03-16] 2020-03-16 11:59Z ICSA (Initial claims, number, SA, weekly (DOL)): 211,000 for 2020-03-07 (first published 2020-03-12). Change since 1 month earlier +8,000 (from 203,000); since 3 months earlier -41,000 (from 252,000); since 12 months earlier -7,000 (from 218,000). Z-score of the level against the trailing 10 years: -1.24.
+
+[macro:INDPRO:2020-03-16] 2020-03-16 11:59Z INDPRO (Industrial production index, SA (Fed G.17)): 109.2 for 2020-01-01 (first published 2020-02-14). YoY -0.83%; 3-month annualised +0.71%; YoY 12 months earlier +3.63%; z-score of the YoY against the trailing 10 years: -1.16.
+
+[macro:RSAFS:2020-03-16] 2020-03-16 11:59Z RSAFS (Advance retail sales and food services, millions USD, SA (Census)): 529,766 for 2020-01-01 (first published 2020-02-14). YoY +4.38%; 3-month annualised +2.57%; YoY 12 months earlier +2.70%; z-score of the YoY against the trailing 10 years: -0.02.
+
+[macro:UMCSENT:2020-03-16] 2020-03-16 11:59Z UMCSENT (University of Michigan consumer sentiment, index 1966Q1=100): 101.0 for 2020-02-01 (first published 2020-02-28). Change since 1 month earlier +1.20 (from 99.80); since 3 months earlier +4.20 (from 96.80); since 12 months earlier +7.20 (from 93.80). Z-score of the level against the trailing 10 years: +1.33.
+
+[macro:BAMLH0A0HYM2:2020-03-16] 2020-03-16 11:59Z BAMLH0A0HYM2 (ICE BofA US High Yield index option-adjusted spread, percent): no value known for observations dated since 2009-02-13.
+
+[macro:BAMLC0A0CM:2020-03-16] 2020-03-16 11:59Z BAMLC0A0CM (ICE BofA US Corporate index option-adjusted spread, percent): no value known for observations dated since 2009-02-13.
+
+[macro:VIXCLS:2020-03-16] 2020-03-16 11:59Z VIXCLS (CBOE Volatility Index (VIX) close, index points): 57.83 for 2020-03-13 (first published 2020-03-14). Change since 1 month earlier +43.68 (from 14.15); since 3 months earlier +45.20 (from 12.63); since 12 months earlier +44.42 (from 13.41). Z-score of the level against the trailing 10 years: +6.80.
+
+[macro:DTWEXBGS:2020-03-16] 2020-03-16 11:59Z DTWEXBGS (Nominal broad US dollar index, Jan 2006=100 (Fed H.10)): 116.9 for 2020-03-06 (first published 2020-03-09). Change since 1 month earlier +0.70 (from 116.2); since 3 months earlier +0.32 (from 116.6); since 12 months earlier +2.01 (from 114.9). Z-score of the level against the trailing 10 years: +1.34.
+
+[macro:NFCI:2020-03-16] 2020-03-16 11:59Z NFCI (Chicago Fed National Financial Conditions Index, weekly): -0.67 for 2020-03-06 (first published 2020-03-11). Change since 1 month earlier +0.13 (from -0.80); since 3 months earlier +0.09 (from -0.76); since 12 months earlier +0.12 (from -0.79). Z-score of the level against the trailing 10 years: -0.54.
+
+[macro:WALCL:2020-03-16] 2020-03-16 11:59Z WALCL (Federal Reserve total assets, millions USD, weekly (H.4.1)): 4,311,911 for 2020-03-11 (first published 2020-03-12). YoY +8.64%; 3-month annualised +22.87%; YoY 12 months earlier -9.66%; z-score of the YoY against the trailing 10 years: +0.12.
+
+[macro:M2SL:2020-03-16] 2020-03-16 11:59Z M2SL (M2 money stock, billions USD, SA (Fed H.6)): 15,535 for 2020-02-01 (first published 2020-03-12). YoY +7.40%; 3-month annualised +7.44%; YoY 12 months earlier +4.11%; z-score of the YoY against the trailing 10 years: +0.77.
+
+[macro:real_rate_10y:2020-03-16] 2020-03-16 11:59Z 10-year real rate (DGS10 minus core PCE inflation YoY): -0.69 percentage points for 2020-03-13 (DGS10 0.94 minus core PCE inflation YoY +1.63% for 2020-01-01).
+
+[mnews:2020-03-16:3d] 2020-03-16 11:59Z Market-wide news (untagged, or tagged SPY, QQQ) known today from the last 3 calendar days: the newest 40 shown, more exist.
+
+[news:alpaca-15556640] 2020-03-16 11:38Z First Circuit Breaker Level To Watch On S&P Monday: 2,521.25 - 7% Down
+
+[news:alpaca-15555537] 2020-03-16 09:54Z Currently there are 170,000+ Confirmed Coronavirus Cases Worldwide With 6,512 Deaths, Including 65 in U.S.; 77,085 Recoveries; 86,990 Still have the Illness
+
+[news:alpaca-15554946] 2020-03-16 00:02Z 'Government official: Coronavirus vaccine trial starts Monday' -AP
+
+[news:alpaca-15554906] 2020-03-15 23:06Z Powell Says Believes Fed Has Plenty Of Policy Tools And Space Left
+
+[news:alpaca-15554904] 2020-03-15 23:03Z Fed's Powell Says The Fed Will Be Looking At Treasury Market Function, Prepared To Use Tools When And As Appropriate To Support Flow Of Credit
+
+[news:alpaca-15554900] 2020-03-15 23:00Z Powell When Asked About Forecast Says There Is Pretty Broad Sense That Q2 Will Be Weak Quarter With Output Declining, Says From There On It Depends On Spread Of Virus
+
+[news:alpaca-15554899] 2020-03-15 22:58Z Powell Says Fed Has Not Made Decision To Request Further Tools From Congress
+
+[news:alpaca-15554897] 2020-03-15 22:53Z Powell Says There is No Weekly or Monthly Cap on Asset Purchases
+
+[news:alpaca-15554891] 2020-03-15 22:44Z Powell Says Does Not See Negative Rates as Likely
+
+[news:alpaca-15554890] 2020-03-15 22:43Z Fed's Powell Says Q2 is Probably Going to Be Weak in the U.S. Says Very Hard to Say" How Long Economic Impact Will Last; Depends on Virus Spread
+
+[news:alpaca-15554886] 2020-03-15 22:40Z Fed's Powell Says Today's Fomc Meeting Was in Lieu of Meeting on March 17-18
+
+[news:alpaca-15554884] 2020-03-15 22:37Z Powell Says U.S. Banks Are Strong, Have High Levels of Capital, Liquidity and Well-positioned to Provide Credit; Powell Says Coronavirus Will Have Significant Effect on the Economy in the Near Term
+
+[news:alpaca-15554879] 2020-03-15 22:33Z Fed's Powell Says Coronavirus is Having a Profound Effect on United States and Around the World
+
+[news:alpaca-15554865] 2020-03-15 22:16Z 'Dusting Off The Financial Crisis Playbook:' Dow Futures Point To Drop After Fed Announces Emergency Rate Cut
+
+[news:alpaca-15554837] 2020-03-15 21:35Z NYC Mayor De Blasio Says Will Attempt to Re-Open Schools on Monday April 20; Says May have to Close for Full School Year
+
+[news:alpaca-15554828] 2020-03-15 21:23Z Trump Says Those Stores Will Stay Open During the Crisis
+
+[news:alpaca-15554825] 2020-03-15 21:21Z Federal Reserve Cuts Interest Rates To Zero For First Time Since Financial Crisis
+
+[news:alpaca-15554821] 2020-03-15 21:16Z President Trump Says Fed Rate Cut Makes Him Very Happy
+
+[news:alpaca-15554819] 2020-03-15 21:15Z Fed Full Statement On 'Federal Reserve Actions to Support the Flow of Credit to Households and Businesses'
+
+[news:alpaca-15554816] 2020-03-15 21:14Z Fed Full Statement On Coordinated Central Bank Action
+
+[news:alpaca-15554815] 2020-03-15 21:14Z Federal Reserve Actions to Support the Flow of Credit to Households and Businesses
+
+[news:alpaca-15554813] 2020-03-15 21:13Z FOMC Mar. 15, 2020 Full Statement; Says ''The coronavirus outbreak has harmed communities and disrupted economic activity in many countries, including the United States. Global financial conditions have also been significantly affected...'
+
+[news:alpaca-15554808] 2020-03-15 21:09Z Federal Reserve Cuts Rates to Zero and Launches Massive $700B QE Program
+
+[news:alpaca-15554806] 2020-03-15 21:04Z Fed Announces Coordinated Action With Bank of Canada, Bank of England, Bank of Japan, European Central Bank and Swiss National Bank
+
+[news:alpaca-15554805] 2020-03-15 21:02Z Fed Slashes Target Range for Benchmark Rate to Zero to 0.25%
+
+[news:alpaca-15554800] 2020-03-15 21:00Z NY Governro Cuomo is Announcing that NYC Schools Will be Closing Imminently .
+
+[news:alpaca-15554798] 2020-03-15 20:53Z Fed, Regulators May Announce Steps on Credit as Soon as Monday, People Say
+
+[news:alpaca-15554624] 2020-03-15 14:31Z New York City Officials Tell UN Diplomats They Should Assume Every New Yorker has been in Contact with COVID 19
+
+[news:alpaca-15554462] 2020-03-14 23:40Z President Donald Trump Tests Negative for the Coronavirus
+
+[news:alpaca-15554363] 2020-03-14 18:08Z Trump Tested For Coronavirus, Extends Travel Ban To Ireland And UK
+
+[news:alpaca-15551729] 2020-03-14 12:53Z The Week In Cannabis: Coronavirus Drop, Major Financing Agreements, Psychedelics Getting Hot
+
+[news:alpaca-15552040] 2020-03-13 20:32Z Trump Says He Will Take A Coronavirus Test
+
+[news:alpaca-15551777] 2020-03-13 20:20Z 'China's first confirmed Covid-19 case traced back to November 17 | South China Morning Post' -SCMP
+
+[news:alpaca-15551575] 2020-03-13 20:12Z Trump On UK Travel Ban Exemption Says We May Have To Include Them In List Of Countries In Ban, May Be Adding Others And Taking Some Off
+
+[news:alpaca-15551474] 2020-03-13 20:07Z Trump Says Will Release Paper In A Few Hours Explaining Other Steps
+
+[news:alpaca-15551348] 2020-03-13 20:04Z Trump Says 'Next 8 Weeks Will Be Critical'
+
+[news:alpaca-15551139] 2020-03-13 19:53Z Trump Says Secretary Of Energy Will Purchase Oil Reserves, 'We're Gonna Fill It Right Up To The Top'
+
+[news:alpaca-15551131] 2020-03-13 19:53Z Trump To Waive Interest On All Federal Gov't Loans
+
+[news:alpaca-15551093] 2020-03-13 19:49Z Pres Trump Shaking Hands With Every Exec Coming To Podium
+
+[news:alpaca-15551056] 2020-03-13 19:47Z Trump Welcomes Walmart's Doug MacMillan To Podium, Walmart Will Be Opening Parking Lots To Help With Drive-Thru Process, Walgreens Will Also Be Helping With Process
+
+[xasset:2020-03-16:coverage] 2020-03-16 11:59Z Cross-asset moves: 30 of 30 symbols shown, simple total returns from adjusted closes over 5, 21, 63 sessions; none left out.
+
+[xasset:SPY:2020-03-16] 2020-03-16 11:59Z SPY: total return over 5 sessions -9.46%, 21 sessions -20.18%, 63 sessions -13.92% to its bar of 2020-03-13 (adjusted close 269.3); 21-session realised volatility 67.02% annualised.
+
+[xasset:QQQ:2020-03-16] 2020-03-16 11:59Z QQQ: total return over 5 sessions -7.54%, 21 sessions -17.90%, 63 sessions -5.96% to its bar of 2020-03-13 (adjusted close 192.3); 21-session realised volatility 67.08% annualised.
+
+[xasset:IWM:2020-03-16] 2020-03-16 11:59Z IWM: total return over 5 sessions -17.26%, 21 sessions -28.93%, 63 sessions -26.24% to its bar of 2020-03-13 (adjusted close 119.5); 21-session realised volatility 65.41% annualised.
+
+[xasset:EFA:2020-03-16] 2020-03-16 11:59Z EFA: total return over 5 sessions -14.32%, 21 sessions -24.21%, 63 sessions -22.14% to its bar of 2020-03-13 (adjusted close 52.91); 21-session realised volatility 58.83% annualised.
+
+[xasset:EEM:2020-03-16] 2020-03-16 11:59Z EEM: total return over 5 sessions -9.94%, 21 sessions -19.28%, 63 sessions -15.49% to its bar of 2020-03-13 (adjusted close 36.14); 21-session realised volatility 58.43% annualised.
+
+[xasset:XLB:2020-03-16] 2020-03-16 11:59Z XLB: total return over 5 sessions -13.11%, 21 sessions -23.40%, 63 sessions -22.15% to its bar of 2020-03-13 (adjusted close 46.51); 21-session realised volatility 65.73% annualised.
+
+[xasset:XLC:2020-03-16] 2020-03-16 11:59Z XLC: total return over 5 sessions -7.29%, 21 sessions -18.77%, 63 sessions -12.03% to its bar of 2020-03-13 (adjusted close 46.19); 21-session realised volatility 64.57% annualised.
+
+[xasset:XLE:2020-03-16] 2020-03-16 11:59Z XLE: total return over 5 sessions -24.26%, 21 sessions -41.52%, 63 sessions -43.90% to its bar of 2020-03-13 (adjusted close 32.19); 21-session realised volatility 96.67% annualised.
+
+[xasset:XLF:2020-03-16] 2020-03-16 11:59Z XLF: total return over 5 sessions -9.78%, 21 sessions -25.98%, 63 sessions -23.36% to its bar of 2020-03-13 (adjusted close 23.05); 21-session realised volatility 84.80% annualised.
+
+[xasset:XLI:2020-03-16] 2020-03-16 11:59Z XLI: total return over 5 sessions -13.13%, 21 sessions -26.15%, 63 sessions -22.11% to its bar of 2020-03-13 (adjusted close 62.94); 21-session realised volatility 69.21% annualised.
+
+[xasset:XLK:2020-03-16] 2020-03-16 11:59Z XLK: total return over 5 sessions -5.31%, 21 sessions -17.29%, 63 sessions -3.97% to its bar of 2020-03-13 (adjusted close 84.19); 21-session realised volatility 78.60% annualised.
+
+[xasset:XLP:2020-03-16] 2020-03-16 11:59Z XLP: total return over 5 sessions -8.01%, 21 sessions -11.90%, 63 sessions -8.84% to its bar of 2020-03-13 (adjusted close 56.61); 21-session realised volatility 60.94% annualised.
+
+[xasset:XLRE:2020-03-16] 2020-03-16 11:59Z XLRE: total return over 5 sessions -8.29%, 21 sessions -14.19%, 63 sessions -6.09% to its bar of 2020-03-13 (adjusted close 35.31); 21-session realised volatility 65.89% annualised.
+
+[xasset:XLU:2020-03-16] 2020-03-16 11:59Z XLU: total return over 5 sessions -14.07%, 21 sessions -16.60%, 63 sessions -7.96% to its bar of 2020-03-13 (adjusted close 57.67); 21-session realised volatility 60.18% annualised.
+
+[xasset:XLV:2020-03-16] 2020-03-16 11:59Z XLV: total return over 5 sessions -6.68%, 21 sessions -13.11%, 63 sessions -8.39% to its bar of 2020-03-13 (adjusted close 90.66); 21-session realised volatility 56.11% annualised.
+
+[xasset:XLY:2020-03-16] 2020-03-16 11:59Z XLY: total return over 5 sessions -10.77%, 21 sessions -22.57%, 63 sessions -15.86% to its bar of 2020-03-13 (adjusted close 102.3); 21-session realised volatility 61.29% annualised.
+
+[xasset:TLT:2020-03-16] 2020-03-16 11:59Z TLT: total return over 5 sessions -7.69%, 21 sessions +7.53%, 63 sessions +10.68% to its bar of 2020-03-13 (adjusted close 153.9); 21-session realised volatility 35.23% annualised.
+
+[xasset:IEF:2020-03-16] 2020-03-16 11:59Z IEF: total return over 5 sessions -2.53%, 21 sessions +4.05%, 63 sessions +5.77% to its bar of 2020-03-13 (adjusted close 117.3); 21-session realised volatility 11.54% annualised.
+
+[xasset:SHY:2020-03-16] 2020-03-16 11:59Z SHY: total return over 5 sessions +0.09%, 21 sessions +1.85%, 63 sessions +2.40% to its bar of 2020-03-13 (adjusted close 86.28); 21-session realised volatility 3.13% annualised.
+
+[xasset:LQD:2020-03-16] 2020-03-16 11:59Z LQD: total return over 5 sessions -8.36%, 21 sessions -5.64%, 63 sessions -3.22% to its bar of 2020-03-13 (adjusted close 123.1); 21-session realised volatility 28.77% annualised.
+
+[xasset:HYG:2020-03-16] 2020-03-16 11:59Z HYG: total return over 5 sessions -5.88%, 21 sessions -9.02%, 63 sessions -7.20% to its bar of 2020-03-13 (adjusted close 80.05); 21-session realised volatility 26.73% annualised.
+
+[xasset:GLD:2020-03-16] 2020-03-16 11:59Z GLD: total return over 5 sessions -9.06%, 21 sessions -2.89%, 63 sessions +3.14% to its bar of 2020-03-13 (adjusted close 143.3); 21-session realised volatility 29.01% annualised.
+
+[xasset:SLV:2020-03-16] 2020-03-16 11:59Z SLV: total return over 5 sessions -15.39%, 21 sessions -16.17%, 63 sessions -13.08% to its bar of 2020-03-13 (adjusted close 13.69); 21-session realised volatility 42.91% annualised.
+
+[xasset:USO:2020-03-16] 2020-03-16 11:59Z USO: total return over 5 sessions -20.27%, 21 sessions -35.62%, 63 sessions -43.41% to its bar of 2020-03-13 (adjusted close 6.96); 21-session realised volatility 110.18% annualised.
+
+[xasset:DBC:2020-03-16] 2020-03-16 11:59Z DBC: total return over 5 sessions -9.36%, 21 sessions -17.34%, 63 sessions -21.38% to its bar of 2020-03-13 (adjusted close 12.11); 21-session realised volatility 36.84% annualised.
+
+[xasset:UUP:2020-03-16] 2020-03-16 11:59Z UUP: total return over 5 sessions +5.46%, 21 sessions +2.62%, 63 sessions +5.14% to its bar of 2020-03-13 (adjusted close 27.44); 21-session realised volatility 16.32% annualised.
+
+[xasset:FXE:2020-03-16] 2020-03-16 11:59Z FXE: total return over 5 sessions -1.71%, 21 sessions +2.12%, 63 sessions -0.43% to its bar of 2020-03-13 (adjusted close 105.2); 21-session realised volatility 10.17% annualised.
+
+[xasset:FXY:2020-03-16] 2020-03-16 11:59Z FXY: total return over 5 sessions -2.49%, 21 sessions +1.67%, 63 sessions +0.21% to its bar of 2020-03-13 (adjusted close 87.71); 21-session realised volatility 21.59% annualised.
+
+[xasset:VNQ:2020-03-16] 2020-03-16 11:59Z VNQ: total return over 5 sessions -11.66%, 21 sessions -18.22%, 63 sessions -11.59% to its bar of 2020-03-13 (adjusted close 79.48); 21-session realised volatility 67.90% annualised.
+
+[xasset:BIL:2020-03-16] 2020-03-16 11:59Z BIL: total return over 5 sessions +0.08%, 21 sessions +0.26%, 63 sessions +0.50% to its bar of 2020-03-13 (adjusted close 91.62); 21-session realised volatility 0.27% annualised.
+
+[evt:macro:fomc-2020-03-15] 2020-03-16 11:59Z FOMC policy decision on 2020-03-15 at 17:00 New York: already happened (1 calendar day ago); first known 2020-03-15 17:00 New York.
+
+[evt:macro:cpi-2020-03-11] 2020-03-16 11:59Z CPI release (BLS) on 2020-03-11 at 08:30 New York: already happened (5 calendar days ago); first known 2020-01-01 00:00 New York.
+
+[evt:macro:2020-03-16:none:14d] 2020-03-16 11:59Z No FOMC decision, CPI or payrolls release is known for the next 14 calendar days (to 2020-03-30).
+exit 0

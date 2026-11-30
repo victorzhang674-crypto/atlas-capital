@@ -7,7 +7,7 @@ from datetime import UTC, date, datetime
 import pytest
 from llm_helpers import OFF_PEAK, FixedClock
 
-from atlas.core.config import AtlasConfig, LLMBudgets, LLMConfig
+from atlas.core.config import AtlasConfig, LLMBudgets, LLMConfig, LLMOutputTokens
 from atlas.core.errors import BudgetExceeded, LLMError, LLMTransientError
 from atlas.core.run_context import run_context
 from atlas.core.storage import Lake
@@ -23,8 +23,15 @@ ONE_DOLLAR = FakeReply(content="ok", usage=Usage(input_tokens=2_000_000, output_
 
 
 def config(**budgets: float) -> AtlasConfig:
+    # The reservation arithmetic below is written for deep calls capped at 8000 output tokens
+    # (Stage 24's cap); since Stage 33 D16 the deep tier's default is larger, so it is pinned.
     values = {"daily_usd": 5.0, "per_run_usd": 25.0, **budgets}
-    return AtlasConfig(llm=LLMConfig(budgets=LLMBudgets(**values)))  # type: ignore[arg-type]
+    return AtlasConfig(
+        llm=LLMConfig(
+            budgets=LLMBudgets(**values),  # type: ignore[arg-type]
+            max_output_tokens=LLMOutputTokens(deep=8000),
+        )
+    )
 
 
 def test_reply_helper_costs_one_dollar(make_gateway: MakeGateway) -> None:
@@ -35,15 +42,15 @@ def test_reply_helper_costs_one_dollar(make_gateway: MakeGateway) -> None:
 def test_max_tokens_above_the_cap_is_refused(make_gateway: MakeGateway) -> None:
     fake = FakeLLM(default="ok")
     with pytest.raises(BudgetExceeded, match="per_agent_call_max_tokens") as excinfo:
-        make_gateway(fake).complete([Message.user("hi")], max_tokens=8001)
+        make_gateway(fake).complete([Message.user("hi")], max_tokens=32001)
     assert (excinfo.value.scope, excinfo.value.limit, excinfo.value.spent) == (
         "per_agent_call_max_tokens",
-        8000,
-        8001,
+        32000,
+        32001,
     )
     assert fake.calls == []
-    make_gateway(fake).complete([Message.user("hi")], max_tokens=8000)  # the cap itself is fine
-    assert fake.calls[0].max_tokens == 8000
+    make_gateway(fake).complete([Message.user("hi")], max_tokens=32000)  # the cap itself is fine
+    assert fake.calls[0].max_tokens == 32000
 
 
 def test_budget_exceeded_is_an_llm_error_so_callers_fail_safe(make_gateway: MakeGateway) -> None:

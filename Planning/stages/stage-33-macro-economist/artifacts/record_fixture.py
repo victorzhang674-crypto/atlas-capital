@@ -108,6 +108,8 @@ def fixture() -> None:
     from atlas.core.pit import AsOf
     from atlas.core.storage import Lake
     from atlas.data.slice import slice_lake
+    from atlas.core.pit import pit_filter
+    from atlas.core.storage import AVAILABLE_AT
 
     target = FIXTURE / "lake"
     if target.exists():
@@ -128,7 +130,6 @@ def fixture() -> None:
         ("macro", MACRO_SINCE, ("macro_observations",)),
         ("macro_static", None, ("macro_series", "macro_events")),
         ("prices", PRICES_SINCE, ("prices_daily", "corporate_actions")),
-        ("static", None, ("instruments", "index_membership")),
     )
     for name, start, tables in parts:
         started = time.monotonic()
@@ -145,6 +146,15 @@ def fixture() -> None:
             rows[table] = len(frame)
             since[table] = start.isoformat() if start else None
         print(f"{name}: {report.rows} in {time.monotonic() - started:.1f} s")
+    # `slice_lake` keeps only the given symbols' reference rows; the sector list needs every
+    # S&P 500 member's instrument row and the membership history, so these two go in whole.
+    for table in ("instruments", "index_membership"):
+        frame = source.read_table(table)
+        if AVAILABLE_AT in frame.columns:
+            frame = pit_filter(frame, as_of).reset_index(drop=True)
+        final.write_table(table, frame, mode="overwrite")
+        rows[table] = len(frame)
+        since[table] = None
     news = source.read_table(
         "news",
         filters=[

@@ -84,14 +84,14 @@ def test_a_refused_call_is_logged(make_gateway: MakeGateway) -> None:  # audit
 
     with capture_logs() as logs, pytest.raises(BudgetExceeded):
         make_gateway(FakeLLM(default="ok")).complete(
-            [Message.user("hi")], max_tokens=9000, metadata={"agent": "analyst"}
+            [Message.user("hi")], max_tokens=33000, metadata={"agent": "analyst"}
         )
     (refused,) = [entry for entry in logs if entry["event"] == "llm.budget_exceeded"]
     assert refused["log_level"] == "warning"
     assert (refused["scope"], refused["limit"], refused["spent"]) == (
         "per_agent_call_max_tokens",
-        8000,
-        9000,
+        32000,
+        33000,
     )
     assert (refused["agent"], refused["model"]) == ("analyst", "deepseek-flash")
     assert [entry for entry in logs if entry["event"] == "llm.call"] == []

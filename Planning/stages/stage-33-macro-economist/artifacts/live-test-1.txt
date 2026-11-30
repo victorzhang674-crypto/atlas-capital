@@ -1,0 +1,6 @@
+
+LIVE macro: status=low_quality llm_calls=2 tools=[] cited=42 problems=['every number must be stated by an evidence item cited in the same sentence: put the [E:<id>] of the item that states each number in that sentence (several tags are fine), or drop the number. These sentences state a number that the evidence they cite does not hold: "growth[0]: These pre-virus prints are stale; the market\'s -20.18% 21-session SPY drop [E:xasset:SPY:2020-03-16] is the f"'] tokens=13073+23407 (reasoning 17391) cost_usd=0.110472 risk_appetite=0.25 override=False views=[('TLT', 'LONG', 0.3), ('IEF', 'LONG', 0.3), ('SHY', 'LONG', 0.3), ('HYG', 'SHORT', 0.3), ('USO', 'SHORT', 0.3), ('XLE', 'SHORT', 0.3), ('UUP', 'LONG', 0.3), ('XLV', 'LONG', 0.3), ('XLP', 'LONG', 0.3)] tilts={'Energy': -0.6, 'Financials': -0.5, 'Industrials': -0.3, 'Materials': -0.3, 'Consumer Discretionary': -0.3, 'Health Care': 0.4, 'Consumer Staples': 0.4, 'Utilities': 0.2, 'Real Estate': -0.2}
+low risk appetite (<= 0.3): True
+.
+1 passed in 285.35s (0:04:45)
+exit 0

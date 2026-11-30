@@ -1,0 +1,4 @@
+Exported 1 entries to 
+/Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/stage-33-planning-audit-129e0f/tests/fixtures/recorded/stage-33-macro-2020-03-16/llm_cache.jsonl.
+
+exit 0

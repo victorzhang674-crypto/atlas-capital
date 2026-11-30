@@ -1,0 +1,58 @@
+
+===== 2016-01-04 =====
+regime_at 1.5 s (incl. the view's first reads): NORMAL / DOWN, stress False, risk scalar 0.6375
+prefetch 0.4 s: 56 items {'regime': 1, 'macro': 23, 'mnews': 1, 'xasset': 30, 'evt': 1}
+prefetch again on the same view 0.08 s (equal: True); justifiers 53
+  [regime:2016-01-04:market] Market regime for decisions on 2016-01-04 (data through 2015-12-31; benchmark SPY): volatility regime NORMAL (vol score 72, SPY 21-session realised vol 18.27% annualised, VIX 18.2); trend regime DOWN (SPY / its 200-session average 0.999, SPY 12-1 momentum n/a, breadth 46% of members above their 200-
+  [macro:BAMLH0A0HYM2:2016-01-04] BAMLH0A0HYM2 (ICE BofA US High Yield index option-adjusted spread, percent): no value known for observations dated since 2004-12-03.
+  [macro:BAMLC0A0CM:2016-01-04] BAMLC0A0CM (ICE BofA US Corporate index option-adjusted spread, percent): no value known for observations dated since 2004-12-03.
+  [macro:DTWEXBGS:2016-01-04] DTWEXBGS (Nominal broad US dollar index, Jan 2006=100 (Fed H.10)): no value known for observations dated since 2004-12-03.
+  [mnews:2016-01-04:3d] Market-wide news (untagged, or tagged SPY, QQQ) known today from the last 3 calendar days: no market-wide article.
+  [xasset:2016-01-04:coverage] Cross-asset moves: 29 of 30 symbols shown, simple total returns from adjusted closes over 5, 21, 63 sessions; left out: XLC (no bars).
+  [xasset:XLRE:2016-01-04] XLRE: total return over 5 sessions +0.66%, 21 sessions +0.86%, 63 sessions n/a to its bar of 2015-12-31 (adjusted close 31.18); 21-session realised volatility 17.85% annualised.
+  [evt:macro:nfp-2016-01-08] Employment Situation release (BLS payrolls and unemployment) on 2016-01-08 at 08:30 New York: ahead (in 4 calendar days); scheduled since 2016-01-01.
+  sectors: Communication Services, Consumer Discretionary, Consumer Staples, Energy, Financials, Health Care, Industrials, Information Technology, Materials, Real Estate, Utilities
+  blocked: []
+
+===== 2020-03-16 =====
+regime_at 5.6 s (incl. the view's first reads): CRISIS / DOWN, stress True, risk scalar 0.25
+prefetch 0.4 s: 99 items {'regime': 1, 'macro': 23, 'mnews': 1, 'news': 40, 'xasset': 31, 'evt': 3}
+prefetch again on the same view 0.09 s (equal: True); justifiers 95
+  [macro:BAMLH0A0HYM2:2020-03-16] BAMLH0A0HYM2 (ICE BofA US High Yield index option-adjusted spread, percent): no value known for observations dated since 2009-02-13.
+  [macro:BAMLC0A0CM:2020-03-16] BAMLC0A0CM (ICE BofA US Corporate index option-adjusted spread, percent): no value known for observations dated since 2009-02-13.
+  [mnews:2020-03-16:3d] Market-wide news (untagged, or tagged SPY, QQQ) known today from the last 3 calendar days: the newest 40 shown, more exist.
+  [xasset:2020-03-16:coverage] Cross-asset moves: 30 of 30 symbols shown, simple total returns from adjusted closes over 5, 21, 63 sessions; none left out.
+  [evt:macro:2020-03-16:none:14d] No FOMC decision, CPI or payrolls release is known for the next 14 calendar days (to 2020-03-30).
+  [evt:macro:fomc-2020-03-15] FOMC policy decision on 2020-03-15 at 17:00 New York: already happened (1 calendar day ago); first known 2020-03-15 17:00 New York.
+  [evt:macro:cpi-2020-03-11] CPI release (BLS) on 2020-03-11 at 08:30 New York: already happened (5 calendar days ago); first known 2020-01-01 00:00 New York.
+  [evt:macro:2020-03-16:none:14d] No FOMC decision, CPI or payrolls release is known for the next 14 calendar days (to 2020-03-30).
+  sectors: Communication Services, Consumer Discretionary, Consumer Staples, Energy, Financials, Health Care, Industrials, Information Technology, Materials, Real Estate, Utilities
+  blocked: ['EOG', 'HP']
+
+===== 2022-06-15 =====
+regime_at 4.7 s (incl. the view's first reads): HIGH / DOWN, stress True, risk scalar 0.25
+prefetch 0.5 s: 98 items {'regime': 1, 'macro': 23, 'mnews': 1, 'news': 40, 'xasset': 31, 'evt': 2}
+prefetch again on the same view 0.12 s (equal: True); justifiers 95
+  [macro:BAMLH0A0HYM2:2022-06-15] BAMLH0A0HYM2 (ICE BofA US High Yield index option-adjusted spread, percent): no value known for observations dated since 2011-05-15.
+  [macro:BAMLC0A0CM:2022-06-15] BAMLC0A0CM (ICE BofA US Corporate index option-adjusted spread, percent): no value known for observations dated since 2011-05-15.
+  [mnews:2022-06-15:3d] Market-wide news (untagged, or tagged SPY, QQQ) known today from the last 3 calendar days: the newest 40 shown, more exist.
+  [xasset:2022-06-15:coverage] Cross-asset moves: 30 of 30 symbols shown, simple total returns from adjusted closes over 5, 21, 63 sessions; none left out.
+  [evt:macro:cpi-2022-06-10] CPI release (BLS) on 2022-06-10 at 08:30 New York: already happened (5 calendar days ago); first known 2022-01-01 00:00 New York.
+  [evt:macro:fomc-2022-06-15] FOMC policy decision on 2022-06-15 at 14:00 New York: ahead (today); scheduled since 2022-01-01.
+  sectors: Communication Services, Consumer Discretionary, Consumer Staples, Energy, Financials, Health Care, Industrials, Information Technology, Materials, Real Estate, Utilities
+  blocked: []
+
+===== 2024-05-01 =====
+regime_at 5.9 s (incl. the view's first reads): NORMAL / UP, stress False, risk scalar 1.0
+prefetch 0.6 s: 99 items {'regime': 1, 'macro': 23, 'mnews': 1, 'news': 40, 'xasset': 31, 'evt': 3}
+prefetch again on the same view 0.17 s (equal: True); justifiers 96
+  [macro:BAMLH0A0HYM2:2024-05-01] BAMLH0A0HYM2 (ICE BofA US High Yield index option-adjusted spread, percent): 3.18 for 2024-04-30 (first published 2024-05-01). Change since 1 month earlier +0.06 (from 3.12); since 3 months earlier -0.24 (from 3.42); since 12 months earlier n/a. Z-score of the level against the trailing 10 years: n/
+  [macro:BAMLC0A0CM:2024-05-01] BAMLC0A0CM (ICE BofA US Corporate index option-adjusted spread, percent): 0.91 for 2024-04-30 (first published 2024-05-01). Change since 1 month earlier -0.02 (from 0.93); since 3 months earlier -0.09 (from 1.00); since 12 months earlier n/a. Z-score of the level against the trailing 10 years: n/a.
+  [mnews:2024-05-01:3d] Market-wide news (untagged, or tagged SPY, QQQ) known today from the last 3 calendar days: 40 articles, newest first.
+  [xasset:2024-05-01:coverage] Cross-asset moves: 30 of 30 symbols shown, simple total returns from adjusted closes over 5, 21, 63 sessions; none left out.
+  [evt:macro:fomc-2024-05-01] FOMC policy decision on 2024-05-01 at 14:00 New York: ahead (today); scheduled since 2024-01-01.
+  [evt:macro:nfp-2024-05-03] Employment Situation release (BLS payrolls and unemployment) on 2024-05-03 at 08:30 New York: ahead (in 2 calendar days); scheduled since 2024-01-01.
+  [evt:macro:cpi-2024-05-15] CPI release (BLS) on 2024-05-15 at 08:30 New York: ahead (in 14 calendar days); scheduled since 2024-01-01.
+  sectors: Communication Services, Consumer Discretionary, Consumer Staples, Energy, Financials, Health Care, Industrials, Information Technology, Materials, Real Estate, Utilities
+  blocked: []
+exit 0

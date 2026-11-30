@@ -1,0 +1,47 @@
+Traceback (most recent call last):
+  File "/Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/stage-33-planning-audit-129e0f/src/atlas/llm/gateway.py", line 485, in _run
+    parsed = _parse(schema, response.content)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/stage-33-planning-audit-129e0f/src/atlas/llm/gateway.py", line 62, in _parse
+    return schema.model_validate_json(fenced.group(1) if fenced else content.strip())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/stage-33-planning-audit-129e0f/.venv/lib/python3.12/site-packages/pydantic/main.py", line 845, in model_validate_json
+    return cls.__pydantic_validator__.validate_json(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+pydantic_core._pydantic_core.ValidationError: 1 validation error for MacroOutlook
+  Invalid JSON: EOF while parsing a string at line 107 column 22 [type=json_invalid, input_value='{\n  "as_of": "2020-03-1...n    "macro:DGS10:2020-', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/stage-33-planning-audit-129e0f/Planning/stages/stage-33-macro-economist/artifacts/record_fixture.py", line 273, in <module>
+    STEPS[sys.argv[1]]()
+  File "/Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/stage-33-planning-audit-129e0f/Planning/stages/stage-33-macro-economist/artifacts/record_fixture.py", line 239, in live
+    out = agent.run(AgentContext(view, inputs={"regime": _regime()}))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/stage-33-planning-audit-129e0f/src/atlas/agents/base.py", line 263, in run
+    output, citations, problems = self._converse(ctx, rendered, state)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/stage-33-planning-audit-129e0f/src/atlas/agents/base.py", line 346, in _converse
+    result = self._tool_loop(ctx, messages, state)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/stage-33-planning-audit-129e0f/src/atlas/agents/base.py", line 373, in _tool_loop
+    result = self._ask(messages, state, step="round-1", tools=self._specs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/stage-33-planning-audit-129e0f/src/atlas/agents/base.py", line 318, in _ask
+    result = self._gateway.complete(
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/stage-33-planning-audit-129e0f/src/atlas/llm/gateway.py", line 263, in complete
+    return self._cached(request, price)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/stage-33-planning-audit-129e0f/src/atlas/llm/gateway.py", line 292, in _cached
+    return self._cached_locked(request, price, cache, mode, provider, endpoint, key)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/stage-33-planning-audit-129e0f/src/atlas/llm/gateway.py", line 353, in _cached_locked
+    result = self._run(request, price)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/stage-33-planning-audit-129e0f/src/atlas/llm/gateway.py", line 533, in _run
+    raise failure
+atlas.core.errors.LLMError: deepseek-v4-pro output does not match schema MacroOutlook after 1 repair retry: <root>: Invalid JSON: EOF while parsing a string at line 107 column 22
+exit 1

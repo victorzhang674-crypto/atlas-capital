@@ -440,7 +440,12 @@ llm:
   thinking:
     quick: disabled  # no reasoning tokens on the cheap tier
     deep: enabled  # DeepSeek's default mode
-  request_timeout_seconds: 120  # timeout of one LLM HTTP call, in seconds
+  request_timeout_seconds: 120  # timeout of one quick-tier LLM HTTP call, in seconds
+  deep_request_timeout_seconds: 600  # timeout of one deep-tier call, in seconds (a long reasoning answer takes minutes)
+  # Output token cap of one call per tier when the caller names none (reasoning tokens included; each <= budgets.per_agent_call_max_tokens).
+  max_output_tokens:
+    quick: 8000  # Stage 24's cap: the recorded quick-tier answers keep their cache keys
+    deep: 32000  # the reasoning model thinks before it answers (Stage 33: 8000 was all spent on reasoning)
   # Retries after a rate limit (429), a 5xx, a timeout or a dropped connection.
   retry:
     max_retries: 3  # retries after the first failed attempt
@@ -452,7 +457,7 @@ llm:
   budgets:
     daily_usd: 5.0  # USD per UTC calendar day, live/paper (spec A8)
     per_run_usd: 25.0  # USD per run_id (one backtest run); provisional, revisit in Stage 56
-    per_agent_call_max_tokens: 8000  # output token cap of one call (reasoning tokens included)
+    per_agent_call_max_tokens: 32000  # hard output token cap of one call (reasoning tokens included); DeepSeek allows 384K
     estimate_chars_per_token: 3.0  # prompt characters per token in the pre-call cost estimate (lower = more cautious)
   # Record/replay cache (Stage 25): identical requests return the stored answer at cost 0.
   cache:

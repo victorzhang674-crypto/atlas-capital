@@ -247,6 +247,26 @@ def test_the_prompt_holds_every_prefetched_item_the_rules_and_the_tools(
     assert {t.name for t in macro_registry().tools} >= {t.name for t in mt.MACRO_TOOLS}
 
 
+def test_the_prompt_says_how_to_write_dates(mworld: MacroWorld) -> None:
+    """Part 4: the first live recording (prompt v1) was `low_quality` only because the model
+    wrote "on March 15" and "on March 11": the shared grounding check strips ISO dates and reads
+    a day written in words as a number no item states. The prompt now says so (v2)."""
+    from atlas.agents.research.checks import ungrounded_numbers
+
+    fake = FakeLLM({STEP: outlook()})
+    agent = economist(fake)
+    agent.run(stressed_ctx(mworld))
+    system = system_text(fake.calls[0])
+    assert "Write every date as YYYY-MM-DD (for example 2020-03-16)" in system
+    assert 'never in words ("March 15")' in system
+    assert agent.prompt_version.startswith("macro_economist.j2@v2|")
+    item = {"news:a": "Fed Slashes Target Range for Benchmark Rate to Zero to 0.25%"}
+    iso = "The Fed cut its target range to zero to 0.25% on 2020-03-15 [E:news:a]."
+    words = "The Fed cut its target range to zero to 0.25% on March 15 [E:news:a]."
+    assert ungrounded_numbers(iso, item) == []
+    assert ungrounded_numbers(words, item) == [words]
+
+
 def test_the_economist_is_deep_tier_and_asks_its_memory(mworld: MacroWorld) -> None:
     class Memory:
         def __init__(self) -> None:
@@ -737,3 +757,57 @@ def test_the_cache_passes_the_regime_and_the_memory(mworld: MacroWorld) -> None:
         fake.calls[0]
     )
     assert memory.asked == 1
+
+
+# --- the recorded live run --------------------------------------------------------------------
+
+
+def test_the_recorded_2020_03_16_run_replays_offline(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Brief acceptance, offline: the recorded outlook of the Monday after the Fed's Sunday cut
+    to zero replays from the cache with no main lake, no key and no provider call; it validates,
+    cites only shown evidence, tags every number, obeys the stress validator and shows low risk
+    appetite (pre-registered in plan.md D15 before the recording: `risk_appetite <= 0.3`)."""
+    from recorded import recorded_run, replay_config, replay_lake
+    from recorded_macro import AS_OF as DAY
+    from recorded_macro import FIXTURE, LOW_RISK_APPETITE, recorded_regime
+
+    from atlas.agents.research.checks import uncited_numbers
+    from atlas.core.storage import Lake as StoredLake
+    from atlas.data.view import DataView
+    from atlas.llm import build_gateway
+    from atlas.llm.providers.offline import OfflineProvider
+
+    for name in ("DEEPSEEK_API_KEY", "ANTHROPIC_API_KEY"):
+        monkeypatch.delenv(name, raising=False)
+    lake: StoredLake = replay_lake(tmp_path, FIXTURE)
+    config = replay_config(lake.root)
+    gateway = build_gateway(config, lake=lake)
+    assert isinstance(gateway.provider, OfflineProvider)
+    agent = MacroEconomist(gateway, config=config, traces=TraceStore())
+    view = DataView(lake, DAY, config)
+    state = recorded_regime()
+    assert state.as_of == DAY and state.stress_flag  # the day is stressed: the validator bites
+    out = agent.run(AgentContext(view, inputs={"regime": state}))
+    run = recorded_run(FIXTURE)
+    expected = MacroOutlook.model_validate_json((FIXTURE / "expected_report.json").read_text())
+    outlook = out.output
+    assert outlook == expected
+    assert agent.prompt_version == run["prompt_version"]
+    assert out.trace.llm_calls == out.trace.cache_hits == run["llm_calls"]
+    assert [c.name for c in out.trace.tool_calls] == run["tool_calls"]
+    assert out.trace.cost_usd == 0.0
+    assert out.trace.status == run["status"] == "ok"
+    assert out.citations.ok and out.problems == ()
+    assert set(out.citations.cited) <= set(out.trace.evidence_ids)
+    for name in NARRATIVES:
+        assert uncited_numbers(getattr(outlook, name)) == [], name
+    assert all(uncited_numbers(risk) == [] for risk in outlook.risks)
+    assert outlook.as_of == DAY
+    allowed = mt.justifiers(mt.prefetch(view, state))
+    cap = config.agents.macro.stress_risk_appetite_cap
+    assert stress_problems(outlook, is_stressed(state), cap, allowed) == []
+    # the brief's criterion, as pre-registered
+    assert outlook.risk_appetite == run["risk_appetite"]
+    assert outlook.risk_appetite <= LOW_RISK_APPETITE

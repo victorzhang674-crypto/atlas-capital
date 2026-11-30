@@ -22,7 +22,7 @@ SHA-256 of the canonical JSON of: provider and its endpoint (the OpenAI-compatib
 system text), the schema's name and a fingerprint of its JSON Schema, temperature (as a
 float), the output token cap, tools, thinking mode, and the prompt template version
 (`metadata["prompt_version"]`). `agent`, `step` and the timeout are not part of it, so a
-change of `llm.budgets.per_agent_call_max_tokens` is a miss (an answer cut at one cap is not
+change of the tier's `llm.max_output_tokens` (or of a caller's `max_tokens`) is a miss (an answer cut at one cap is not
 the answer to another). The key is built by
 `atlas.llm.cache.cache_key`; its pinned digest in `tests/unit/llm/test_llm_cache_key.py` guards
 against changing it by accident.

@@ -225,9 +225,9 @@ class LLMGateway:
         """Call the `tier` model with `messages` and return its costed answer.
 
         `temperature` is in [0, 2] and is a hint (providers that reject sampling parameters
-        drop it). `max_tokens` caps the output tokens of one provider response (default and
-        upper limit: the configured `per_agent_call_max_tokens`). `metadata` labels the call;
-        `agent` and `step` key `FakeLLM` scripts and the usage ledger.
+        drop it). `max_tokens` caps the output tokens of one provider response (default: the
+        tier's `llm.max_output_tokens`; upper limit: `per_agent_call_max_tokens`). `metadata`
+        labels the call; `agent` and `step` key `FakeLLM` scripts and the usage ledger.
 
         With `schema`, the answer must be JSON of that Pydantic model: it is validated, and
         after a failure the model is asked once more with the validation error shown.
@@ -251,8 +251,8 @@ class LLMGateway:
             model=model,
             tier=tier,
             messages=with_data_policy(messages),
-            max_tokens=max_tokens or self._llm.budgets.per_agent_call_max_tokens,
-            timeout_seconds=self._llm.request_timeout_seconds,
+            max_tokens=max_tokens or self._llm.output_tokens_for(tier),
+            timeout_seconds=self._llm.timeout_for(tier),
             schema=schema,
             tools=tuple(tools or ()),
             temperature=temperature,
