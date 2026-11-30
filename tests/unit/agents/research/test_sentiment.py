@@ -929,6 +929,30 @@ def test_the_band_in_the_messages_is_exactly_the_validators(band: float) -> None
             assert anchoring_problems(report(score=round(high + 0.01, 2)), b, band, JUST), b
 
 
+def test_a_band_end_exactly_on_the_slack_is_named() -> None:
+    """Part 6 (mutant `_band` 5): a cent exactly `band + SCORE_SLACK` from the baseline (an
+    exact float tie) passes the validator, so the message names that cent as the end, not the
+    one inside it."""
+    import math
+
+    band = 0.3
+    limit = band + SCORE_SLACK
+    ties = []
+    for cents in (-50, 13, 70):
+        for side in (1, -1):  # 1: the cent is the upper end; -1: the lower end
+            b = math.nextafter(cents / 100 - side * limit, -math.inf)
+            for _ in range(8):
+                if -1.0 <= b <= 1.0 and abs(cents / 100 - b) == limit:
+                    ties.append((cents, side, b))
+                    break
+                b = math.nextafter(b, math.inf)
+    assert {(c, s) for c, s, _ in ties} >= {(-50, 1), (13, 1), (70, 1), (13, -1)}
+    for cents, side, b in ties:
+        assert anchoring_problems(report(score=cents / 100), b, band, JUST) == [], b
+        low, high = _band_ends(b, band)
+        assert (high if side == 1 else low) == cents / 100, (cents, b)
+
+
 def test_the_band_slack_is_inclusive() -> None:
     assert anchoring_problems(report(score=BAND + SCORE_SLACK), 0.0, BAND, JUST) == []
     assert anchoring_problems(report(score=BAND + 2 * SCORE_SLACK), 0.0, BAND, JUST) != []

@@ -144,3 +144,27 @@ Dated, in order. Branch `claude/stage-32-planning-audit-02f852` (worktree `.clau
 ### Part 5 safe boundary (chat compacted, Rule 7.7)
 - `ruff check .` clean; `ruff format --check .` 559 files formatted; `mypy src/atlas` no issues in 196 files; `tests/unit/agents tests/unit/data/sentiment tests/unit/data/test_view_pit.py tests/unit/core tests/unit/test_repo_docs.py -n 4` → 2363 passed ([artifacts/part5-boundary-tests.txt](artifacts/part5-boundary-tests.txt)).
 - Committed as `stage-32 (part 5)`; hand-off [handoffs/handoff-5.md](handoffs/handoff-5.md).
+
+## 2026-11-29 (part 6, new chat from [handoff-5.md](handoffs/handoff-5.md))
+
+### Rule 7.6 checks
+- `git status` clean; HEAD `f7e20ca` "stage-32 (part 5): …" on `claude/stage-32-planning-audit-02f852`, equal to `origin/claude/stage-32-planning-audit-02f852`; `uv run pytest tests/unit/agents/research -q -n 4` → 722 passed. CI on `f7e20ca7f7e8110003186105f2742771e77fcb40` (by full SHA): run 46338895838 still `in_progress` at the start of this chat (created 02:07 UTC); result recorded below. Scratch copies (`$TMPDIR/s32/mutcopy`, `mutants-run1`, `$TMPDIR/s31/mutlib`) present. No mismatch.
+- Hand-off slip: it says `zsh artifacts/mutation/classify.sh`; the script uses bash's `export -f`, so under zsh every mutant fails with "one: command not found". Run it with `bash`.
+
+### Run-2 survivors classified (79)
+- Diffs of all 79 in [artifacts/mutation/survivor-diffs-2.txt](artifacts/mutation/survivor-diffs-2.txt), matched to run 1 by function and changed lines: 72 match a run-1 row, 7 are new `_band` mutants.
+- **R13 (a part 5 record that was not true)**: `Sentiment.daily_46` (news read starting at `points[1]`) was listed as killed by `test_every_session_of_the_history_is_that_days_baseline`, but survives: the lost window `[cutoff₀ − 14 d, cutoff₁ − 14 d − 48 h)` is empty unless the oldest session is followed by a gap longer than the 48 h margin, and the test's oldest session (as-of 2024-06-03) is a Thursday. The test is parametrized on 2024-06-04 too (oldest session Friday 2024-01-26; the 2024-01-12 article falls in the lost window). Green on the real code; the mutant fails on `[day1]` ([classify-log-3.txt](artifacts/mutation/classify-log-3.txt)).
+- `_band_5` (`<=` → `<` in `inside`): an exact float tie at `band + SCORE_SLACK` exists (e.g. band 0.3, baseline −0.800000001, cent −0.50). New test `test_a_band_end_exactly_on_the_slack_is_named` (ties found with `math.nextafter`); green on the real code, kills the mutant.
+- `_band_11/14/15/25/28/29`: equivalent (the walk always stops on an inside cent before the guard matters; a start further out comes in to the same cent). Brute-force check [band_equivalence_check.py](artifacts/mutation/band_equivalence_check.py) → [band-equivalence-check.txt](artifacts/mutation/band-equivalence-check.txt): 125,006 cases, 0 differences for each.
+- [final-survivors-classified.tsv](artifacts/mutation/final-survivors-classified.tsv) (one row per run-2 survivor). **Final: 1,389 of 1,466 killed (94.7%)**; 59 equivalent, 2 equivalent in practice, 16 Stage 12 gaps (Backlog). [mutation-summary.md](artifacts/mutation/mutation-summary.md) and the audit report (R13, "Coverage and mutation") finished.
+- Files changed: `tests/unit/agents/research/test_sentiment.py`, `tests/unit/agents/research/test_sentiment_tools.py`.
+
+### Coverage (final code)
+- `uv run pytest tests/unit/agents tests/unit/data/sentiment -n 4 --cov=src/atlas/agents/research --cov=src/atlas/agents/tools --cov=src/atlas/data/sentiment --cov-report=term-missing` → 1135 passed; `research/sentiment.py` 100%, `tools/sentiment_tools.py` 100%, `data/sentiment/aggregate.py` 100% ([artifacts/coverage.txt](artifacts/coverage.txt)). (Module-name `--cov=atlas.…` fails with numpy's "cannot load module more than once": use paths.)
+
+### Final verification (part 6, nothing else running)
+- `verify.sh` (background, ~30 min): brief Verify → 81 passed, exit 0; `uv run pytest -q` → 6196 passed, 85 deselected, exit 0; `make check` → exit 0 (ruff clean, 559 files formatted, mypy clean on 196 files, 6193 + 3 timing passed); `make test-integration` → 48 passed, 15 skipped, exit 0 (`artifacts/verify-brief.txt`, `pytest-full.txt`, `make-check.txt`, `test-integration.txt`).
+- Live test (DeepSeek, key from the main checkout's `.env`, never printed) → 1 passed, status ok, 1 call, score +0.10 vs baseline +0.104, USD 0.001432 ([artifacts/live-test-3.txt](artifacts/live-test-3.txt)).
+- Secrets scan: every `.env` value searched in `Planning/ tests/ src/ docs/ config/` → 0 files.
+- CI on the part 5 commit `f7e20ca` (by full SHA): run 46338895838 `completed` / `success`.
+- Records: `verification.md` (ALL CRITERIA VERIFIED), PROGRESS.md (DONE, checkbox, current stage 33, 32 / 66, handoff note and evidence block, Decisions log row + R13), plan.md Task 10. Only records changed after `verify.sh` (the tests it ran are the committed ones).

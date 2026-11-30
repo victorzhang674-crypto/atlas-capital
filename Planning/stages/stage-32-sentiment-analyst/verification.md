@@ -1,18 +1,26 @@
-# Stage NN — <title> · Verification evidence
+# Stage 32 — Sentiment analyst agent · Verification evidence
 
-Fill this in **only** with output from commands actually run in this stage's final chat (Project.md Rule 1). Save full raw outputs under `artifacts/` and quote the key lines here.
+Output of commands run in this stage's final chat (part 6, Project.md Rule 1); raw files in [artifacts/](artifacts/). The final runs are on the finished tree (the uncommitted working tree on `f7e20ca`: part 6's two strengthened tests and the records), committed unchanged as the stage commit. Earlier parts' runs are in the [worklog](worklog.md); none is counted here.
 
-#### Verification evidence — Stage NN — YYYY-MM-DD
+#### Verification evidence — Stage 32 — 2026-11-29
 - Commands run (this chat):
-  - `uv run pytest -q` → <N passed, 0 failed, M deselected (live/llm)> · raw: artifacts/pytest.txt
-  - `uv run ruff check .` → <All checks passed>
-  - `uv run ruff format --check .` → <N files already formatted>
-  - `uv run mypy src/atlas` → <Success: no issues found>
-  - `<brief's Verify command>` → <key output line> · raw: artifacts/<file>
-- Acceptance criteria (one line per criterion in brief.md):
-  - [ ] <criterion 1> — evidence: <test name / output / file>
-  - [ ] <criterion 2> — evidence: …
-- Waivers: none | <criterion — owner waiver quote — date>
+  - Gate (part 1, before any work, on a clean extract of `97e3c69`): `uv run pytest -q` → 5951 passed, 84 deselected, exit 0 · raw: [artifacts/gate-pytest.txt](artifacts/gate-pytest.txt)
+  - `uv run pytest tests/unit/agents/research/test_sentiment.py -q` (brief's Verify) → 81 passed, exit 0 · raw: [artifacts/verify-brief.txt](artifacts/verify-brief.txt)
+  - `uv run pytest -q` → 6196 passed, 85 deselected (live/llm/integration), exit 0 · raw: [artifacts/pytest-full.txt](artifacts/pytest-full.txt)
+  - `make check` → exit 0 · raw: [artifacts/make-check.txt](artifacts/make-check.txt)
+    - `uv run ruff check .` → All checks passed!
+    - `uv run ruff format --check .` → 559 files already formatted
+    - `uv run mypy src/atlas` → Success: no issues found in 196 source files
+    - pytest (parallel) 6193 passed + timing 3 passed
+  - `make test-integration` (what CI runs besides `make check`) → 48 passed, 15 skipped, exit 0 · raw: [artifacts/test-integration.txt](artifacts/test-integration.txt)
+  - `uv run pytest tests/unit/agents/research/test_sentiment_analyst_live.py -m llm -s -q` (live DeepSeek, `DEEPSEEK_API_KEY` from the main checkout's `.env`, never printed) → 1 passed, status ok, 1 call, 14 ids cited, score +0.10 against the baseline +0.104, USD 0.001432 · raw: [artifacts/live-test-3.txt](artifacts/live-test-3.txt)
+  - Coverage (`uv run pytest tests/unit/agents tests/unit/data/sentiment -n 4 --cov=src/atlas/agents/research --cov=src/atlas/agents/tools --cov=src/atlas/data/sentiment`) → 1135 passed; `research/sentiment.py` 100%, `tools/sentiment_tools.py` 100%, `data/sentiment/aggregate.py` 100% · raw: [artifacts/coverage.txt](artifacts/coverage.txt)
+  - Mutation testing (mutmut 3.8.1 on the three modules; survivors re-run in plain processes, every survivor's diff read) → 1,389 of 1,466 killed (94.7%); the 77 left are 59 equivalent, 2 equivalent in practice and 16 Stage 12 gaps (Backlog); no untested edge of Stage 32's code left · [artifacts/mutation/mutation-summary.md](artifacts/mutation/mutation-summary.md), [final-survivors-classified.tsv](artifacts/mutation/final-survivors-classified.tsv)
+  - Secrets scan: every `.env` value searched in `Planning/ tests/ src/ docs/ config/` → 0 files
+- Acceptance criteria (brief: "The validator enforces anchoring; tests pass offline."):
+  - [x] The validator enforces anchoring — evidence: `anchoring_problems` (band `agents.sentiment.anchor_band` 0.3, plus `SCORE_SLACK`) runs in `check_output` (repair turn, then `low_quality`) and `finalize` enforces it on every report that leaves the agent: `test_anchoring_problems_outside_the_band_without_a_divergence`, `test_a_divergence_must_cite_the_stocks_own_articles_or_posts`, `test_a_divergence_citing_another_stocks_article_does_not_count`, `test_a_divergence_citing_a_computed_item_is_dropped_and_the_score_clamped`, `test_an_out_of_band_report_gets_a_repair_turn_and_passes_when_repaired`, `test_an_unrepaired_out_of_band_score_is_low_quality_and_clamped`, `test_an_unrepaired_score_below_the_band_is_clamped_to_its_lower_edge`, `test_a_missing_score_is_asked_for_then_set_to_the_baseline`, `test_a_justified_divergence_keeps_its_score`, `test_every_report_that_leaves_the_agent_is_anchored`, `test_without_a_baseline_the_score_is_null_unless_justified`, `test_without_a_baseline_the_enforcement_holds_when_the_repair_fails`, `test_the_band_in_the_messages_is_exactly_the_validators`, `test_a_band_end_exactly_on_the_slack_is_named`, `test_finalize_keeps_a_score_within_the_slack_and_clamps_beyond` (all in the brief's Verify run, 81 passed)
+  - [x] Tests pass offline — evidence: the brief's Verify, `uv run pytest -q` and `make check` ran with no key and the live/llm tests deselected; `test_the_recorded_aapl_run_replays_offline` (no key, `OfflineProvider`, `replay_only`, the lake slice under `tests/fixtures/recorded/stage-32-sentiment-aapl-2024-05-01/`: the recorded report, citations ok, every number tagged, anchored on the exact baseline, cost 0)
+  - [x] In-scope items — evidence: the three tools (`get_sentiment_series`: `test_sentiment_tools.py` level/trend/series/percentile tests; `get_social_posts`: `test_social_posts_off_give_one_item_saying_so`, `test_social_posts_on_newest_first_with_their_sources`, `test_social_posts_are_capped_and_say_so`; `get_short_interest_proxy`: `test_short_interest_is_the_unavailable_stub`), the prompt (level vs trend, divergence from price, extremes and contrarian risk, source quality: `test_the_prompt_matches_the_golden_file`, `test_the_prompt_holds_every_prefetched_item_and_the_rules`), the output (`SentimentReport(AnalystReport)`, plan D1); point in time: `test_sentiment_tools_pit.py`; brief line by line in [artifacts/audit-report.md](artifacts/audit-report.md) (A1–A9, R1–R13)
+- Waivers: none
 
-**Result:** NOT YET VERIFIED
-<!-- Change to "ALL CRITERIA VERIFIED" only when every box above is ticked with evidence. -->
+**Result:** ALL CRITERIA VERIFIED

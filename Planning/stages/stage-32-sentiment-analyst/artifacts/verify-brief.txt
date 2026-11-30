@@ -1,0 +1,6 @@
+$ uv run pytest tests/unit/agents/research/test_sentiment.py -q
+........................................................................ [ 88%]
+.........                                                                [100%]
+81 passed in 33.23s
+
+exit 0

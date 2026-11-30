@@ -1,0 +1,5 @@
+
+LIVE sentiment: status=ok llm_calls=1 tools=[] cited=14 problems=[] tokens=216+1116 cost_usd=0.001432 score=0.1 baseline=0.10389518219981414 divergence=None signals=[('sentiment_level', 'LONG'), ('sentiment_trend', 'LONG'), ('contrarian', 'SHORT')]
+.
+1 passed in 23.96s
+exit 0

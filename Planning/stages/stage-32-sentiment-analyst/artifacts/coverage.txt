@@ -1,24 +1,64 @@
 bringing up nodes...
 bringing up nodes...
 
-........................................................................ [  5%]
-........................................................................ [ 11%]
-........................................................................ [ 16%]
-........................................................................ [ 22%]
-........................................................................ [ 28%]
-........................................................................ [ 33%]
-........................................................................ [ 39%]
-........................................................................ [ 45%]
+........................................................................ [  6%]
+........................................................................ [ 12%]
+........................................................................ [ 19%]
+........................................................................ [ 25%]
+........................................................................ [ 31%]
+........................................................................ [ 38%]
+........................................................................ [ 44%]
 ........................................................................ [ 50%]
-........................................................................ [ 56%]
-........................................................................ [ 62%]
-........................................................................ [ 67%]
-........................................................................ [ 73%]
-........................................................................ [ 79%]
-........................................................................ [ 84%]
-........................................................................ [ 90%]
-........................................................................ [ 96%]
-..................................................                       [100%]
+........................................................................ [ 57%]
+........................................................................ [ 63%]
+........................................................................ [ 69%]
+........................................................................ [ 76%]
+........................................................................ [ 82%]
+........................................................................ [ 88%]
+........................................................................ [ 95%]
+.......................................................                  [100%]nanobind: leaked 27 instances!
+nanobind: leaked 6 types!
+ - leaked type "_duckdb._sqltypes.DuckDBPyType"
+ - leaked type "FunctionNullHandling"
+ - leaked type "PythonExceptionHandling"
+ - leaked type "PythonUDFType"
+ - leaked type "_duckdb.DuckDBPyConnection"
+ - leaked type "ExplainType"
+nanobind: leaked 84 functions!
+ - leaked function "execute"
+ - leaked function "fetchnumpy"
+ - leaked function "enable_profiling"
+ - leaked function "array_type"
+ - leaked function "unregister_filesystem"
+ - leaked function "begin"
+ - leaked function "extract_statements"
+ - leaked function "__init__"
+ - leaked function "_statement_count"
+ - leaked function "_own_sources"
+ - ... skipped remainder
+nanobind: this is likely caused by a reference counting issue in the binding code.
+See https://nanobind.readthedocs.io/en/latest/refleaks.htmlnanobind: leaked 27 instances!
+nanobind: leaked 6 types!
+ - leaked type "_duckdb._sqltypes.DuckDBPyType"
+ - leaked type "FunctionNullHandling"
+ - leaked type "PythonExceptionHandling"
+ - leaked type "PythonUDFType"
+ - leaked type "_duckdb.DuckDBPyConnection"
+ - leaked type "ExplainType"
+nanobind: leaked 84 functions!
+ - leaked function "sqltype"
+ - leaked function "__enter__"
+ - leaked function "fetchone"
+ - leaked function "register_filesystem"
+ - leaked function "map_type"
+ - leaked function "get_table_names"
+ - leaked function "get_profiling_information"
+ - leaked function "tf"
+ - leaked function "__init__"
+ - leaked function "checkpoint"
+ - ... skipped remainder
+nanobind: this is likely caused by a reference counting issue in the binding code.
+See https://nanobind.readthedocs.io/en/latest/refleaks.html
 ================================ tests coverage ================================
 ______________ coverage: platform darwin, python 3.12.13-final-0 _______________
 
@@ -28,13 +68,13 @@ src/atlas/agents/research/__init__.py             5      0   100%
 src/atlas/agents/research/checks.py              89      2    98%   89-90
 src/atlas/agents/research/fundamental.py         70      0   100%
 src/atlas/agents/research/news.py               117      0   100%
-src/atlas/agents/research/sentiment.py          176      0   100%
+src/atlas/agents/research/sentiment.py          182      0   100%
 src/atlas/agents/research/technical.py           87      0   100%
 src/atlas/agents/tools/__init__.py                3      0   100%
-src/atlas/agents/tools/dataview_tools.py         66     26    61%   68, 72, 76-77, 82, 86-102, 106-123
+src/atlas/agents/tools/dataview_tools.py         66      0   100%
 src/atlas/agents/tools/fundamental_tools.py     533      5    99%   359, 428, 455, 504, 811
 src/atlas/agents/tools/news_tools.py            176      0   100%
-src/atlas/agents/tools/registry.py               99      7    93%   57, 59, 61, 107, 127-128, 148
+src/atlas/agents/tools/registry.py               99      0   100%
 src/atlas/agents/tools/sentiment_tools.py       255      0   100%
 src/atlas/agents/tools/technical_tools.py       251      1    99%   441
 src/atlas/data/sentiment/__init__.py              4      0   100%
@@ -42,6 +82,6 @@ src/atlas/data/sentiment/aggregate.py            91      0   100%
 src/atlas/data/sentiment/lexicon.py             177     14    92%   184-185, 190-191, 194, 197, 216, 225-226, 249, 310, 322, 341, 382
 src/atlas/data/sentiment/social.py              201     14    93%   109, 194-195, 230, 245-246, 249-251, 296, 307-308, 369, 413
 ---------------------------------------------------------------------------
-TOTAL                                          2400     69    97%
-1274 passed in 72.49s (0:01:12)
+TOTAL                                          2406     36    99%
+1135 passed in 78.35s (0:01:18)
 exit 0

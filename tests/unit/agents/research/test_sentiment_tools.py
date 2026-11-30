@@ -617,15 +617,27 @@ def test_the_history_is_the_configured_window_whatever_the_daily_default(
     assert "of its last 90 sessions (90 with articles;" in level
 
 
-def test_every_session_of_the_history_is_that_days_baseline(sworld: SentimentWorld) -> None:
+@pytest.mark.parametrize("day", [AS_OF, date(2024, 6, 4)])
+def test_every_session_of_the_history_is_that_days_baseline(
+    sworld: SentimentWorld, day: date
+) -> None:
     """The series the percentile, trend and series items read is the baseline each session had,
-    the oldest sessions included (their 14-day windows reach back before the series)."""
-    rows = history(sworld.view(), STOCK)
+    the oldest sessions included (their 14-day windows reach back before the series). Part 6
+    (mutant `Sentiment.daily` 46): on 2024-06-04 the oldest session is a Friday, so its window
+    starts a weekend before the next session's and holds an article (Friday 2024-01-12) that a
+    news read sized for the second session would miss."""
+    rows = history(sworld.view(day=day), STOCK)
     for d, score, n in (*rows[:3], rows[-1]):
         agg = sworld.view(day=d).sentiment(STOCK)
         assert (n, math.isnan(score)) == (agg.articles, math.isnan(agg.score)), d
         assert math.isnan(score) or score == agg.score, d
     assert rows[0][2] > 0  # the oldest session has articles in its window
+    if day != AS_OF:
+        assert (rows[0][0].isoformat(), rows[0][0].weekday(), rows[1][0].isoformat()) == (
+            "2024-01-26",
+            4,
+            "2024-01-29",
+        )
 
 
 def test_the_baseline_logs_why_it_is_unavailable(sworld: SentimentWorld, tmp_path: Path) -> None:

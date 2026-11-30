@@ -71,7 +71,7 @@ The brief asks for "the LLM's sentiment score" and a validator that keeps it wit
 - [x] Prefetch on the main lake (read-only) for several symbols and days (AAPL; a thinly covered name; a day before the news history; a crash day), output saved and read ([real-lake-check.txt](artifacts/real-lake-check.txt))
 
 ### Task 10 — Verification, audit, records, git
-- [ ] `uv run pytest tests/unit/agents/research/test_sentiment.py -q`, `uv run pytest -q`, `make check`, `make test-integration`, coverage of the new modules, mutation testing of the new modules (survivors classified)
-- [ ] Self-audit (`artifacts/audit-report.md`): every brief line against evidence, point in time, fail-safe paths, units, Rule 8 corners; fix findings test-first
-- [ ] `verification.md`, `worklog.md`, `PROGRESS.md` (status, handoff, Decisions log, Backlog)
+- [x] `uv run pytest tests/unit/agents/research/test_sentiment.py -q`, `uv run pytest -q`, `make check`, `make test-integration`, coverage of the new modules, mutation testing of the new modules (survivors classified)
+- [x] Self-audit (`artifacts/audit-report.md`): every brief line against evidence, point in time, fail-safe paths, units, Rule 8 corners; fix findings test-first
+- [x] `verification.md`, `worklog.md`, `PROGRESS.md` (status, handoff, Decisions log, Backlog)
 - [ ] Commit `stage-32: Sentiment analyst agent`, merge into `main`, re-run on the merged result, push, CI on the pushed commit
