@@ -33,6 +33,7 @@ from atlas.core.types import (
     Severity,
     Side,
     Signal,
+    StressOverride,
     TargetPortfolio,
     ThesisStatus,
     TimeInForce,
@@ -193,7 +194,13 @@ def barrier_hook(parties: int, timeout: float = 5.0) -> Hook:
 def full_fund_state() -> dict[str, Any]:
     """A `FundState` with a value in every field."""
     view = View(ticker="AAA", exp_return=0.12, confidence=0.55, horizon_days=63)
-    asset_view = AssetView(etf="TLT", direction=Direction.SHORT, conviction=0.7, horizon_days=40)
+    asset_view = AssetView(
+        etf="TLT",
+        direction=Direction.SHORT,
+        conviction=0.7,
+        horizon_days=40,
+        evidence_ids=("xasset:TLT",),
+    )
     breach = Breach(limit="max_gross", value=2.1, threshold=2.0, detail="gross 210%")
     order = Order(
         id=f"{IdPrefix.ORDER}_{ULID.from_bytes(b'order-0000000001')}",
@@ -236,6 +243,8 @@ def full_fund_state() -> dict[str, Any]:
             sector_tilts={"Energy": 0.5},
             risk_appetite=0.4,
             evidence=("fred:CPI",),
+            # Stage 33 audit A1: the override (a nested contract) round-trips too
+            stress_override=StressOverride(explanation="The Fed cut", evidence_ids=("evt:1",)),
         ),
         "research_queue": ["AAA", "BBB"],
         "reports": {"AAA": {"news": report("AAA", "news")}},

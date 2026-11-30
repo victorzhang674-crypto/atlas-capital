@@ -41,6 +41,7 @@ from collections import OrderedDict
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime
+from types import TracebackType
 from typing import Any, Final
 
 from atlas.agents.base import AgentOutput, BaseAgent
@@ -138,6 +139,12 @@ def _override_texts(outlook: MacroOutlook) -> list[str]:
 
 
 def _names(text: str, word: str) -> bool:
+    """Whether `text` names `word` as a word, ignoring case ("higher" does not name HIGH)."""
+    return re.search(rf"\b{re.escape(word)}\b", text, re.IGNORECASE) is not None
+
+
+def _names_start(text: str, word: str) -> bool:
+    """Whether a word of `text` starts with `word`, ignoring case ("stressed" says "stress")."""
     return re.search(rf"\b{re.escape(word)}", text, re.IGNORECASE) is not None
 
 
@@ -281,7 +288,7 @@ class MacroEconomist(BaseAgent[MacroOutlook]):
                 f"regime_summary must name today's volatility regime {regime.vol_regime} and "
                 f"trend regime {regime.trend_regime}, as the regime item writes them"
             )
-        if regime.stress_flag and not _names(summary, "stress"):
+        if regime.stress_flag and not _names_start(summary, "stress"):
             problems.append("regime_summary must say that the regime's stress flag is ON")
         return problems
 
@@ -371,6 +378,7 @@ class _Entry:
     config: AtlasConfig | None = None
     result: AgentOutput[MacroOutlook] | None = None
     error: BaseException | None = None
+    traceback: TracebackType | None = None
 
 
 class MacroOutlookCache:
@@ -445,7 +453,7 @@ class MacroOutlookCache:
                 try:
                     entry.result = self._agent.run(AgentContext(view, memory=memory, inputs=inputs))
                 except Exception as exc:  # cached for every consumer of the day, re-raised
-                    entry.error = exc
+                    entry.error, entry.traceback = exc, exc.__traceback__
                 entry.done = True
             if entry.config != view.config:
                 raise ConfigError(
@@ -453,7 +461,9 @@ class MacroOutlookCache:
                     "than this view's; invalidate the day first"
                 )
             if entry.error is not None:
-                raise entry.error
+                # From the run's own traceback each time: re-raising the one object would
+                # otherwise add every consumer's frames to it.
+                raise entry.error.with_traceback(entry.traceback)
             assert entry.result is not None
             return entry.result
 

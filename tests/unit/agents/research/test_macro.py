@@ -489,6 +489,27 @@ def test_the_regime_summary_cites_the_regime_item_and_names_its_labels(mworld: M
     assert problems_of(mworld, outlook(regime_summary=f"The {lower} [E:{REGIME}].")) == []
 
 
+@pytest.mark.parametrize(
+    ("vol", "trend", "summary"),
+    [
+        ("HIGH", "UP", "Volatility is higher and stocks may update their highs"),
+        ("CRISIS", "DOWN", "A crisis-like downturn"),
+        ("LOW", "NEUTRAL", "Volatility is lower and the trend neutralised"),
+    ],
+)
+def test_a_label_counts_only_as_a_whole_word(
+    mworld: MacroWorld, vol: str, trend: str, summary: str
+) -> None:
+    """Audit A2: "higher" does not name the HIGH regime, nor "downturn" DOWN (the labels were
+    matched as word starts). "crisis-like" names CRISIS (a hyphen ends a word)."""
+    state = regime().model_copy(update={"vol_regime": vol, "trend_regime": trend})
+    text = f"{summary}, stress flag on [E:{REGIME}]."
+    problems = problems_of(mworld, outlook(regime_summary=text), state)
+    assert any("must name today's volatility regime" in p for p in problems)
+    named = f"The volatility regime is {vol}, the trend regime {trend}, stress on [E:{REGIME}]."
+    assert problems_of(mworld, outlook(regime_summary=named), state) == []
+
+
 def test_the_stress_flag_need_not_be_named_on_a_calm_day(mworld: MacroWorld) -> None:
     summary = f"The volatility regime is CRISIS and the trend regime DOWN [E:{REGIME}]."
     assert problems_of(mworld, outlook(regime_summary=summary), regime(stress=False)) == []
@@ -693,6 +714,20 @@ def test_a_failed_run_is_cached_and_raised_to_every_consumer(mworld: MacroWorld)
     assert len(fake.calls) == 1  # no repeated spend on a failed day
     (trace,) = agent.traces.traces(AGENT)
     assert trace.status == "failed"
+
+
+def test_each_consumer_of_a_failed_day_gets_the_original_traceback(mworld: MacroWorld) -> None:
+    """Audit A3: re-raising the one cached exception object appended every consumer's frames
+    to its traceback (it grew with each raise); each raise now starts from the run's own."""
+    import traceback
+
+    cache = MacroOutlookCache(economist(FakeLLM({STEP: LLMError("provider down")})))
+    depths = []
+    for _ in range(4):
+        with pytest.raises(LLMError) as excinfo:
+            cache.get(mworld.view(), regime=regime())
+        depths.append(len(traceback.extract_tb(excinfo.value.__traceback__)))
+    assert len(set(depths)) == 1, depths
 
 
 def test_invalidate_forgets_one_day(mworld: MacroWorld) -> None:
