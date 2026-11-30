@@ -90,11 +90,22 @@ def _justified(report: SentimentReport, allowed: frozenset[str]) -> bool:
 def _band(baseline_score: float, band: float) -> str:
     """The band around `baseline_score` with its ends rounded inwards to two decimals (the
     lower end up, the upper end down), so a score written as either end is inside it, and cut
-    to the scale [-1, 1] (a score beyond it fails the schema). Never empty for a band of at
-    least 0.01 (the settings' least)."""
-    low = max(-1.0, math.ceil(round((baseline_score - band) * 100, 6)) / 100)
-    high = min(1.0, math.floor(round((baseline_score + band) * 100, 6)) / 100)
-    return f"[{fmt_score(low)}, {fmt_score(high)}]"
+    to the scale [-1, 1] (a score beyond it fails the schema). Each end is the outermost whole
+    cent that passes the validator's own test (`|score - baseline| <= band + SCORE_SLACK`, on
+    the float a written two-decimal score parses to), so float noise can neither push an end
+    outside nor pull it a cent in. Never empty for a band of at least 0.01 (the settings'
+    least)."""
+
+    def inside(cents: int) -> bool:
+        return abs(cents / 100 - baseline_score) <= band + SCORE_SLACK
+
+    low = math.floor((baseline_score - band) * 100)
+    while low / 100 < baseline_score and not inside(low):
+        low += 1
+    high = math.ceil((baseline_score + band) * 100)
+    while high / 100 > baseline_score and not inside(high):
+        high -= 1
+    return f"[{fmt_score(max(-1.0, low / 100))}, {fmt_score(min(1.0, high / 100))}]"
 
 
 def anchoring_problems(

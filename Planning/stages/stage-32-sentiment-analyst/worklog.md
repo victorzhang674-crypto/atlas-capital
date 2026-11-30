@@ -124,3 +124,23 @@ Dated, in order. Branch `claude/stage-32-planning-audit-02f852` (worktree `.clau
 ### Part 4 safe boundary (context guard at 60%)
 - `ruff check .` clean; `ruff format --check .` 559 files formatted; `mypy src/atlas` no issues in 196 files; `tests/unit/agents tests/unit/data/sentiment tests/unit/data/test_view_pit.py tests/unit/core tests/unit/test_repo_docs.py -n 4` → 2336 passed ([artifacts/part4-boundary-tests.txt](artifacts/part4-boundary-tests.txt)).
 - Committed as `stage-32 (part 4)`; hand-off [handoffs/handoff-4.md](handoffs/handoff-4.md).
+
+## 2026-11-29 (part 5, new chat from [handoff-4.md](handoffs/handoff-4.md))
+
+### Rule 7.6 checks
+- `git status` clean, HEAD `4297e8b` on `claude/stage-32-planning-audit-02f852`, level with origin; research tests green; CI on `4297e8b` (by full SHA): run 46267164158 `completed` / `success`. No mismatch.
+
+### Run-1 survivors classified (125)
+- Diffs of all 125 in [artifacts/mutation/survivor-diffs-1.txt](artifacts/mutation/survivor-diffs-1.txt); one row each in [survivors-classified-1.tsv](artifacts/mutation/survivors-classified-1.tsv): equivalent 53, equivalent in practice 2 (`percentile_bounds_7/16`), removed code 4, gap 47 + 1 on a Stage 12 line (now tested), Stage 12 gap recorded 16 (Backlog), **defect 2** (`_band_17/34`, R9).
+- **R9** (defect): `_band` rounded with `math.ceil(round(x * 100, 6))`, so a repair message could name a band end the validator itself refuses (baseline 0.130000004 → "-0.17", outside `|s - b| <= 0.3 + SCORE_SLACK`). Test first: `test_the_band_in_the_messages_is_exactly_the_validators` (bands 0.3, 0.05, 0.01; tricky and 300 seeded random baselines; each end passes, one cent beyond fails) → red; `_band` now walks each end inwards with the validator's own test → green. `docs/agents.md` says so. The replay passes.
+- **R10**: `Sentiment.detail`'s `kind="stable"` is ignored by pandas on a multi-column sort: removed (the sort keys already make the order total).
+- **R11**: the 48 gaps got tests (`test_sentiment_tools.py` "edges found by mutation testing (part 5)": 14 tests plus a percentile case; `test_sentiment.py`: the band, slack, `finalize` clamp, exact messages, citations; `test_sentiment_detail.py`: empty dtypes, equal-weight order, the fund's news settings).
+- **R12**: 16 survivors on Stage 12 lines of `aggregate.py` recorded in the Backlog.
+- Audit report R9–R12 and the Decisions log row updated.
+
+### Mutation run 2 (final code)
+- Scratch copy synced; old mutants kept at `$TMPDIR/s32/mutants-run1`. mutmut → 1,466 mutants: 1,375 killed, 7 survived, 81 suspicious, 3 timeouts. Plain-process re-run of the 91 not killed (`classify.sh`): 88 re-run → 9 killed, 79 survived; the 3 timeouts are `_band_18/19/33` (the walk-in loop never ends: killed; the re-run was stopped on them). **Run 2: 1,387 of 1,466 killed (94.6%), 79 survived.** Logs copied into `artifacts/mutation/` (`mutmut-run-2.txt`, `mutmut-results-2.txt`, `classify-log-2.txt`). **Not yet classified** (part 6).
+
+### Part 5 safe boundary (chat compacted, Rule 7.7)
+- `ruff check .` clean; `ruff format --check .` 559 files formatted; `mypy src/atlas` no issues in 196 files; `tests/unit/agents tests/unit/data/sentiment tests/unit/data/test_view_pit.py tests/unit/core tests/unit/test_repo_docs.py -n 4` → 2363 passed ([artifacts/part5-boundary-tests.txt](artifacts/part5-boundary-tests.txt)).
+- Committed as `stage-32 (part 5)`; hand-off [handoffs/handoff-5.md](handoffs/handoff-5.md).

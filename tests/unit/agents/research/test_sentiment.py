@@ -898,3 +898,109 @@ def test_the_recorded_aapl_run_replays_offline(
     assert abs(out.output.sentiment_score - baseline) <= BAND
     allowed = st.justifiers(st.prefetch(view, SYMBOL))
     assert anchoring_problems(out.output, baseline, BAND, allowed) == []
+
+
+# --- edges found by mutation testing (part 5) --------------------------------------------------
+
+
+def _band_ends(baseline: float, band: float) -> tuple[float, float]:
+    (missing,) = anchoring_problems(report(score=None), baseline, band, JUST)
+    low, high = missing.split("give your score in [")[1].split("]")[0].split(", ")
+    return float(low), float(high)
+
+
+@pytest.mark.parametrize("band", [0.3, 0.05, 0.01])
+def test_the_band_in_the_messages_is_exactly_the_validators(band: float) -> None:
+    """Part 5 (a mutant of `_band`): each end the message names is a score the validator
+    accepts, and one cent further is not. Baselines a few billionths inside a cent boundary
+    (0.130000004 - 0.3 = -0.169999996) once gave an end the validator refused (-0.17)."""
+    import random
+
+    rng = random.Random(32)
+    tricky = [0.130000004, -0.130000004, 0.13000000004, -0.6954, 0.0, 1.0, -1.0]
+    for b in tricky + [rng.uniform(-1.0, 1.0) for _ in range(300)]:
+        low, high = _band_ends(b, band)
+        assert low <= high, b
+        for end in (low, high):
+            assert anchoring_problems(report(score=end), b, band, JUST) == [], (b, end)
+        if low - 0.01 >= -1.0:
+            assert anchoring_problems(report(score=round(low - 0.01, 2)), b, band, JUST), b
+        if high + 0.01 <= 1.0:
+            assert anchoring_problems(report(score=round(high + 0.01, 2)), b, band, JUST), b
+
+
+def test_the_band_slack_is_inclusive() -> None:
+    assert anchoring_problems(report(score=BAND + SCORE_SLACK), 0.0, BAND, JUST) == []
+    assert anchoring_problems(report(score=BAND + 2 * SCORE_SLACK), 0.0, BAND, JUST) != []
+
+
+def test_finalize_keeps_a_score_within_the_slack_and_clamps_beyond(
+    sworld: SentimentWorld, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import atlas.agents.research.sentiment as module
+
+    monkeypatch.setattr(module, "baseline", lambda view, symbol: 0.0)
+    agent, context = analyst(FakeLLM({})), ctx(sworld)
+    for kept in (BAND + SCORE_SLACK / 2, BAND + SCORE_SLACK, -BAND - SCORE_SLACK):
+        assert agent.finalize(context, report(score=kept)).sentiment_score == kept
+    assert agent.finalize(context, report(score=BAND + 2 * SCORE_SLACK)).sentiment_score == BAND
+    assert agent.finalize(context, report(score=-0.9)).sentiment_score == -BAND
+
+
+def test_the_missing_symbol_message_is_exact(sworld: SentimentWorld) -> None:
+    with pytest.raises(ConfigError) as err:
+        analyst(FakeLLM({STEP: report()})).run(AgentContext(sworld.view()))
+    assert str(err.value) == "sentiment_analyst needs inputs['symbol'] (a ticker)"
+
+
+def test_no_signals_at_all_are_named(sworld: SentimentWorld) -> None:
+    bare = report().model_copy(update={"signals": ()})
+    fake = FakeLLM({STEP: bare, REPAIR: report()})
+    analyst(fake).run(ctx(sworld))
+    assert (
+        "signals must be exactly sentiment_level, sentiment_trend, contrarian (each once); "
+        "got none" in fake.calls[1].messages[-1].content
+    )
+
+
+def test_uncited_numbers_are_listed_from_the_summary_risks_and_divergence(
+    sworld: SentimentWorld,
+) -> None:
+    summary = "\n".join(
+        f"{s}: {'The mood fell 4 points.' if i == 0 else f'Negative [E:{LEVEL}].'}"
+        for i, s in enumerate(SECTIONS)
+    )
+    bad = report(
+        summary=summary,
+        risks=("A cited risk [E:news:alpaca-a099].", "It may turn in 5 days."),
+        score=0.2,
+        div=divergence(
+            NEUTRAL_ARTICLE,
+            explanation=f"The word list misreads 3 articles. They report results [E:{TOP}].",
+        ),
+    )
+    fake = FakeLLM({STEP: bad, REPAIR: report()})
+    analyst(fake).run(ctx(sworld))
+    repair = fake.calls[1].messages[-1].content
+    assert (
+        "every sentence that states a number needs an [E:<id>] tag of its evidence; these have "
+        "none: " in repair
+    )
+    for quoted in (
+        "The mood fell 4 points.",
+        "risks[1]: It may turn in 5 days.",
+        "divergence: The word list misreads 3 articles.",
+    ):
+        assert quoted in repair
+
+
+@pytest.mark.parametrize("ids", [(LEXS, NEUTRAL_ARTICLE), (NEUTRAL_ARTICLE, LEXS)])
+def test_a_divergence_is_cited_by_its_evidence_ids(
+    sworld: SentimentWorld, ids: tuple[str, ...]
+) -> None:
+    """The divergence's evidence ids are the tags of its explanation: a number it states needs
+    no inline tag when an id it lists holds it (one id or several)."""
+    div = divergence(*ids, explanation="The lexicon scores the newest -1.00.")
+    out = analyst(FakeLLM({STEP: report(score=0.2, div=div)})).run(ctx(sworld))
+    assert out.trace.status == "ok" and out.problems == ()
+    assert out.output.divergence == div and out.output.sentiment_score == 0.2

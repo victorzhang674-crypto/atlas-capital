@@ -184,9 +184,7 @@ class Sentiment:
         weights = decay_weights(chosen, point, half_life_days=self._settings.half_life_days)
         out = chosen.assign(weight=pd.Series(weights, index=chosen.index, dtype="float64"))
         out = out.sort_values(
-            ["weight", "available_at", "article_id"],
-            ascending=[False, False, True],
-            kind="stable",
+            ["weight", "available_at", "article_id"], ascending=[False, False, True]
         )
         return out[list(DETAIL_SCORE_COLUMNS)].reset_index(drop=True)
 

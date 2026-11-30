@@ -1,0 +1,1417 @@
+### atlas.agents.tools.sentiment_tools.x__count__mutmut_4
+--- src/atlas/agents/tools/sentiment_tools.py
++++ src/atlas/agents/tools/sentiment_tools.py
+@@ -1,2 +1,2 @@
+ def _count(n: int, noun: str) -> str:
+-    return f"{n} {noun}" if n == 1 else f"{n} {noun}s"
++    return f"{n} {noun}" if n == 2 else f"{n} {noun}s"
+### atlas.agents.tools.sentiment_tools.x__count__mutmut_1
+--- src/atlas/agents/tools/sentiment_tools.py
++++ src/atlas/agents/tools/sentiment_tools.py
+@@ -1,2 +1,2 @@
+ def _count(n: int, noun: str) -> str:
+-    return f"{n} {noun}" if n == 1 else f"{n} {noun}s"
++    return f"{n} {noun}" if (n == 1) and False else f"{n} {noun}s"
+### atlas.agents.tools.sentiment_tools.x__history__mutmut_5
+--- src/atlas/agents/tools/sentiment_tools.py
++++ src/atlas/agents/tools/sentiment_tools.py
+@@ -3,7 +3,7 @@
+     then the as-of day itself with the baseline: `(day, score or NaN, articles)`, oldest
+     first."""
+     settings = _settings(view)
+-    frame = view.sentiment_daily(symbol, settings.series_days)
++    frame = view.sentiment_daily(symbol, None)
+     rows = [
+         (d, float(s), int(n))
+         for d, s, n in zip(frame["date"], frame["score"], frame["articles"], strict=True)
+### atlas.agents.tools.sentiment_tools.x__history__mutmut_7
+--- src/atlas/agents/tools/sentiment_tools.py
++++ src/atlas/agents/tools/sentiment_tools.py
+@@ -3,7 +3,7 @@
+     then the as-of day itself with the baseline: `(day, score or NaN, articles)`, oldest
+     first."""
+     settings = _settings(view)
+-    frame = view.sentiment_daily(symbol, settings.series_days)
++    frame = view.sentiment_daily(symbol, )
+     rows = [
+         (d, float(s), int(n))
+         for d, s, n in zip(frame["date"], frame["score"], frame["articles"], strict=True)
+### atlas.agents.tools.sentiment_tools.x__history__mutmut_14
+--- src/atlas/agents/tools/sentiment_tools.py
++++ src/atlas/agents/tools/sentiment_tools.py
+@@ -6,7 +6,7 @@
+     frame = view.sentiment_daily(symbol, settings.series_days)
+     rows = [
+         (d, float(s), int(n))
+-        for d, s, n in zip(frame["date"], frame["score"], frame["articles"], strict=True)
++        for d, s, n in zip(frame["date"], frame["score"], frame["articles"], strict=None)
+         if d < view.day
+     ]
+     articles = view.sentiment(symbol).articles
+### atlas.agents.tools.sentiment_tools.x__history__mutmut_18
+--- src/atlas/agents/tools/sentiment_tools.py
++++ src/atlas/agents/tools/sentiment_tools.py
+@@ -6,7 +6,7 @@
+     frame = view.sentiment_daily(symbol, settings.series_days)
+     rows = [
+         (d, float(s), int(n))
+-        for d, s, n in zip(frame["date"], frame["score"], frame["articles"], strict=True)
++        for d, s, n in zip(frame["date"], frame["score"], frame["articles"], )
+         if d < view.day
+     ]
+     articles = view.sentiment(symbol).articles
+### atlas.agents.tools.sentiment_tools.x__history__mutmut_25
+--- src/atlas/agents/tools/sentiment_tools.py
++++ src/atlas/agents/tools/sentiment_tools.py
+@@ -6,7 +6,7 @@
+     frame = view.sentiment_daily(symbol, settings.series_days)
+     rows = [
+         (d, float(s), int(n))
+-        for d, s, n in zip(frame["date"], frame["score"], frame["articles"], strict=True)
++        for d, s, n in zip(frame["date"], frame["score"], frame["articles"], strict=False)
+         if d < view.day
+     ]
+     articles = view.sentiment(symbol).articles
+### atlas.agents.tools.sentiment_tools.x__history__mutmut_30
+--- src/atlas/agents/tools/sentiment_tools.py
++++ src/atlas/agents/tools/sentiment_tools.py
+@@ -10,4 +10,4 @@
+         if d < view.day
+     ]
+     articles = view.sentiment(symbol).articles
+-    return [*rows[-(settings.series_days - 1) :], (view.day, base, articles)]
++    return [*rows[-(settings.series_days + 1) :], (view.day, base, articles)]
+### atlas.agents.tools.sentiment_tools.x_baseline__mutmut_7
+--- src/atlas/agents/tools/sentiment_tools.py
++++ src/atlas/agents/tools/sentiment_tools.py
+@@ -9,6 +9,6 @@
+     try:
+         score = view.sentiment(symbol).score
+     except DataError as exc:  # the `gap:` item of the prefetch says the same; logged here too
+-        _log.warning("sentiment.baseline_unavailable", symbol=symbol, reason=str(exc))
++        _log.warning(None, symbol=symbol, reason=str(exc))
+         return None
+     return score if math.isfinite(score) else None
+### atlas.agents.tools.sentiment_tools.x_baseline__mutmut_8
+--- src/atlas/agents/tools/sentiment_tools.py
++++ src/atlas/agents/tools/sentiment_tools.py
+@@ -9,6 +9,6 @@
+     try:
+         score = view.sentiment(symbol).score
+     except DataError as exc:  # the `gap:` item of the prefetch says the same; logged here too
+-        _log.warning("sentiment.baseline_unavailable", symbol=symbol, reason=str(exc))
++        _log.warning("sentiment.baseline_unavailable", symbol=None, reason=str(exc))
+         return None
+     return score if math.isfinite(score) else None
+### atlas.agents.tools.sentiment_tools.x_baseline__mutmut_10
+--- src/atlas/agents/tools/sentiment_tools.py
++++ src/atlas/agents/tools/sentiment_tools.py
+@@ -9,6 +9,6 @@
+     try:
+         score = view.sentiment(symbol).score
+     except DataError as exc:  # the `gap:` item of the prefetch says the same; logged here too
+-        _log.warning("sentiment.baseline_unavailable", symbol=symbol, reason=str(exc))
++        _log.warning(symbol=symbol, reason=str(exc))
+         return None
+     return score if math.isfinite(score) else None
+### atlas.agents.tools.sentiment_tools.x_baseline__mutmut_9
+--- src/atlas/agents/tools/sentiment_tools.py
++++ src/atlas/agents/tools/sentiment_tools.py
+@@ -9,6 +9,6 @@
+     try:
+         score = view.sentiment(symbol).score
+     except DataError as exc:  # the `gap:` item of the prefetch says the same; logged here too
+-        _log.warning("sentiment.baseline_unavailable", symbol=symbol, reason=str(exc))
++        _log.warning("sentiment.baseline_unavailable", symbol=symbol, reason=None)
+         return None
+     return score if math.isfinite(score) else None
+### atlas.agents.tools.sentiment_tools.x_baseline__mutmut_13
+--- src/atlas/agents/tools/sentiment_tools.py
++++ src/atlas/agents/tools/sentiment_tools.py
+@@ -9,6 +9,6 @@
+     try:
+         score = view.sentiment(symbol).score
+     except DataError as exc:  # the `gap:` item of the prefetch says the same; logged here too
+-        _log.warning("sentiment.baseline_unavailable", symbol=symbol, reason=str(exc))
++        _log.warning("XXsentiment.baseline_unavailableXX", symbol=symbol, reason=str(exc))
+         return None
+     return score if math.isfinite(score) else None
+### atlas.agents.tools.sentiment_tools.x_baseline__mutmut_12
+--- src/atlas/agents/tools/sentiment_tools.py
++++ src/atlas/agents/tools/sentiment_tools.py
+@@ -9,6 +9,6 @@
+     try:
+         score = view.sentiment(symbol).score
+     except DataError as exc:  # the `gap:` item of the prefetch says the same; logged here too
+-        _log.warning("sentiment.baseline_unavailable", symbol=symbol, reason=str(exc))
++        _log.warning("sentiment.baseline_unavailable", symbol=symbol, )
+         return None
+     return score if math.isfinite(score) else None
+### atlas.agents.tools.sentiment_tools.x_baseline__mutmut_11
+--- src/atlas/agents/tools/sentiment_tools.py
++++ src/atlas/agents/tools/sentiment_tools.py
+@@ -9,6 +9,6 @@
+     try:
+         score = view.sentiment(symbol).score
+     except DataError as exc:  # the `gap:` item of the prefetch says the same; logged here too
+-        _log.warning("sentiment.baseline_unavailable", symbol=symbol, reason=str(exc))
++        _log.warning("sentiment.baseline_unavailable", reason=str(exc))
+         return None
+     return score if math.isfinite(score) else None
+### atlas.agents.tools.sentiment_tools.x_baseline__mutmut_14
+--- src/atlas/agents/tools/sentiment_tools.py
++++ src/atlas/agents/tools/sentiment_tools.py
+@@ -9,6 +9,6 @@
+     try:
+         score = view.sentiment(symbol).score
+     except DataError as exc:  # the `gap:` item of the prefetch says the same; logged here too
+-        _log.warning("sentiment.baseline_unavailable", symbol=symbol, reason=str(exc))
++        _log.warning("SENTIMENT.BASELINE_UNAVAILABLE", symbol=symbol, reason=str(exc))
+         return None
+     return score if math.isfinite(score) else None
+### atlas.agents.tools.sentiment_tools.x_percentile_bounds__mutmut_7
+--- src/atlas/agents/tools/sentiment_tools.py
++++ src/atlas/agents/tools/sentiment_tools.py
+@@ -2,4 +2,4 @@
+     """The extreme bounds of `threshold` (`extreme_percentile`) as the texts write them, in
+     percent: a percentile at or above the first is an extreme high, at or below the second an
+     extreme low (0.9 gives "90" and "10", 0.925 gives "92.5" and "7.5")."""
+-    return f"{round(threshold * 100, 6):g}", f"{round((1 - threshold) * 100, 6):g}"
++    return f"{round(threshold * 100, 7):g}", f"{round((1 - threshold) * 100, 6):g}"
+### atlas.agents.tools.sentiment_tools.x_fmt_percentile__mutmut_10
+--- src/atlas/agents/tools/sentiment_tools.py
++++ src/atlas/agents/tools/sentiment_tools.py
+@@ -6,7 +6,7 @@
+     classification."""
+     side = extreme_side(p, threshold)
+     high, low = (float(b) for b in percentile_bounds(threshold))
+-    for places in range(7):
++    for places in range(8):
+         shown = round(p * 100, places)
+         read = "high" if shown >= high else "low" if shown <= low else None
+         if read == side:
+### atlas.agents.tools.sentiment_tools.x_percentile_bounds__mutmut_16
+--- src/atlas/agents/tools/sentiment_tools.py
++++ src/atlas/agents/tools/sentiment_tools.py
+@@ -2,4 +2,4 @@
+     """The extreme bounds of `threshold` (`extreme_percentile`) as the texts write them, in
+     percent: a percentile at or above the first is an extreme high, at or below the second an
+     extreme low (0.9 gives "90" and "10", 0.925 gives "92.5" and "7.5")."""
+-    return f"{round(threshold * 100, 6):g}", f"{round((1 - threshold) * 100, 6):g}"
++    return f"{round(threshold * 100, 6):g}", f"{round((1 - threshold) * 100, 7):g}"
+### atlas.agents.tools.sentiment_tools.x_baseline__mutmut_15
+--- src/atlas/agents/tools/sentiment_tools.py
++++ src/atlas/agents/tools/sentiment_tools.py
+@@ -9,6 +9,6 @@
+     try:
+         score = view.sentiment(symbol).score
+     except DataError as exc:  # the `gap:` item of the prefetch says the same; logged here too
+-        _log.warning("sentiment.baseline_unavailable", symbol=symbol, reason=str(exc))
++        _log.warning("sentiment.baseline_unavailable", symbol=symbol, reason=str(None))
+         return None
+     return score if math.isfinite(score) else None
+### atlas.agents.tools.sentiment_tools.x__reading__mutmut_11
+--- src/atlas/agents/tools/sentiment_tools.py
++++ src/atlas/agents/tools/sentiment_tools.py
+@@ -7,7 +7,7 @@
+     finite = math.isfinite(agg.score)
+     p = mean = std = None
+     side: Literal["high", "low"] | None = None
+-    shown = None
++    shown = ""
+     if finite and len(scored) >= settings.min_history:
+         p = percentile(agg.score, scored)
+         mean = math.fsum(scored) / len(scored)
+### atlas.agents.tools.sentiment_tools.x__reading__mutmut_13
+--- src/atlas/agents/tools/sentiment_tools.py
++++ src/atlas/agents/tools/sentiment_tools.py
+@@ -8,7 +8,7 @@
+     p = mean = std = None
+     side: Literal["high", "low"] | None = None
+     shown = None
+-    if finite and len(scored) >= settings.min_history:
++    if finite and len(scored) > settings.min_history:
+         p = percentile(agg.score, scored)
+         mean = math.fsum(scored) / len(scored)
+         std = math.sqrt(math.fsum((s - mean) ** 2 for s in scored) / (len(scored) - 1))
+### atlas.agents.tools.sentiment_tools.x__reading__mutmut_30
+--- src/atlas/agents/tools/sentiment_tools.py
++++ src/atlas/agents/tools/sentiment_tools.py
+@@ -11,7 +11,7 @@
+     if finite and len(scored) >= settings.min_history:
+         p = percentile(agg.score, scored)
+         mean = math.fsum(scored) / len(scored)
+-        std = math.sqrt(math.fsum((s - mean) ** 2 for s in scored) / (len(scored) - 1))
++        std = math.sqrt(math.fsum((s - mean) ** 2 for s in scored) / (len(scored) - 2))
+         side = extreme_side(p, settings.extreme_percentile)
+         shown = fmt_percentile(p, settings.extreme_percentile)
+     return SentimentReading(
+### atlas.agents.tools.sentiment_tools.x_reading__mutmut_2
+--- src/atlas/agents/tools/sentiment_tools.py
++++ src/atlas/agents/tools/sentiment_tools.py
+@@ -1,5 +1,5 @@
+ def reading(view: DataView, symbol: str) -> SentimentReading:
+     """The numbers behind `symbol`'s level item (see `SentimentReading`). `DataError` for a
+     blocked symbol, a lake without news or a missing lexicon."""
+-    _require(view, symbol)
++    _require(view, None)
+     return _reading(view, symbol, _history(view, symbol, view.sentiment(symbol).score))
+### atlas.agents.tools.sentiment_tools.x__level__mutmut_32
+--- src/atlas/agents/tools/sentiment_tools.py
++++ src/atlas/agents/tools/sentiment_tools.py
+@@ -14,7 +14,7 @@
+         f"{fmt_score(r.score)} from {_count(r.articles, 'article')} of {window}, total weight "
+         f"{r.weight:.2f}"
+     )
+-    if r.shown is None or r.mean is None or r.std is None:
++    if r.shown is None and r.mean is None or r.std is None:
+         text += (
+             f"; percentile n/a: only {r.scored} of its last {r.sessions} sessions had articles "
+             f"(at least {settings.min_history} needed)"
+### atlas.agents.tools.sentiment_tools.x__level__mutmut_31
+--- src/atlas/agents/tools/sentiment_tools.py
++++ src/atlas/agents/tools/sentiment_tools.py
+@@ -14,7 +14,7 @@
+         f"{fmt_score(r.score)} from {_count(r.articles, 'article')} of {window}, total weight "
+         f"{r.weight:.2f}"
+     )
+-    if r.shown is None or r.mean is None or r.std is None:
++    if r.shown is None or r.mean is None and r.std is None:
+         text += (
+             f"; percentile n/a: only {r.scored} of its last {r.sessions} sessions had articles "
+             f"(at least {settings.min_history} needed)"
+### atlas.agents.tools.sentiment_tools.x__trend__mutmut_16
+--- src/atlas/agents/tools/sentiment_tools.py
++++ src/atlas/agents/tools/sentiment_tools.py
+@@ -5,7 +5,7 @@
+     parts = []
+     for k in (settings.trend_short, settings.trend_long):
+         when, then = _ago(history, k)
+-        change = now - then if math.isfinite(now) and math.isfinite(then) else math.nan
++        change = now - then if (math.isfinite(now) and math.isfinite(then)) or True else math.nan
+         parts.append(
+             f"{k} sessions ago ({when.isoformat()}) {fmt_score(then)}, change since "
+             f"{fmt_score(change)}"
+### atlas.agents.tools.sentiment_tools.x__level__mutmut_36
+--- src/atlas/agents/tools/sentiment_tools.py
++++ src/atlas/agents/tools/sentiment_tools.py
+@@ -15,7 +15,7 @@
+         f"{r.weight:.2f}"
+     )
+     if r.shown is None or r.mean is None or r.std is None:
+-        text += (
++        text = (
+             f"; percentile n/a: only {r.scored} of its last {r.sessions} sessions had articles "
+             f"(at least {settings.min_history} needed)"
+         )
+### atlas.agents.tools.sentiment_tools.x__trend__mutmut_18
+--- src/atlas/agents/tools/sentiment_tools.py
++++ src/atlas/agents/tools/sentiment_tools.py
+@@ -5,7 +5,7 @@
+     parts = []
+     for k in (settings.trend_short, settings.trend_long):
+         when, then = _ago(history, k)
+-        change = now - then if math.isfinite(now) and math.isfinite(then) else math.nan
++        change = now - then if math.isfinite(now) or math.isfinite(then) else math.nan
+         parts.append(
+             f"{k} sessions ago ({when.isoformat()}) {fmt_score(then)}, change since "
+             f"{fmt_score(change)}"
+### atlas.agents.tools.sentiment_tools.x__trend__mutmut_38
+--- src/atlas/agents/tools/sentiment_tools.py
++++ src/atlas/agents/tools/sentiment_tools.py
+@@ -13,7 +13,7 @@
+     scored = [(d, s) for d, s, _ in history if math.isfinite(s)]
+     text = f"{symbol} news sentiment trend on {day}: now {fmt_score(now)}; " + "; ".join(parts)
+     if scored:
+-        high = max(scored, key=lambda r: (r[1], r[0]))
++        high = max(scored, key=lambda r: (r[1], r[1]))
+         low = min(scored, key=lambda r: (r[1], -r[0].toordinal()))
+         text += (
+             f"; over the last {len(history)} sessions the high was {fmt_score(high[1])} "
+### atlas.agents.tools.sentiment_tools.x__compound__mutmut_4
+--- src/atlas/agents/tools/sentiment_tools.py
++++ src/atlas/agents/tools/sentiment_tools.py
+@@ -4,6 +4,6 @@
+     if symbol not in returns.columns:
+         return math.nan
+     tail = returns[symbol].iloc[-k:]
+-    if len(tail) < k or tail.isna().any():
++    if len(tail) < k and tail.isna().any():
+         return math.nan
+     return math.prod(1.0 + float(r) for r in tail) - 1.0
+### atlas.agents.tools.sentiment_tools.x__trend__mutmut_46
+--- src/atlas/agents/tools/sentiment_tools.py
++++ src/atlas/agents/tools/sentiment_tools.py
+@@ -14,7 +14,7 @@
+     text = f"{symbol} news sentiment trend on {day}: now {fmt_score(now)}; " + "; ".join(parts)
+     if scored:
+         high = max(scored, key=lambda r: (r[1], r[0]))
+-        low = min(scored, key=lambda r: (r[1], -r[0].toordinal()))
++        low = min(scored, key=lambda r: (r[1], +r[0].toordinal()))
+         text += (
+             f"; over the last {len(history)} sessions the high was {fmt_score(high[1])} "
+             f"({high[0].isoformat()}) and the low {fmt_score(low[1])} ({low[0].isoformat()}); "
+### atlas.agents.tools.sentiment_tools.x__price__mutmut_6
+--- src/atlas/agents/tools/sentiment_tools.py
++++ src/atlas/agents/tools/sentiment_tools.py
+@@ -2,7 +2,7 @@
+     settings = _settings(view)
+     day = view.day.isoformat()
+     bench = view.config.fund.benchmark
+-    wanted = [symbol] if symbol == bench else [symbol, bench]
++    wanted = [symbol] if (symbol == bench) and False else [symbol, bench]
+     windows = (settings.trend_short, settings.trend_long, settings.series_days - 1)
+     returns = view.returns(wanted, settings.series_days)
+     now = history[-1][1]
+### atlas.agents.tools.sentiment_tools.x__price_span__mutmut_11
+--- src/atlas/agents/tools/sentiment_tools.py
++++ src/atlas/agents/tools/sentiment_tools.py
+@@ -6,7 +6,7 @@
+     if mine is None:
+         return f"no daily return of {symbol} is known in the window"
+     session = returns.index[-1].date()
+-    theirs = None if symbol == bench else _last_return(returns, bench)
++    theirs = None if (symbol == bench) and False else _last_return(returns, bench)
+     if mine == session and (symbol == bench or theirs == session):
+         return f"returns to the last bar, {session.isoformat()}"
+     span = f"returns to its last bar, {mine.isoformat()}"
+### atlas.agents.tools.sentiment_tools.x__price__mutmut_39
+--- src/atlas/agents/tools/sentiment_tools.py
++++ src/atlas/agents/tools/sentiment_tools.py
+@@ -10,7 +10,7 @@
+     for k in windows:
+         stock = _compound(returns, symbol, k)
+         then = _ago(history, k)[1]
+-        change = now - then if math.isfinite(now) and math.isfinite(then) else math.nan
++        change = now - then if math.isfinite(now) or math.isfinite(then) else math.nan
+         part = f"over {k} sessions the stock returned {fmt_pct(stock, signed=True)}"
+         if symbol != bench:
+             part += f" ({bench} {fmt_pct(_compound(returns, bench, k), signed=True)})"
+### atlas.agents.tools.sentiment_tools.x__price__mutmut_37
+--- src/atlas/agents/tools/sentiment_tools.py
++++ src/atlas/agents/tools/sentiment_tools.py
+@@ -10,7 +10,7 @@
+     for k in windows:
+         stock = _compound(returns, symbol, k)
+         then = _ago(history, k)[1]
+-        change = now - then if math.isfinite(now) and math.isfinite(then) else math.nan
++        change = now - then if (math.isfinite(now) and math.isfinite(then)) or True else math.nan
+         part = f"over {k} sessions the stock returned {fmt_pct(stock, signed=True)}"
+         if symbol != bench:
+             part += f" ({bench} {fmt_pct(_compound(returns, bench, k), signed=True)})"
+### atlas.agents.tools.sentiment_tools.x__articles__mutmut_39
+--- src/atlas/agents/tools/sentiment_tools.py
++++ src/atlas/agents/tools/sentiment_tools.py
+@@ -12,7 +12,7 @@
+         return [_computed(view, f"lexs:{symbol}:{day}", head + ": nothing to score")]
+     listed = "; ".join(
+         f"news:{a} lexicon {fmt_score(float(s))} (weight share {float(w) / total:.0%})"
+-        for a, s, w in zip(shown["article_id"], shown["score"], shown["weight"], strict=True)
++        for a, s, w in zip(shown["article_id"], shown["score"], shown["weight"], strict=None)
+     )
+     text = f"{head}; the {_count(len(shown), 'article')} with the most weight: {listed}"
+     items = [to_evidence(row) for row in shown.to_dict("records")]
+### atlas.agents.tools.sentiment_tools.x__articles__mutmut_43
+--- src/atlas/agents/tools/sentiment_tools.py
++++ src/atlas/agents/tools/sentiment_tools.py
+@@ -12,7 +12,7 @@
+         return [_computed(view, f"lexs:{symbol}:{day}", head + ": nothing to score")]
+     listed = "; ".join(
+         f"news:{a} lexicon {fmt_score(float(s))} (weight share {float(w) / total:.0%})"
+-        for a, s, w in zip(shown["article_id"], shown["score"], shown["weight"], strict=True)
++        for a, s, w in zip(shown["article_id"], shown["score"], shown["weight"], )
+     )
+     text = f"{head}; the {_count(len(shown), 'article')} with the most weight: {listed}"
+     items = [to_evidence(row) for row in shown.to_dict("records")]
+### atlas.agents.tools.sentiment_tools.x__articles__mutmut_50
+--- src/atlas/agents/tools/sentiment_tools.py
++++ src/atlas/agents/tools/sentiment_tools.py
+@@ -12,7 +12,7 @@
+         return [_computed(view, f"lexs:{symbol}:{day}", head + ": nothing to score")]
+     listed = "; ".join(
+         f"news:{a} lexicon {fmt_score(float(s))} (weight share {float(w) / total:.0%})"
+-        for a, s, w in zip(shown["article_id"], shown["score"], shown["weight"], strict=True)
++        for a, s, w in zip(shown["article_id"], shown["score"], shown["weight"], strict=False)
+     )
+     text = f"{head}; the {_count(len(shown), 'article')} with the most weight: {listed}"
+     items = [to_evidence(row) for row in shown.to_dict("records")]
+### atlas.agents.tools.sentiment_tools.x__articles__mutmut_62
+--- src/atlas/agents/tools/sentiment_tools.py
++++ src/atlas/agents/tools/sentiment_tools.py
+@@ -15,5 +15,5 @@
+         for a, s, w in zip(shown["article_id"], shown["score"], shown["weight"], strict=True)
+     )
+     text = f"{head}; the {_count(len(shown), 'article')} with the most weight: {listed}"
+-    items = [to_evidence(row) for row in shown.to_dict("records")]
++    items = [to_evidence(row) for row in shown.to_dict("RECORDS")]
+     return [_computed(view, f"lexs:{symbol}:{day}", text), *items]
+### atlas.agents.tools.sentiment_tools.x_sentiment_series__mutmut_2
+--- src/atlas/agents/tools/sentiment_tools.py
++++ src/atlas/agents/tools/sentiment_tools.py
+@@ -2,7 +2,7 @@
+     """The level, trend, series and price items, the `lexs` item and the articles behind the
+     baseline (see the module docstring). `DataError` for a blocked symbol, a lake without news
+     or a missing lexicon."""
+-    _require(view, symbol)
++    _require(view, None)
+     agg = view.sentiment(symbol)
+     history = _history(view, symbol, agg.score)
+     items = [
+### atlas.agents.tools.sentiment_tools.x_social_posts__mutmut_2
+--- src/atlas/agents/tools/sentiment_tools.py
++++ src/atlas/agents/tools/sentiment_tools.py
+@@ -5,7 +5,7 @@
+     """The coverage item and the stock's stored posts of the last `social_lookback_days`
+     (newest first, at most `social_limit`) when social posts are on; only the coverage item
+     saying they are off otherwise. `DataError` for a blocked symbol."""
+-    _require(view, symbol)
++    _require(view, None)
+     settings = _settings(view)
+     day = view.day.isoformat()
+     cover = f"soc:{symbol}:{day}:coverage"
+### atlas.agents.tools.sentiment_tools.x_social_posts__mutmut_24
+--- src/atlas/agents/tools/sentiment_tools.py
++++ src/atlas/agents/tools/sentiment_tools.py
+@@ -19,7 +19,7 @@
+                 "crowd's mood is known only through the news",
+             )
+         ]
+-    found = view.social(symbol, settings.social_lookback_days, settings.social_limit + 1)
++    found = view.social(symbol, settings.social_lookback_days, )
+     shown = found[: settings.social_limit]
+     text = (
+         f"{symbol} social posts on {day}: {_count(len(shown), 'post')} in the "
+### atlas.agents.tools.sentiment_tools.x_social_posts__mutmut_21
+--- src/atlas/agents/tools/sentiment_tools.py
++++ src/atlas/agents/tools/sentiment_tools.py
+@@ -19,7 +19,7 @@
+                 "crowd's mood is known only through the news",
+             )
+         ]
+-    found = view.social(symbol, settings.social_lookback_days, settings.social_limit + 1)
++    found = view.social(symbol, settings.social_lookback_days, None)
+     shown = found[: settings.social_limit]
+     text = (
+         f"{symbol} social posts on {day}: {_count(len(shown), 'post')} in the "
+### atlas.agents.tools.sentiment_tools.x_social_posts__mutmut_26
+--- src/atlas/agents/tools/sentiment_tools.py
++++ src/atlas/agents/tools/sentiment_tools.py
+@@ -19,7 +19,7 @@
+                 "crowd's mood is known only through the news",
+             )
+         ]
+-    found = view.social(symbol, settings.social_lookback_days, settings.social_limit + 1)
++    found = view.social(symbol, settings.social_lookback_days, settings.social_limit + 2)
+     shown = found[: settings.social_limit]
+     text = (
+         f"{symbol} social posts on {day}: {_count(len(shown), 'post')} in the "
+### atlas.agents.tools.sentiment_tools.x_social_posts__mutmut_53
+--- src/atlas/agents/tools/sentiment_tools.py
++++ src/atlas/agents/tools/sentiment_tools.py
+@@ -32,6 +32,6 @@
+         by_source = ", ".join(f"{s} {n}" for s, n in sorted(sources.items()))
+         newest = market_date(max(e.as_of for e in shown)).isoformat()
+         text += f" ({by_source}), newest {newest}; posts are unverified crowd opinion"
+-    if len(found) > settings.social_limit:
++    if len(found) >= settings.social_limit:
+         text += f"; more posts exist than the {settings.social_limit} shown (the oldest left out)"
+     return [_computed(view, cover, text), *shown]
+### atlas.agents.tools.sentiment_tools.x_prefetch__mutmut_10
+--- src/atlas/agents/tools/sentiment_tools.py
++++ src/atlas/agents/tools/sentiment_tools.py
+@@ -10,7 +10,7 @@
+     items: list[Evidence] = []
+     for tool, build in (
+         ("get_sentiment_series", sentiment_series),
+-        ("get_social_posts", social_posts),
++        ("XXget_social_postsXX", social_posts),
+         ("get_short_interest_proxy", short_interest),
+     ):
+         try:
+### atlas.agents.tools.sentiment_tools.x_prefetch__mutmut_11
+--- src/atlas/agents/tools/sentiment_tools.py
++++ src/atlas/agents/tools/sentiment_tools.py
+@@ -10,7 +10,7 @@
+     items: list[Evidence] = []
+     for tool, build in (
+         ("get_sentiment_series", sentiment_series),
+-        ("get_social_posts", social_posts),
++        ("GET_SOCIAL_POSTS", social_posts),
+         ("get_short_interest_proxy", short_interest),
+     ):
+         try:
+### atlas.agents.tools.sentiment_tools.x_prefetch__mutmut_12
+--- src/atlas/agents/tools/sentiment_tools.py
++++ src/atlas/agents/tools/sentiment_tools.py
+@@ -11,7 +11,7 @@
+     for tool, build in (
+         ("get_sentiment_series", sentiment_series),
+         ("get_social_posts", social_posts),
+-        ("get_short_interest_proxy", short_interest),
++        ("XXget_short_interest_proxyXX", short_interest),
+     ):
+         try:
+             items += build(view, symbol)
+### atlas.agents.tools.sentiment_tools.x_prefetch__mutmut_13
+--- src/atlas/agents/tools/sentiment_tools.py
++++ src/atlas/agents/tools/sentiment_tools.py
+@@ -11,7 +11,7 @@
+     for tool, build in (
+         ("get_sentiment_series", sentiment_series),
+         ("get_social_posts", social_posts),
+-        ("get_short_interest_proxy", short_interest),
++        ("GET_SHORT_INTEREST_PROXY", short_interest),
+     ):
+         try:
+             items += build(view, symbol)
+### atlas.agents.research.sentiment.x__band__mutmut_17
+--- src/atlas/agents/research/sentiment.py
++++ src/atlas/agents/research/sentiment.py
+@@ -3,6 +3,6 @@
+     lower end up, the upper end down), so a score written as either end is inside it, and cut
+     to the scale [-1, 1] (a score beyond it fails the schema). Never empty for a band of at
+     least 0.01 (the settings' least)."""
+-    low = max(-1.0, math.ceil(round((baseline_score - band) * 100, 6)) / 100)
++    low = max(-1.0, math.ceil(round((baseline_score - band) * 100, 7)) / 100)
+     high = min(1.0, math.floor(round((baseline_score + band) * 100, 6)) / 100)
+     return f"[{fmt_score(low)}, {fmt_score(high)}]"
+### atlas.agents.tools.sentiment_tools.x_prefetch__mutmut_24
+--- src/atlas/agents/tools/sentiment_tools.py
++++ src/atlas/agents/tools/sentiment_tools.py
+@@ -16,5 +16,5 @@
+         try:
+             items += build(view, symbol)
+         except DataError as exc:
+-            items.append(gap_item(view, symbol, tool, exc))
++            items.append(gap_item(view, symbol, tool, None))
+     return items
+### atlas.agents.research.sentiment.x__band__mutmut_34
+--- src/atlas/agents/research/sentiment.py
++++ src/atlas/agents/research/sentiment.py
+@@ -4,5 +4,5 @@
+     to the scale [-1, 1] (a score beyond it fails the schema). Never empty for a band of at
+     least 0.01 (the settings' least)."""
+     low = max(-1.0, math.ceil(round((baseline_score - band) * 100, 6)) / 100)
+-    high = min(1.0, math.floor(round((baseline_score + band) * 100, 6)) / 100)
++    high = min(1.0, math.floor(round((baseline_score + band) * 100, 7)) / 100)
+     return f"[{fmt_score(low)}, {fmt_score(high)}]"
+### atlas.agents.research.sentiment.x_anchoring_problems__mutmut_37
+--- src/atlas/agents/research/sentiment.py
++++ src/atlas/agents/research/sentiment.py
+@@ -31,7 +31,7 @@
+             f"so give your score in {_band(baseline_score, band)} (or further away with a "
+             "divergence citing the stock's own articles or posts)"
+         )
+-    elif abs(score - baseline_score) > band + SCORE_SLACK and not justified:
++    elif abs(score - baseline_score) >= band + SCORE_SLACK and not justified:
+         problems.append(
+             f"sentiment_score {fmt_score(score)} is {abs(score - baseline_score):.2f} from the "
+             f"numeric baseline {fmt_score(baseline_score)}, more than the band of {band:g}: move "
+### atlas.agents.research.sentiment.x__divergence_texts__mutmut_2
+--- src/atlas/agents/research/sentiment.py
++++ src/atlas/agents/research/sentiment.py
+@@ -3,5 +3,5 @@
+     the number checks see what it rests on."""
+     if report.divergence is None:
+         return []
+-    tags = " ".join(f"[E:{i}]" for i in report.divergence.evidence_ids)
++    tags = None
+     return [f"{report.divergence.explanation} {tags}"]
+### atlas.agents.research.sentiment.x__divergence_texts__mutmut_4
+--- src/atlas/agents/research/sentiment.py
++++ src/atlas/agents/research/sentiment.py
+@@ -3,5 +3,5 @@
+     the number checks see what it rests on."""
+     if report.divergence is None:
+         return []
+-    tags = " ".join(f"[E:{i}]" for i in report.divergence.evidence_ids)
++    tags = "XX XX".join(f"[E:{i}]" for i in report.divergence.evidence_ids)
+     return [f"{report.divergence.explanation} {tags}"]
+### atlas.agents.research.sentiment.xǁSentimentAnalystǁsymbol__mutmut_9
+--- src/atlas/agents/research/sentiment.py
++++ src/atlas/agents/research/sentiment.py
+@@ -3,5 +3,5 @@
+     """The run's stock, normalised; `ConfigError` without one."""
+     raw = ctx.inputs.get("symbol")
+     if not isinstance(raw, str) or not raw.strip():
+-        raise ConfigError("sentiment_analyst needs inputs['symbol'] (a ticker)")
++        raise ConfigError("XXsentiment_analyst needs inputs['symbol'] (a ticker)XX")
+     return normalize_symbol(raw)
+### atlas.agents.research.sentiment.xǁSentimentAnalystǁcheck_output__mutmut_29
+--- src/atlas/agents/research/sentiment.py
++++ src/atlas/agents/research/sentiment.py
+@@ -14,7 +14,7 @@
+             "signals must be exactly "
+             + ", ".join(SIGNALS)
+             + " (each once); got "
+-            + (", ".join(names) or "none")
++            + (", ".join(names) or "XXnoneXX")
+         )
+     missing = checks.missing_sections(output.summary, SECTIONS)
+     if missing:
+### atlas.agents.research.sentiment.xǁSentimentAnalystǁcheck_output__mutmut_47
+--- src/atlas/agents/research/sentiment.py
++++ src/atlas/agents/research/sentiment.py
+@@ -24,7 +24,7 @@
+         )
+     uncited = checks.uncited_numbers(output.summary)
+     for i, risk in enumerate(output.risks):
+-        uncited += [f"risks[{i}]: {s}" for s in checks.uncited_numbers(risk)]
++        uncited = [f"risks[{i}]: {s}" for s in checks.uncited_numbers(risk)]
+     for text in _divergence_texts(output):
+         uncited += [f"divergence: {s}" for s in checks.uncited_numbers(text)]
+     if uncited:
+### atlas.agents.research.sentiment.xǁSentimentAnalystǁcheck_output__mutmut_30
+--- src/atlas/agents/research/sentiment.py
++++ src/atlas/agents/research/sentiment.py
+@@ -14,7 +14,7 @@
+             "signals must be exactly "
+             + ", ".join(SIGNALS)
+             + " (each once); got "
+-            + (", ".join(names) or "none")
++            + (", ".join(names) or "NONE")
+         )
+     missing = checks.missing_sections(output.summary, SECTIONS)
+     if missing:
+### atlas.agents.research.sentiment.xǁSentimentAnalystǁcheck_output__mutmut_51
+--- src/atlas/agents/research/sentiment.py
++++ src/atlas/agents/research/sentiment.py
+@@ -26,7 +26,7 @@
+     for i, risk in enumerate(output.risks):
+         uncited += [f"risks[{i}]: {s}" for s in checks.uncited_numbers(risk)]
+     for text in _divergence_texts(output):
+-        uncited += [f"divergence: {s}" for s in checks.uncited_numbers(text)]
++        uncited = [f"divergence: {s}" for s in checks.uncited_numbers(text)]
+     if uncited:
+         problems.append(
+             "every sentence that states a number needs an [E:<id>] tag of its evidence; "
+### atlas.agents.research.sentiment.xǁSentimentAnalystǁcheck_output__mutmut_55
+--- src/atlas/agents/research/sentiment.py
++++ src/atlas/agents/research/sentiment.py
+@@ -29,7 +29,7 @@
+         uncited += [f"divergence: {s}" for s in checks.uncited_numbers(text)]
+     if uncited:
+         problems.append(
+-            "every sentence that states a number needs an [E:<id>] tag of its evidence; "
++            "XXevery sentence that states a number needs an [E:<id>] tag of its evidence; XX"
+             f"these have none: {checks.quote(uncited)}"
+         )
+     base, allowed = self._anchor(ctx)
+### atlas.agents.research.sentiment.xǁSentimentAnalystǁcheck_output__mutmut_56
+--- src/atlas/agents/research/sentiment.py
++++ src/atlas/agents/research/sentiment.py
+@@ -29,7 +29,7 @@
+         uncited += [f"divergence: {s}" for s in checks.uncited_numbers(text)]
+     if uncited:
+         problems.append(
+-            "every sentence that states a number needs an [E:<id>] tag of its evidence; "
++            "every sentence that states a number needs an [e:<id>] tag of its evidence; "
+             f"these have none: {checks.quote(uncited)}"
+         )
+     base, allowed = self._anchor(ctx)
+### atlas.agents.research.sentiment.xǁSentimentAnalystǁcheck_output__mutmut_57
+--- src/atlas/agents/research/sentiment.py
++++ src/atlas/agents/research/sentiment.py
+@@ -29,7 +29,7 @@
+         uncited += [f"divergence: {s}" for s in checks.uncited_numbers(text)]
+     if uncited:
+         problems.append(
+-            "every sentence that states a number needs an [E:<id>] tag of its evidence; "
++            "EVERY SENTENCE THAT STATES A NUMBER NEEDS AN [E:<ID>] TAG OF ITS EVIDENCE; "
+             f"these have none: {checks.quote(uncited)}"
+         )
+     base, allowed = self._anchor(ctx)
+### atlas.agents.research.sentiment.xǁSentimentAnalystǁfinalize__mutmut_28
+--- src/atlas/agents/research/sentiment.py
++++ src/atlas/agents/research/sentiment.py
+@@ -12,7 +12,7 @@
+         if score is not None and not justified:
+             update["sentiment_score"] = None
+         cap = settings.no_baseline_confidence_cap
+-        if output.confidence > cap:
++        if output.confidence >= cap:
+             update["confidence"] = cap
+     elif score is None:
+         update["sentiment_score"] = base
+### atlas.agents.research.sentiment.xǁSentimentAnalystǁfinalize__mutmut_40
+--- src/atlas/agents/research/sentiment.py
++++ src/atlas/agents/research/sentiment.py
+@@ -16,7 +16,7 @@
+             update["confidence"] = cap
+     elif score is None:
+         update["sentiment_score"] = base
+-    elif not justified and abs(score - base) > settings.anchor_band + SCORE_SLACK:
++    elif not justified and abs(score - base) >= settings.anchor_band + SCORE_SLACK:
+         # The nearest edge of the band. It lies inside [-1, 1]: a score beyond it is in
+         # [-1, 1] too, so the edge sits between the baseline and that score.
+         band = settings.anchor_band
+### atlas.agents.research.sentiment.xǁSentimentAnalystǁfinalize__mutmut_41
+--- src/atlas/agents/research/sentiment.py
++++ src/atlas/agents/research/sentiment.py
+@@ -16,7 +16,7 @@
+             update["confidence"] = cap
+     elif score is None:
+         update["sentiment_score"] = base
+-    elif not justified and abs(score - base) > settings.anchor_band + SCORE_SLACK:
++    elif not justified and abs(score - base) > settings.anchor_band - SCORE_SLACK:
+         # The nearest edge of the band. It lies inside [-1, 1]: a score beyond it is in
+         # [-1, 1] too, so the edge sits between the baseline and that score.
+         band = settings.anchor_band
+### atlas.agents.research.sentiment.xǁSentimentAnalystǁfinalize__mutmut_49
+--- src/atlas/agents/research/sentiment.py
++++ src/atlas/agents/research/sentiment.py
+@@ -20,5 +20,5 @@
+         # The nearest edge of the band. It lies inside [-1, 1]: a score beyond it is in
+         # [-1, 1] too, so the edge sits between the baseline and that score.
+         band = settings.anchor_band
+-        update["sentiment_score"] = base + band if score > base else base - band
++        update["sentiment_score"] = base + band if score >= base else base - band
+     return output.model_copy(update=update)
+### atlas.data.sentiment.aggregate.x_decay_weights__mutmut_19
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -7,5 +7,5 @@
+     ages = [(cutoff - t).total_seconds() / _DAY_SECONDS for t in detail["available_at"]]
+     return [
+         float(r) * 0.5 ** (age / half_life_days)
+-        for r, age in zip(detail["relevance"], ages, strict=True)
++        for r, age in zip(detail["relevance"], ages, strict=None)
+     ]
+### atlas.data.sentiment.aggregate.x_decay_weights__mutmut_22
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -7,5 +7,5 @@
+     ages = [(cutoff - t).total_seconds() / _DAY_SECONDS for t in detail["available_at"]]
+     return [
+         float(r) * 0.5 ** (age / half_life_days)
+-        for r, age in zip(detail["relevance"], ages, strict=True)
++        for r, age in zip(detail["relevance"], ages, )
+     ]
+### atlas.data.sentiment.aggregate.x_decay_weights__mutmut_25
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -7,5 +7,5 @@
+     ages = [(cutoff - t).total_seconds() / _DAY_SECONDS for t in detail["available_at"]]
+     return [
+         float(r) * 0.5 ** (age / half_life_days)
+-        for r, age in zip(detail["relevance"], ages, strict=True)
++        for r, age in zip(detail["relevance"], ages, strict=False)
+     ]
+### atlas.data.sentiment.aggregate.x_decayed_sentiment__mutmut_17
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -6,7 +6,7 @@
+     `as_of` raises `LookAheadError`."""
+     weights = decay_weights(detail, as_of, half_life_days=half_life_days)
+     if not weights:
+-        return SentimentAggregate(float("nan"), 0, 0.0)
++        return SentimentAggregate(float("NAN"), 0, 0.0)
+     total = math.fsum(weights)
+     weighted = math.fsum(w * float(s) for w, s in zip(weights, detail["score"], strict=True))
+     return SentimentAggregate(weighted / total, len(detail), total)
+### atlas.data.sentiment.aggregate.x_decayed_sentiment__mutmut_31
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -8,5 +8,5 @@
+     if not weights:
+         return SentimentAggregate(float("nan"), 0, 0.0)
+     total = math.fsum(weights)
+-    weighted = math.fsum(w * float(s) for w, s in zip(weights, detail["score"], strict=True))
++    weighted = math.fsum(w * float(s) for w, s in zip(weights, detail["score"], ))
+     return SentimentAggregate(weighted / total, len(detail), total)
+### atlas.data.sentiment.aggregate.x_decayed_sentiment__mutmut_28
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -8,5 +8,5 @@
+     if not weights:
+         return SentimentAggregate(float("nan"), 0, 0.0)
+     total = math.fsum(weights)
+-    weighted = math.fsum(w * float(s) for w, s in zip(weights, detail["score"], strict=True))
++    weighted = math.fsum(w * float(s) for w, s in zip(weights, detail["score"], strict=None))
+     return SentimentAggregate(weighted / total, len(detail), total)
+### atlas.data.sentiment.aggregate.x_decayed_sentiment__mutmut_34
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -8,5 +8,5 @@
+     if not weights:
+         return SentimentAggregate(float("nan"), 0, 0.0)
+     total = math.fsum(weights)
+-    weighted = math.fsum(w * float(s) for w, s in zip(weights, detail["score"], strict=True))
++    weighted = math.fsum(w * float(s) for w, s in zip(weights, detail["score"], strict=False))
+     return SentimentAggregate(weighted / total, len(detail), total)
+### atlas.data.sentiment.aggregate.xǁSentimentǁ__init____mutmut_3
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -2,6 +2,6 @@
+     self, lake: Lake, config: AtlasConfig | None = None, lexicon: Lexicon | None = None
+ ) -> None:
+     self._lake = lake
+-    self._cfg = config if config is not None else AtlasConfig()
++    self._cfg = config if (config is not None) and False else AtlasConfig()
+     self._settings = self._cfg.data.sentiment
+     self._lexicon = lexicon
+### atlas.data.sentiment.aggregate.xǁSentimentǁ_as_of__mutmut_1
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -2,5 +2,5 @@
+     if isinstance(as_of, AsOf):
+         return as_of
+     if isinstance(as_of, datetime):
+-        raise TypeError("pass a trading day (date) or an AsOf, not a datetime")
++        raise TypeError(None)
+     return AsOf.for_session(as_of, config=self._cfg.calendar)
+### atlas.data.sentiment.aggregate.xǁSentimentǁ_as_of__mutmut_2
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -2,5 +2,5 @@
+     if isinstance(as_of, AsOf):
+         return as_of
+     if isinstance(as_of, datetime):
+-        raise TypeError("pass a trading day (date) or an AsOf, not a datetime")
++        raise TypeError("XXpass a trading day (date) or an AsOf, not a datetimeXX")
+     return AsOf.for_session(as_of, config=self._cfg.calendar)
+### atlas.data.sentiment.aggregate.xǁSentimentǁ_as_of__mutmut_3
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -2,5 +2,5 @@
+     if isinstance(as_of, AsOf):
+         return as_of
+     if isinstance(as_of, datetime):
+-        raise TypeError("pass a trading day (date) or an AsOf, not a datetime")
++        raise TypeError("pass a trading day (date) or an asof, not a datetime")
+     return AsOf.for_session(as_of, config=self._cfg.calendar)
+### atlas.data.sentiment.aggregate.xǁSentimentǁ_as_of__mutmut_4
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -2,5 +2,5 @@
+     if isinstance(as_of, AsOf):
+         return as_of
+     if isinstance(as_of, datetime):
+-        raise TypeError("pass a trading day (date) or an AsOf, not a datetime")
++        raise TypeError("PASS A TRADING DAY (DATE) OR AN ASOF, NOT A DATETIME")
+     return AsOf.for_session(as_of, config=self._cfg.calendar)
+### atlas.data.sentiment.aggregate.xǁSentimentǁ_as_of__mutmut_6
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -3,4 +3,4 @@
+         return as_of
+     if isinstance(as_of, datetime):
+         raise TypeError("pass a trading day (date) or an AsOf, not a datetime")
+-    return AsOf.for_session(as_of, config=self._cfg.calendar)
++    return AsOf.for_session(as_of, config=None)
+### atlas.data.sentiment.aggregate.xǁSentimentǁ_as_of__mutmut_8
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -3,4 +3,4 @@
+         return as_of
+     if isinstance(as_of, datetime):
+         raise TypeError("pass a trading day (date) or an AsOf, not a datetime")
+-    return AsOf.for_session(as_of, config=self._cfg.calendar)
++    return AsOf.for_session(as_of, )
+### atlas.data.sentiment.aggregate.xǁSentimentǁ_scored__mutmut_7
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -5,7 +5,7 @@
+ 
+         A stored `news_sentiment` row wins over a freshly computed score for that same
+         version, so an edit's score is not applied to the original text."""
+-    frame = News(self._lake, self._cfg).articles(start, end)
++    frame = News(self._lake, None).articles(start, end)
+     live = score_articles(frame, self.lexicon, self._settings)
+     scores = {
+         (str(i), pd.Timestamp(t)): float(s)
+### atlas.data.sentiment.aggregate.xǁSentimentǁ_scored__mutmut_9
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -5,7 +5,7 @@
+ 
+         A stored `news_sentiment` row wins over a freshly computed score for that same
+         version, so an edit's score is not applied to the original text."""
+-    frame = News(self._lake, self._cfg).articles(start, end)
++    frame = News(self._lake, ).articles(start, end)
+     live = score_articles(frame, self.lexicon, self._settings)
+     scores = {
+         (str(i), pd.Timestamp(t)): float(s)
+### atlas.data.sentiment.aggregate.xǁSentimentǁ_scored__mutmut_16
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -6,7 +6,7 @@
+         A stored `news_sentiment` row wins over a freshly computed score for that same
+         version, so an edit's score is not applied to the original text."""
+     frame = News(self._lake, self._cfg).articles(start, end)
+-    live = score_articles(frame, self.lexicon, self._settings)
++    live = score_articles(frame, self.lexicon, )
+     scores = {
+         (str(i), pd.Timestamp(t)): float(s)
+         for i, t, s in zip(live["article_id"], live[AVAILABLE_AT], live["score"], strict=True)
+### atlas.data.sentiment.aggregate.xǁSentimentǁ_scored__mutmut_13
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -6,7 +6,7 @@
+         A stored `news_sentiment` row wins over a freshly computed score for that same
+         version, so an edit's score is not applied to the original text."""
+     frame = News(self._lake, self._cfg).articles(start, end)
+-    live = score_articles(frame, self.lexicon, self._settings)
++    live = score_articles(frame, self.lexicon, None)
+     scores = {
+         (str(i), pd.Timestamp(t)): float(s)
+         for i, t, s in zip(live["article_id"], live[AVAILABLE_AT], live["score"], strict=True)
+### atlas.data.sentiment.aggregate.xǁSentimentǁ_scored__mutmut_28
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -9,7 +9,7 @@
+     live = score_articles(frame, self.lexicon, self._settings)
+     scores = {
+         (str(i), pd.Timestamp(t)): float(s)
+-        for i, t, s in zip(live["article_id"], live[AVAILABLE_AT], live["score"], strict=True)
++        for i, t, s in zip(live["article_id"], live[AVAILABLE_AT], live["score"], )
+     }
+     if frame.empty or not self._lake.has_table(NEWS_SENTIMENT.name):
+         return frame, scores
+### atlas.data.sentiment.aggregate.xǁSentimentǁ_scored__mutmut_24
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -9,7 +9,7 @@
+     live = score_articles(frame, self.lexicon, self._settings)
+     scores = {
+         (str(i), pd.Timestamp(t)): float(s)
+-        for i, t, s in zip(live["article_id"], live[AVAILABLE_AT], live["score"], strict=True)
++        for i, t, s in zip(live["article_id"], live[AVAILABLE_AT], live["score"], strict=None)
+     }
+     if frame.empty or not self._lake.has_table(NEWS_SENTIMENT.name):
+         return frame, scores
+### atlas.data.sentiment.aggregate.xǁSentimentǁ_scored__mutmut_33
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -9,7 +9,7 @@
+     live = score_articles(frame, self.lexicon, self._settings)
+     scores = {
+         (str(i), pd.Timestamp(t)): float(s)
+-        for i, t, s in zip(live["article_id"], live[AVAILABLE_AT], live["score"], strict=True)
++        for i, t, s in zip(live["article_id"], live[AVAILABLE_AT], live["score"], strict=False)
+     }
+     if frame.empty or not self._lake.has_table(NEWS_SENTIMENT.name):
+         return frame, scores
+### atlas.data.sentiment.aggregate.xǁSentimentǁ_scored__mutmut_34
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -11,7 +11,7 @@
+         (str(i), pd.Timestamp(t)): float(s)
+         for i, t, s in zip(live["article_id"], live[AVAILABLE_AT], live["score"], strict=True)
+     }
+-    if frame.empty or not self._lake.has_table(NEWS_SENTIMENT.name):
++    if frame.empty and not self._lake.has_table(NEWS_SENTIMENT.name):
+         return frame, scores
+     ids = list(dict.fromkeys(str(i) for i in frame["article_id"]))
+     stored = self._lake.read_table(NEWS_SENTIMENT.name, filters=[("article_id", "in", ids)])
+### atlas.data.sentiment.aggregate.xǁSentimentǁ_scored__mutmut_45
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -14,7 +14,7 @@
+     if frame.empty or not self._lake.has_table(NEWS_SENTIMENT.name):
+         return frame, scores
+     ids = list(dict.fromkeys(str(i) for i in frame["article_id"]))
+-    stored = self._lake.read_table(NEWS_SENTIMENT.name, filters=[("article_id", "in", ids)])
++    stored = self._lake.read_table(NEWS_SENTIMENT.name, filters=None)
+     for row in stored.to_dict(orient="records"):
+         scores[(str(row["article_id"]), pd.Timestamp(row[AVAILABLE_AT]))] = float(row["score"])
+     return frame, scores
+### atlas.data.sentiment.aggregate.xǁSentimentǁ_scored__mutmut_47
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -14,7 +14,7 @@
+     if frame.empty or not self._lake.has_table(NEWS_SENTIMENT.name):
+         return frame, scores
+     ids = list(dict.fromkeys(str(i) for i in frame["article_id"]))
+-    stored = self._lake.read_table(NEWS_SENTIMENT.name, filters=[("article_id", "in", ids)])
++    stored = self._lake.read_table(NEWS_SENTIMENT.name, )
+     for row in stored.to_dict(orient="records"):
+         scores[(str(row["article_id"]), pd.Timestamp(row[AVAILABLE_AT]))] = float(row["score"])
+     return frame, scores
+### atlas.data.sentiment.aggregate.xǁSentimentǁ_scored__mutmut_54
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -15,6 +15,6 @@
+         return frame, scores
+     ids = list(dict.fromkeys(str(i) for i in frame["article_id"]))
+     stored = self._lake.read_table(NEWS_SENTIMENT.name, filters=[("article_id", "in", ids)])
+-    for row in stored.to_dict(orient="records"):
++    for row in stored.to_dict(orient="RECORDS"):
+         scores[(str(row["article_id"]), pd.Timestamp(row[AVAILABLE_AT]))] = float(row["score"])
+     return frame, scores
+### atlas.data.sentiment.aggregate.xǁSentimentǁ_chosen__mutmut_7
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -12,7 +12,7 @@
+         point,
+         lookback_days=self._settings.lookback_days,
+         limit=self._settings.max_articles,
+-        settings=self._cfg.data.news,
++        settings=None,
+     )
+     return chosen.assign(
+         score=pd.Series(
+### atlas.data.sentiment.aggregate.xǁSentimentǁ_chosen__mutmut_16
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -20,7 +20,7 @@
+                 scores[(str(a), pd.Timestamp(t))]
+                 for a, t in zip(chosen["article_id"], chosen["available_at"], strict=True)
+             ],
+-            index=chosen.index,
++            index=None,
+             dtype="float64",
+         )
+     )
+### atlas.data.sentiment.aggregate.xǁSentimentǁ_chosen__mutmut_13
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -12,8 +12,7 @@
+         point,
+         lookback_days=self._settings.lookback_days,
+         limit=self._settings.max_articles,
+-        settings=self._cfg.data.news,
+-    )
++        )
+     return chosen.assign(
+         score=pd.Series(
+             [
+### atlas.data.sentiment.aggregate.xǁSentimentǁ_chosen__mutmut_17
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -21,6 +21,6 @@
+                 for a, t in zip(chosen["article_id"], chosen["available_at"], strict=True)
+             ],
+             index=chosen.index,
+-            dtype="float64",
++            dtype=None,
+         )
+     )
+### atlas.data.sentiment.aggregate.xǁSentimentǁ_chosen__mutmut_19
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -20,7 +20,6 @@
+                 scores[(str(a), pd.Timestamp(t))]
+                 for a, t in zip(chosen["article_id"], chosen["available_at"], strict=True)
+             ],
+-            index=chosen.index,
+             dtype="float64",
+         )
+     )
+### atlas.data.sentiment.aggregate.xǁSentimentǁ_chosen__mutmut_20
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -21,6 +21,5 @@
+                 for a, t in zip(chosen["article_id"], chosen["available_at"], strict=True)
+             ],
+             index=chosen.index,
+-            dtype="float64",
+-        )
++            )
+     )
+### atlas.data.sentiment.aggregate.xǁSentimentǁ_chosen__mutmut_25
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -18,7 +18,7 @@
+         score=pd.Series(
+             [
+                 scores[(str(a), pd.Timestamp(t))]
+-                for a, t in zip(chosen["article_id"], chosen["available_at"], strict=True)
++                for a, t in zip(chosen["article_id"], chosen["available_at"], strict=None)
+             ],
+             index=chosen.index,
+             dtype="float64",
+### atlas.data.sentiment.aggregate.xǁSentimentǁ_chosen__mutmut_33
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -18,7 +18,7 @@
+         score=pd.Series(
+             [
+                 scores[(str(a), pd.Timestamp(t))]
+-                for a, t in zip(chosen["article_id"], chosen["available_at"], strict=True)
++                for a, t in zip(chosen["article_id"], chosen["available_at"], strict=False)
+             ],
+             index=chosen.index,
+             dtype="float64",
+### atlas.data.sentiment.aggregate.xǁSentimentǁ_chosen__mutmut_28
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -18,7 +18,7 @@
+         score=pd.Series(
+             [
+                 scores[(str(a), pd.Timestamp(t))]
+-                for a, t in zip(chosen["article_id"], chosen["available_at"], strict=True)
++                for a, t in zip(chosen["article_id"], chosen["available_at"], )
+             ],
+             index=chosen.index,
+             dtype="float64",
+### atlas.data.sentiment.aggregate.xǁSentimentǁdetail__mutmut_28
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -6,7 +6,7 @@
+     frame, scores = self._scored(point.cutoff - self._span(), point.cutoff)
+     chosen = self._chosen(frame, scores, symbol, point)
+     weights = decay_weights(chosen, point, half_life_days=self._settings.half_life_days)
+-    out = chosen.assign(weight=pd.Series(weights, index=chosen.index, dtype="float64"))
++    out = chosen.assign(weight=pd.Series(weights, index=None, dtype="float64"))
+     out = out.sort_values(
+         ["weight", "available_at", "article_id"],
+         ascending=[False, False, True],
+### atlas.data.sentiment.aggregate.xǁSentimentǁdetail__mutmut_29
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -6,7 +6,7 @@
+     frame, scores = self._scored(point.cutoff - self._span(), point.cutoff)
+     chosen = self._chosen(frame, scores, symbol, point)
+     weights = decay_weights(chosen, point, half_life_days=self._settings.half_life_days)
+-    out = chosen.assign(weight=pd.Series(weights, index=chosen.index, dtype="float64"))
++    out = chosen.assign(weight=pd.Series(weights, index=chosen.index, dtype=None))
+     out = out.sort_values(
+         ["weight", "available_at", "article_id"],
+         ascending=[False, False, True],
+### atlas.data.sentiment.aggregate.xǁSentimentǁdetail__mutmut_31
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -6,7 +6,7 @@
+     frame, scores = self._scored(point.cutoff - self._span(), point.cutoff)
+     chosen = self._chosen(frame, scores, symbol, point)
+     weights = decay_weights(chosen, point, half_life_days=self._settings.half_life_days)
+-    out = chosen.assign(weight=pd.Series(weights, index=chosen.index, dtype="float64"))
++    out = chosen.assign(weight=pd.Series(weights, dtype="float64"))
+     out = out.sort_values(
+         ["weight", "available_at", "article_id"],
+         ascending=[False, False, True],
+### atlas.data.sentiment.aggregate.xǁSentimentǁdetail__mutmut_32
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -6,7 +6,7 @@
+     frame, scores = self._scored(point.cutoff - self._span(), point.cutoff)
+     chosen = self._chosen(frame, scores, symbol, point)
+     weights = decay_weights(chosen, point, half_life_days=self._settings.half_life_days)
+-    out = chosen.assign(weight=pd.Series(weights, index=chosen.index, dtype="float64"))
++    out = chosen.assign(weight=pd.Series(weights, index=chosen.index, ))
+     out = out.sort_values(
+         ["weight", "available_at", "article_id"],
+         ascending=[False, False, True],
+### atlas.data.sentiment.aggregate.xǁSentimentǁdetail__mutmut_38
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -10,6 +10,6 @@
+     out = out.sort_values(
+         ["weight", "available_at", "article_id"],
+         ascending=[False, False, True],
+-        kind="stable",
++        kind=None,
+     )
+     return out[list(DETAIL_SCORE_COLUMNS)].reset_index(drop=True)
+### atlas.data.sentiment.aggregate.xǁSentimentǁdetail__mutmut_49
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -9,7 +9,7 @@
+     out = chosen.assign(weight=pd.Series(weights, index=chosen.index, dtype="float64"))
+     out = out.sort_values(
+         ["weight", "available_at", "article_id"],
+-        ascending=[False, False, True],
++        ascending=[False, True, True],
+         kind="stable",
+     )
+     return out[list(DETAIL_SCORE_COLUMNS)].reset_index(drop=True)
+### atlas.data.sentiment.aggregate.xǁSentimentǁdetail__mutmut_41
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -10,6 +10,5 @@
+     out = out.sort_values(
+         ["weight", "available_at", "article_id"],
+         ascending=[False, False, True],
+-        kind="stable",
+-    )
++        )
+     return out[list(DETAIL_SCORE_COLUMNS)].reset_index(drop=True)
+### atlas.data.sentiment.aggregate.xǁSentimentǁdetail__mutmut_51
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -10,6 +10,6 @@
+     out = out.sort_values(
+         ["weight", "available_at", "article_id"],
+         ascending=[False, False, True],
+-        kind="stable",
++        kind="XXstableXX",
+     )
+     return out[list(DETAIL_SCORE_COLUMNS)].reset_index(drop=True)
+### atlas.data.sentiment.aggregate.xǁSentimentǁdetail__mutmut_52
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -10,6 +10,6 @@
+     out = out.sort_values(
+         ["weight", "available_at", "article_id"],
+         ascending=[False, False, True],
+-        kind="stable",
++        kind="STABLE",
+     )
+     return out[list(DETAIL_SCORE_COLUMNS)].reset_index(drop=True)
+### atlas.data.sentiment.aggregate.xǁSentimentǁdaily__mutmut_6
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -4,7 +4,7 @@
+         when it is a session): columns `date`, `score` (NaN without articles), `articles`.
+         The news window is read once."""
+     count = self._settings.daily_days if days is None else days
+-    if isinstance(count, bool) or not isinstance(count, int) or count < 1:
++    if isinstance(count, bool) and not isinstance(count, int) or count < 1:
+         raise ValueError(f"days must be a positive integer, got {count!r}")
+     point = self._as_of(as_of)
+     cal = TradingCalendar(config=self._cfg.calendar)
+### atlas.data.sentiment.aggregate.xǁSentimentǁdaily__mutmut_8
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -4,7 +4,7 @@
+         when it is a session): columns `date`, `score` (NaN without articles), `articles`.
+         The news window is read once."""
+     count = self._settings.daily_days if days is None else days
+-    if isinstance(count, bool) or not isinstance(count, int) or count < 1:
++    if isinstance(count, bool) or not isinstance(count, int) or count <= 1:
+         raise ValueError(f"days must be a positive integer, got {count!r}")
+     point = self._as_of(as_of)
+     cal = TradingCalendar(config=self._cfg.calendar)
+### atlas.data.sentiment.aggregate.xǁSentimentǁdaily__mutmut_9
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -4,7 +4,7 @@
+         when it is a session): columns `date`, `score` (NaN without articles), `articles`.
+         The news window is read once."""
+     count = self._settings.daily_days if days is None else days
+-    if isinstance(count, bool) or not isinstance(count, int) or count < 1:
++    if isinstance(count, bool) or not isinstance(count, int) or count < 2:
+         raise ValueError(f"days must be a positive integer, got {count!r}")
+     point = self._as_of(as_of)
+     cal = TradingCalendar(config=self._cfg.calendar)
+### atlas.data.sentiment.aggregate.xǁSentimentǁdaily__mutmut_14
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -7,7 +7,7 @@
+     if isinstance(count, bool) or not isinstance(count, int) or count < 1:
+         raise ValueError(f"days must be a positive integer, got {count!r}")
+     point = self._as_of(as_of)
+-    cal = TradingCalendar(config=self._cfg.calendar)
++    cal = TradingCalendar(config=None)
+     last = point.day if cal.is_session(point.day) else cal.prev_session(point.day)
+     sessions = cal.sessions(cal.offset(last, -(count - 1)), last)
+     points = [
+### atlas.data.sentiment.aggregate.xǁSentimentǁdaily__mutmut_37
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -11,7 +11,7 @@
+     last = point.day if cal.is_session(point.day) else cal.prev_session(point.day)
+     sessions = cal.sessions(cal.offset(last, -(count - 1)), last)
+     points = [
+-        point if d == point.day else AsOf.for_session(d, config=self._cfg.calendar)
++        point if d == point.day else AsOf.for_session(d, config=None)
+         for d in sessions
+     ]
+     frame, scores = self._scored(points[0].cutoff - self._span(), points[-1].cutoff)
+### atlas.data.sentiment.aggregate.xǁSentimentǁdaily__mutmut_33
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -11,7 +11,7 @@
+     last = point.day if cal.is_session(point.day) else cal.prev_session(point.day)
+     sessions = cal.sessions(cal.offset(last, -(count - 1)), last)
+     points = [
+-        point if d == point.day else AsOf.for_session(d, config=self._cfg.calendar)
++        point if (d == point.day) and False else AsOf.for_session(d, config=self._cfg.calendar)
+         for d in sessions
+     ]
+     frame, scores = self._scored(points[0].cutoff - self._span(), points[-1].cutoff)
+### atlas.data.sentiment.aggregate.xǁSentimentǁdaily__mutmut_39
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -11,7 +11,7 @@
+     last = point.day if cal.is_session(point.day) else cal.prev_session(point.day)
+     sessions = cal.sessions(cal.offset(last, -(count - 1)), last)
+     points = [
+-        point if d == point.day else AsOf.for_session(d, config=self._cfg.calendar)
++        point if d == point.day else AsOf.for_session(d, )
+         for d in sessions
+     ]
+     frame, scores = self._scored(points[0].cutoff - self._span(), points[-1].cutoff)
+### atlas.data.sentiment.aggregate.xǁSentimentǁdaily__mutmut_46
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -14,7 +14,7 @@
+         point if d == point.day else AsOf.for_session(d, config=self._cfg.calendar)
+         for d in sessions
+     ]
+-    frame, scores = self._scored(points[0].cutoff - self._span(), points[-1].cutoff)
++    frame, scores = self._scored(points[1].cutoff - self._span(), points[-1].cutoff)
+     values = [self._aggregate(frame, scores, symbol, p) for p in points]
+     return pd.DataFrame(
+         {
+### atlas.data.sentiment.aggregate.xǁSentimentǁdaily__mutmut_62
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -18,7 +18,7 @@
+     values = [self._aggregate(frame, scores, symbol, p) for p in points]
+     return pd.DataFrame(
+         {
+-            "date": pd.Series(list(sessions), dtype="object"),
++            "date": pd.Series(list(sessions), dtype=None),
+             "score": pd.Series([v.score for v in values], dtype="float64"),
+             "articles": pd.Series([v.articles for v in values], dtype="int64"),
+         }
+### atlas.data.sentiment.aggregate.xǁSentimentǁdaily__mutmut_64
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -18,7 +18,7 @@
+     values = [self._aggregate(frame, scores, symbol, p) for p in points]
+     return pd.DataFrame(
+         {
+-            "date": pd.Series(list(sessions), dtype="object"),
++            "date": pd.Series(list(sessions), ),
+             "score": pd.Series([v.score for v in values], dtype="float64"),
+             "articles": pd.Series([v.articles for v in values], dtype="int64"),
+         }
+### atlas.data.sentiment.aggregate.xǁSentimentǁdaily__mutmut_71
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -19,7 +19,7 @@
+     return pd.DataFrame(
+         {
+             "date": pd.Series(list(sessions), dtype="object"),
+-            "score": pd.Series([v.score for v in values], dtype="float64"),
++            "score": pd.Series([v.score for v in values], dtype=None),
+             "articles": pd.Series([v.articles for v in values], dtype="int64"),
+         }
+     )
+### atlas.data.sentiment.aggregate.xǁSentimentǁdaily__mutmut_73
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -19,7 +19,7 @@
+     return pd.DataFrame(
+         {
+             "date": pd.Series(list(sessions), dtype="object"),
+-            "score": pd.Series([v.score for v in values], dtype="float64"),
++            "score": pd.Series([v.score for v in values], ),
+             "articles": pd.Series([v.articles for v in values], dtype="int64"),
+         }
+     )
+### atlas.data.sentiment.aggregate.xǁSentimentǁdaily__mutmut_81
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -20,6 +20,6 @@
+         {
+             "date": pd.Series(list(sessions), dtype="object"),
+             "score": pd.Series([v.score for v in values], dtype="float64"),
+-            "articles": pd.Series([v.articles for v in values], dtype="int64"),
++            "articles": pd.Series([v.articles for v in values], ),
+         }
+     )
+### atlas.data.sentiment.aggregate.xǁSentimentǁdaily__mutmut_79
+--- src/atlas/data/sentiment/aggregate.py
++++ src/atlas/data/sentiment/aggregate.py
+@@ -20,6 +20,6 @@
+         {
+             "date": pd.Series(list(sessions), dtype="object"),
+             "score": pd.Series([v.score for v in values], dtype="float64"),
+-            "articles": pd.Series([v.articles for v in values], dtype="int64"),
++            "articles": pd.Series([v.articles for v in values], dtype=None),
+         }
+     )

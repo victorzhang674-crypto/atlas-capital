@@ -117,6 +117,32 @@ def test_detail_without_articles_is_empty(tmp_lake: Lake, lexicon: Lexicon) -> N
     _seed(tmp_lake)
     rows = Sentiment(tmp_lake, lexicon=lexicon).detail("MSFT", date(2024, 2, 1))
     assert rows.empty and list(rows.columns) == list(DETAIL_SCORE_COLUMNS)
+    assert (rows["score"].dtype, rows["weight"].dtype) == ("float64", "float64")
+
+
+def test_equal_weights_list_the_newest_first(tmp_lake: Lake, lexicon: Lexicon) -> None:
+    """A headline article six days old and a tagged one three days old weigh the same
+    (1.0 x 0.25 = 0.5 x 0.5): the newer one comes first."""
+    rows = [
+        article(article_id="alpaca-a", published_at=utc(2024, 3, 2, 13), headline="AAPL gains"),
+        article(article_id="alpaca-b", published_at=utc(2024, 3, 5, 13), headline="Gains"),
+    ]
+    tmp_lake.write_table(NEWS.name, articles(rows), mode="upsert")
+    got = Sentiment(tmp_lake, lexicon=lexicon).detail("AAPL", AS_OF)
+    assert got["relevance"].tolist() == [0.5, 1.0]
+    assert got["weight"].tolist() == [0.25, 0.25]
+    assert got["article_id"].tolist() == ["alpaca-b", "alpaca-a"]
+
+
+def test_detail_follows_the_funds_news_settings(tmp_lake: Lake, lexicon: Lexicon) -> None:
+    from atlas.core.config import AtlasConfig
+
+    _seed(tmp_lake)
+    config = AtlasConfig.model_validate({"data": {"news": {"symbols_relevance": 0.25}}})
+    rows = Sentiment(tmp_lake, config, lexicon=lexicon).detail("AAPL", AS_OF)
+    default = Sentiment(tmp_lake, lexicon=lexicon).detail("AAPL", AS_OF)
+    tagged = default.loc[default["relevance"] < 1.0, "article_id"].tolist()
+    assert tagged and set(rows.loc[rows["relevance"] == 0.25, "article_id"]) == set(tagged)
 
 
 def test_detail_never_shows_a_later_article(tmp_lake: Lake, lexicon: Lexicon) -> None:

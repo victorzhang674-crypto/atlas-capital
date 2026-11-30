@@ -560,6 +560,7 @@ def test_extremes_are_at_or_beyond_the_threshold(p: float, expected: str | None)
         (0.92, 0.925, "92"),
         (57.5 / 71, 0.81, "80.99"),  # 80.986: "81" and "81.0" both read as extreme
         (0.8999999999, 0.9, "89.99999999"),  # six decimals still read 90: the full number
+        (0.8999999964, 0.9, "89.99999964"),  # beyond six decimals: the full number, not 7
     ],
 )
 def test_a_shown_percentile_never_reads_across_the_threshold(
@@ -598,3 +599,141 @@ def test_the_level_item_never_contradicts_its_extreme_label(sworld: SentimentWor
     assert odd[0].text.endswith(": not extreme")
     low = st.sentiment_series(sworld.view(config=configured(extreme_percentile=0.9)), STOCK)
     assert low[0].text.endswith(": an extreme low (at or below percentile 10)")
+
+
+# --- edges found by mutation testing (part 5) --------------------------------------------------
+
+
+def test_counts_are_singular_only_for_one() -> None:
+    assert [st._count(n, "article") for n in (0, 1, 2)] == ["0 articles", "1 article", "2 articles"]
+
+
+def test_the_history_is_the_configured_window_whatever_the_daily_default(
+    sworld: SentimentWorld,
+) -> None:
+    """`series_days` sets the history, not `data.sentiment.daily_days` (Stage 12's default)."""
+    config = AtlasConfig.model_validate({"data": {"sentiment": {"daily_days": 30}}})
+    level = st.sentiment_series(sworld.view(config=config), STOCK)[0].text
+    assert "of its last 90 sessions (90 with articles;" in level
+
+
+def test_every_session_of_the_history_is_that_days_baseline(sworld: SentimentWorld) -> None:
+    """The series the percentile, trend and series items read is the baseline each session had,
+    the oldest sessions included (their 14-day windows reach back before the series)."""
+    rows = history(sworld.view(), STOCK)
+    for d, score, n in (*rows[:3], rows[-1]):
+        agg = sworld.view(day=d).sentiment(STOCK)
+        assert (n, math.isnan(score)) == (agg.articles, math.isnan(agg.score)), d
+        assert math.isnan(score) or score == agg.score, d
+    assert rows[0][2] > 0  # the oldest session has articles in its window
+
+
+def test_the_baseline_logs_why_it_is_unavailable(sworld: SentimentWorld, tmp_path: Path) -> None:
+    from structlog.testing import capture_logs
+
+    config = AtlasConfig.model_validate(
+        {"data": {"sentiment": {"lexicon_file": str(tmp_path / "missing.csv")}}}
+    )
+    view = DataView(sworld.clean, AS_OF, config)
+    with pytest.raises(DataError) as err:
+        view.sentiment(STOCK)
+    with capture_logs() as logs:
+        assert st.baseline(view, STOCK) is None
+    assert [(e["event"], e["log_level"], e["symbol"], e["reason"]) for e in logs] == [
+        ("sentiment.baseline_unavailable", "warning", STOCK, str(err.value))
+    ]
+
+
+def test_the_reading_below_the_minimum_history_shows_nothing(sworld: SentimentWorld) -> None:
+    short = st.reading(sworld.view(day=next_after(15)), STOCK)  # 16 sessions with a score
+    assert (short.percentile, short.mean, short.std, short.shown) == (None, None, None, None)
+    assert st.reading(sworld.view(), QUIET).shown is None
+
+
+def test_the_minimum_history_is_inclusive(sworld: SentimentWorld) -> None:
+    day = next_after(15)  # 16 sessions with a score
+    at = st.reading(sworld.view(day=day, config=configured(min_history=16)), STOCK)
+    assert at.scored == 16 and at.percentile is not None and at.shown is not None
+    above = st.reading(sworld.view(day=day, config=configured(min_history=17)), STOCK)
+    assert above.percentile is None
+
+
+def test_the_reading_has_the_sample_mean_and_standard_deviation(sworld: SentimentWorld) -> None:
+    import statistics
+
+    view = sworld.view()
+    scores = [s for _, s, _ in history(view, STOCK)]
+    r = st.reading(view, STOCK)
+    assert r.mean == pytest.approx(statistics.fmean(scores), abs=1e-12)
+    assert r.std == pytest.approx(statistics.stdev(scores), abs=1e-12)
+
+
+def test_a_level_without_a_percentile_still_states_the_baseline(sworld: SentimentWorld) -> None:
+    day = next_after(15)
+    view = sworld.view(day=day)
+    agg = view.sentiment(STOCK)
+    level = st.sentiment_series(view, STOCK)[0].text
+    assert level == (
+        f"{STOCK} news sentiment on {day.isoformat()} (the numeric lexicon baseline): "
+        f"{sign2(agg.score)} from {agg.articles} articles of the last 14 calendar days (decay "
+        f"half-life 3 days), total weight {agg.weight:.2f}; percentile n/a: only 16 of its last "
+        "90 sessions had articles (at least 20 needed)"
+    )
+
+
+def test_ties_for_the_high_and_the_low_name_the_latest_session(sworld: SentimentWorld) -> None:
+    view = sworld.view()
+    days = [d for d, _, _ in history(view, STOCK)][-25:]
+    scores = [0.0] * 25
+    scores[3] = scores[10] = 0.5  # two highs
+    scores[5] = scores[12] = -0.5  # two lows
+    rows = [(d, s, 1) for d, s in zip(days, scores, strict=True)]
+    text = st._trend(view, STOCK, rows).text
+    assert f"the high was +0.50 ({days[10].isoformat()})" in text
+    assert f"the low -0.50 ({days[12].isoformat()})" in text
+
+
+def test_a_return_over_more_sessions_than_known_is_unknown() -> None:
+    returns = pd.DataFrame({"X": [0.01, 0.02]})
+    assert math.isnan(st._compound(returns, "X", 5))
+    assert st._compound(returns, "X", 2) == pytest.approx(1.01 * 1.02 - 1)
+
+
+def test_social_posts_refuse_a_blocked_symbol_when_they_are_off(
+    sworld: SentimentWorld, tmp_path: Path
+) -> None:
+    view = DataView(blocked_lake(tmp_path / "blk"), AS_OF, CONFIG, lexicon=sworld.lexicon)
+    with pytest.raises(DataError, match=f"{STOCK} is blocked on {DAY} by critical data-quality"):
+        st.social_posts(view, STOCK)
+
+
+def test_exactly_the_limit_of_posts_is_not_more(sworld: SentimentWorld) -> None:
+    items = st.social_posts(sworld.view(config=configured(social=True, social_limit=3)), STOCK)
+    assert len(items) == 4 and not items[0].text.endswith("(the oldest left out)")
+
+
+def test_the_post_limit_reaches_the_store(sworld: SentimentWorld, tmp_path: Path) -> None:
+    """With more posts than the store's own default (`data.sentiment.social.limit`, 50) and a
+    limit at that default, the coverage item still sees that more exist."""
+    from sentiment_world import _post, utc
+
+    lake = Lake(tmp_path / "many", registry=DEFAULT_REGISTRY.copy())
+    write_world(lake, future=False)
+    extra = pd.DataFrame(
+        [_post(f"st-x{i:02d}", utc(2024, 6, 1, 12, i), "stocktwits", "AAA") for i in range(55)]
+    )
+    for col in ("created_at", "available_at"):
+        extra[col] = pd.to_datetime(extra[col], utc=True)
+    lake.write_table("social_posts", extra, mode="upsert")
+    view = DataView(lake, AS_OF, configured(social=True, social_limit=50), lexicon=sworld.lexicon)
+    items = st.social_posts(view, STOCK)
+    assert len(items) == 51
+    assert items[0].text.endswith("more posts exist than the 50 shown (the oldest left out)")
+
+
+def test_a_gap_item_says_why(tmp_path: Path) -> None:
+    view = DataView(lake_without(tmp_path, "news"), AS_OF, CONFIG)
+    with pytest.raises(DataError) as err:
+        st.sentiment_series(view, STOCK)
+    gap = st.prefetch(view, STOCK)[0]
+    assert gap.text == f"get_sentiment_series could not be computed for {STOCK}: {err.value}"

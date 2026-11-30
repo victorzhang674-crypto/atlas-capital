@@ -379,8 +379,8 @@ baseline the score is required and must lie within `anchor_band` (0.3) of it, un
 of the stock shown by the prefetch. A computed item (`sent:`, `lexs:`, `soc:`, `si:`, `gap:`)
 or another stock's article cannot justify leaving the stock's own baseline. Without a baseline
 the score must be `null` unless justified the same way. `check_output` runs it (problems get
-the repair turn, which names the band with its ends rounded inwards and cut to [-1, 1]; any
-left make the report `low_quality`), and `finalize` **enforces** it whatever the model answered: a missing score
+the repair turn, which names the band with its ends rounded inwards to whole cents that the
+validator itself accepts, and cut to [-1, 1]; any left make the report `low_quality`), and `finalize` **enforces** it whatever the model answered: a missing score
 becomes the baseline, an unjustified score outside the band moves to the nearest edge of the
 band, an unjustified score without a baseline becomes `null`, and a divergence that cites no
 justifier is dropped (so `divergence` always means a justified departure). Every report that
