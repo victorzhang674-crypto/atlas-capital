@@ -1,0 +1,33 @@
+regime_at in 42.7 s:
+{
+  "as_of": "2020-03-16",
+  "data_date": "2020-03-13",
+  "vol_regime": "CRISIS",
+  "trend_regime": "DOWN",
+  "hmm_probs": [
+    5.060013476280785e-202,
+    1.8293903832388602e-145,
+    1.0
+  ],
+  "hmm_labels": [
+    "calm",
+    "normal",
+    "turbulent"
+  ],
+  "macro_quadrant": "Reflation",
+  "stress_flag": true,
+  "risk_scalar": 0.25,
+  "credit_source": "proxy",
+  "realised_vol": 0.6702288229847125,
+  "vix": 57.83,
+  "vol_score": 1.0,
+  "price_to_sma_200": 0.8891757983070977,
+  "momentum_12_1": 0.22282453552614623,
+  "breadth": 0.11946902654867257,
+  "credit_z": 4.700505820212084,
+  "nfci": -0.67,
+  "growth_score": 1.0,
+  "inflation_gap": 0.019194001864009103,
+  "missing": []
+}
+exit 0

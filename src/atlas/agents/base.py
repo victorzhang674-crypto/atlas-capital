@@ -3,13 +3,15 @@
 An agent is a role (`name`, model `tier`), a versioned prompt template, point-in-time tools,
 a structured output (`output_schema`), an evidence trail and a persisted trace. `run(ctx)`:
 
-1. gathers pre-fetched evidence (`gather`, checked against `ctx.as_of`) and renders the
-   prompt (`system` and `user` blocks) with the agent's inputs;
+1. prepares the run's context (`prepare`; default: as given), gathers pre-fetched evidence
+   (`gather`, checked against `ctx.as_of`) and renders the prompt (`system` and `user`
+   blocks) with the agent's inputs;
 2. asks the model through `LLMGateway` with the output schema and the agent's tools;
 3. checks the output's citations against the evidence the run showed the model, and the
    output itself with `check_output` (default: no check); problems get one repair turn
    (`evidence_repair_retries`), and any left make the output `low_quality` (confidence
-   capped). With no evidence shown at all, bad citations cannot be repaired: no repair turn;
+   capped, `cap_low_quality`). With no evidence shown at all, bad citations cannot be
+   repaired: no repair turn; then `finalize` (`finalize_with_evidence`) adjusts the output;
 4. persists an `AgentTrace` and, given an `AuditLog`, records an `AGENT_REPORT` event.
 
 Any exception (an `LLMError` from the gateway, a `ConfigError` from the prompt, a
@@ -221,6 +223,27 @@ class BaseAgent[OutT: BaseModel]:
         exception fails the run."""
         return output
 
+    def prepare(self, ctx: AgentContext) -> AgentContext:
+        """The context the run uses (default: `ctx` itself), made once at the start of the run,
+        before `gather`; every later hook gets it. For inputs worth computing once per run
+        (Stage 33: the day's regime). Deterministic; an exception fails the run (traced), before
+        any LLM call."""
+        return ctx
+
+    def cap_low_quality(self, ctx: AgentContext, output: OutT, cap: float) -> OutT:
+        """How a `low_quality` output is capped, `cap` being `agents.low_quality_confidence_cap`
+        (default: Stage 26's `cap_confidence`, which lowers a top-level `confidence` or
+        `conviction`; Stage 33's outlook has neither). Runs before `finalize`."""
+        return cap_confidence(output, cap)
+
+    def finalize_with_evidence(
+        self, ctx: AgentContext, output: OutT, evidence: EvidenceLedger
+    ) -> OutT:
+        """`finalize` given the `evidence` the run showed the model (default:
+        `finalize(ctx, output)`), for an adjustment that needs the shown ids (Stage 33: the
+        outlook's `evidence` list keeps only them). This is the call `run` makes."""
+        return self.finalize(ctx, output)
+
     # --- the run --------------------------------------------------------------------------------
 
     def run(self, ctx: AgentContext) -> AgentOutput[OutT]:
@@ -234,13 +257,16 @@ class BaseAgent[OutT: BaseModel]:
         agent_run_id = str(ULID())
         state = _Run(ledger=EvidenceLedger())
         try:
+            ctx = self.prepare(ctx)
             state.ledger.add(guard_evidence(list(self.gather(ctx)), ctx.as_of))
             rendered = self._render(ctx, state)
             output, citations, problems = self._converse(ctx, rendered, state)
             low_quality = not citations.ok or bool(problems)
             if low_quality:
-                output = cap_confidence(output, self._settings.low_quality_confidence_cap)
-            output = self.finalize(ctx, output)
+                output = self.cap_low_quality(
+                    ctx, output, self._settings.low_quality_confidence_cap
+                )
+            output = self.finalize_with_evidence(ctx, output, state.ledger)
         except Exception as exc:  # traced as failed, then re-raised: never swallowed
             error = str(exc) if isinstance(exc, AtlasError) else f"{type(exc).__name__}: {exc}"
             self._finish(ctx, agent_run_id, started, state, status="failed", error=error)

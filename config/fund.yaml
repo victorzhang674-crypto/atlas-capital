@@ -596,6 +596,7 @@ agents:
     cross_asset_windows: [5, 21, 63]  # sessions of the ETF total returns (1w, 1m, 3m; strictly ascending)
     vol_window: 21  # sessions of the annualised realised vol of each ETF
     etf_universe: macro_etfs  # universe whose ETFs get_cross_asset_moves shows and asset views may name
+    sector_universe: sp500  # equity universe whose members' sectors (at the as-of) sector tilts may name
     news_lookback_days: 3  # calendar days of market news read
     news_limit: 40  # most market news articles shown
     max_news_lookback_days: 14  # largest lookback the model may ask get_market_news for

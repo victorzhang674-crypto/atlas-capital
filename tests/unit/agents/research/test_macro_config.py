@@ -45,6 +45,7 @@ def test_defaults() -> None:
     assert settings.cross_asset_windows == (5, 21, 63)
     assert settings.vol_window == 21
     assert settings.etf_universe == "macro_etfs"
+    assert settings.sector_universe == "sp500"
     assert settings.news_lookback_days == 3
     assert settings.news_limit == 40
     assert settings.max_news_lookback_days == 14
@@ -107,6 +108,7 @@ def test_series_ids_are_normalised() -> None:
         {"cross_asset_windows": (5, 1001)},
         {"vol_window": 1},
         {"etf_universe": ""},
+        {"sector_universe": ""},
         {"news_lookback_days": 0},
         {"news_lookback_days": 15},
         {"max_news_lookback_days": 0},

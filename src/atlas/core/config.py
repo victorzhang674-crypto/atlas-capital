@@ -1337,18 +1337,19 @@ class MacroEconomistConfig(_Frozen):
     this order) and how each is shown (`DashboardKind`). `change_months`: months back of a
     `level` series' changes. `cross_asset_windows`: sessions of the ETF returns (1w/1m/3m);
     `vol_window`: sessions of the annualised realised vol. `etf_universe`: the universe whose
-    ETFs `get_cross_asset_moves` shows and asset views may name. `news_lookback_days` (calendar
-    days) and `news_limit`: the market news read; `max_news_lookback_days` bounds the tool's
-    argument. `events_horizon_days` (calendar days; the brief's 2 weeks) and
+    ETFs `get_cross_asset_moves` shows and asset views may name; `sector_universe`: the equity
+    universe whose members' sectors (at the as-of) sector tilts may name. `news_lookback_days`
+    (calendar days) and `news_limit`: the market news read; `max_news_lookback_days` bounds the
+    tool's argument. `events_horizon_days` (calendar days; the brief's 2 weeks) and
     `max_events_horizon_days`: the macro calendar ahead; `recent_event_days`: calendar days of
     macro events just past shown too. `stress_risk_appetite_cap`: the highest `risk_appetite`
-    (in [0, 1]) of an outlook while the regime's stress flag is set (or the regime is
-    unknown), unless a justified override is given. `low_quality_risk_appetite_cap`: the
-    highest `risk_appetite` of a low-quality outlook (each asset view's conviction is capped at
-    `agents.low_quality_confidence_cap`). `min_horizon_days` .. `max_horizon_days`: the
-    allowed horizons of an asset view, in sessions (spec §8: weeks to months).
-    `max_tool_items`: the most series or symbols one tool call may ask for. `cache_size`: the
-    most decision days whose outlook `MacroOutlookCache` keeps.
+    (in [0, 1]) of an outlook while the regime's stress flag is set (or the regime is unknown),
+    unless a justified override is given. `low_quality_risk_appetite_cap`: the highest
+    `risk_appetite` of a low-quality outlook (each asset view's conviction is capped at
+    `agents.low_quality_confidence_cap`). `min_horizon_days` .. `max_horizon_days`: the allowed
+    horizons of an asset view, in sessions (spec §8: weeks to months). `max_tool_items`: the
+    most series or symbols one tool call may ask for. `cache_size`: the most decision days whose
+    outlook `MacroOutlookCache` keeps.
     """
 
     dashboard: FrozenMap[str, DashboardKind] = Field(
@@ -1358,6 +1359,7 @@ class MacroEconomistConfig(_Frozen):
     cross_asset_windows: tuple[int, ...] = (5, 21, 63)
     vol_window: Annotated[int, BeforeValidator(reject_bool), Field(ge=2, le=252)] = 21
     etf_universe: Annotated[str, Field(min_length=1)] = "macro_etfs"
+    sector_universe: Annotated[str, Field(min_length=1)] = "sp500"
     news_lookback_days: _PosInt = 3
     news_limit: Annotated[int, BeforeValidator(reject_bool), Field(ge=1, le=200)] = 40
     max_news_lookback_days: Annotated[int, BeforeValidator(reject_bool), Field(ge=1, le=90)] = 14
