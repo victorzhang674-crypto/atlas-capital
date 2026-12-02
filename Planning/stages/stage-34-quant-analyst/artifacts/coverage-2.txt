@@ -1,0 +1,5 @@
+$ uv run pytest tests/unit/agents/research/test_quant.py test_quant_tools.py test_quant_tools_pit.py test_quant_inputs.py test_quant_config.py --cov=src/atlas/agents/research --cov=src/atlas/agents/tools --cov=src/atlas/quant --cov-report=term-missing   # part 7, after A15 and the mutation tests
+src/atlas/agents/research/quant.py              178      0   100%
+src/atlas/agents/tools/quant_tools.py           338      0   100%
+src/atlas/quant/agent_inputs.py                 128      0   100%
+171 passed in 20.31s

@@ -571,8 +571,9 @@ def test_the_four_tools(qworld: QuantWorld, inputs: QuantInputs) -> None:
 def test_tools_need_the_day_s_inputs(qworld: QuantWorld, inputs: QuantInputs) -> None:
     tool = qt.QUANT_TOOLS[0]
     args = tool.args(symbol="UPP")
-    with pytest.raises(ConfigError, match="inputs\\['quant'\\]"):
+    with pytest.raises(ConfigError) as error:
         tool.fn(AgentContext(qworld.view(), inputs={"symbol": "UPP"}), args)
+    assert str(error.value) == "the quant tools need inputs['quant'] (the day's QuantInputs)"
     with pytest.raises(ConfigError, match="must be a QuantInputs"):
         tool.fn(AgentContext(qworld.view(), inputs={"quant": "x"}), args)
     later = qworld.view(day=pd.Timestamp("2024-03-04").date())
@@ -745,3 +746,23 @@ def test_the_combined_return_behind_the_score(qworld: QuantWorld, inputs: QuantI
     assert qt.quant_summary(view, made, "M05").combined is None  # no model scores M05
     crash = handmade(inputs, {"M05": (-3.0, -0.20, 0.9)})
     assert qt.quant_summary(view, crash, "M05").quant_score == -1.0
+
+
+def test_the_volatilities_are_sample_standard_deviations(
+    qworld: QuantWorld, inputs: QuantInputs
+) -> None:
+    """ddof 1, as everywhere in the risk stack: a scale of the last 21 returns where the ratio
+    of sample deviations and the ratio with ddof 2 round differently pins the convention."""
+    base = factor_returns()
+    col = base.columns.get_loc("momentum")
+    for step in range(200):
+        frame = base.copy()
+        frame.iloc[-21:, col] = base.iloc[-21:, col] * (0.5 + step * 0.01)
+        mom = frame["momentum"]
+        short = mom.iloc[-21:].std(ddof=1)
+        sample, ddof2 = short / mom.iloc[-252:].std(ddof=1), short / mom.iloc[-252:].std(ddof=2)
+        if round(sample, 2) != round(ddof2, 2):
+            break
+    assert round(sample, 2) != round(ddof2, 2)
+    reading = qt.crowding_reading(qworld.view(), replace(inputs, factor_returns=frame), "UPP")
+    assert reading.ratio == round(sample, 2)

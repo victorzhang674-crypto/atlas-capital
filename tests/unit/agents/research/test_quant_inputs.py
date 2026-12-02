@@ -341,3 +341,23 @@ def test_load_hands_the_factor_cache_to_the_build(
     assert isinstance(store, FactorStore) and none is None
     assert store.lake is qworld.clean
     assert store.config_hash == factor_config_hash(other)
+
+
+def test_ic_weights_are_read_at_the_view_s_day(qworld: QuantWorld) -> None:
+    """With IC weighting (the main lake's AAPL run used IC weights), the weights come from the
+    ICs known at the view's day: six monthly ICs that favour reversal only."""
+    from quant_world import CAL
+
+    cfg = CONFIG.quant.alpha.multifactor.model_copy(update={"weighting": "ic", "ic_min_obs": 3})
+    day = qworld.view().day
+    dates = [CAL.offset(day, -21 * k - 22) for k in range(6, 0, -1)]
+    hist = pd.DataFrame(
+        {"momentum": -0.05, "reversal": 0.04, "low_vol": 0.0},
+        index=pd.DatetimeIndex(dates, name="date"),
+    )
+    model = MultiFactorModel(config=cfg, ic_history=hist)
+    got = build_quant_inputs(qworld.view(), model=model, compute_pairs=False)
+    assert got.weight_source == "ic"
+    assert got.weights == model.weights(qworld.view())[0]
+    assert got.weights["reversal"] > 0 and got.weights["momentum"] == 0.0
+    pd.testing.assert_frame_equal(got.multifactor, model.predict(qworld.view()))

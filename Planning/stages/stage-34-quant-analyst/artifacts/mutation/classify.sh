@@ -2,10 +2,11 @@
 # Stage 34: re-run each mutant's tests in a plain process (no fork): mutmut 3.8.1's forked
 # workers end with SIGTRAP ("suspicious") on this Mac whenever the tests pass.
 # usage: W=<worktree> bash classify.sh LISTFILE OUTFILE  -> "<mutant> <pytest exit code> <summary>"
-# (1 = killed, 0 = survived). The copy is $TMPDIR/s34/mutcopy (setup: mutmut-setup.cfg);
+# (1 = killed, 0 = survived). The copy is $COPY (default $TMPDIR/s34/mutcopy; part 7: $TMPDIR/s34/mut2;
+# setup: mutmut-setup.cfg);
 # mutmut is installed offline in $TMPDIR/s34/mutlib. EXTRA adds pytest arguments.
 W=${W:?set W to the worktree root}
-cd "$TMPDIR/s34/mutcopy/mutants"
+cd "${COPY:-$TMPDIR/s34/mutcopy}/mutants"
 export LOKY_MAX_CPU_COUNT=1 PYTHONPATH=$PWD/src:$TMPDIR/s34/mutlib W EXTRA
 : > "$2"
 one() {

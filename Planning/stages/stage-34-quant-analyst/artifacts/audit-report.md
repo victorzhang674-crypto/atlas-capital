@@ -25,5 +25,7 @@ code); each fix is in the worklog with its red/green runs.
 ## Coverage
 `pytest test_quant.py test_quant_tools.py test_quant_tools_pit.py test_quant_inputs.py test_quant_config.py --cov` → `quant.py` 178 statements 100%, `quant_tools.py` 334 100%, `agent_inputs.py` 128 100% ([coverage.txt](coverage.txt)). Before the audit's coverage tests: 99%, 99%, 98% (lines `_section`'s no-section return, `require`'s dead check (A5), the no-momentum gap, the empty-panel coverage and the pairs `DataError`).
 
+After A15 and the mutation tests (part 7): `quant.py` 178, `quant_tools.py` 338, `agent_inputs.py` 128 statements, all 100%, 171 passed ([coverage-2.txt](coverage-2.txt)).
+
 ## Mutation testing
-See [mutation/mutation-summary.md](mutation/mutation-summary.md).
+1,936 of 1,996 mutants of the final code killed (97.0%); the 60 left are equivalent (50) or equivalent in practice (10). Reading the first run's survivors found A15. See [mutation/mutation-summary.md](mutation/mutation-summary.md).

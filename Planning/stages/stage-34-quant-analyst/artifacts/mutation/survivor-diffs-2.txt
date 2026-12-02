@@ -1,0 +1,192 @@
+==================== atlas.agents.research.quant.x__year__mutmut_1
+-    return match.group()[:4]
++    return match.group()[:5]
+==================== atlas.agents.research.quant.x__signed__mutmut_19
+-        sign = text[start - 1] if start >= 1 else ""
++        sign = text[start - 1] if start >= 1 else "XXXX"
+==================== atlas.agents.research.quant.x__signed__mutmut_33
+-            value = value.copy_abs() * _SIGNS[sign]
++            value = value.copy_abs() / _SIGNS[sign]
+==================== atlas.agents.research.quant.xǁQuantAnalystǁfinalize_with_evidence__mutmut_30
+-    if summary.no_alpha and output.confidence > cap:
++    if summary.no_alpha and output.confidence >= cap:
+==================== atlas.agents.tools.quant_tools.x_quant_inputs__mutmut_7
+-        raise ConfigError("the quant tools need inputs['quant'] (the day's QuantInputs)")
++        raise ConfigError("XXthe quant tools need inputs['quant'] (the day's QuantInputs)XX")
+==================== atlas.agents.tools.quant_tools.x_quant_inputs__mutmut_8
+-        raise ConfigError("the quant tools need inputs['quant'] (the day's QuantInputs)")
++        raise ConfigError("the quant tools need inputs['quant'] (the day's quantinputs)")
+==================== atlas.agents.tools.quant_tools.x_multifactor_item__mutmut_26
+-        coverage = float(inputs.coverage.get(symbol, np.nan))
++        coverage = float(inputs.coverage.get(symbol, None))
+==================== atlas.agents.tools.quant_tools.x_multifactor_item__mutmut_28
+-        coverage = float(inputs.coverage.get(symbol, np.nan))
++        coverage = float(inputs.coverage.get(symbol, ))
+==================== atlas.agents.tools.quant_tools.x_multifactor_item__mutmut_56
+-    elif frame.empty and "multifactor" in inputs.missing:
++    elif frame.empty or "multifactor" in inputs.missing:
+==================== atlas.agents.tools.quant_tools.x_multifactor_item__mutmut_68
+-        coverage = float(inputs.coverage.get(symbol, np.nan))
++        coverage = float(inputs.coverage.get(symbol, None))
+==================== atlas.agents.tools.quant_tools.x_multifactor_item__mutmut_70
+-        coverage = float(inputs.coverage.get(symbol, np.nan))
++        coverage = float(inputs.coverage.get(symbol, ))
+==================== atlas.agents.tools.quant_tools.x_multifactor_item__mutmut_73
+-        if math.isfinite(coverage) and coverage < min_coverage - 1e-12:
++        if math.isfinite(coverage) and coverage <= min_coverage - 1e-12:
+==================== atlas.agents.tools.quant_tools.x_pead_reading__mutmut_7
+-    calendar = TradingCalendar(config=view.config.calendar)
++    calendar = None
+==================== atlas.agents.tools.quant_tools.x_pead_reading__mutmut_8
+-    calendar = TradingCalendar(config=view.config.calendar)
++    calendar = TradingCalendar(config=None)
+==================== atlas.agents.tools.quant_tools.x_pead_reading__mutmut_12
+-    latest = latest_reaction(view, symbol, calendar)
++    latest = latest_reaction(view, symbol, None)
+==================== atlas.agents.tools.quant_tools.x_pead_reading__mutmut_15
+-    latest = latest_reaction(view, symbol, calendar)
++    latest = latest_reaction(view, symbol, )
+==================== atlas.agents.tools.quant_tools.x_pead_item__mutmut_4
+-    found = reading if reading is not None else pead_reading(view, symbol)
++    found = reading if (reading is not None) and False else pead_reading(view, symbol)
+==================== atlas.agents.tools.quant_tools.x_factor_reading__mutmut_16
+-    calendar = TradingCalendar(config=view.config.calendar)
++    calendar = TradingCalendar(config=None)
+==================== atlas.agents.tools.quant_tools.x_factor_reading__mutmut_18
+-    x = rm.exposures.loc[symbol].astype("float64")
++    x = rm.exposures.loc[symbol].astype(None)
+==================== atlas.agents.tools.quant_tools.x_factor_reading__mutmut_22
+-    f = rm.factor_cov.reindex(index=x.index, columns=x.index).to_numpy(dtype="float64")
++    f = rm.factor_cov.reindex(index=x.index, columns=x.index).to_numpy(dtype=None)
+==================== atlas.agents.tools.quant_tools.x_factor_reading__mutmut_23
+-    f = rm.factor_cov.reindex(index=x.index, columns=x.index).to_numpy(dtype="float64")
++    f = rm.factor_cov.reindex(index=None, columns=x.index).to_numpy(dtype="float64")
+==================== atlas.agents.tools.quant_tools.x_factor_reading__mutmut_24
+-    f = rm.factor_cov.reindex(index=x.index, columns=x.index).to_numpy(dtype="float64")
++    f = rm.factor_cov.reindex(index=x.index, columns=None).to_numpy(dtype="float64")
+==================== atlas.agents.tools.quant_tools.x_factor_reading__mutmut_25
+-    f = rm.factor_cov.reindex(index=x.index, columns=x.index).to_numpy(dtype="float64")
++    f = rm.factor_cov.reindex(columns=x.index).to_numpy(dtype="float64")
+==================== atlas.agents.tools.quant_tools.x_factor_reading__mutmut_26
+-    f = rm.factor_cov.reindex(index=x.index, columns=x.index).to_numpy(dtype="float64")
++    f = rm.factor_cov.reindex(index=x.index, ).to_numpy(dtype="float64")
+==================== atlas.agents.tools.quant_tools.x_factor_reading__mutmut_73
+-    order = sorted(by_factor.index, key=lambda n: (-abs(_f(by_factor[n])), str(n)))
++    order = sorted(by_factor.index, key=lambda n: (-abs(_f(by_factor[n])), str(None)))
+==================== atlas.agents.tools.quant_tools.x_crowding_reading__mutmut_32
+-    calendar = TradingCalendar(config=view.config.calendar)
++    calendar = TradingCalendar(config=None)
+==================== atlas.agents.tools.quant_tools.x_crowding_reading__mutmut_40
+-    behind = 0 if last is None else len(calendar.sessions(last, view.day)) - 1
++    behind = 1 if last is None else len(calendar.sessions(last, view.day)) - 1
+==================== atlas.agents.tools.quant_tools.x_crowding_reading__mutmut_74
+-    long = float(window.std(ddof=1)) * math.sqrt(periods)
++    long = float(window.std(ddof=2)) * math.sqrt(periods)
+==================== atlas.agents.tools.quant_tools.x_crowding_reading__mutmut_88
+-    exposures = rm.exposures.loc[stocks, CROWDING_FACTOR].astype("float64")
++    exposures = rm.exposures.loc[stocks, CROWDING_FACTOR].astype(None)
+==================== atlas.agents.tools.quant_tools.x_crowding_reading__mutmut_103
+-    top = percentile >= cfg.crowding_top_quantile * 100 - 1e-9
++    top = percentile > cfg.crowding_top_quantile * 100 - 1e-9
+==================== atlas.agents.tools.quant_tools.x__direction__mutmut_1
+-    if score >= threshold - 1e-12:
++    if score > threshold - 1e-12:
+==================== atlas.agents.tools.quant_tools.x__direction__mutmut_4
+-    if score <= -threshold + 1e-12:
++    if score < -threshold + 1e-12:
+==================== atlas.agents.tools.quant_tools.x_quant_summary__mutmut_15
+-    pead = pead if pead is not None else pead_reading(view, sym)
++    pead = pead if (pead is not None) and False else pead_reading(view, sym)
+==================== atlas.agents.tools.quant_tools.x_quant_summary__mutmut_23
+-    factor = factor if factor is not None else factor_reading(view, inputs, sym)
++    factor = factor if (factor is not None) and False else factor_reading(view, inputs, sym)
+==================== atlas.agents.tools.quant_tools.x_quant_summary__mutmut_33
+-    crowd = crowd if crowd is not None else crowding_reading(view, inputs, sym)
++    crowd = crowd if (crowd is not None) and False else crowding_reading(view, inputs, sym)
+==================== atlas.agents.tools.quant_tools.x_quant_summary__mutmut_86
+-        score = 0.0 if raw == 0 else raw
++        score = 0.0 if (raw == 0) and False else raw
+==================== atlas.agents.tools.quant_tools.x_prefetch__mutmut_6
+-    pead = pead_reading(view, sym)
++    pead = None
+==================== atlas.agents.tools.quant_tools.x_prefetch__mutmut_11
+-    factor = factor_reading(view, inputs, sym)
++    factor = None
+==================== atlas.agents.tools.quant_tools.x_prefetch__mutmut_18
+-    crowd = crowding_reading(view, inputs, sym)
++    crowd = None
+==================== atlas.agents.tools.quant_tools.x_prefetch__mutmut_29
+-    summary = quant_summary(view, inputs, sym, pead=pead, factor=factor, crowd=crowd)
++    summary = quant_summary(view, inputs, sym, pead=None, factor=factor, crowd=crowd)
+==================== atlas.agents.tools.quant_tools.x_prefetch__mutmut_30
+-    summary = quant_summary(view, inputs, sym, pead=pead, factor=factor, crowd=crowd)
++    summary = quant_summary(view, inputs, sym, pead=pead, factor=None, crowd=crowd)
+==================== atlas.agents.tools.quant_tools.x_prefetch__mutmut_31
+-    summary = quant_summary(view, inputs, sym, pead=pead, factor=factor, crowd=crowd)
++    summary = quant_summary(view, inputs, sym, pead=pead, factor=factor, crowd=None)
+==================== atlas.agents.tools.quant_tools.x_prefetch__mutmut_35
+-    summary = quant_summary(view, inputs, sym, pead=pead, factor=factor, crowd=crowd)
++    summary = quant_summary(view, inputs, sym, factor=factor, crowd=crowd)
+==================== atlas.agents.tools.quant_tools.x_prefetch__mutmut_36
+-    summary = quant_summary(view, inputs, sym, pead=pead, factor=factor, crowd=crowd)
++    summary = quant_summary(view, inputs, sym, pead=pead, crowd=crowd)
+==================== atlas.agents.tools.quant_tools.x_prefetch__mutmut_37
+-    summary = quant_summary(view, inputs, sym, pead=pead, factor=factor, crowd=crowd)
++    summary = quant_summary(view, inputs, sym, pead=pead, factor=factor, )
+==================== atlas.agents.tools.quant_tools.x_prefetch__mutmut_46
+-        pead_item(view, sym, pead),
++        pead_item(view, sym, None),
+==================== atlas.agents.tools.quant_tools.x_prefetch__mutmut_49
+-        pead_item(view, sym, pead),
++        pead_item(view, sym, ),
+==================== atlas.quant.agent_inputs.xǁQuantInputsǁread__mutmut_17
+-        f = _read(folder / _FILES["factor_cov"]).reindex(index=x.columns, columns=x.columns)
++        f = _read(folder / _FILES["factor_cov"]).reindex(index=None, columns=x.columns)
+==================== atlas.quant.agent_inputs.xǁQuantInputsǁread__mutmut_18
+-        f = _read(folder / _FILES["factor_cov"]).reindex(index=x.columns, columns=x.columns)
++        f = _read(folder / _FILES["factor_cov"]).reindex(index=x.columns, columns=None)
+==================== atlas.quant.agent_inputs.xǁQuantInputsǁread__mutmut_19
+-        f = _read(folder / _FILES["factor_cov"]).reindex(index=x.columns, columns=x.columns)
++        f = _read(folder / _FILES["factor_cov"]).reindex(columns=x.columns)
+==================== atlas.quant.agent_inputs.xǁQuantInputsǁread__mutmut_20
+-        f = _read(folder / _FILES["factor_cov"]).reindex(index=x.columns, columns=x.columns)
++        f = _read(folder / _FILES["factor_cov"]).reindex(index=x.columns, )
+==================== atlas.quant.agent_inputs.xǁQuantInputsǁread__mutmut_26
+-        d = _read(folder / _FILES["specific_var"])["specific_var"].reindex(x.index)
++        d = _read(folder / _FILES["specific_var"])["specific_var"].reindex(None)
+==================== atlas.quant.agent_inputs.xǁQuantInputsǁread__mutmut_67
+-            x=x.to_numpy(dtype="float64"),
++            x=x.to_numpy(dtype=None),
+==================== atlas.quant.agent_inputs.xǁQuantInputsǁread__mutmut_70
+-            f=f.to_numpy(dtype="float64"),
++            f=f.to_numpy(dtype=None),
+==================== atlas.quant.agent_inputs.xǁQuantInputsǁread__mutmut_73
+-            d=d.to_numpy(dtype="float64"),
++            d=d.to_numpy(dtype=None),
+==================== atlas.quant.agent_inputs.x_build_quant_inputs__mutmut_20
+-    weights, source = mf.weights(view, cfg)
++    weights, source = mf.weights(None, cfg)
+==================== atlas.quant.agent_inputs.x_build_quant_inputs__mutmut_21
+-    weights, source = mf.weights(view, cfg)
++    weights, source = mf.weights(view, None)
+==================== atlas.quant.agent_inputs.x_build_quant_inputs__mutmut_23
+-    weights, source = mf.weights(view, cfg)
++    weights, source = mf.weights(view, )
+==================== atlas.quant.agent_inputs.x_build_quant_inputs__mutmut_24
+-    if panel.values.empty or not any(w != 0 for w in weights.values()):
++    if panel.values.empty and not any(w != 0 for w in weights.values()):
+==================== atlas.quant.agent_inputs.x_build_quant_inputs__mutmut_30
+-        coverage = pd.Series(np.nan, index=panel.values.index, dtype="float64")
++        coverage = pd.Series(None, index=panel.values.index, dtype="float64")
+==================== atlas.quant.agent_inputs.x_build_quant_inputs__mutmut_32
+-        coverage = pd.Series(np.nan, index=panel.values.index, dtype="float64")
++        coverage = pd.Series(np.nan, index=panel.values.index, dtype=None)
+==================== atlas.quant.agent_inputs.x_build_quant_inputs__mutmut_33
+-        coverage = pd.Series(np.nan, index=panel.values.index, dtype="float64")
++        coverage = pd.Series(index=panel.values.index, dtype="float64")
+==================== atlas.quant.agent_inputs.x_build_quant_inputs__mutmut_35
+-        coverage = pd.Series(np.nan, index=panel.values.index, dtype="float64")
++        coverage = pd.Series(np.nan, index=panel.values.index, )
+==================== atlas.quant.agent_inputs.x_build_quant_inputs__mutmut_129
+-        coverage=coverage.astype("float64"),
++        coverage=coverage.astype(None),

@@ -1,7 +1,7 @@
 # Stage 34 — Quant analyst agent · Plan
 
 - **Brief:** [brief.md](brief.md)
-- **Status:** IN PROGRESS (Tasks 1–4 done in part 1; hand-off 1; Tasks 5–6 done in part 2)
+- **Status:** IN PROGRESS (Tasks 1–4 done in part 1; hand-off 1; Tasks 5–6 done in part 2; Task 7–8 in parts 3–4; Task 9 in parts 5–7 (hand-offs 2–3); Task 10 in part 7)
 - **Kick-off (owner's words):** "help me to plan, execute and audit stage 34". Planned, executed and audited in one go (inline TDD, no subagents), the owner's standing preference.
 - **Gate check:** Stage 33 is DONE ([verification.md](../stage-33-macro-economist/verification.md) says ALL CRITERIA VERIFIED); `uv run pytest -q` on the clean worktree at `413783d` → 6468 passed, 86 deselected, exit 0 in 8 min 49 s ([artifacts/gate-pytest.txt](artifacts/gate-pytest.txt), 2026-12-02)
 
@@ -65,16 +65,16 @@ None. Roadmap row 34 (S, depends on 19, 22, 28); spec §6 "Quant Analyst | LLM (
 
 ### Task 7 — Recorded fixture (D9)
 - Files: `tests/unit/agents/research/recorded_quant.py`, `test_quant_live.py`, `tests/fixtures/recorded/stage-34-quant-2024-05-01/`, `artifacts/record_quant.py`
-- [ ] Pre-register the criterion (above) in the worklog before recording; record live (DeepSeek quick tier); export; offline replay test asserts status ok and exact numbers
-- [ ] Run → PASS offline with no lake and no key
+- [x] Pre-register the criterion (above) in the worklog before recording; record live (DeepSeek quick tier); export; offline replay test asserts status ok and exact numbers
+- [x] Run → PASS offline with no lake and no key
 
 ### Task 8 — Docs and records
-- [ ] `docs/` page section if the agents page lists analysts; package exports and public-API tests; Backlog items (graph wiring with one `QuantInputs` per day: Stage 35/38)
+- [x] `docs/` page section if the agents page lists analysts; package exports and public-API tests; Backlog items (graph wiring with one `QuantInputs` per day: Stage 35/38)
 
 ### Task 9 — Audit
-- [ ] Self-audit against brief, spec and Rule 8 (A-items in `artifacts/audit-report.md`), fix defects test-first
-- [ ] Coverage of the new modules; mutation testing (mutmut 3.8.1) of `quant.py`, `quant_tools.py`, `agent_inputs.py`; survivors killed or classified
+- [x] Self-audit against brief, spec and Rule 8 (A-items in `artifacts/audit-report.md`), fix defects test-first
+- [x] Coverage of the new modules; mutation testing (mutmut 3.8.1) of `quant.py`, `quant_tools.py`, `agent_inputs.py`; survivors killed or classified
 
 ### Task 10 — Verification and git
-- [ ] `make check`, `uv run pytest -q`, the brief's Verify command, `make test-integration`; raw output to `artifacts/`; `verification.md`; PROGRESS.md
+- [x] `make check`, `uv run pytest -q`, the brief's Verify command, `make test-integration`; raw output to `artifacts/`; `verification.md`; PROGRESS.md
 - [ ] Commit `stage-34: Quant analyst agent`, merge into `main`, merged-result checks, push, CI

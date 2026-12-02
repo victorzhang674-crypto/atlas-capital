@@ -1,0 +1,7 @@
+$ uv run pytest tests/unit/agents/research/test_quant.py -q -p no:cacheprovider   # 2026-12-02T15:21:47Z, worktree at fee0181 + uncommitted part-7 tests and records
+........................................................................ [ 93%]
+.....                                                                    [100%]
+77 passed in 5.50s
+
+seconds 12
+exit 0
