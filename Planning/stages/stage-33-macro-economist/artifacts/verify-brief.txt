@@ -1,0 +1,5 @@
+$ uv run pytest tests/unit/agents/research/test_macro.py -q   # 2026-12-02T01:06:01Z, tree = 69ce4b5 + records only
+........................................................................ [ 65%]
+......................................                                   [100%]
+110 passed in 49.66s
+exit 0

@@ -1,7 +1,7 @@
 # Stage 33 — Macro economist agent · Plan
 
 - **Brief:** [brief.md](brief.md)
-- **Status:** IN PROGRESS
+- **Status:** DONE (2026-12-01; [verification.md](verification.md))
 - **Kick-off (owner's words):** "Please plan, execute and audit stage 33." Planned, executed and audited in one go (inline TDD, no subagents), the owner's standing preference.
 - **Gate check:** Stage 32 is DONE ([verification.md](../stage-32-sentiment-analyst/verification.md) says ALL CRITERIA VERIFIED); `uv run pytest -q` (the worktree venv's pytest on a clean `git archive` extract of `362ecf6`, `PYTHONPATH=<extract>/src`, run from the extract) → 6196 passed, 85 deselected, exit 0 in 13 min 10 s ([artifacts/gate-pytest.txt](artifacts/gate-pytest.txt), 2026-11-29)
 
@@ -30,57 +30,57 @@ None. Roadmap row 33 (M, depends on 21, 28); spec §5 step 4 "Write the macro br
 
 ### Task 1 — Output contract (D1)
 - Files: modify `src/atlas/core/types/research.py`, `src/atlas/core/types/__init__.py` · tests `tests/unit/core/types/test_types_macro.py`, the round-trip samples
-- [ ] Failing tests: `AssetView.evidence_ids` (default empty, a claim for the citation check); `StressOverride` needs an explanation and ≥ 1 id; `MacroOutlook.stress_override` optional; JSON round trip; exports
-- [ ] Run → FAIL · implement · run → PASS
+- [x] Failing tests: `AssetView.evidence_ids` (default empty, a claim for the citation check); `StressOverride` needs an explanation and ≥ 1 id; `MacroOutlook.stress_override` optional; JSON round trip; exports
+- [x] Run → FAIL · implement · run → PASS
 
 ### Task 2 — Past macro events and the catalog through `DataView` (D9)
 - Files: modify `src/atlas/data/events/pit.py`, `src/atlas/data/view.py` · tests `tests/unit/data/events/test_past_macro_events.py`, the DataView API test
-- [ ] Failing tests: macro events that happened before the cutoff within `days`, newest first; a withdrawn meeting never shows; a future event never shows; company events never show; `DataView.past_macro_events` guarded and cached; `DataView.macro_catalog`
-- [ ] Run → FAIL · implement · run → PASS
+- [x] Failing tests: macro events that happened before the cutoff within `days`, newest first; a withdrawn meeting never shows; a future event never shows; company events never show; `DataView.past_macro_events` guarded and cached; `DataView.macro_catalog`
+- [x] Run → FAIL · implement · run → PASS
 
 ### Task 3 — Config `agents.macro` (D14)
 - Files: modify `src/atlas/core/config.py`, `config/fund.yaml` · test `tests/unit/agents/research/test_macro_config.py`
-- [ ] Failing tests: defaults; bounds (windows ascending and positive, caps in [0, 1], `min_horizon_days <= max_horizon_days`, defaults within maxima, dashboard kinds valid, non-empty); `fund.yaml` equals the defaults; every key commented
-- [ ] Run → FAIL · implement · run → PASS
+- [x] Failing tests: defaults; bounds (windows ascending and positive, caps in [0, 1], `min_horizon_days <= max_horizon_days`, defaults within maxima, dashboard kinds valid, non-empty); `fund.yaml` equals the defaults; every key commented
+- [x] Run → FAIL · implement · run → PASS
 
 ### Task 4 — Test world
 - Files: create `tests/unit/agents/research/macro_world.py`, extend `conftest.py` · test `test_macro_world.py`
-- [ ] A clean lake as of 2020-03-16 08:00 NY: FRED rows of the dashboard series with release-time availability and a revision; the 30 ETFs' bars (a crash in the last weeks; XLC starting late); SPY-tagged and untagged market news and a stock's news; macro events (past, ahead, withdrawn); instruments with sectors and membership. A dirty copy adds rows known only after the cutoff.
-- [ ] Smoke test: the world builds and `DataView` reads it
+- [x] A clean lake as of 2020-03-16 08:00 NY: FRED rows of the dashboard series with release-time availability and a revision; the 30 ETFs' bars (a crash in the last weeks; XLC starting late); SPY-tagged and untagged market news and a stock's news; macro events (past, ahead, withdrawn); instruments with sectors and membership. A dirty copy adds rows known only after the cutoff.
+- [x] Smoke test: the world builds and `DataView` reads it
 
 ### Task 5 — `get_regime_state`, `get_macro_dashboard`
 - Files: create `src/atlas/agents/tools/macro_tools.py` · test `tests/unit/agents/research/test_macro_tools.py`
-- [ ] Failing tests: regime item = Stage 30's; given regime used, a regime of another day refused; dashboard items per kind hand-computed (changes, YoY, 3m annualised, z-scores, first-published date, revision), missing series text, real rate, extra series by argument, unknown series → `DataError`
-- [ ] Run → FAIL · implement · run → PASS
+- [x] Failing tests: regime item = Stage 30's; given regime used, a regime of another day refused; dashboard items per kind hand-computed (changes, YoY, 3m annualised, z-scores, first-published date, revision), missing series text, real rate, extra series by argument, unknown series → `DataError`
+- [x] Run → FAIL · implement · run → PASS
 
 ### Task 6 — `get_market_news`, `get_cross_asset_moves`, `get_event_calendar`, `prefetch`, the `Tool`s
 - Files: modify `macro_tools.py`, `src/atlas/agents/tools/__init__.py` docstring · tests `test_macro_tools.py`, `test_macro_tools_pit.py`
-- [ ] Failing tests: market news newest first, capped, coverage; ETF returns and vol hand-computed, late-starting ETF n/a, blocked ETF in coverage, extra symbols; events ahead and recent, none item, horizon argument bound; prefetch order and `gap:` items; justifiers; five `Tool`s (names, args, version 1); point in time: dirty lake gives exactly the clean lake's evidence, every item before the cutoff
-- [ ] Run → FAIL · implement · run → PASS
+- [x] Failing tests: market news newest first, capped, coverage; ETF returns and vol hand-computed, late-starting ETF n/a, blocked ETF in coverage, extra symbols; events ahead and recent, none item, horizon argument bound; prefetch order and `gap:` items; justifiers; five `Tool`s (names, args, version 1); point in time: dirty lake gives exactly the clean lake's evidence, every item before the cutoff
+- [x] Run → FAIL · implement · run → PASS
 
 ### Task 7 — The validator, the prompt, `MacroEconomist`, the low-quality hook
 - Files: modify `src/atlas/agents/base.py` (hook); create `src/atlas/agents/prompts/macro_economist.j2`, `src/atlas/agents/research/macro.py`; modify `src/atlas/agents/research/__init__.py` · tests `tests/unit/agents/research/test_macro.py` (the brief's Verify file), golden `golden/macro_economist_prompt.txt`, framework hook test
-- [ ] Failing tests: `stress_problems` (not stressed; stressed under/at/above the cap; override valid/invalid/needless; unknown regime = stressed); FakeLLM runs: golden prompt, every prefetched item in it, the five tools offered, the regime computed once; a cited, consistent outlook is `ok`; a stressed outlook above the cap gets the repair turn, repaired passes, unrepaired is `low_quality` and lowered to the cap; a justified override keeps its value; an override citing the regime item does not count; other checks (D3); low-quality caps (D11); `evidence` normalised (D12)
-- [ ] Run → FAIL · implement · run → PASS
+- [x] Failing tests: `stress_problems` (not stressed; stressed under/at/above the cap; override valid/invalid/needless; unknown regime = stressed); FakeLLM runs: golden prompt, every prefetched item in it, the five tools offered, the regime computed once; a cited, consistent outlook is `ok`; a stressed outlook above the cap gets the repair turn, repaired passes, unrepaired is `low_quality` and lowered to the cap; a justified override keeps its value; an override citing the regime item does not count; other checks (D3); low-quality caps (D11); `evidence` normalised (D12)
+- [x] Run → FAIL · implement · run → PASS
 
 ### Task 8 — `MacroOutlookCache` (D13)
 - Files: modify `macro.py` · tests in `test_macro.py`
-- [ ] Failing tests: one run per as-of for many consumers (also from threads), different days run separately, failure cached and re-raised, `invalidate`, LRU bound, other config refused
-- [ ] Run → FAIL · implement · run → PASS
+- [x] Failing tests: one run per as-of for many consumers (also from threads), different days run separately, failure cached and re-raised, `invalidate`, LRU bound, other config refused
+- [x] Run → FAIL · implement · run → PASS
 
 ### Task 9 — Recorded live fixture (D15)
 - Files: create `Planning/stages/stage-33-macro-economist/artifacts/record_fixture.py`, `tests/fixtures/recorded/stage-33-macro-2020-03-16/` (`lake/`, `regime.json`, `llm_cache.jsonl`, `expected_report.json`, `run.json`, `README.md`), `tests/unit/agents/research/recorded_macro.py`, `tests/unit/agents/research/test_macro_economist_live.py` (marker `llm`)
-- [ ] Steps `regime` → `fixture` → `compare` (equal) → `live` → `export`
-- [ ] Failing replay test in `test_macro.py`: no keys, `replay_only`, the recorded outlook equals `expected_report.json`, citations ok, valid, risk appetite ≤ 0.3, cost 0
-- [ ] Live test run once with the key (`-m llm -s`), output saved
+- [x] Steps `regime` → `fixture` → `compare` (equal) → `live` → `export`
+- [x] Failing replay test in `test_macro.py`: no keys, `replay_only`, the recorded outlook equals `expected_report.json`, citations ok, valid, risk appetite ≤ 0.3, cost 0
+- [x] Live test run once with the key (`-m llm -s`), output saved
 
 ### Task 10 — Docs and real-lake check
 - Files: modify `docs/agents.md` ("The macro economist"), `docs/data-limitations.md`; fix the stage numbers in `orchestration/state.py`'s docstring
-- [ ] Docs tests green
-- [ ] Prefetch on the main lake (read only) for several days (2020-03-16, 2022-06-15, 2024-05-01, an early day), output saved and read ([real-lake-check.txt](artifacts/real-lake-check.txt))
+- [x] Docs tests green
+- [x] Prefetch on the main lake (read only) for several days (2020-03-16, 2022-06-15, 2024-05-01, an early day), output saved and read ([real-lake-check.txt](artifacts/real-lake-check.txt))
 
 ### Task 11 — Verification, audit, records, git
-- [ ] Brief Verify, `uv run pytest -q`, `make check`, `make test-integration`, coverage of the new modules, mutation testing (survivors classified)
-- [ ] Self-audit (`artifacts/audit-report.md`): every brief line against evidence, point in time, fail-safe paths, units, Rule 8 corners; fix findings test-first
-- [ ] `verification.md`, `worklog.md`, `PROGRESS.md` (status, handoff, Decisions log, Backlog)
+- [x] Brief Verify, `uv run pytest -q`, `make check`, `make test-integration`, coverage of the new modules, mutation testing (survivors classified)
+- [x] Self-audit (`artifacts/audit-report.md`): every brief line against evidence, point in time, fail-safe paths, units, Rule 8 corners; fix findings test-first
+- [x] `verification.md`, `worklog.md`, `PROGRESS.md` (status, handoff, Decisions log, Backlog)
 - [ ] Commit `stage-33: Macro economist agent`, merge into `main`, re-run on the merged result, push, CI on the pushed commit

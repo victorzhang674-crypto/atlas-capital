@@ -1,4 +1,4 @@
-# Stage 33 — audit report (self-audit, plan.md Task 11; parts 4–6, 2026-11-30)
+# Stage 33 — audit report (self-audit, plan.md Task 11; parts 4–8, 2026-11-30/12-01)
 
 The audit read the stage's code and tests against the brief, the plan's decisions D1–D16 and the
 project rules, looking for defects, untested paths and cut corners (Rule 8). Findings were fixed
@@ -12,7 +12,7 @@ test-first: the test was shown red before the fix and green after.
   per-tier limits.
 - Tests: `test_macro.py` (the brief's Verify file), `test_macro_tools.py`,
   `test_macro_tools_pit.py`, `test_macro_config.py`, `test_macro_world.py`, `macro_world.py`,
-  `recorded_macro.py`, `test_macro_live.py`; the recorded fixture
+  `recorded_macro.py`, `test_macro_economist_live.py` (was `test_macro_live.py`, A8); the recorded fixture
   `tests/fixtures/recorded/stage-33-macro-2020-03-16/`.
 - Evidence: the fixture steps (`artifacts/fixture/`), the live tests (`live-test-1.txt`,
   `live-test-2.txt`), the real-lake check (`real-lake-check.txt`), coverage (`coverage.txt`,
@@ -80,6 +80,7 @@ test-first: the test was shown red before the fix and green after.
 | A5 | coverage gaps | missing-data and fail-safe lines untested | 9 tests through the real code | `test_macro_tools.py` "missing data and fail-safe paths" |
 | A6 | defect | `agents.macro.etf_universe`/`sector_universe` not checked at load; an unknown name failed mid-run | `AtlasConfig._check_macro_universes`; one `macro_etfs` helper | `test_the_universes_it_names_must_exist_when_the_config_loads` (red 3, green), `test_a_universe_file_without_the_macro_etfs_is_refused_at_load` |
 | A7 | coverage gaps | mutation testing: 92 surviving mutants were test gaps (settings reaching the transforms, stale values, edges, texts the model reads) | 22 tests | [mutation/mutation-summary.md](mutation/mutation-summary.md) |
+| A8 | defect (found by CI) | the new `tests/unit/agents/research/test_macro_live.py` had the same basename as Stage 10's `tests/unit/data/macro/test_macro_live.py`; the test folders have no `__init__.py`, so any one process collecting both failed (`import file mismatch`: CI run 46382905435 on `ee49548`, `make check` 6434 passed, 1 error; the full serial suite would have failed too) | file renamed `test_macro_economist_live.py`; a layout guard against any repeated test file name | `tests/unit/test_package_layout.py::test_test_file_names_are_unique` (red: named the two files; green after the rename), [ci-46382905435-failed.log](ci-46382905435-failed.log); CI run 46403171919 on `69ce4b5` success |
 
 Other observations, not defects of this stage:
 - The first live test's flagged sentence could not be classified because Stage 29's shared

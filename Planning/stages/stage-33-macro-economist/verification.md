@@ -1,18 +1,26 @@
 # Stage 33 — Macro economist agent · Verification evidence
 
-Fill this in **only** with output from commands actually run in this stage's final chat (Project.md Rule 1). Save full raw outputs under `artifacts/` and quote the key lines here.
+Output of commands run in this stage's final chat (part 8, Project.md Rule 1); raw files in [artifacts/](artifacts/). The final runs are on the finished code: `HEAD` `69ce4b5` (the full suite on a clean `git archive` extract of it), with only records under `Planning/` changed on top, committed unchanged as the stage commit. Earlier parts' runs are in the [worklog](worklog.md); none is counted here except the coverage, mutation and live runs, which are named as earlier parts' evidence.
 
-#### Verification evidence — Stage 33 — (not yet run)
+#### Verification evidence — Stage 33 — 2026-12-01
 - Commands run (this chat):
-  - `uv run pytest -q` → <N passed, 0 failed, M deselected (live/llm)> · raw: artifacts/pytest.txt
-  - `uv run ruff check .` → <All checks passed>
-  - `uv run ruff format --check .` → <N files already formatted>
-  - `uv run mypy src/atlas` → <Success: no issues found>
-  - `<brief's Verify command>` → <key output line> · raw: artifacts/<file>
-- Acceptance criteria (one line per criterion in brief.md):
-  - [ ] <criterion 1> — evidence: <test name / output / file>
-  - [ ] <criterion 2> — evidence: …
-- Waivers: none | <criterion — owner waiver quote — date>
+  - Gate (part 1, before any work, on a clean extract of `362ecf6`): `uv run pytest -q` → 6196 passed, 85 deselected, exit 0 · raw: [artifacts/gate-pytest.txt](artifacts/gate-pytest.txt)
+  - `uv run pytest tests/unit/agents/research/test_macro.py -q` (brief's Verify) → 110 passed, exit 0 · raw: [artifacts/verify-brief.txt](artifacts/verify-brief.txt)
+  - `uv run pytest -q` (serial; worktree venv on a clean `git archive` extract of `69ce4b5`, `PYTHONPATH=<extract>/src`) → 6468 passed, 86 deselected (live/llm/integration), exit 0 in 615 s · raw: [artifacts/pytest-full.txt](artifacts/pytest-full.txt)
+  - `make check` → exit 0 · raw: [artifacts/make-check.txt](artifacts/make-check.txt)
+    - `uv run ruff check .` → All checks passed!
+    - `uv run ruff format --check .` → 573 files already formatted
+    - `uv run mypy src/atlas` → Success: no issues found in 198 source files
+    - pytest (parallel) 6465 passed + timing 3 passed
+  - `make test-integration` (what CI runs besides `make check`) → 48 passed, 15 skipped, exit 0 · raw: [artifacts/test-integration.txt](artifacts/test-integration.txt)
+  - Secrets scan: every `.env` value (main checkout's `.env`, never printed) searched in `Planning/ tests/ src/ docs/ config/` (2,546 files) → 0 files · raw: [artifacts/secrets-scan.txt](artifacts/secrets-scan.txt)
+  - CI on the finished code before the stage commit: run 46403171919 on `69ce4b50958097d3953d0e3ac4911a3729c81533` → success (`make check`, `make test-integration`); it contains the A8 fix `814d812`
+  - Earlier parts' evidence, named as such: live `test_macro_economist_live.py -m llm -s` (part 4, then named `test_macro_live.py`) → 1 passed twice, risk appetite 0.25 both times ([live-test-1.txt](artifacts/live-test-1.txt), [live-test-2.txt](artifacts/live-test-2.txt)); coverage `agents/research/macro.py` 100%, `agents/tools/macro_tools.py` 100% ([coverage-after-a4-a6.txt](artifacts/coverage-after-a4-a6.txt)); mutation 1,218 / 1,245 killed (97.8%), the 27 left 20 equivalent + 7 equivalent in practice ([mutation/mutation-summary.md](artifacts/mutation/mutation-summary.md)); audit A1–A8 ([audit-report.md](artifacts/audit-report.md))
+- Acceptance criteria (brief: "Valid outlook offline; the validator works; the 2020-03-16 recorded fixture shows low risk appetite. Recorded as Stage 29's fixtures are"):
+  - [x] Valid outlook offline — evidence: `test_a_cited_consistent_outlook_is_ok` (FakeLLM, status `ok`, a valid `MacroOutlook`) and `test_the_recorded_2020_03_16_run_replays_offline` (no key, `OfflineProvider`, `replay_only`: the recorded outlook equals `expected_report.json`, status `ok`, citations ok, cost 0), both in the brief's Verify run (110 passed) and in `uv run pytest -q` with no key
+  - [x] The validator works — evidence: `stress_problems` in `check_output` (repair turn, then `low_quality`) and enforced in `finalize_with_evidence`: `test_stressed_at_or_below_the_cap_is_fine`, `test_stressed_above_the_cap_is_a_problem`, `test_a_justified_override_keeps_a_higher_risk_appetite`, `test_an_override_citing_no_justifier_does_not_count`, `test_an_override_while_not_stressed_is_needless`, `test_an_unknown_regime_counts_as_stressed`, `test_stressed_above_the_cap_gets_a_repair_turn_and_the_repaired_answer_passes`, `test_an_unrepaired_answer_is_low_quality_and_lowered_to_the_cap`, `test_a_justified_override_keeps_its_value`, `test_an_override_citing_the_regime_item_is_dropped_and_the_appetite_lowered`, `test_a_regime_that_cannot_be_computed_is_a_gap_and_the_run_is_stressed`, `test_every_outlook_that_leaves_the_agent_obeys_the_rule`, `test_the_stress_rule_alone_lowers_an_unjustified_risk_appetite` (A4: fails with the enforcing line disabled); all in `test_macro.py` (brief's Verify, 110 passed)
+  - [x] The 2020-03-16 recorded fixture shows low risk appetite, recorded as Stage 29's — evidence: `tests/fixtures/recorded/stage-33-macro-2020-03-16/` (exported LLM cache `llm_cache.jsonl` + lake slice `lake/` + `regime.json`, `expected_report.json`, `run.json`, `README.md`), recorded live with `artifacts/record_fixture.py` (steps regime → fixture → compare 99 / 99 items equal to the main lake → live → export); `expected_report.json` risk appetite **0.25** ≤ 0.3 (pre-registered in plan.md D15 before recording), stress flag on and `stress_problems == []`; `test_the_recorded_2020_03_16_run_replays_offline` asserts `risk_appetite <= LOW_RISK_APPETITE` (0.3) offline
+  - [x] In-scope items — evidence: the five tools (`test_macro_tools.py`, `test_macro_tools_pit.py`), the output fields (`test_types_macro.py`), the cache (`test_one_run_per_as_of_for_every_consumer`, `test_parallel_consumers_of_one_day_share_one_run`, A3); the brief line by line in [artifacts/audit-report.md](artifacts/audit-report.md)
+- Waivers: none
 
-**Result:** NOT YET VERIFIED
-<!-- Change to "ALL CRITERIA VERIFIED" only when every box above is ticked with evidence. -->
+**Result:** ALL CRITERIA VERIFIED
