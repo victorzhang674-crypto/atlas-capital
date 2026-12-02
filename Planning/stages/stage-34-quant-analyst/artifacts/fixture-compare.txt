@@ -1,0 +1,17 @@
+$ uv run python Planning/stages/stage-34-quant-analyst/artifacts/record_quant.py compare   # 2026-12-02T11:46:13Z
+main: 6 items in 0.9 s; blocked []
+fixture: 6 items in 0.0 s; blocked []
+equal items: 6 of 6
+
+[qalpha:AAPL:2024-05-01:multifactor] Multi-factor alpha of AAPL at the 2024-05-01 decision (universe sp500, 21-session horizon): composite z-score +1.83, rank 28 of 494 scored names (percentile 94.5%), expected residual return +2.98% a year, confidence 0.50 (components cover 100.0% of the weight). Weights (fixed): low_vol 0.00, momentum 0.00, quality 0.62, reversal 0.38, value 0.00. Components (cleaned, sector-neutral z-scores): momentum -1.50, value -0.06, quality +2.81, low_vol +1.22, reversal -1.02.
+
+[qalpha:AAPL:2024-05-01:pead] PEAD of AAPL at the 2024-05-01 decision (21-session horizon): latest earnings reaction window ended 2024-02-06, abnormal return (CAR) +0.33%, 58 sessions before the decision; decay 0.03 (linear over 60 sessions); score +0.03, expected abnormal drift +0.20% a year, confidence 0.00.
+
+[qrisk:AAPL:2024-05-01] Risk model of AAPL (data date 2024-04-30, 1 session before the decision; 1843 sessions of factor returns): exposures market +1.00, sector Information Technology +1.00, momentum -1.18, value +0.30, quality +2.89, size +1.88, beta -0.01, growth -0.71, leverage +0.21, liquidity -0.09. Annualised volatility: total 24.4%, factor 16.7%, specific 17.8%; factor share of variance 46.9%. Largest factor variance contributions: market +28.6%, Information Technology +9.1%, quality +4.7% of the variance.
+
+[qcrowd:AAPL:2024-05-01] Momentum crowding of AAPL at the 2024-05-01 decision: the momentum factor's return volatility is 5.6% a year over the last 21 sessions against 4.7% over the last 252 sessions, ratio 1.19 (a spike at 1.50 or more: no). AAPL's momentum exposure -1.18 ranks at percentile 26.0% of the 488 stocks in the risk model (the top group at 90.0% or more: no). Crowding flag: OFF (no spike, not in the top group).
+
+[qpair:AAPL:2024-05-01:none] AAPL is in none of the 18 pairs selected at the 2024-05-01 decision.
+
+[qsum:AAPL:2024-05-01] Deterministic quant summary of AAPL at the 2024-05-01 decision (fixed numbers: copy them exactly, never change them): quant_score +0.60, so the quant_score signal is LONG with strength 0.60 (the confidence-weighted expected return +2.98% a year of multifactor +2.98% at confidence 0.50, divided by the full-score return 5.00% a year and cut to [-1, 1]; LONG at +0.10 or more, SHORT at -0.10 or less). The factor_risk_notes signal is FLAT with strength 0.47 (factor share of variance 46.9%). The crowding_flag signal is FLAT with strength 0.00 (crowding flag OFF).
+exit 0

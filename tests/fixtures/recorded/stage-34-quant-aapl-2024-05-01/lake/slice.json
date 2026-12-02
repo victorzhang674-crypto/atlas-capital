@@ -1,0 +1,16 @@
+{
+  "as_of": "2024-05-01",
+  "cutoff": "2024-05-01T12:00:00+00:00",
+  "since": "2023-01-01",
+  "symbols": [
+    "AAPL",
+    "SPY"
+  ],
+  "tables": {
+    "corporate_actions": 10,
+    "earnings_reactions": 38,
+    "index_membership": 1,
+    "instruments": 2,
+    "prices_daily": 666
+  }
+}

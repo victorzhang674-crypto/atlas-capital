@@ -1,0 +1,84 @@
+$ uv run python Planning/stages/stage-34-quant-analyst/artifacts/record_quant.py live   # 2026-12-02T11:46:25Z
+{
+  "symbol": "AAPL",
+  "as_of": "2024-05-01",
+  "recorded_on": "2026-12-02",
+  "provider": "openai_compatible",
+  "model": "deepseek-flash",
+  "prompt_version": "quant_analyst.j2@v1|get_alpha_scores@v1,get_crowding@v1,get_factor_exposures@v1,get_pair_relationships@v1",
+  "status": "ok",
+  "llm_calls": 1,
+  "tool_calls": [],
+  "evidence_items": 6,
+  "cited": [
+    "qalpha:AAPL:2024-05-01:multifactor",
+    "qalpha:AAPL:2024-05-01:pead",
+    "qrisk:AAPL:2024-05-01",
+    "qcrowd:AAPL:2024-05-01",
+    "qpair:AAPL:2024-05-01:none",
+    "qsum:AAPL:2024-05-01"
+  ],
+  "problems": [],
+  "usage": {
+    "input_tokens": 3447,
+    "cached_input_tokens": 0,
+    "cache_write_tokens": 0,
+    "output_tokens": 1180,
+    "reasoning_tokens": 0
+  },
+  "cost_usd": 0.0012250499999999999,
+  "seconds": 9.3
+}
+{
+  "ticker": "AAPL",
+  "as_of": "2024-05-01",
+  "analyst": "quant_analyst",
+  "summary": "Alpha scores: The multi-factor composite is strongly positive at z-score +1.83, rank 28 of 494 scored names (percentile 94.5%), with expected residual return +2.98% a year at confidence 0.50, driven by quality +2.81 and reversal -1.02 against momentum -1.50, with weights quality 0.62 and reversal 0.38 [E:qalpha:AAPL:2024-05-01:multifactor]. The PEAD reading is essentially empty: score +0.03, expected abnormal drift +0.20% a year, confidence 0.00, from a CAR of +0.33% 58 sessions before the decision with decay 0.03 [E:qalpha:AAPL:2024-05-01:pead]. The two do not really agree: the composite is the only live signal, and PEAD adds nothing.\nFactor exposures: The largest exposures are quality +2.89, size +1.88, momentum -1.18 and market +1.00 with sector Information Technology +1.00 [E:qrisk:AAPL:2024-05-01]. Total volatility is 24.4% a year, of which factor 16.7% and specific 17.8%, so factor share of variance is 46.9% [E:qrisk:AAPL:2024-05-01]. The largest factor variance contributions are market +28.6%, Information Technology +9.1% and quality +4.7% of the variance [E:qrisk:AAPL:2024-05-01].\nCrowding: The momentum trade is not crowded: momentum factor return volatility is 5.6% a year over the last 21 sessions against 4.7% over the last 252 sessions, ratio 1.19, below the 1.50 spike level [E:qcrowd:AAPL:2024-05-01]. AAPL's momentum exposure -1.18 ranks at percentile 26.0% of the 488 stocks in the risk model, not in the top group at 90.0% or more, and the crowding flag is OFF [E:qcrowd:AAPL:2024-05-01].\nPair relationships: AAPL is in none of the 18 pairs selected at the 2024-05-01 decision, so there is no statistical-arbitrage hedge or spread state to lean on [E:qpair:AAPL:2024-05-01:none].\nBottom line: The deterministic summary gives quant_score +0.60, LONG with strength 0.60, from the confidence-weighted expected return +2.98% a year at confidence 0.50 divided by the full-score return 5.00% a year [E:qsum:AAPL:2024-05-01]. The factor_risk_notes signal is FLAT with strength 0.47 (factor share of variance 46.9%) and the crowding_flag signal is FLAT with strength 0.00 (crowding flag OFF) [E:qsum:AAPL:2024-05-01]. The maths lean long on a quality-led composite, but with only half confidence and no PEAD or pair support.",
+  "signals": [
+    {
+      "name": "quant_score",
+      "direction": "LONG",
+      "strength": 0.6,
+      "evidence_ids": [
+        "qsum:AAPL:2024-05-01",
+        "qalpha:AAPL:2024-05-01:multifactor",
+        "qalpha:AAPL:2024-05-01:pead"
+      ]
+    },
+    {
+      "name": "factor_risk_notes",
+      "direction": "FLAT",
+      "strength": 0.47,
+      "evidence_ids": [
+        "qsum:AAPL:2024-05-01",
+        "qrisk:AAPL:2024-05-01"
+      ]
+    },
+    {
+      "name": "crowding_flag",
+      "direction": "FLAT",
+      "strength": 0.0,
+      "evidence_ids": [
+        "qsum:AAPL:2024-05-01",
+        "qcrowd:AAPL:2024-05-01"
+      ]
+    }
+  ],
+  "risks": [
+    "The composite rests on quality +2.81 and reversal -1.02 with momentum -1.50, so a reversal or quality factor reversal would erode the alpha [E:qalpha:AAPL:2024-05-01:multifactor].",
+    "Confidence is only 0.50 on the multi-factor composite and 0.00 on PEAD, so the expected residual return +2.98% a year is weakly supported [E:qalpha:AAPL:2024-05-01:multifactor][E:qalpha:AAPL:2024-05-01:pead].",
+    "Factor risk is 46.9% of variance with market +28.6% and Information Technology +9.1% contributions, so a market or sector move dominates the position [E:qrisk:AAPL:2024-05-01].",
+    "The risk model data date is 2024-04-30, 1 session before the decision, so exposures and volatility may be stale [E:qrisk:AAPL:2024-05-01].",
+    "AAPL is in none of the 18 selected pairs, so there is no statistical-arbitrage hedge if the long view goes wrong [E:qpair:AAPL:2024-05-01:none]."
+  ],
+  "confidence": 0.5
+}
+
+misstated (summary): []
+misstated (risks[0]): []
+misstated (risks[1]): []
+misstated (risks[2]): []
+misstated (risks[3]): []
+misstated (risks[4]): []
+fallback summary used: False
+exit 0

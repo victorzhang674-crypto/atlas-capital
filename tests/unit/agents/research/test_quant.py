@@ -746,3 +746,56 @@ def test_memories_are_asked_for_this_agent_symbol_and_query(
     agent(fake).run(Spy(qworld.view(), inputs={"symbol": "UPP", "quant": inputs}))
     assert seen == [(AGENT, MEMORY_QUERY.format(symbol="UPP"), "UPP")]
     assert "(no memories)" in user_text(fake.calls[0])
+
+
+# --- the recorded live run --------------------------------------------------------------------
+
+
+def test_the_recorded_aapl_run_replays_offline(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Brief acceptance on a real answer: the recorded DeepSeek report of AAPL as of 2024-05-01
+    states only the tools' numbers, exactly (status ok, no misstated number, the model's own
+    summary rather than the fallback, the deterministic signals), and it replays offline from
+    the cache: no main lake, no key, no provider call."""
+    from recorded import recorded_run, replay_config, replay_lake
+    from recorded_quant import AS_OF as DAY
+    from recorded_quant import FIXTURE, SYMBOL, recorded_inputs
+
+    from atlas.llm import build_gateway
+    from atlas.llm.providers.offline import OfflineProvider
+
+    for name in ("DEEPSEEK_API_KEY", "ANTHROPIC_API_KEY"):
+        monkeypatch.delenv(name, raising=False)
+    lake = replay_lake(tmp_path, FIXTURE)
+    config = replay_config(lake.root)
+    gateway = build_gateway(config, lake=lake)
+    assert isinstance(gateway.provider, OfflineProvider)
+    agent = QuantAnalyst(gateway, config=config, traces=TraceStore())
+    given = recorded_inputs()
+    view = DataView(lake, DAY, config)
+    out = agent.run(AgentContext(view, inputs={"symbol": SYMBOL, "quant": given}))
+    run = recorded_run(FIXTURE)
+    expected = AnalystReport.model_validate_json((FIXTURE / "expected_report.json").read_text())
+    assert out.output == expected
+    assert agent.prompt_version == run["prompt_version"]
+    assert out.trace.llm_calls == out.trace.cache_hits == run["llm_calls"]
+    assert out.trace.cost_usd == 0.0
+    assert out.trace.status == run["status"] == "ok"
+    assert out.problems == () and out.citations.ok
+    assert set(out.citations.cited) <= set(out.trace.evidence_ids)
+    evidence = {e.id: e.text for e in out.evidence}
+    assert misstated_numbers(out.output.summary, evidence) == []
+    assert all(misstated_numbers(risk, evidence) == [] for risk in out.output.risks)
+    assert uncited_numbers(out.output.summary) == []
+    assert missing_sections(out.output.summary, SECTIONS) == []
+    shown = qt.prefetch(view, given, SYMBOL)
+    assert out.output.summary != fallback_summary(shown)
+    summary = qt.quant_summary(view, given, SYMBOL)
+    assert out.output.signals == summary.signals
+    assert signal_problems(out.output.signals, summary) == []
+    assert (out.output.ticker, out.output.as_of, out.output.analyst) == (
+        SYMBOL,
+        DAY,
+        "quant_analyst",
+    )

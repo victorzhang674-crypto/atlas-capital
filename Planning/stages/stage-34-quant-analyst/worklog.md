@@ -60,3 +60,23 @@ Append entries in order. Record failures and dead ends as honestly as successes.
 - Did (Task 8, part): `docs/agents.md` section "The quant analyst" (inputs, tools table, pre-summary, validator, enforcement). The "Recorded run" paragraph waits for the live run. `pytest tests/unit/test_repo_docs.py tests/unit/agents/test_agents_package.py tests/unit/agents/research/test_quant.py` → 77 passed.
 - Context guard at 60% → committed part 3, wrote [handoffs/handoff-2.md](handoffs/handoff-2.md), continuation chat started (Rule 7).
 - Next: Task 7 steps `fixture`, `compare`, `live`, `export`, then the replay test.
+
+## 2026-12-02 11:45 — Part 4 start: Rule 7.6 check (new chat, hand-off 2)
+- Did: read Project.md, PROGRESS.md, hand-off 2, brief, plan, worklog. State matches: branch `claude/stage-34-planning-audit-a021cd`, HEAD `27fe81c` "stage-34 (part 3): …" = `origin/…`, `git status` clean.
+- Ran: `pytest test_quant.py test_quant_tools.py test_quant_inputs.py` → 104 passed.
+- CI (public API, by full SHA): `27fe81cc41ff…` run 46869450768 completed **success**; `8d3b2935…` run 46868895305 and `9174c419…` run 46866287124 completed `cancelled` (superseded by the newer pushes to the same branch; 46866287124's only non-success step is `make test-integration` cancelled). The latest run, which holds both commits, is green.
+
+## 2026-12-02 11:50 — Task 7: recorded fixture (D9)
+- Ran `record_quant.py fixture` → exit 0: AAPL + SPY slice, 717 rows (corporate_actions 10, earnings_reactions 38, index_membership 1, instruments 2, prices_daily 666), 0.05 MB ([artifacts/fixture-slice.txt](artifacts/fixture-slice.txt)).
+- Ran `compare` → **equal items: 6 of 6** (main lake 0.9 s, fixture 0.0 s, nothing blocked) ([artifacts/fixture-compare.txt](artifacts/fixture-compare.txt)).
+- Ran `live` (DeepSeek `deepseek-flash`, quick tier, prompt `quant_analyst.j2@v1`, tools v1) → exit 0 ([artifacts/live-run.txt](artifacts/live-run.txt)): status `ok`, 1 LLM call, 3,447 + 1,180 tokens, USD 0.0012, 9.3 s, cited all 6 items, problems []. **Pre-registered criterion met on the first answer**: `misstated_numbers` empty on the summary and on each of the 5 risks, fallback summary used: False. Signals quant_score LONG 0.60, factor_risk_notes FLAT 0.47, crowding_flag FLAT 0.00 (the deterministic ones).
+- Ran `export` → 1 cache entry ([artifacts/fixture-export.txt](artifacts/fixture-export.txt)). Fixture 624 KB. Secret scan: every non-empty key of the main `.env` (DEEPSEEK, ALPACA ×2, FRED, SEC_USER_AGENT) absent from the fixture and the artifacts; no `Bearer`/`Authorization`/`sk-` strings.
+- Test-first: `test_the_recorded_aapl_run_replays_offline` (test_quant.py) written first → `ModuleNotFoundError: recorded_quant` (red); then `tests/unit/agents/research/recorded_quant.py` (`FIXTURE`, `SYMBOL`, `AS_OF`, `recorded_inputs()`) → 1 passed. It asserts: no keys, `OfflineProvider`, output == `expected_report.json`, prompt version, calls == cache hits, cost 0, status ok, problems (), citations ok, `misstated_numbers` empty on summary and risks, no uncited number, all five sections, summary ≠ `fallback_summary`, signals == `quant_summary(...).signals`, `signal_problems` empty.
+- Added `tests/unit/agents/research/test_quant_live.py` (`llm`-marked, as Stages 29–33): whatever the status, the report states only the tools' numbers and carries the deterministic signals. Ran it once live → 1 passed, status ok, USD 0.0008 ([artifacts/live-test.txt](artifacts/live-test.txt)); without `-m llm` → 1 deselected.
+- Fixture `README.md` written (as Stage 30's).
+- Reading of the answer (audit input): the summary calls the composite "driven by quality +2.81 and reversal -1.02 against momentum -1.50": reversal's -1.02 at weight 0.38 pulls the composite down, and momentum's weight is 0. The numbers are exact; the reading of them is loose. Taken to the audit (A-item on component contributions).
+
+## 2026-12-02 12:00 — Task 8: docs and records
+- Did: `docs/agents.md` quant section: the validator's value-matching limit (numbers, not reasoning) and the "Recorded run" paragraph. Package exports were already in place (`atlas.agents.research.__all__` has `QuantAnalyst`, `quant_registry`; `test_agents_package.py` passes).
+- Did: PROGRESS.md Backlog: (Stage 34 → 35/38) graph wiring with one `QuantInputs` per day; (Stage 34 → 29/34) the value-matching limit; (Stage 34 → 32/33) the repair text naming unstated numbers vs the shared check; the Cursor-audit M4 item notes Stage 34's stricter `check_evidence`.
+- Ran: `pytest tests/unit/test_repo_docs.py tests/unit/agents/test_agents_package.py` → 7 passed.

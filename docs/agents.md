@@ -555,3 +555,16 @@ deterministic ones; a summary that still writes a number its cited items do not 
 untagged one) is replaced by `fallback_summary` (each section made of its items' own sentences,
 each tagged); a risk with such a number is dropped; the no-alpha cap applies. Every report that
 leaves the agent states only the tools' numbers.
+
+The validator matches numbers by value: a number equal to any number its cited items state
+passes, even if the item states it for something else (a sign or a rounding change never
+passes). It checks numbers, not reasoning: the debate still reads the words.
+
+**Recorded run.** `tests/fixtures/recorded/stage-34-quant-aapl-2024-05-01/` holds a live run on
+AAPL as of 2024-05-01: the day's `QuantInputs` built on the main lake (`quant/`: 494 names
+scored, the risk model of 2024-04-30, 1,843 sessions of factor returns, 18 pairs), the lake
+slice the prefetch reads (AAPL and SPY), the exported LLM cache and the report (status `ok` on
+the first answer, the pre-registered criterion: no misstated number, the model's own summary;
+quant_score LONG 0.60, factor_risk_notes FLAT 0.47, crowding_flag FLAT 0.00). The slice's
+evidence equals the main lake's item by item. Its test replays the run with no lake, no key and
+no provider call.

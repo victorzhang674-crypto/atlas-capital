@@ -1,0 +1,16 @@
+$ uv run python Planning/stages/stage-34-quant-analyst/artifacts/record_quant.py fixture   # 2026-12-02T11:46:05Z
+Slice of 2 symbol(s) at 2024-05-01
+┏━━━━━━━━━━━━━━━━━━━━┳━━━━━━┓
+┃ table              ┃ rows ┃
+┡━━━━━━━━━━━━━━━━━━━━╇━━━━━━┩
+│ corporate_actions  │   10 │
+│ earnings_reactions │   38 │
+│ index_membership   │    1 │
+│ instruments        │    2 │
+│ prices_daily       │  666 │
+└────────────────────┴──────┘
+717 row(s) written to 
+/Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/stage-34-planning-audit-a021cd/tests/fixtures/recorded/stage-34-quant-aapl-2024-05-01/lake
+
+fixture lake: 0.05 MB
+exit 0

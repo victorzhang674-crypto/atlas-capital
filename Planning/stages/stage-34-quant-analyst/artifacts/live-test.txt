@@ -1,0 +1,6 @@
+$ uv run pytest tests/unit/agents/research/test_quant_live.py -m llm -s -q   # 2026-12-02T11:48:13Z
+
+LIVE quant: status=ok llm_calls=1 tools=[] cited=6 problems=[] tokens=247+1320 cost_usd=0.000839
+.
+1 passed in 9.62s
+exit 0

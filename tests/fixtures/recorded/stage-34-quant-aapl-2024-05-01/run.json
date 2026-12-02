@@ -1,0 +1,30 @@
+{
+  "symbol": "AAPL",
+  "as_of": "2024-05-01",
+  "recorded_on": "2026-12-02",
+  "provider": "openai_compatible",
+  "model": "deepseek-flash",
+  "prompt_version": "quant_analyst.j2@v1|get_alpha_scores@v1,get_crowding@v1,get_factor_exposures@v1,get_pair_relationships@v1",
+  "status": "ok",
+  "llm_calls": 1,
+  "tool_calls": [],
+  "evidence_items": 6,
+  "cited": [
+    "qalpha:AAPL:2024-05-01:multifactor",
+    "qalpha:AAPL:2024-05-01:pead",
+    "qrisk:AAPL:2024-05-01",
+    "qcrowd:AAPL:2024-05-01",
+    "qpair:AAPL:2024-05-01:none",
+    "qsum:AAPL:2024-05-01"
+  ],
+  "problems": [],
+  "usage": {
+    "input_tokens": 3447,
+    "cached_input_tokens": 0,
+    "cache_write_tokens": 0,
+    "output_tokens": 1180,
+    "reasoning_tokens": 0
+  },
+  "cost_usd": 0.0012250499999999999,
+  "seconds": 9.3
+}
