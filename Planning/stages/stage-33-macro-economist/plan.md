@@ -83,4 +83,4 @@ None. Roadmap row 33 (M, depends on 21, 28); spec §5 step 4 "Write the macro br
 - [x] Brief Verify, `uv run pytest -q`, `make check`, `make test-integration`, coverage of the new modules, mutation testing (survivors classified)
 - [x] Self-audit (`artifacts/audit-report.md`): every brief line against evidence, point in time, fail-safe paths, units, Rule 8 corners; fix findings test-first
 - [x] `verification.md`, `worklog.md`, `PROGRESS.md` (status, handoff, Decisions log, Backlog)
-- [ ] Commit `stage-33: Macro economist agent`, merge into `main`, re-run on the merged result, push, CI on the pushed commit
+- [x] Commit `stage-33: Macro economist agent`, merge into `main`, re-run on the merged result, push, CI on the pushed commit
