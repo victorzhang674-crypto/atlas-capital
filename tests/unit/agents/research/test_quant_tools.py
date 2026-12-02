@@ -28,6 +28,7 @@ from quant_world import (
 
 from atlas.agents.context import AgentContext
 from atlas.agents.tools import quant_tools as qt
+from atlas.core.config import AtlasConfig
 from atlas.core.errors import ConfigError, DataError
 from atlas.core.types.research import Direction
 from atlas.quant.agent_inputs import QuantInputs, load_quant_inputs
@@ -317,6 +318,32 @@ def test_stale_factor_returns_are_a_crowding_gap(qworld: QuantWorld, inputs: Qua
     assert qt.crowding_reading(view, six, "UPP").flag is None
 
 
+@pytest.mark.parametrize("value", [0.0, 0.001, -1 / 3])
+def test_constant_momentum_returns_are_a_crowding_gap(
+    qworld: QuantWorld, inputs: QuantInputs, value: float
+) -> None:
+    """Audit A15: momentum returns that are constant over the long window have no volatility,
+    so there is no spike to measure. Before the fix 0.0 gave `ratio inf` (a spike) and other
+    constants gave a ratio of float noise (pandas' std of a constant is ~1e-19, not 0)."""
+    view = qworld.view()
+    frame = factor_returns()
+    frame.iloc[-FACTOR_SESSIONS:, frame.columns.get_loc("momentum")] = value
+    constant = replace(inputs, factor_returns=frame)
+    [gap] = qt.crowding(view, constant, "UPP")
+    assert (gap.id, gap.text) == (
+        f"gap:UPP:{DAY}:get_crowding",
+        "get_crowding could not be computed for UPP: the momentum factor's return is the same "
+        "in each of the last 252 sessions, so its volatility is zero and there is no spike "
+        "to measure",
+    )
+    assert qt.crowding_reading(view, constant, "UPP").flag is None
+    # one different return in the long window is a (small) volatility again: an item
+    frame.iloc[-252, frame.columns.get_loc("momentum")] = value + 0.01
+    [item] = qt.crowding(view, replace(inputs, factor_returns=frame), "UPP")
+    assert item.id == f"qcrowd:UPP:{DAY}"
+    assert "ratio 0.00 (a spike at 1.50 or more: no)" in item.text
+
+
 def test_crowding_of_an_etf_in_the_risk_model_is_a_gap(
     qworld: QuantWorld, inputs: QuantInputs
 ) -> None:
@@ -556,3 +583,165 @@ def test_tools_need_the_day_s_inputs(qworld: QuantWorld, inputs: QuantInputs) ->
 def test_factor_returns_window_counts_only_known_sessions(inputs: QuantInputs) -> None:
     assert inputs.factor_returns is not None and len(inputs.factor_returns) == FACTOR_SESSIONS
     assert CONFIG.agents.quant.crowding_long_sessions <= FACTOR_SESSIONS
+
+
+# --- edges found by mutation testing (audit, Task 9) --------------------------------------------
+
+
+def with_settings(
+    *, quant: dict[str, object] | None = None, pead: dict[str, object] | None = None
+) -> AtlasConfig:
+    """`CONFIG` with some `agents.quant` or `quant.alpha.pead` settings changed."""
+    agents = CONFIG.agents.model_copy(
+        update={"quant": CONFIG.agents.quant.model_copy(update=quant or {})}
+    )
+    alpha = CONFIG.quant.alpha.model_copy(
+        update={"pead": CONFIG.quant.alpha.pead.model_copy(update=pead or {})}
+    )
+    return CONFIG.model_copy(
+        update={"agents": agents, "quant": CONFIG.quant.model_copy(update={"alpha": alpha})}
+    )
+
+
+def test_items_are_atlas_evidence(qworld: QuantWorld, inputs: QuantInputs) -> None:
+    items = qt.prefetch(qworld.view(), inputs, "M01")  # holds gap items too
+    assert {i.source for i in items} == {"atlas"}
+    assert any(i.id.startswith("gap:") for i in items)
+
+
+def test_a_component_that_rounds_to_zero_is_written_plus_zero(
+    qworld: QuantWorld, inputs: QuantInputs
+) -> None:
+    comps = inputs.components.copy()
+    comps.loc["UPP", "reversal"] = -0.001
+    text = qt.alpha_scores(qworld.view(), replace(inputs, components=comps), "UPP")[0].text
+    assert "reversal +0.00" in text and "-0.00" not in text
+
+
+def test_the_multifactor_view_is_rounded_as_shown(inputs: QuantInputs) -> None:
+    made = handmade(inputs, {"UPP": (1.0, 0.012345, 0.456)})
+    assert qt.multifactor_view(made, "UPP") == qt.ModelView("multifactor", 0.0123, 0.46)
+
+
+def test_the_pead_view_is_rounded_as_shown(qworld: QuantWorld) -> None:
+    """UPP's reaction: score +0.95; a drift of 6.1234% a year gives 5.81723%, kept as 0.0582."""
+    view = qworld.view(config=with_settings(pead={"drift_ann": 0.061234}))
+    model = qt.pead_reading(view, "UPP").view
+    assert model is not None
+    assert (model.exp_return, model.confidence) == (0.0582, 0.95)
+
+
+def test_coverage_exactly_at_the_minimum_is_enough(qworld: QuantWorld, inputs: QuantInputs) -> None:
+    """A name whose components cover exactly `min_coverage` (60%) of the weight but is not
+    scored lacks a residual volatility, not coverage."""
+    at_min = replace(
+        inputs,
+        coverage=inputs.coverage.copy().where(inputs.coverage.index != "UPP", 0.6),
+        multifactor=inputs.multifactor.drop(index="UPP"),
+    )
+    text = qt.alpha_scores(qworld.view(), at_min, "UPP")[0].text
+    assert "not scored: no residual volatility is known to turn its score into a return." in text
+
+
+def test_a_missing_piece_without_a_reason_is_not_supplied(
+    qworld: QuantWorld, inputs: QuantInputs
+) -> None:
+    view = qworld.view()
+    bare = replace(inputs, risk_model=None, factor_returns=None, pairs=None, missing={})
+    [risk] = qt.factor_exposures(view, bare, "UPP")
+    assert risk.text.endswith("UPP: no risk model (not supplied)")
+    no_returns = replace(inputs, factor_returns=None, missing={})
+    [crowd] = qt.crowding(view, no_returns, "UPP")
+    assert crowd.text.endswith("UPP: no factor returns (not supplied)")
+    told = replace(inputs, factor_returns=None, missing={"factor_returns": "store empty"})
+    assert qt.crowding(view, told, "UPP")[0].text.endswith("UPP: no factor returns (store empty)")
+    [pair] = qt.pair_relationships(view, bare, "UPP")
+    assert pair.text.endswith("no pairs snapshot (not supplied)")
+
+
+def test_momentum_returns_that_are_all_missing_are_too_few(
+    qworld: QuantWorld, inputs: QuantInputs
+) -> None:
+    frame = factor_returns()
+    frame["momentum"] = np.nan
+    [gap] = qt.crowding(qworld.view(), replace(inputs, factor_returns=frame), "UPP")
+    assert gap.text == (
+        "get_crowding could not be computed for UPP: only 0 sessions of momentum factor returns "
+        "are known (252 needed)"
+    )
+
+
+def test_exactly_the_long_window_of_returns_is_enough(
+    qworld: QuantWorld, inputs: QuantInputs
+) -> None:
+    [item] = qt.crowding(
+        qworld.view(), replace(inputs, factor_returns=factor_returns().iloc[-252:]), "UPP"
+    )
+    assert item.id == f"qcrowd:UPP:{DAY}"
+
+
+def test_a_ratio_of_exactly_the_threshold_is_a_spike(
+    qworld: QuantWorld, inputs: QuantInputs
+) -> None:
+    """The last 21 momentum returns scaled (bisection) until the rounded ratio is 1.50."""
+    base = factor_returns()
+    col = base.columns.get_loc("momentum")
+
+    def ratio(mult: float) -> tuple[float, pd.DataFrame]:
+        frame = base.copy()
+        frame.iloc[-21:, col] = base.iloc[-21:, col] / 3.0 * mult  # undo the world's spike
+        short, long = _vols(frame)
+        return short / long, frame
+
+    lo, hi = 0.5, 3.0
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        value, frame = ratio(mid)
+        if round(value, 2) == 1.5:
+            break
+        lo, hi = (mid, hi) if value < 1.5 else (lo, mid)
+    assert round(value, 2) == 1.5
+    reading = qt.crowding_reading(qworld.view(), replace(inputs, factor_returns=frame), "UPP")
+    assert reading.ratio == 1.5 and reading.flag is True
+    assert "ratio 1.50 (a spike at 1.50 or more: yes)" in str(reading.text)
+
+
+def test_the_percentile_is_rounded_to_one_decimal(qworld: QuantWorld, inputs: QuantInputs) -> None:
+    reading = qt.crowding_reading(qworld.view(), inputs, "DWN")
+    assert reading.percentile == 4.3  # 1 of 23 stocks: 4.3478...%
+
+
+def test_the_top_group_starts_at_the_quantile(qworld: QuantWorld, inputs: QuantInputs) -> None:
+    """The second-highest momentum exposure of 23 stocks ranks at 95.7% (22/23): in the top
+    group at a quantile of 0.957, not at 0.958."""
+    rm = inputs.risk_model
+    assert rm is not None
+    stocks = [s for s in rm.symbols if s not in rm.etfs]
+    second = rm.exposures.loc[stocks, "momentum"].astype("float64").sort_values().index[-2]
+    for quantile, top in ((0.957, True), (0.958, False)):
+        view = qworld.view(config=with_settings(quant={"crowding_top_quantile": quantile}))
+        reading = qt.crowding_reading(view, inputs, str(second))
+        assert reading.percentile == 95.7
+        assert f"(the top group at {quantile * 100:.1f}% or more: {'yes' if top else 'no'})" in str(
+            reading.text
+        )
+
+
+def test_a_score_of_exactly_minus_the_threshold_is_short(
+    qworld: QuantWorld, inputs: QuantInputs
+) -> None:
+    """-0.5% a year at confidence 0.5 (M05 has no PEAD) is -0.10 of the 5% full score."""
+    made = handmade(inputs, {"M05": (-0.2, -0.005, 0.5)})
+    summary = qt.quant_summary(qworld.view(), made, "M05")
+    assert summary.quant_score == -0.1
+    assert summary.signals[0].direction is Direction.SHORT
+
+
+def test_the_combined_return_behind_the_score(qworld: QuantWorld, inputs: QuantInputs) -> None:
+    view = qworld.view()
+    made = handmade(inputs, {"UPP": (1.5, 0.03, 0.5), "DWN": (-1.0, -0.02, 0.4)})
+    # (0.5 x 3% + 0.95 x 5.7%) / 1.45 = 4.76897% -> 0.0477
+    assert qt.quant_summary(view, made, "UPP").combined == 0.0477
+    assert qt.quant_summary(view, made, "M05").combined is None  # no model scores M05
+    crash = handmade(inputs, {"M05": (-3.0, -0.20, 0.9)})
+    assert qt.quant_summary(view, crash, "M05").quant_score == -1.0

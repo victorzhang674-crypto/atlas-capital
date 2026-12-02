@@ -18,7 +18,8 @@ the deterministic summary use the same rounded values, so the analyst can copy t
   factor's return volatility over the last `crowding_short_sessions` against the last
   `crowding_long_sessions` sessions (a spike at a ratio of `crowding_vol_ratio` or more) and
   the name's percentile of momentum exposure among the risk model's stocks (the top group at
-  `crowding_top_quantile` or more); the flag is the spike and the top group together.
+  `crowding_top_quantile` or more); the flag is the spike and the top group together. Momentum
+  returns that are the same in every session of the long window (no volatility) are a gap.
 - `get_pair_relationships` → one `qpair:<SYM>:<day>:<PARTNER>` per selected pair holding the
   name, or `qpair:<SYM>:<day>:none`.
 - `quant_summary` → `qsum:<SYM>:<day>`, the deterministic pre-summary (Stage 34 plan D4): the
@@ -414,10 +415,21 @@ def crowding_reading(view: DataView, inputs: QuantInputs, symbol: str) -> Crowdi
                 f"({cfg.crowding_long_sessions} needed)"
             )
         )
+    window = returns.iloc[-cfg.crowding_long_sessions :]
+    if window.nunique() == 1:
+        # Exact test, not `std == 0`: pandas' std of a constant is ~1e-19 (float noise), which
+        # would give a ratio of noise; a zero std would give `inf`, a false spike (audit A15).
+        return CrowdingReading(
+            error=(
+                f"the {CROWDING_FACTOR} factor's return is the same in each of the last "
+                f"{_sessions(cfg.crowding_long_sessions)}, so its volatility is zero and there "
+                "is no spike to measure"
+            )
+        )
     periods = view.config.quant.features.sessions_per_year
     short = float(returns.iloc[-cfg.crowding_short_sessions :].std(ddof=1)) * math.sqrt(periods)
-    long = float(returns.iloc[-cfg.crowding_long_sessions :].std(ddof=1)) * math.sqrt(periods)
-    ratio = round(short / long, 2) if long > 0 else math.inf
+    long = float(window.std(ddof=1)) * math.sqrt(periods)
+    ratio = round(short / long, 2)
     spike = ratio >= cfg.crowding_vol_ratio
     stocks = [s for s in rm.symbols if s not in rm.etfs]
     exposures = rm.exposures.loc[stocks, CROWDING_FACTOR].astype("float64")

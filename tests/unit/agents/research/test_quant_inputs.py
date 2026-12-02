@@ -220,3 +220,124 @@ def test_a_pairs_snapshot_error_is_recorded_as_missing(qworld: QuantWorld) -> No
     assert got.missing["pairs"].startswith("the pairs snapshot could not be computed: ")
     assert "no index_membership rows for UNSYNCED" in got.missing["pairs"]
     assert not got.multifactor.empty
+
+
+# --- edges found by mutation testing (audit, Task 9) --------------------------------------------
+
+
+def test_save_creates_nested_folders_and_replaces_files(built: QuantInputs, tmp_path: Path) -> None:
+    folder = tmp_path / "a" / "b" / "q"
+    built.save(folder)
+    built.save(folder)  # a second save into the same folder replaces the files
+    assert QuantInputs.read(folder).as_of == built.as_of
+
+
+def test_meta_json_is_stable_for_committed_fixtures(built: QuantInputs, tmp_path: Path) -> None:
+    """Sorted keys, two-space indent and a final newline: a re-recorded fixture gives a small,
+    stable diff."""
+    import json
+
+    built.save(tmp_path / "q")
+    text = (tmp_path / "q" / "meta.json").read_text()
+    assert text == json.dumps(json.loads(text), indent=2, sort_keys=True) + "\n"
+
+
+def test_risk_model_adjustments_round_trip(built: QuantInputs, tmp_path: Path) -> None:
+    assert built.risk_model is not None
+    adjusted = replace(built, risk_model=replace(built.risk_model, adjustments=("floored",)))
+    adjusted.save(tmp_path / "q")
+    back = QuantInputs.read(tmp_path / "q").risk_model
+    assert back is not None and back.adjustments == ("floored",)
+
+
+def _two_components() -> MultiFactorModel:
+    """A model whose config differs from the view's: low_vol dropped, both weights 1.0."""
+    base = CONFIG.quant.alpha.multifactor
+    comps = {
+        name: comp.model_copy(update={"weight": 1.0})
+        for name, comp in base.components.items()
+        if name != "low_vol"
+    }
+    return MultiFactorModel(config=base.model_copy(update={"components": comps}))
+
+
+def test_the_model_s_own_config_drives_the_alpha_part(qworld: QuantWorld) -> None:
+    model = _two_components()
+    for got in (
+        build_quant_inputs(qworld.view(), model=model, compute_pairs=False),
+        load_quant_inputs(qworld.clean, qworld.view(), model=model, compute_pairs=False),
+    ):
+        assert list(got.components.columns) == ["momentum", "reversal"]
+        assert got.weights == {"momentum": 1.0, "reversal": 1.0}
+        pd.testing.assert_frame_equal(got.multifactor, model.predict(qworld.view()))
+        both = got.components.notna().all(axis=1)
+        assert both.any() and (got.coverage[both] == 1.0).all()
+
+
+def test_the_no_scored_member_reason_in_full(qworld: QuantWorld) -> None:
+    cfg = CONFIG.quant.alpha.multifactor.model_copy(update={"min_names": 500})
+    got = build_quant_inputs(qworld.view(), model=MultiFactorModel(config=cfg), compute_pairs=False)
+    assert got.missing["multifactor"] == (
+        "no member of sp500 could be scored at 2024-03-01 (fewer than 500 names with components "
+        "covering 0.6 of the weight)"
+    )
+
+
+def test_the_caller_s_reasons_reach_missing(qworld: QuantWorld) -> None:
+    reasons = {"risk_model": "r", "factor_returns": "f", "pairs": "p"}
+    got = build_quant_inputs(qworld.view(), compute_pairs=False, reasons=reasons)
+    assert got.missing == reasons
+
+
+def test_load_without_pairs_says_why(qworld: QuantWorld) -> None:
+    got = load_quant_inputs(qworld.clean, qworld.view(), compute_pairs=False)
+    assert got.pairs is None
+    assert got.missing == {"pairs": "not computed (agents.quant.compute_pairs: false)"}
+
+
+def test_load_reads_only_rows_of_the_view_s_risk_model_settings(qworld: QuantWorld) -> None:
+    """The store holds rows of the world's settings; a view whose risk-model settings differ
+    (another config hash) knows no stored model or returns, and `missing` says so."""
+    rm = CONFIG.quant.risk_model.model_copy(update={"max_condition": 2.0e5})
+    other = CONFIG.model_copy(update={"quant": CONFIG.quant.model_copy(update={"risk_model": rm})})
+    got = load_quant_inputs(qworld.clean, qworld.view(config=other), compute_pairs=False)
+    assert got.risk_model is None and got.factor_returns is None
+    assert got.missing == {
+        "risk_model": "no stored risk model is known at the decision of 2024-03-01",
+        "factor_returns": "no stored factor returns are known at the decision of 2024-03-01",
+        "pairs": "not computed (agents.quant.compute_pairs: false)",
+    }
+
+
+def test_load_hands_the_factor_cache_to_the_build(
+    qworld: QuantWorld, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The style scores come from the lake's Stage 16 factor cache when `use_factor_cache`
+    (the default): `component_frame` gets a `FactorStore` of `lake` and the view's settings
+    (Stage 22 tests that the cache gives the computed numbers; this world's components are
+    price features, so the cache is never read here)."""
+    import atlas.quant.agent_inputs as module
+    from atlas.quant.factors import FactorStore
+    from atlas.quant.factors.fundamental import factor_config_hash
+
+    seen: list[object] = []
+    real = module.component_frame
+
+    def spy(view, *, config, factor_store=None):  # type: ignore[no-untyped-def]
+        seen.append(factor_store)
+        return real(view, config=config, factor_store=factor_store)
+
+    monkeypatch.setattr(module, "component_frame", spy)
+    # factor settings unlike the defaults, so the store must carry the view's own settings
+    factors = CONFIG.quant.factors.model_copy(update={"min_names": 7})
+    other = CONFIG.model_copy(
+        update={"quant": CONFIG.quant.model_copy(update={"factors": factors})}
+    )
+    assert factor_config_hash(other) != factor_config_hash(AtlasConfig())
+    view = qworld.view(config=other)
+    load_quant_inputs(qworld.clean, view, compute_pairs=False)
+    load_quant_inputs(qworld.clean, view, compute_pairs=False, use_factor_cache=False)
+    store, none = seen
+    assert isinstance(store, FactorStore) and none is None
+    assert store.lake is qworld.clean
+    assert store.config_hash == factor_config_hash(other)

@@ -70,6 +70,23 @@ def test_a_sign_belongs_to_a_number_only_right_before_it() -> None:
     assert signed_numbers("-.5") == [Decimal(5)]
 
 
+def test_signs_at_the_edges_of_the_text() -> None:
+    """Mutation survivors (`_signed` 14-27): a sign at position 0, a number at position 2 after
+    a letter, and a text that ends in a dash (no wrap-around to the text's last characters)."""
+    assert signed_numbers("-1.5 at the start") == [Decimal("-1.5")]
+    assert signed_numbers("x-5 and 7") == [Decimal(5), Decimal(7)]
+    assert signed_numbers("5 then a dash -") == [Decimal(5)]
+    assert signed_numbers("1 at the start, then a dash -x") == [Decimal(1)]
+
+
+def test_a_sign_right_after_a_tag_or_a_date_is_kept() -> None:
+    """A tag or an ISO date is cut out as a space, so a sign written right after it is still
+    the number's sign (not taken as following a letter or a digit)."""
+    assert signed_numbers("[E:qa]-0.53") == [Decimal("-0.53")]
+    assert signed_numbers("2024-02-26\u22123.00") == [Decimal("-3.00")]
+    assert signed_numbers("on 2024-02-26-3 x") == [Decimal(-3)]
+
+
 # --- misstated numbers ------------------------------------------------------------------------
 
 EVIDENCE = {
@@ -159,6 +176,21 @@ def test_exact_number_problems_text() -> None:
     assert "with its sign" in text and "no rounding" in text
 
 
+def test_the_listed_numbers_and_sentences_are_joined() -> None:
+    """Mutation survivors (`_listed` 13, `exact_number_problems` 21 and 26): two unstated
+    numbers of one sentence, two listed sentences, and exactly five sentences with no
+    " and 0 more"."""
+    (text,) = exact_number_problems("Return +5.7% and 0.4 [E:qa]. CAR 3% [E:qb].", (), EVIDENCE)
+    assert text.endswith(
+        'These sentences write a number their cited items do not state: "Return +5.7% and 0.4 '
+        '[E:qa]." (not stated: 5.7, 0.4); "CAR 3% [E:qb]." (not stated: 3)'
+    )
+    five = " ".join(f"Return {n}.5 [E:qa]." for n in range(1, 6))
+    (text,) = exact_number_problems(five, (), EVIDENCE)
+    assert text.count("(not stated:") == 5
+    assert text.endswith('"Return 5.5 [E:qa]." (not stated: 5.5)')
+
+
 # --- the signals against the deterministic summary ---------------------------------------------
 
 SID = "qsum:UPP:2024-03-01"
@@ -206,6 +238,7 @@ def test_missing_extra_and_repeated_signals() -> None:
         assert len(problems) == 1
         assert problems[0].startswith(f"signals must be exactly {names} (each once)")
     assert "got none" in signal_problems((), summary)[0]
+    assert signal_problems((q, f), summary)[0].endswith("; got quant_score, factor_risk_notes")
 
 
 def test_a_changed_direction_or_strength_is_a_problem() -> None:
@@ -399,8 +432,9 @@ def test_the_registry_holds_the_default_and_the_quant_tools() -> None:
 def test_the_symbol_is_normalised_and_required(qworld: QuantWorld, inputs: QuantInputs) -> None:
     assert QuantAnalyst.symbol(ctx(qworld, inputs, symbol=" upp ")) == "UPP"
     for bad in ("", "  ", None, 5):
-        with pytest.raises(ConfigError, match=r"quant_analyst needs inputs\['symbol'\]"):
+        with pytest.raises(ConfigError) as error:
             QuantAnalyst.symbol(AgentContext(qworld.view(), inputs={"symbol": bad}))
+        assert str(error.value) == "quant_analyst needs inputs['symbol'] (a ticker)"
 
 
 # --- a good report and the repairs ------------------------------------------------------------
@@ -545,6 +579,18 @@ def test_the_fallback_summary_leaves_out_items_of_other_tools(qworld: QuantWorld
     assert text.endswith(f"Bottom line: Score +0.95 [E:qsum:UPP:{AS_OF}].")
 
 
+def test_the_fallback_tags_each_sentence_at_its_end() -> None:
+    """Mutation survivors (`_tagged` 1 and 4, `fallback_summary` 11): the space before a final
+    period goes, a closing X is kept (only periods are stripped), and an item's sentences are
+    joined by one space."""
+    when = datetime(2024, 2, 29, 21, 0, tzinfo=UTC)
+    sid = f"qsum:UPP:{AS_OF}"
+    item = Evidence(id=sid, source="atlas", as_of=when, text="Score +0.95 . Partner FDX.")
+    assert fallback_summary([item]).splitlines()[-1] == (
+        f"Bottom line: Score +0.95 [E:{sid}]. Partner FDX [E:{sid}]."
+    )
+
+
 def test_the_fallback_summary_by_section(qworld: QuantWorld, inputs: QuantInputs) -> None:
     evidence = qt.prefetch(qworld.view(), inputs, "M01")
     lines = fallback_summary(evidence).splitlines()
@@ -587,6 +633,15 @@ def test_without_inputs_they_are_built_from_the_view_without_a_risk_model(
     signals = {s.name: s for s in out.output.signals}
     assert signals["factor_risk_notes"].strength == 0.0
     assert signals["crowding_flag"].evidence_ids == (QSUM, f"gap:UPP:{DAY}:get_crowding")
+
+
+def test_built_inputs_say_why_the_stores_are_missing(qworld: QuantWorld) -> None:
+    """Mutation survivors (`prepare` 13/14): both stored pieces carry the reason."""
+    prepared = agent(FakeLLM({})).prepare(ctx(qworld, None))
+    built = prepared.inputs["quant"]
+    assert isinstance(built, QuantInputs)
+    assert built.missing["risk_model"] == NOT_GIVEN
+    assert built.missing["factor_returns"] == NOT_GIVEN
 
 
 def test_built_inputs_are_made_once_and_reach_the_tools(qworld: QuantWorld) -> None:
@@ -701,7 +756,9 @@ def test_sections_and_untagged_numbers_are_checked(
 ) -> None:
     bad = good.model_copy(
         update={
-            "summary": GOOD_SUMMARY.replace("Crowding:", "Crowd:"),
+            "summary": GOOD_SUMMARY.replace("Crowding:", "Crowd:").replace(
+                "Factor exposures:", "Factors:"
+            ),
             "risks": ("Momentum volatility ratio 1.79.",),
         }
     )
@@ -710,7 +767,7 @@ def test_sections_and_untagged_numbers_are_checked(
     repair = fake.calls[1].messages[-1].content
     assert (
         "the summary needs these sections, in order, each starting a line with its label and a "
-        'colon: "Crowding:"' in repair
+        'colon: "Factor exposures:", "Crowding:"' in repair
     )
     assert 'these have none: "risks[0]: Momentum volatility ratio 1.79."' in repair
 
