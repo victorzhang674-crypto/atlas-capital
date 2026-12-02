@@ -1,7 +1,7 @@
 # Stage 34 — Quant analyst agent · Plan
 
 - **Brief:** [brief.md](brief.md)
-- **Status:** IN PROGRESS (Tasks 1–4 done in part 1; hand-off 1)
+- **Status:** IN PROGRESS (Tasks 1–4 done in part 1; hand-off 1; Tasks 5–6 done in part 2)
 - **Kick-off (owner's words):** "help me to plan, execute and audit stage 34". Planned, executed and audited in one go (inline TDD, no subagents), the owner's standing preference.
 - **Gate check:** Stage 33 is DONE ([verification.md](../stage-33-macro-economist/verification.md) says ALL CRITERIA VERIFIED); `uv run pytest -q` on the clean worktree at `413783d` → 6468 passed, 86 deselected, exit 0 in 8 min 49 s ([artifacts/gate-pytest.txt](artifacts/gate-pytest.txt), 2026-12-02)
 
@@ -55,13 +55,13 @@ None. Roadmap row 34 (S, depends on 19, 22, 28); spec §6 "Quant Analyst | LLM (
 
 ### Task 5 — Deterministic pre-summary and the number validator (D4, D5)
 - Files: create `src/atlas/agents/research/quant.py` (part) · test `tests/unit/agents/research/test_quant.py`
-- [ ] Failing tests: `quant_summary` hand-computed (blend, clip, rounding, LONG/SHORT/FLAT edges, no model, no risk model); signed number extraction; `exact_number_problems` (rounded, sign-flipped, unsigned-for-negative, uncited, other item's number, ISO dates, years); signal problems (missing, extra, wrong direction/strength, not citing `qsum:`)
-- [ ] Run → FAIL · implement · run → PASS
+- [x] Failing tests: `quant_summary` hand-computed (blend, clip, rounding, LONG/SHORT/FLAT edges, no model, no risk model); signed number extraction; `exact_number_problems` (rounded, sign-flipped, unsigned-for-negative, uncited, other item's number, ISO dates, years); signal problems (missing, extra, wrong direction/strength, not citing `qsum:`)
+- [x] Run → FAIL · implement · run → PASS
 
 ### Task 6 — The agent, prompt and enforcement (D4–D6)
 - Files: `src/atlas/agents/research/quant.py`, `src/atlas/agents/prompts/quant_analyst.j2`, `src/atlas/agents/research/__init__.py` · tests `test_quant.py`
-- [ ] Failing tests (FakeLLM): a good answer passes with status ok and the numbers kept; a changed number → repair turn → fixed → ok; still wrong → low_quality, summary replaced by the fallback, bad risks dropped, signals deterministic; inputs given / built / wrong day / wrong type; no-alpha confidence cap; prompt renders every section and the summary item; registry; blocked symbol fails the run
-- [ ] Run → FAIL · implement · run → PASS
+- [x] Failing tests (FakeLLM): a good answer passes with status ok and the numbers kept; a changed number → repair turn → fixed → ok; still wrong → low_quality, summary replaced by the fallback, bad risks dropped, signals deterministic; inputs given / built / wrong day / wrong type; no-alpha confidence cap; prompt renders every section and the summary item; registry; blocked symbol fails the run
+- [x] Run → FAIL · implement · run → PASS
 
 ### Task 7 — Recorded fixture (D9)
 - Files: `tests/unit/agents/research/recorded_quant.py`, `test_quant_live.py`, `tests/fixtures/recorded/stage-34-quant-2024-05-01/`, `artifacts/record_quant.py`
