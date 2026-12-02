@@ -37,7 +37,13 @@ from atlas.quant.alpha.multifactor import (
     member_sectors,
     style_scores,
 )
-from atlas.quant.alpha.pead import PEADModel, pead_decay, pead_signal
+from atlas.quant.alpha.pead import (
+    LatestReaction,
+    PEADModel,
+    latest_reaction,
+    pead_decay,
+    pead_signal,
+)
 from atlas.quant.alpha.tsmom import TSMOMModel, trend_blend
 
 __all__ = [
@@ -47,6 +53,7 @@ __all__ = [
     "CalibrationFit",
     "CombineResult",
     "ComponentPanel",
+    "LatestReaction",
     "MultiFactorModel",
     "PEADModel",
     "TSMOMModel",
@@ -65,6 +72,7 @@ __all__ = [
     "ic_history",
     "ic_weights",
     "known_ic",
+    "latest_reaction",
     "member_sectors",
     "pead_decay",
     "pead_signal",

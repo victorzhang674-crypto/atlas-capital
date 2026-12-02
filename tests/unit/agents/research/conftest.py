@@ -8,6 +8,7 @@ import pytest
 from fundamental_world import FundamentalWorld, build_fundamental_world
 from macro_world import MacroWorld, build_macro_world
 from news_world import NewsWorld, build_news_world
+from quant_world import QuantWorld, build_quant_world
 from sentiment_world import SentimentWorld, build_sentiment_world
 from technical_world import TechnicalWorld, build_technical_world
 
@@ -41,3 +42,9 @@ def sworld(tmp_path_factory: pytest.TempPathFactory) -> SentimentWorld:
 def mworld(tmp_path_factory: pytest.TempPathFactory) -> MacroWorld:
     """The Stage 33 world (clean and dirty lakes), built once per test module."""
     return build_macro_world(tmp_path_factory.mktemp("macro-world"))
+
+
+@pytest.fixture(scope="module")
+def qworld(tmp_path_factory: pytest.TempPathFactory) -> QuantWorld:
+    """The Stage 34 world (clean and dirty lakes), built once per test module."""
+    return build_quant_world(tmp_path_factory.mktemp("quant-world"))

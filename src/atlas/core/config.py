@@ -25,6 +25,7 @@ from pydantic import (
     ConfigDict,
     Field,
     SecretStr,
+    StrictBool,
     ValidationError,
     field_validator,
     model_validator,
@@ -1446,6 +1447,43 @@ class MacroEconomistConfig(_Frozen):
         return self
 
 
+class QuantAnalystConfig(_Frozen):
+    """The quant analyst's deterministic summary and crowding rule (Stage 34).
+
+    `full_score_return`: the confidence-weighted expected annualised return (fraction) at which
+    `quant_score` reaches 1 (or -1); the score is that return divided by it, cut to [-1, 1].
+    `min_signal`: the smallest |quant_score| read as LONG or SHORT (below it, FLAT).
+    `crowding_short_sessions` < `crowding_long_sessions`: sessions of the momentum factor's
+    daily returns whose standard deviations are compared; a ratio at or above
+    `crowding_vol_ratio` is a volatility spike. `crowding_top_quantile`: a name whose momentum
+    exposure ranks at or above this percentile of the risk model's stocks is in the top
+    group (0.9 = the top decile). The crowding flag is the spike and the top group together.
+    `top_factor_contributions`: how many of the largest factor variance contributions
+    `get_factor_exposures` lists. `compute_pairs`: compute the pairs snapshot from the view
+    when the caller supplies none. `no_alpha_confidence_cap`: the highest `confidence` (in
+    [0, 1]) of a report on a name that no alpha model scores.
+    """
+
+    full_score_return: Annotated[float, BeforeValidator(reject_bool), Field(gt=0, le=1)] = 0.05
+    min_signal: Annotated[float, BeforeValidator(reject_bool), Field(ge=0, lt=1)] = 0.10
+    crowding_short_sessions: Annotated[int, BeforeValidator(reject_bool), Field(ge=5)] = 21
+    crowding_long_sessions: Annotated[int, BeforeValidator(reject_bool), Field(ge=6, le=2520)] = 252
+    crowding_vol_ratio: Annotated[float, BeforeValidator(reject_bool), Field(gt=1, le=10)] = 1.5
+    crowding_top_quantile: Annotated[float, BeforeValidator(reject_bool), Field(gt=0.5, lt=1)] = 0.9
+    top_factor_contributions: Annotated[int, BeforeValidator(reject_bool), Field(ge=1, le=20)] = 3
+    compute_pairs: StrictBool = True
+    no_alpha_confidence_cap: Annotated[float, BeforeValidator(reject_bool), Field(ge=0, le=1)] = 0.3
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if not self.crowding_short_sessions < self.crowding_long_sessions:
+            raise ValueError(
+                f"need crowding_short_sessions ({self.crowding_short_sessions}) < "
+                f"crowding_long_sessions ({self.crowding_long_sessions})"
+            )
+        return self
+
+
 class AgentsConfig(_Frozen):
     """The agent framework (Stage 26).
 
@@ -1461,6 +1499,7 @@ class AgentsConfig(_Frozen):
     `news`: the news analyst's tools and report checks (Stage 31).
     `sentiment`: the sentiment analyst's tools and report checks (Stage 32).
     `macro`: the macro economist's tools and outlook checks (Stage 33).
+    `quant`: the quant analyst's summary and crowding rule (Stage 34).
     """
 
     max_tool_rounds: Annotated[int, Field(ge=1)] = 4
@@ -1472,6 +1511,7 @@ class AgentsConfig(_Frozen):
     news: NewsAnalystConfig = Field(default_factory=NewsAnalystConfig)
     sentiment: SentimentAnalystConfig = Field(default_factory=SentimentAnalystConfig)
     macro: MacroEconomistConfig = Field(default_factory=MacroEconomistConfig)
+    quant: QuantAnalystConfig = Field(default_factory=QuantAnalystConfig)
 
 
 class OrchestrationConfig(_Frozen):

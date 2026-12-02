@@ -614,6 +614,16 @@ agents:
     max_horizon_days: 126  # longest asset-view horizon, in sessions (spec section 8: weeks to months)
     max_tool_items: 10  # most series or symbols one tool call may ask for
     cache_size: 8  # most decision days whose outlook MacroOutlookCache keeps
+  quant:  # the quant analyst (Stage 34): deterministic summary and crowding rule
+    full_score_return: 0.05  # confidence-weighted expected annualised return (fraction) at which quant_score is 1 (or -1)
+    min_signal: 0.10  # smallest |quant_score| read as LONG or SHORT; below it FLAT
+    crowding_short_sessions: 21  # sessions of momentum-factor returns in the recent volatility
+    crowding_long_sessions: 252  # sessions of momentum-factor returns in the reference volatility (more than the short window)
+    crowding_vol_ratio: 1.5  # recent / reference volatility at or above this is a spike
+    crowding_top_quantile: 0.9  # momentum-exposure percentile at or above this is the top group (0.9 = top decile)
+    top_factor_contributions: 3  # largest factor variance contributions listed by get_factor_exposures
+    compute_pairs: true  # compute the pairs snapshot from the view when the caller supplies none
+    no_alpha_confidence_cap: 0.3  # highest confidence (0-1) of a report on a name no alpha model scores
 
 # Fund graph (Stage 28): LangGraph research fan-out, checkpoints in data/runs/<run_id>/.
 orchestration:

@@ -126,3 +126,39 @@ def test_horizon_must_be_the_one_the_view_configures(tu: TinyUniverse) -> None: 
     model = PEADModel(config=cfg.quant.alpha.pead)
     assert model.horizon == 42
     check_alpha_frame(model.predict(view))
+
+
+# --- Stage 34: the per-name helper shared with the quant analyst's tool ------------------------
+
+
+def test_latest_reaction_gives_the_newest_known_reaction_and_its_age(tu: TinyUniverse) -> None:
+    from atlas.quant.alpha import LatestReaction, latest_reaction
+
+    day = CAL.offset(W1, 31)
+    got = latest_reaction(DataView(tu.lake, day), "AAA")
+    assert got == LatestReaction(window_end=W1, car=0.04, age=30)
+    newer = latest_reaction(DataView(tu.lake, CAL.next_session(W2)), "BBB")
+    assert newer == LatestReaction(window_end=W2, car=-0.02, age=0)
+
+
+def test_latest_reaction_is_none_without_a_known_reaction(tu: TinyUniverse) -> None:
+    from atlas.quant.alpha import latest_reaction
+
+    assert latest_reaction(DataView(tu.lake, CAL.next_session(W1)), "DDD") is None
+    assert latest_reaction(DataView(tu.lake, W1), "AAA") is None  # window not closed yet
+
+
+def test_latest_reaction_is_none_for_a_missing_car() -> None:
+    """The lake refuses a null CAR; the helper still treats one as no prediction (a reader
+    that returned one, e.g. a stub)."""
+    from types import SimpleNamespace
+
+    from atlas.quant.alpha import latest_reaction
+
+    row = {**_reaction("AAA", "a1", W1, 0.02), "car": float("nan")}
+    stub = SimpleNamespace(
+        earnings_reactions=lambda symbol, n: pd.DataFrame([row]),
+        day=CAL.next_session(W1),
+        config=AtlasConfig(),
+    )
+    assert latest_reaction(stub, "AAA") is None  # type: ignore[arg-type]

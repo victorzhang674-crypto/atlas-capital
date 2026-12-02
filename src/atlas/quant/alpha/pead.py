@@ -56,6 +56,31 @@ def _age(window_end: date, day: date, calendar: TradingCalendar) -> int:
 
 
 @dataclass(frozen=True)
+class LatestReaction:
+    """A name's newest earnings reaction known at a decision: `window_end` (the reaction
+    window's last session), `car` (its abnormal return, fraction) and `age` (sessions strictly
+    between `window_end` and the decision day: 0 at the first decision that knows it)."""
+
+    window_end: date
+    car: float
+    age: int
+
+
+def latest_reaction(
+    view: DataView, symbol: str, calendar: TradingCalendar | None = None
+) -> LatestReaction | None:
+    """`symbol`'s newest earnings reaction known at `view.as_of`, or `None` when none is known
+    or its `car` is missing (no prediction; `PEADModel` and the quant analyst's tool share
+    this, Stage 34)."""
+    found = view.earnings_reactions(symbol, 1)
+    if found.empty or pd.isna(found["car"].iloc[0]):
+        return None
+    cal = calendar if calendar is not None else TradingCalendar(config=view.config.calendar)
+    end = pd.Timestamp(found["window_end"].iloc[0]).date()
+    return LatestReaction(end, float(found["car"].iloc[0]), _age(end, view.day, cal))
+
+
+@dataclass(frozen=True)
 class PEADModel:
     """The post-earnings-drift `AlphaModel` (module docstring); `config` overrides the view's
     `quant.alpha.pead`."""
@@ -80,17 +105,12 @@ class PEADModel:
         calendar = TradingCalendar(config=view.config.calendar)
         rows: dict[str, dict[str, float]] = {}
         for symbol in view.universe(cfg.universe):
-            found = view.earnings_reactions(symbol, 1)
-            if found.empty or pd.isna(found["car"].iloc[0]):
-                continue
-            end = pd.Timestamp(found["window_end"].iloc[0]).date()
-            rows[symbol] = {
-                "car": float(found["car"].iloc[0]),
-                "age": float(_age(end, view.day, calendar)),
-            }
-        latest = pd.DataFrame.from_dict(rows, orient="index", columns=["car", "age"])
+            latest = latest_reaction(view, symbol, calendar)
+            if latest is not None:
+                rows[symbol] = {"car": latest.car, "age": float(latest.age)}
+        frame = pd.DataFrame.from_dict(rows, orient="index", columns=["car", "age"])
         return pead_signal(
-            latest,
+            frame,
             decay_sessions=cfg.decay_sessions,
             drift_ann=cfg.drift_ann,
             car_full=cfg.car_full,
