@@ -75,8 +75,31 @@ def test_multifactor_item_of_a_scored_name(qworld: QuantWorld, inputs: QuantInpu
         f"a year, confidence {row['confidence']:.2f} (components cover 100.0% of the weight). "
         "Weights (fixed): momentum 0.50, reversal 0.50, low_vol 0.00. Components (cleaned, "
         f"sector-neutral z-scores): momentum {comps['momentum']:+.2f}, reversal "
-        f"{comps['reversal']:+.2f}, low_vol {comps['low_vol']:+.2f}."
+        f"{comps['reversal']:+.2f}, low_vol {comps['low_vol']:+.2f}. Pull of each weighted "
+        "component on the composite (weight x z-score over the total weight of the components "
+        "with a value, before the sector neutralisation and z-scoring): momentum "
+        f"{0.5 * comps['momentum']:+.2f}, reversal {0.5 * comps['reversal']:+.2f}."
     )
+
+
+def test_the_pull_leaves_out_a_component_without_a_value(
+    qworld: QuantWorld, inputs: QuantInputs
+) -> None:
+    """Stage 16's `composite`: a missing component's weight is left out of the total, so with
+    momentum missing the reversal z-score pulls with its full value (audit A2)."""
+    comps = inputs.components.copy()
+    comps.loc["UPP", "momentum"] = np.nan
+    gap = replace(inputs, components=comps)
+    text = qt.alpha_scores(qworld.view(), gap, "UPP")[0].text
+    assert text.endswith(
+        "with a value, before the sector neutralisation and z-scoring): reversal "
+        f"{comps.loc['UPP', 'reversal']:+.2f}."
+    )
+    nothing = comps.copy()
+    nothing.loc["UPP", ["momentum", "reversal"]] = np.nan
+    bare = qt.alpha_scores(qworld.view(), replace(inputs, components=nothing), "UPP")[0].text
+    assert bare.endswith("low_vol " + f"{comps.loc['UPP', 'low_vol']:+.2f}.")
+    assert "Pull of each" not in bare
 
 
 def test_multifactor_item_says_why_a_name_is_not_scored(
@@ -206,8 +229,9 @@ def test_crowding_flag_on_for_the_top_momentum_name(
     assert item.text == (
         f"Momentum crowding of UPP at the {DAY} decision: the momentum factor's return "
         f"volatility is {short * 100:.1f}% a year over the last 21 sessions against "
-        f"{long * 100:.1f}% over the last 252 sessions, ratio {ratio:.2f} (a spike at 1.50 or "
-        "more: yes). UPP's momentum exposure +2.00 ranks at percentile 100.0% of the 23 stocks "
+        f"{long * 100:.1f}% over the last 252 sessions (momentum factor returns through "
+        f"{LAST.isoformat()}, 1 session before the decision), ratio {ratio:.2f} (a spike at 1.50 "
+        "or more: yes). UPP's momentum exposure +2.00 ranks at percentile 100.0% of the 23 stocks "
         "in the risk model (the top group at 90.0% or more: yes). Crowding flag: ON (spike and "
         "top group)."
     )
@@ -256,6 +280,63 @@ def test_crowding_gaps(qworld: QuantWorld, inputs: QuantInputs) -> None:
         f"M01 is not in the risk model of {LAST.isoformat()} (dropped: exposures)"
     )
     assert qt.crowding_reading(view, inputs, "M01").flag is None
+
+
+def test_factor_returns_without_momentum_are_a_crowding_gap(
+    qworld: QuantWorld, inputs: QuantInputs
+) -> None:
+    """The proxy needs the momentum factor's returns (audit coverage)."""
+    no_mom = replace(inputs, factor_returns=factor_returns().drop(columns="momentum"))
+    [gap] = qt.crowding(qworld.view(), no_mom, "UPP")
+    assert (gap.id, gap.text) == (
+        f"gap:UPP:{DAY}:get_crowding",
+        "get_crowding could not be computed for UPP: the risk model has no momentum factor",
+    )
+
+
+def test_stale_factor_returns_are_a_crowding_gap(qworld: QuantWorld, inputs: QuantInputs) -> None:
+    """Audit A3: factor returns that end more than the risk model's `max_stale_sessions` (5)
+    sessions before the decision would show an old volatility as today's: a gap that says
+    so (the same rule the risk-model build applies to its history)."""
+    view = qworld.view()
+    full = factor_returns()
+    five = replace(inputs, factor_returns=full.iloc[:-4])
+    last5 = full.index[-5].date().isoformat()
+    [ok] = qt.crowding(view, five, "UPP")
+    assert ok.id == f"qcrowd:UPP:{DAY}"
+    assert f"(momentum factor returns through {last5}, 5 sessions before the decision)" in ok.text
+    six = replace(inputs, factor_returns=full.iloc[:-5])
+    last6 = full.index[-6].date().isoformat()
+    [gap] = qt.crowding(view, six, "UPP")
+    assert (gap.id, gap.text) == (
+        f"gap:UPP:{DAY}:get_crowding",
+        f"get_crowding could not be computed for UPP: the momentum factor returns end {last6}, "
+        "6 sessions before the decision (at most 5 allowed: "
+        "quant.risk_model.factor_model.max_stale_sessions)",
+    )
+    assert qt.crowding_reading(view, six, "UPP").flag is None
+
+
+def test_crowding_of_an_etf_in_the_risk_model_is_a_gap(
+    qworld: QuantWorld, inputs: QuantInputs
+) -> None:
+    """Audit A1: the risk model holds ETFs (time-series betas) beside the stocks; the proxy
+    ranks stocks only, so an ETF's crowding is a gap, not a `KeyError` that would fail the
+    run when the model asks about an ETF peer."""
+    view = qworld.view()
+    rm = inputs.risk_model
+    assert rm is not None
+    as_etf = replace(inputs, risk_model=replace(rm, etfs=(*rm.etfs, "M02")))
+    [gap] = qt.crowding(view, as_etf, "M02")
+    assert (gap.id, gap.text) == (
+        f"gap:M02:{DAY}:get_crowding",
+        f"get_crowding could not be computed for M02: M02 is an ETF in the risk model of "
+        f"{LAST.isoformat()}, and the crowding proxy ranks the momentum exposure of stocks only",
+    )
+    [upp] = qt.crowding(view, as_etf, "UPP")
+    assert "of the 22 stocks in the risk model" in upp.text
+    items = qt.prefetch(view, as_etf, "M02")
+    assert f"gap:M02:{DAY}:get_crowding" in [i.id for i in items]
 
 
 # --- get_pair_relationships ---------------------------------------------------------------------
@@ -381,14 +462,15 @@ def test_quant_summary_without_models_or_risk(qworld: QuantWorld, inputs: QuantI
     assert m05.signals[2].evidence_ids == (f"qsum:M05:{DAY}", f"gap:M05:{DAY}:get_crowding")
     assert m05.item.text == (
         f"Deterministic quant summary of M05 at the {DAY} decision (fixed numbers: copy them "
-        "exactly, never change them): no alpha model scores M05, so the quant_score signal is "
-        "FLAT with strength 0.00. The factor_risk_notes signal is FLAT with strength 0.00 (no "
-        "factor risk known). The crowding_flag signal is FLAT with strength 0.00 (crowding "
-        "unknown)."
+        "exactly, never change them): no alpha model scores M05 with a confidence above 0.00, so "
+        "the quant_score signal is FLAT with strength 0.00. The factor_risk_notes signal is FLAT "
+        "with strength 0.00 (no factor risk known). The crowding_flag signal is FLAT with "
+        "strength 0.00 (crowding unknown)."
     )
     # a zero-confidence model does not count
     zero = qt.quant_summary(view, handmade(inputs, {"M05": (1.0, 0.03, 0.0)}), "M05")
     assert zero.quant_score is None
+    assert "no alpha model scores M05 with a confidence above 0.00, so" in zero.item.text
 
 
 def test_minus_zero_is_written_as_zero(qworld: QuantWorld, inputs: QuantInputs) -> None:
@@ -418,6 +500,22 @@ def test_blocked_or_unknown_symbols_are_data_errors(
 ) -> None:
     with pytest.raises(DataError, match="ZZZ"):
         qt.prefetch(qworld.view(), inputs, "ZZZ")
+
+
+def test_a_blocked_peer_is_a_data_error_in_every_tool(
+    qworld: QuantWorld, inputs: QuantInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A peer the quality report blocks: each tool raises `DataError` (the registry turns it
+    into an error text for the model), so no number of a blocked name is shown (audit
+    coverage)."""
+    from atlas.data.view import DataView
+
+    monkeypatch.setattr(DataView, "blocked", property(lambda self: frozenset({"DWN"})))
+    view = qworld.view()
+    for tool in (qt.alpha_scores, qt.factor_exposures, qt.crowding, qt.pair_relationships):
+        with pytest.raises(DataError, match="DWN is blocked"):
+            tool(view, inputs, "DWN")
+    assert qt.crowding(view, inputs, "UPP")[0].id == f"qcrowd:UPP:{DAY}"
     for fn in (qt.alpha_scores, qt.factor_exposures, qt.crowding, qt.pair_relationships):
         with pytest.raises(DataError):
             fn(qworld.view(), inputs, "ZZZ")
@@ -430,7 +528,8 @@ def test_the_four_tools(qworld: QuantWorld, inputs: QuantInputs) -> None:
         "get_crowding",
         "get_pair_relationships",
     ]
-    assert all(t.version == 1 and t.description.strip() for t in qt.QUANT_TOOLS)
+    assert [t.version for t in qt.QUANT_TOOLS] == [2, 1, 2, 1]  # audit A1-A3
+    assert all(t.description.strip() for t in qt.QUANT_TOOLS)
     ctx = AgentContext(qworld.view(), inputs={"symbol": "UPP", "quant": inputs})
     by_name = {t.name: t for t in qt.QUANT_TOOLS}
     args = by_name["get_crowding"].args(symbol="dwn")

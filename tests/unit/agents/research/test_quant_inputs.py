@@ -21,7 +21,8 @@ from quant_world import (
     risk_model,
 )
 
-from atlas.core.errors import ConfigError, LookAheadError
+from atlas.core.config import AtlasConfig
+from atlas.core.errors import ConfigError, DataError, LookAheadError
 from atlas.quant.agent_inputs import QuantInputs, build_quant_inputs, load_quant_inputs
 from atlas.quant.alpha import MultiFactorModel
 from atlas.quant.statarb import SNAPSHOT_COLUMNS
@@ -173,3 +174,49 @@ def test_mappings_are_read_only(built: QuantInputs) -> None:
         built.weights["momentum"] = 1.0  # type: ignore[index]
     with pytest.raises(TypeError):
         built.missing["pairs"] = "x"  # type: ignore[index]
+
+
+def _with_universe(path: tuple[str, ...]) -> AtlasConfig:
+    """CONFIG with an index universe `unsynced` the lake holds no membership of (an index
+    never synced), set as the `universe` at `path`."""
+    data = CONFIG.model_dump(mode="json")
+    data["data"]["universes"]["unsynced"] = {
+        "description": "an index the lake has not synced",
+        "index": "UNSYNCED",
+        "tickers": [],
+    }
+    node = data
+    for key in path:
+        node = node[key]
+    node["universe"] = "unsynced"
+    return AtlasConfig.model_validate(data)
+
+
+def test_a_day_before_any_membership_leaves_the_alpha_missing(qworld: QuantWorld) -> None:
+    """The universe has no member yet (the world's membership starts 2010-01-04): no component
+    panel, coverage unknown, the alpha piece missing with its reason; no error (audit
+    coverage)."""
+    got = build_quant_inputs(qworld.view(day=date(2009, 12, 31)), compute_pairs=False)
+    assert got.components.empty and got.multifactor.empty and got.coverage.empty
+    assert got.missing["multifactor"].startswith("no member of sp500 could be scored at 2009-12-31")
+
+
+def test_an_unsynced_alpha_universe_is_a_data_error(qworld: QuantWorld) -> None:
+    """A universe whose index the lake never synced is a configuration or data error, raised
+    loudly to the deterministic caller rather than shown as a missing piece (audit
+    coverage)."""
+    cfg = _with_universe(("quant", "alpha", "multifactor"))
+    with pytest.raises(DataError, match="no index_membership rows for UNSYNCED"):
+        build_quant_inputs(qworld.view(config=cfg), compute_pairs=False)
+
+
+def test_a_pairs_snapshot_error_is_recorded_as_missing(qworld: QuantWorld) -> None:
+    """`pairs_snapshot` refuses a pairs universe whose index the lake never synced
+    (`DataError`): the pairs piece is missing with that reason and the rest is built, since
+    the pairs are optional to the analyst (audit coverage)."""
+    cfg = _with_universe(("quant", "statarb"))
+    got = build_quant_inputs(qworld.view(config=cfg))
+    assert got.pairs is None
+    assert got.missing["pairs"].startswith("the pairs snapshot could not be computed: ")
+    assert "no index_membership rows for UNSYNCED" in got.missing["pairs"]
+    assert not got.multifactor.empty

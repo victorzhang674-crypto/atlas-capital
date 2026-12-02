@@ -382,7 +382,10 @@ def test_the_four_tools_are_offered_and_versioned(qworld: QuantWorld, inputs: Qu
     ]
     for name in names:
         assert f"{name}@v" in analyst.prompt_version
-    assert analyst.prompt_version.startswith("quant_analyst.j2@v1|")
+    assert analyst.prompt_version == (
+        "quant_analyst.j2@v2|get_alpha_scores@v2,get_crowding@v2,get_factor_exposures@v1,"
+        "get_pair_relationships@v1"
+    )
 
 
 def test_the_registry_holds_the_default_and_the_quant_tools() -> None:
@@ -531,6 +534,17 @@ def test_the_fallback_summary_passes_every_check(
     assert text.splitlines()[0].startswith("Alpha scores: Multi-factor alpha of ")
 
 
+def test_the_fallback_summary_leaves_out_items_of_other_tools(qworld: QuantWorld) -> None:
+    """An item no quant section owns (a DataView tool's, say) is not in the fallback (audit
+    coverage)."""
+    when = datetime(2024, 2, 29, 21, 0, tzinfo=UTC)
+    quant = Evidence(id=f"qsum:UPP:{AS_OF}", source="atlas", as_of=when, text="Score +0.95.")
+    other = Evidence(id=f"price:UPP:{AS_OF}", source="atlas", as_of=when, text="Close 101.5.")
+    text = fallback_summary([quant, other])
+    assert "101.5" not in text
+    assert text.endswith(f"Bottom line: Score +0.95 [E:qsum:UPP:{AS_OF}].")
+
+
 def test_the_fallback_summary_by_section(qworld: QuantWorld, inputs: QuantInputs) -> None:
     evidence = qt.prefetch(qworld.view(), inputs, "M01")
     lines = fallback_summary(evidence).splitlines()
@@ -662,7 +676,10 @@ def test_a_high_confidence_without_alpha_is_repaired_then_capped(
         AgentContext(qworld.view(config=cfg), inputs={"symbol": "SPY", "quant": inputs})
     )
     repair = fake.calls[1].messages[-1].content
-    assert "no alpha model scores SPY, so the confidence must be at most 0.2, not 0.8" in repair
+    assert (
+        "no alpha model scores SPY with a confidence above 0.00, so the confidence must be "
+        "at most 0.2, not 0.8" in repair
+    )
     assert out.trace.status == "low_quality" and out.output.confidence == 0.2
 
 

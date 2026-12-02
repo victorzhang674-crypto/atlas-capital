@@ -334,7 +334,8 @@ class QuantAnalyst(BaseAgent[AnalystReport]):
         cap = self._options(ctx).no_alpha_confidence_cap
         if summary.no_alpha and output.confidence > cap:
             problems.append(
-                f"no alpha model scores {symbol}, so the confidence must be at most {cap:g}, "
+                f"no alpha model scores {symbol} with a confidence above 0.00, so the "
+                f"confidence must be at most {cap:g}, "
                 f"not {output.confidence:g}"
             )
         return problems

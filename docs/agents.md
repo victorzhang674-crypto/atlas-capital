@@ -519,9 +519,9 @@ items that say so. Inputs of another day or type are refused before any LLM call
 
 | Tool | Evidence ids | What it shows |
 |---|---|---|
-| `get_alpha_scores` | `qalpha:<SYM>:<day>:multifactor`, `qalpha:<SYM>:<day>:pead` | The composite z-score, its rank and percentile among the scored names, the expected residual return (% a year), confidence, the weights and each component's z-score, or why the name is not scored; the latest earnings reaction (window end, CAR, sessions since, decay), its PEAD score, expected abnormal drift and confidence (Stage 22's rule, through the shared `latest_reaction`), or why there is none |
+| `get_alpha_scores` | `qalpha:<SYM>:<day>:multifactor`, `qalpha:<SYM>:<day>:pead` | The composite z-score, its rank and percentile among the scored names, the expected residual return (% a year), confidence, the weights, each component's z-score and each weighted component's pull on the composite (weight x z over the weights present, Stage 16's `composite`), or why the name is not scored; the latest earnings reaction (window end, CAR, sessions since, decay), its PEAD score, expected abnormal drift and confidence (Stage 22's rule, through the shared `latest_reaction`), or why there is none |
 | `get_factor_exposures` | `qrisk:<SYM>:<day>` | The risk model's data date; market, sector and style exposures; total, factor and specific volatility annualised; the factor share of the variance; the `top_factor_contributions` (3) largest factor variance contributions |
-| `get_crowding` | `qcrowd:<SYM>:<day>` | The momentum crowding proxy (the brief): the momentum factor's return volatility over the last `crowding_short_sessions` (21) against the last `crowding_long_sessions` (252), a spike at a ratio of `crowding_vol_ratio` (1.5) or more; the name's percentile of momentum exposure among the risk model's stocks, the top group at `crowding_top_quantile` (0.9) or more; the flag is ON for a spike and the top group together |
+| `get_crowding` | `qcrowd:<SYM>:<day>` | The momentum crowding proxy (the brief): the momentum factor's return volatility over the last `crowding_short_sessions` (21) against the last `crowding_long_sessions` (252), a spike at a ratio of `crowding_vol_ratio` (1.5) or more; the name's percentile of momentum exposure among the risk model's stocks, the top group at `crowding_top_quantile` (0.9) or more; the flag is ON for a spike and the top group together. It states the last factor-return session; returns ending more than `quant.risk_model.factor_model.max_stale_sessions` (5) sessions before the decision, or an ETF, are a gap |
 | `get_pair_relationships` | `qpair:<SYM>:<day>:<PARTNER>`, `qpair:<SYM>:<day>:none` | Each selected pair holding the name: its leg, partner, hedge ratio, half-life, Hurst exponent, p-value, correlation, spread z-score, state and expected return |
 
 A missing piece is a `gap:<SYM>:<day>:<tool>` item with the reason; an unknown or blocked symbol
@@ -563,8 +563,11 @@ passes). It checks numbers, not reasoning: the debate still reads the words.
 **Recorded run.** `tests/fixtures/recorded/stage-34-quant-aapl-2024-05-01/` holds a live run on
 AAPL as of 2024-05-01: the day's `QuantInputs` built on the main lake (`quant/`: 494 names
 scored, the risk model of 2024-04-30, 1,843 sessions of factor returns, 18 pairs), the lake
-slice the prefetch reads (AAPL and SPY), the exported LLM cache and the report (status `ok` on
-the first answer, the pre-registered criterion: no misstated number, the model's own summary;
-quant_score LONG 0.60, factor_risk_notes FLAT 0.47, crowding_flag FLAT 0.00). The slice's
-evidence equals the main lake's item by item. Its test replays the run with no lake, no key and
-no provider call.
+slice the prefetch reads (AAPL and SPY), the exported LLM cache and the report (status `ok`, the
+pre-registered criterion: no misstated number, the model's own summary; quant_score LONG 0.60,
+factor_risk_notes FLAT 0.47, crowding_flag FLAT 0.00). Recorded twice: the first run (prompt v1)
+passed on its first answer but read the composite's drivers loosely, so the stage audit added
+each component's pull to the multi-factor item; the second run (prompt v2) needed one repair
+turn (an untagged numeric sentence, and a risk citing the wrong item for a 0.50), then passed.
+The slice's evidence equals the main lake's item by item. Its test replays the run with no lake,
+no key and no provider call.

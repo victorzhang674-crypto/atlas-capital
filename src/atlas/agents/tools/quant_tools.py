@@ -44,12 +44,13 @@ from atlas.agents.tools.dataview_tools import SymbolArgs
 from atlas.agents.tools.registry import Tool
 from atlas.core.calendar import TradingCalendar
 from atlas.core.config import QuantAnalystConfig
-from atlas.core.errors import ConfigError, DataError
+from atlas.core.errors import ConfigError
 from atlas.core.types.instruments import normalize_symbol
 from atlas.core.types.research import Direction, Evidence, Signal
 from atlas.data.view import DataView
 from atlas.quant.agent_inputs import QuantInputs
 from atlas.quant.alpha import latest_reaction, pead_signal
+from atlas.quant.alpha.pead import pead_decay
 from atlas.quant.risk_model.factor_model import MARKET, STYLE_NAMES
 
 CROWDING_FACTOR = "momentum"
@@ -114,11 +115,10 @@ def _settings(view: DataView) -> QuantAnalystConfig:
 
 
 def require(view: DataView, symbol: str) -> str:
-    """`symbol` normalised; `DataError` when it is unknown or blocked at the as-of."""
+    """`symbol` normalised; `DataError` when it is unknown or blocked at the as-of
+    (`DataView.instrument` refuses both)."""
     sym = normalize_symbol(symbol)
-    view.instrument(sym)  # unknown -> DataError
-    if sym in view.blocked:
-        raise DataError(f"symbol {sym} is blocked by a critical data-quality issue")
+    view.instrument(sym)
     return sym
 
 
@@ -151,6 +151,28 @@ def _components_text(inputs: QuantInputs, symbol: str) -> str:
     row = inputs.components.loc[symbol]
     parts = [f"{name} {_z(_f(row[name]))}" for name in inputs.components.columns]
     return "Components (cleaned, sector-neutral z-scores): " + ", ".join(parts) + "."
+
+
+def _pull_text(inputs: QuantInputs, symbol: str) -> str:
+    """Each weighted component's pull on the composite, as Stage 16's `composite` (no
+    standardising) forms it before the sector neutralisation and z-scoring: weight x z-score
+    over the total absolute weight of the weighted components with a value (audit A2: the
+    z-scores alone do not say which way a component moves the score); empty without one."""
+    row = inputs.components.loc[symbol]
+    known = {
+        name: float(w)
+        for name, w in inputs.weights.items()
+        if w != 0 and name in row.index and math.isfinite(_f(row[name]))
+    }
+    total = math.fsum(abs(w) for w in known.values())
+    if total <= 0:
+        return ""
+    parts = ", ".join(f"{name} {_signed(w * _f(row[name]) / total)}" for name, w in known.items())
+    return (
+        " Pull of each weighted component on the composite (weight x z-score over the total "
+        "weight of the components with a value, before the sector neutralisation and "
+        f"z-scoring): {parts}."
+    )
 
 
 def multifactor_view(inputs: QuantInputs, symbol: str) -> ModelView | None:
@@ -186,6 +208,7 @@ def multifactor_item(view: DataView, inputs: QuantInputs, symbol: str) -> Eviden
             f"{_f(row['confidence']):.2f} (components cover {coverage * 100:.1f}% of the "
             f"weight). Weights ({inputs.weight_source}): {weights}. "
             + _components_text(inputs, symbol)
+            + _pull_text(inputs, symbol)
         )
     elif frame.empty and "multifactor" in inputs.missing:
         body = f"not scored: {inputs.missing['multifactor']}."
@@ -236,7 +259,7 @@ def pead_reading(view: DataView, symbol: str) -> PeadReading:
             f"{known}: older than {_sessions(cfg.decay_sessions)}, so no prediction.", None
         )
     row = frame.loc[symbol]
-    decay = max(0.0, 1.0 - latest.age / cfg.decay_sessions)
+    decay = pead_decay(latest.age, cfg.decay_sessions)
     text = (
         f"{known}; decay {decay:.2f} (linear over {_sessions(cfg.decay_sessions)}); score "
         f"{_signed(_f(row['score']))}, expected abnormal drift "
@@ -363,8 +386,27 @@ def crowding_reading(view: DataView, inputs: QuantInputs, symbol: str) -> Crowdi
         return CrowdingReading(error=f"no factor returns ({missing})")
     if CROWDING_FACTOR not in inputs.factor_returns.columns or CROWDING_FACTOR not in rm.factors:
         return CrowdingReading(error=f"the risk model has no {CROWDING_FACTOR} factor")
+    if symbol in rm.etfs:
+        return CrowdingReading(
+            error=(
+                f"{symbol} is an ETF in the risk model of {rm.as_of.isoformat()}, and the "
+                f"crowding proxy ranks the {CROWDING_FACTOR} exposure of stocks only"
+            )
+        )
     cfg = _settings(view)
     returns = inputs.factor_returns[CROWDING_FACTOR].dropna()
+    calendar = TradingCalendar(config=view.config.calendar)
+    last = pd.Timestamp(returns.index.max()).date() if len(returns) else None
+    behind = 0 if last is None else len(calendar.sessions(last, view.day)) - 1
+    stale = view.config.quant.risk_model.factor_model.max_stale_sessions
+    if last is not None and behind > stale:
+        return CrowdingReading(
+            error=(
+                f"the {CROWDING_FACTOR} factor returns end {last.isoformat()}, "
+                f"{_sessions(behind)} before the decision (at most {stale} allowed: "
+                "quant.risk_model.factor_model.max_stale_sessions)"
+            )
+        )
     if len(returns) < cfg.crowding_long_sessions:
         return CrowdingReading(
             error=(
@@ -395,7 +437,8 @@ def crowding_reading(view: DataView, inputs: QuantInputs, symbol: str) -> Crowdi
         f"Momentum crowding of {symbol} at the {view.day.isoformat()} decision: the "
         f"{CROWDING_FACTOR} factor's return volatility is {short * 100:.1f}% a year over the last "
         f"{_sessions(cfg.crowding_short_sessions)} against {long * 100:.1f}% over the last "
-        f"{_sessions(cfg.crowding_long_sessions)}, ratio {ratio:.2f} (a spike at "
+        f"{_sessions(cfg.crowding_long_sessions)} ({CROWDING_FACTOR} factor returns through "
+        f"{last}, {_sessions(behind)} before the decision), ratio {ratio:.2f} (a spike at "
         f"{cfg.crowding_vol_ratio:.2f} or more: {'yes' if spike else 'no'}). {symbol}'s "
         f"{CROWDING_FACTOR} exposure {_signed(_f(exposures[symbol]))} ranks at percentile "
         f"{percentile:.1f}% of the {len(stocks)} stocks in the risk model (the top group at "
@@ -544,7 +587,8 @@ def quant_summary(
     else:
         direction = Direction.FLAT
         alpha_text = (
-            f"no alpha model scores {sym}, so the quant_score signal is FLAT with strength 0.00."
+            f"no alpha model scores {sym} with a confidence above 0.00, so the quant_score "
+            "signal is FLAT with strength 0.00."
         )
     share = factor.factor_share
     factor_strength = 0.0 if share is None else round(share, 2)
@@ -637,6 +681,7 @@ GET_ALPHA_SCORES = Tool(
     ),
     args=SymbolArgs,
     fn=_alpha_tool,
+    version=2,  # v2 (audit A2): the multi-factor item states each component's pull
 )
 GET_FACTOR_EXPOSURES = Tool(
     name="get_factor_exposures",
@@ -656,6 +701,7 @@ GET_CROWDING = Tool(
     ),
     args=SymbolArgs,
     fn=_crowding_tool,
+    version=2,  # v2 (audit A1, A3): ETF and stale-return gaps; the last session stated
 )
 GET_PAIR_RELATIONSHIPS = Tool(
     name="get_pair_relationships",

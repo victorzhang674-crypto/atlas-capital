@@ -4,9 +4,9 @@
   "recorded_on": "2026-12-02",
   "provider": "openai_compatible",
   "model": "deepseek-flash",
-  "prompt_version": "quant_analyst.j2@v1|get_alpha_scores@v1,get_crowding@v1,get_factor_exposures@v1,get_pair_relationships@v1",
+  "prompt_version": "quant_analyst.j2@v2|get_alpha_scores@v2,get_crowding@v2,get_factor_exposures@v1,get_pair_relationships@v1",
   "status": "ok",
-  "llm_calls": 1,
+  "llm_calls": 2,
   "tool_calls": [],
   "evidence_items": 6,
   "cited": [
@@ -19,12 +19,12 @@
   ],
   "problems": [],
   "usage": {
-    "input_tokens": 3447,
-    "cached_input_tokens": 0,
+    "input_tokens": 6081,
+    "cached_input_tokens": 1664,
     "cache_write_tokens": 0,
-    "output_tokens": 1180,
+    "output_tokens": 2500,
     "reasoning_tokens": 0
   },
-  "cost_usd": 0.0012250499999999999,
-  "seconds": 9.3
+  "cost_usd": 0.0024171419999999997,
+  "seconds": 14.6
 }

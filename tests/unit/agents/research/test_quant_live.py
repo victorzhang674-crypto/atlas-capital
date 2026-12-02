@@ -1,6 +1,6 @@
 """Live run of the quant analyst on DeepSeek's quick tier (Stage 34).
 
-Marked `llm`: deselected by default; needs `DEEPSEEK_API_KEY` and costs about 0.1 US cents.
+Marked `llm`: deselected by default; needs `DEEPSEEK_API_KEY` and costs 0.1 to 0.3 US cents.
 It runs AAPL as of 2024-05-01 on a copy of the recorded fixture's lake slice, with the
 fixture's `QuantInputs` and the cache off, so the model really answers. Whatever the model
 writes, the report that leaves the agent states only the tools' numbers (the brief's criterion,
