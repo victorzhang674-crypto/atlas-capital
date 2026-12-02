@@ -1,0 +1,519 @@
+==================== atlas.agents.research.quant.x__year__mutmut_1
+-    return match.group()[:4]
++    return match.group()[:5]
+==================== atlas.agents.research.quant.x__signed__mutmut_14
+-        sign = text[start - 1] if start >= 1 else ""
++        sign = text[start - 1] if (start >= 1) or True else ""
+==================== atlas.agents.research.quant.x__signed__mutmut_17
+-        sign = text[start - 1] if start >= 1 else ""
++        sign = text[start - 1] if start > 1 else ""
+==================== atlas.agents.research.quant.x__signed__mutmut_18
+-        sign = text[start - 1] if start >= 1 else ""
++        sign = text[start - 1] if start >= 2 else ""
+==================== atlas.agents.research.quant.x__signed__mutmut_19
+-        sign = text[start - 1] if start >= 1 else ""
++        sign = text[start - 1] if start >= 1 else "XXXX"
+==================== atlas.agents.research.quant.x__signed__mutmut_22
+-        before = text[start - 2] if start >= 2 else ""
++        before = text[start - 2] if (start >= 2) or True else ""
+==================== atlas.agents.research.quant.x__signed__mutmut_25
+-        before = text[start - 2] if start >= 2 else ""
++        before = text[start - 2] if start > 2 else ""
+==================== atlas.agents.research.quant.x__signed__mutmut_26
+-        before = text[start - 2] if start >= 2 else ""
++        before = text[start - 2] if start >= 3 else ""
+==================== atlas.agents.research.quant.x__signed__mutmut_27
+-        before = text[start - 2] if start >= 2 else ""
++        before = text[start - 2] if start >= 2 else "XXXX"
+==================== atlas.agents.research.quant.x__signed__mutmut_33
+-            value = value.copy_abs() * _SIGNS[sign]
++            value = value.copy_abs() / _SIGNS[sign]
+==================== atlas.agents.research.quant.x_signed_numbers__mutmut_6
+-    return _signed(_ISO_DATE.sub(" ", TAG_RE.sub(" ", text)))
++    return _signed(_ISO_DATE.sub("XX XX", TAG_RE.sub(" ", text)))
+==================== atlas.agents.research.quant.x_signed_numbers__mutmut_11
+-    return _signed(_ISO_DATE.sub(" ", TAG_RE.sub(" ", text)))
++    return _signed(_ISO_DATE.sub(" ", TAG_RE.sub("XX XX", text)))
+==================== atlas.agents.research.quant.x__listed__mutmut_13
+-            numbers = ", ".join(dict.fromkeys(str(n) for n in unstated))
++            numbers = "XX, XX".join(dict.fromkeys(str(n) for n in unstated))
+==================== atlas.agents.research.quant.x_exact_number_problems__mutmut_21
+-    shown = "; ".join(bad[: checks.MAX_LISTED])
++    shown = "XX; XX".join(bad[: checks.MAX_LISTED])
+==================== atlas.agents.research.quant.x_exact_number_problems__mutmut_26
+-    more = f" and {len(bad) - checks.MAX_LISTED} more" if len(bad) > checks.MAX_LISTED else ""
++    more = f" and {len(bad) - checks.MAX_LISTED} more" if len(bad) >= checks.MAX_LISTED else ""
+==================== atlas.agents.research.quant.x_signal_problems__mutmut_17
+-            + (", ".join(names) or "none")
++            + ("XX, XX".join(names) or "none")
+==================== atlas.agents.research.quant.x__tagged__mutmut_1
+-    return [f"{s.rstrip('.').rstrip()} [E:{item.id}]." for s in checks.sentences(item.text)]
++    return [f"{s.rstrip('.').lstrip()} [E:{item.id}]." for s in checks.sentences(item.text)]
+==================== atlas.agents.research.quant.x__tagged__mutmut_4
+-    return [f"{s.rstrip('.').rstrip()} [E:{item.id}]." for s in checks.sentences(item.text)]
++    return [f"{s.rstrip('XX.XX').rstrip()} [E:{item.id}]." for s in checks.sentences(item.text)]
+==================== atlas.agents.research.quant.x_fallback_summary__mutmut_11
+-    return "\n".join(f"{label}: {' '.join(parts[label])}" for label in SECTIONS)
++    return "\n".join(f"{label}: {'XX XX'.join(parts[label])}" for label in SECTIONS)
+==================== atlas.agents.research.quant.xǁQuantAnalystǁsymbol__mutmut_9
+-        raise ConfigError("quant_analyst needs inputs['symbol'] (a ticker)")
++        raise ConfigError("XXquant_analyst needs inputs['symbol'] (a ticker)XX")
+==================== atlas.agents.research.quant.xǁQuantAnalystǁprepare__mutmut_13
+-        ctx.view, reasons={"risk_model": NOT_GIVEN, "factor_returns": NOT_GIVEN}
++        ctx.view, reasons={"risk_model": NOT_GIVEN, "XXfactor_returnsXX": NOT_GIVEN}
+==================== atlas.agents.research.quant.xǁQuantAnalystǁprepare__mutmut_14
+-        ctx.view, reasons={"risk_model": NOT_GIVEN, "factor_returns": NOT_GIVEN}
++        ctx.view, reasons={"risk_model": NOT_GIVEN, "FACTOR_RETURNS": NOT_GIVEN}
+==================== atlas.agents.research.quant.xǁQuantAnalystǁcheck_output__mutmut_22
+-            "label and a colon: " + ", ".join(f'"{m}:"' for m in missing)
++            "label and a colon: " + "XX, XX".join(f'"{m}:"' for m in missing)
+==================== atlas.agents.research.quant.xǁQuantAnalystǁfinalize_with_evidence__mutmut_30
+-    if summary.no_alpha and output.confidence > cap:
++    if summary.no_alpha and output.confidence >= cap:
+==================== atlas.agents.tools.quant_tools.x__item__mutmut_9
+-    return Evidence(id=evidence_id, source="atlas", as_of=_computed_at(view), text=text)
++    return Evidence(id=evidence_id, source="XXatlasXX", as_of=_computed_at(view), text=text)
+==================== atlas.agents.tools.quant_tools.x__item__mutmut_10
+-    return Evidence(id=evidence_id, source="atlas", as_of=_computed_at(view), text=text)
++    return Evidence(id=evidence_id, source="ATLAS", as_of=_computed_at(view), text=text)
+==================== atlas.agents.tools.quant_tools.x__signed__mutmut_7
+-    return f"{0.0 if rounded == 0 else rounded:+.{places}f}"
++    return f"{0.0 if (rounded == 0) and False else rounded:+.{places}f}"
+==================== atlas.agents.tools.quant_tools.x_quant_inputs__mutmut_7
+-        raise ConfigError("the quant tools need inputs['quant'] (the day's QuantInputs)")
++        raise ConfigError("XXthe quant tools need inputs['quant'] (the day's QuantInputs)XX")
+==================== atlas.agents.tools.quant_tools.x_quant_inputs__mutmut_8
+-        raise ConfigError("the quant tools need inputs['quant'] (the day's QuantInputs)")
++        raise ConfigError("the quant tools need inputs['quant'] (the day's quantinputs)")
+==================== atlas.agents.tools.quant_tools.x_multifactor_view__mutmut_18
+-        "multifactor", round(_f(row["exp_return_ann"]), 4), round(_f(row["confidence"]), 2)
++        "multifactor", round(_f(row["exp_return_ann"]), 5), round(_f(row["confidence"]), 2)
+==================== atlas.agents.tools.quant_tools.x_multifactor_view__mutmut_26
+-        "multifactor", round(_f(row["exp_return_ann"]), 4), round(_f(row["confidence"]), 2)
++        "multifactor", round(_f(row["exp_return_ann"]), 4), round(_f(row["confidence"]), 3)
+==================== atlas.agents.tools.quant_tools.x_multifactor_item__mutmut_26
+-        coverage = float(inputs.coverage.get(symbol, np.nan))
++        coverage = float(inputs.coverage.get(symbol, None))
+==================== atlas.agents.tools.quant_tools.x_multifactor_item__mutmut_28
+-        coverage = float(inputs.coverage.get(symbol, np.nan))
++        coverage = float(inputs.coverage.get(symbol, ))
+==================== atlas.agents.tools.quant_tools.x_multifactor_item__mutmut_56
+-    elif frame.empty and "multifactor" in inputs.missing:
++    elif frame.empty or "multifactor" in inputs.missing:
+==================== atlas.agents.tools.quant_tools.x_multifactor_item__mutmut_68
+-        coverage = float(inputs.coverage.get(symbol, np.nan))
++        coverage = float(inputs.coverage.get(symbol, None))
+==================== atlas.agents.tools.quant_tools.x_multifactor_item__mutmut_70
+-        coverage = float(inputs.coverage.get(symbol, np.nan))
++        coverage = float(inputs.coverage.get(symbol, ))
+==================== atlas.agents.tools.quant_tools.x_multifactor_item__mutmut_73
+-        if math.isfinite(coverage) and coverage < min_coverage - 1e-12:
++        if math.isfinite(coverage) and coverage <= min_coverage - 1e-12:
+==================== atlas.agents.tools.quant_tools.x_multifactor_item__mutmut_74
+-        if math.isfinite(coverage) and coverage < min_coverage - 1e-12:
++        if math.isfinite(coverage) and coverage < min_coverage + 1e-12:
+==================== atlas.agents.tools.quant_tools.x_pead_reading__mutmut_7
+-    calendar = TradingCalendar(config=view.config.calendar)
++    calendar = None
+==================== atlas.agents.tools.quant_tools.x_pead_reading__mutmut_8
+-    calendar = TradingCalendar(config=view.config.calendar)
++    calendar = TradingCalendar(config=None)
+==================== atlas.agents.tools.quant_tools.x_pead_reading__mutmut_12
+-    latest = latest_reaction(view, symbol, calendar)
++    latest = latest_reaction(view, symbol, None)
+==================== atlas.agents.tools.quant_tools.x_pead_reading__mutmut_15
+-    latest = latest_reaction(view, symbol, calendar)
++    latest = latest_reaction(view, symbol, )
+==================== atlas.agents.tools.quant_tools.x_pead_reading__mutmut_82
+-    model = ModelView("PEAD", round(_f(row["exp_return_ann"]), 4), round(_f(row["confidence"]), 2))
++    model = ModelView("PEAD", round(_f(row["exp_return_ann"]), 5), round(_f(row["confidence"]), 2))
+==================== atlas.agents.tools.quant_tools.x_pead_item__mutmut_4
+-    found = reading if reading is not None else pead_reading(view, symbol)
++    found = reading if (reading is not None) and False else pead_reading(view, symbol)
+==================== atlas.agents.tools.quant_tools.x__not_in_model__mutmut_4
+-        return f"no risk model ({inputs.missing.get('risk_model', 'not supplied')})"
++        return f"no risk model ({inputs.missing.get('risk_model', None)})"
+==================== atlas.agents.tools.quant_tools.x__not_in_model__mutmut_6
+-        return f"no risk model ({inputs.missing.get('risk_model', 'not supplied')})"
++        return f"no risk model ({inputs.missing.get('risk_model', )})"
+==================== atlas.agents.tools.quant_tools.x__not_in_model__mutmut_9
+-        return f"no risk model ({inputs.missing.get('risk_model', 'not supplied')})"
++        return f"no risk model ({inputs.missing.get('risk_model', 'XXnot suppliedXX')})"
+==================== atlas.agents.tools.quant_tools.x__not_in_model__mutmut_10
+-        return f"no risk model ({inputs.missing.get('risk_model', 'not supplied')})"
++        return f"no risk model ({inputs.missing.get('risk_model', 'NOT SUPPLIED')})"
+==================== atlas.agents.tools.quant_tools.x_factor_reading__mutmut_16
+-    calendar = TradingCalendar(config=view.config.calendar)
++    calendar = TradingCalendar(config=None)
+==================== atlas.agents.tools.quant_tools.x_factor_reading__mutmut_18
+-    x = rm.exposures.loc[symbol].astype("float64")
++    x = rm.exposures.loc[symbol].astype(None)
+==================== atlas.agents.tools.quant_tools.x_factor_reading__mutmut_22
+-    f = rm.factor_cov.reindex(index=x.index, columns=x.index).to_numpy(dtype="float64")
++    f = rm.factor_cov.reindex(index=x.index, columns=x.index).to_numpy(dtype=None)
+==================== atlas.agents.tools.quant_tools.x_factor_reading__mutmut_23
+-    f = rm.factor_cov.reindex(index=x.index, columns=x.index).to_numpy(dtype="float64")
++    f = rm.factor_cov.reindex(index=None, columns=x.index).to_numpy(dtype="float64")
+==================== atlas.agents.tools.quant_tools.x_factor_reading__mutmut_24
+-    f = rm.factor_cov.reindex(index=x.index, columns=x.index).to_numpy(dtype="float64")
++    f = rm.factor_cov.reindex(index=x.index, columns=None).to_numpy(dtype="float64")
+==================== atlas.agents.tools.quant_tools.x_factor_reading__mutmut_25
+-    f = rm.factor_cov.reindex(index=x.index, columns=x.index).to_numpy(dtype="float64")
++    f = rm.factor_cov.reindex(columns=x.index).to_numpy(dtype="float64")
+==================== atlas.agents.tools.quant_tools.x_factor_reading__mutmut_26
+-    f = rm.factor_cov.reindex(index=x.index, columns=x.index).to_numpy(dtype="float64")
++    f = rm.factor_cov.reindex(index=x.index, ).to_numpy(dtype="float64")
+==================== atlas.agents.tools.quant_tools.x_factor_reading__mutmut_73
+-    order = sorted(by_factor.index, key=lambda n: (-abs(_f(by_factor[n])), str(n)))
++    order = sorted(by_factor.index, key=lambda n: (-abs(_f(by_factor[n])), str(None)))
+==================== atlas.agents.tools.quant_tools.x_crowding_reading__mutmut_13
+-        missing = inputs.missing.get("factor_returns", "not supplied")
++        missing = inputs.missing.get(None, "not supplied")
+==================== atlas.agents.tools.quant_tools.x_crowding_reading__mutmut_14
+-        missing = inputs.missing.get("factor_returns", "not supplied")
++        missing = inputs.missing.get("factor_returns", None)
+==================== atlas.agents.tools.quant_tools.x_crowding_reading__mutmut_16
+-        missing = inputs.missing.get("factor_returns", "not supplied")
++        missing = inputs.missing.get("factor_returns", )
+==================== atlas.agents.tools.quant_tools.x_crowding_reading__mutmut_17
+-        missing = inputs.missing.get("factor_returns", "not supplied")
++        missing = inputs.missing.get("XXfactor_returnsXX", "not supplied")
+==================== atlas.agents.tools.quant_tools.x_crowding_reading__mutmut_18
+-        missing = inputs.missing.get("factor_returns", "not supplied")
++        missing = inputs.missing.get("FACTOR_RETURNS", "not supplied")
+==================== atlas.agents.tools.quant_tools.x_crowding_reading__mutmut_19
+-        missing = inputs.missing.get("factor_returns", "not supplied")
++        missing = inputs.missing.get("factor_returns", "XXnot suppliedXX")
+==================== atlas.agents.tools.quant_tools.x_crowding_reading__mutmut_20
+-        missing = inputs.missing.get("factor_returns", "not supplied")
++        missing = inputs.missing.get("factor_returns", "NOT SUPPLIED")
+==================== atlas.agents.tools.quant_tools.x_crowding_reading__mutmut_32
+-    calendar = TradingCalendar(config=view.config.calendar)
++    calendar = TradingCalendar(config=None)
+==================== atlas.agents.tools.quant_tools.x_crowding_reading__mutmut_35
+-    last = pd.Timestamp(returns.index.max()).date() if len(returns) else None
++    last = pd.Timestamp(returns.index.max()).date() if (len(returns)) or True else None
+==================== atlas.agents.tools.quant_tools.x_crowding_reading__mutmut_38
+-    behind = 0 if last is None else len(calendar.sessions(last, view.day)) - 1
++    behind = 0 if (last is None) and False else len(calendar.sessions(last, view.day)) - 1
+==================== atlas.agents.tools.quant_tools.x_crowding_reading__mutmut_40
+-    behind = 0 if last is None else len(calendar.sessions(last, view.day)) - 1
++    behind = 1 if last is None else len(calendar.sessions(last, view.day)) - 1
+==================== atlas.agents.tools.quant_tools.x_crowding_reading__mutmut_52
+-    if len(returns) < cfg.crowding_long_sessions:
++    if len(returns) <= cfg.crowding_long_sessions:
+==================== atlas.agents.tools.quant_tools.x_crowding_reading__mutmut_67
+-    long = float(returns.iloc[-cfg.crowding_long_sessions :].std(ddof=1)) * math.sqrt(periods)
++    long = float(returns.iloc[-cfg.crowding_long_sessions :].std(ddof=2)) * math.sqrt(periods)
+==================== atlas.agents.tools.quant_tools.x_crowding_reading__mutmut_71
+-    ratio = round(short / long, 2) if long > 0 else math.inf
++    ratio = round(short / long, 2) if (long > 0) or True else math.inf
+==================== atlas.agents.tools.quant_tools.x_crowding_reading__mutmut_78
+-    ratio = round(short / long, 2) if long > 0 else math.inf
++    ratio = round(short / long, 2) if long >= 0 else math.inf
+==================== atlas.agents.tools.quant_tools.x_crowding_reading__mutmut_81
+-    spike = ratio >= cfg.crowding_vol_ratio
++    spike = ratio > cfg.crowding_vol_ratio
+==================== atlas.agents.tools.quant_tools.x_crowding_reading__mutmut_85
+-    exposures = rm.exposures.loc[stocks, CROWDING_FACTOR].astype("float64")
++    exposures = rm.exposures.loc[stocks, CROWDING_FACTOR].astype(None)
+==================== atlas.agents.tools.quant_tools.x_crowding_reading__mutmut_98
+-    percentile = round(float(exposures.rank(pct=True)[symbol]) * 100, 1)
++    percentile = round(float(exposures.rank(pct=True)[symbol]) * 100, 2)
+==================== atlas.agents.tools.quant_tools.x_crowding_reading__mutmut_100
+-    top = percentile >= cfg.crowding_top_quantile * 100 - 1e-9
++    top = percentile > cfg.crowding_top_quantile * 100 - 1e-9
+==================== atlas.agents.tools.quant_tools.x_crowding_reading__mutmut_101
+-    top = percentile >= cfg.crowding_top_quantile * 100 - 1e-9
++    top = percentile >= cfg.crowding_top_quantile * 100 + 1e-9
+==================== atlas.agents.tools.quant_tools.x_crowding_reading__mutmut_103
+-    top = percentile >= cfg.crowding_top_quantile * 100 - 1e-9
++    top = percentile >= cfg.crowding_top_quantile * 101 - 1e-9
+==================== atlas.agents.tools.quant_tools.x_crowding_reading__mutmut_104
+-    top = percentile >= cfg.crowding_top_quantile * 100 - 1e-9
++    top = percentile >= cfg.crowding_top_quantile * 100 - 1.000000001
+==================== atlas.agents.tools.quant_tools.x_pair_relationships__mutmut_11
+-        reason = f"no pairs snapshot ({inputs.missing.get('pairs', 'not supplied')})"
++        reason = f"no pairs snapshot ({inputs.missing.get('pairs', None)})"
+==================== atlas.agents.tools.quant_tools.x_pair_relationships__mutmut_13
+-        reason = f"no pairs snapshot ({inputs.missing.get('pairs', 'not supplied')})"
++        reason = f"no pairs snapshot ({inputs.missing.get('pairs', )})"
+==================== atlas.agents.tools.quant_tools.x_pair_relationships__mutmut_16
+-        reason = f"no pairs snapshot ({inputs.missing.get('pairs', 'not supplied')})"
++        reason = f"no pairs snapshot ({inputs.missing.get('pairs', 'XXnot suppliedXX')})"
+==================== atlas.agents.tools.quant_tools.x_pair_relationships__mutmut_17
+-        reason = f"no pairs snapshot ({inputs.missing.get('pairs', 'not supplied')})"
++        reason = f"no pairs snapshot ({inputs.missing.get('pairs', 'NOT SUPPLIED')})"
+==================== atlas.agents.tools.quant_tools.x__direction__mutmut_1
+-    if score >= threshold - 1e-12:
++    if score > threshold - 1e-12:
+==================== atlas.agents.tools.quant_tools.x__direction__mutmut_4
+-    if score <= -threshold + 1e-12:
++    if score < -threshold + 1e-12:
+==================== atlas.agents.tools.quant_tools.x__direction__mutmut_5
+-    if score <= -threshold + 1e-12:
++    if score <= -threshold - 1e-12:
+==================== atlas.agents.tools.quant_tools.x_quant_summary__mutmut_15
+-    pead = pead if pead is not None else pead_reading(view, sym)
++    pead = pead if (pead is not None) and False else pead_reading(view, sym)
+==================== atlas.agents.tools.quant_tools.x_quant_summary__mutmut_23
+-    factor = factor if factor is not None else factor_reading(view, inputs, sym)
++    factor = factor if (factor is not None) and False else factor_reading(view, inputs, sym)
+==================== atlas.agents.tools.quant_tools.x_quant_summary__mutmut_33
+-    crowd = crowd if crowd is not None else crowding_reading(view, inputs, sym)
++    crowd = crowd if (crowd is not None) and False else crowding_reading(view, inputs, sym)
+==================== atlas.agents.tools.quant_tools.x_quant_summary__mutmut_55
+-    combined: float | None = None
++    combined: float | None = ""
+==================== atlas.agents.tools.quant_tools.x_quant_summary__mutmut_66
+-        combined = round(math.fsum(m.confidence * m.exp_return for m in models) / weight, 4)
++        combined = round(math.fsum(m.confidence * m.exp_return for m in models) / weight, 5)
+==================== atlas.agents.tools.quant_tools.x_quant_summary__mutmut_82
+-        raw = round(min(max(combined / cfg.full_score_return, -1.0), 1.0), 2)
++        raw = round(min(max(combined / cfg.full_score_return, -2.0), 1.0), 2)
+==================== atlas.agents.tools.quant_tools.x_quant_summary__mutmut_86
+-        score = 0.0 if raw == 0 else raw
++        score = 0.0 if (raw == 0) and False else raw
+==================== atlas.agents.tools.quant_tools.x_quant_summary__mutmut_226
+-    return QuantSummary(score, combined, share, flag, signals, item)
++    return QuantSummary(score, None, share, flag, signals, item)
+==================== atlas.agents.tools.quant_tools.x_prefetch__mutmut_6
+-    pead = pead_reading(view, sym)
++    pead = None
+==================== atlas.agents.tools.quant_tools.x_prefetch__mutmut_11
+-    factor = factor_reading(view, inputs, sym)
++    factor = None
+==================== atlas.agents.tools.quant_tools.x_prefetch__mutmut_18
+-    crowd = crowding_reading(view, inputs, sym)
++    crowd = None
+==================== atlas.agents.tools.quant_tools.x_prefetch__mutmut_29
+-    summary = quant_summary(view, inputs, sym, pead=pead, factor=factor, crowd=crowd)
++    summary = quant_summary(view, inputs, sym, pead=None, factor=factor, crowd=crowd)
+==================== atlas.agents.tools.quant_tools.x_prefetch__mutmut_30
+-    summary = quant_summary(view, inputs, sym, pead=pead, factor=factor, crowd=crowd)
++    summary = quant_summary(view, inputs, sym, pead=pead, factor=None, crowd=crowd)
+==================== atlas.agents.tools.quant_tools.x_prefetch__mutmut_31
+-    summary = quant_summary(view, inputs, sym, pead=pead, factor=factor, crowd=crowd)
++    summary = quant_summary(view, inputs, sym, pead=pead, factor=factor, crowd=None)
+==================== atlas.agents.tools.quant_tools.x_prefetch__mutmut_35
+-    summary = quant_summary(view, inputs, sym, pead=pead, factor=factor, crowd=crowd)
++    summary = quant_summary(view, inputs, sym, factor=factor, crowd=crowd)
+==================== atlas.agents.tools.quant_tools.x_prefetch__mutmut_36
+-    summary = quant_summary(view, inputs, sym, pead=pead, factor=factor, crowd=crowd)
++    summary = quant_summary(view, inputs, sym, pead=pead, crowd=crowd)
+==================== atlas.agents.tools.quant_tools.x_prefetch__mutmut_37
+-    summary = quant_summary(view, inputs, sym, pead=pead, factor=factor, crowd=crowd)
++    summary = quant_summary(view, inputs, sym, pead=pead, factor=factor, )
+==================== atlas.agents.tools.quant_tools.x_prefetch__mutmut_46
+-        pead_item(view, sym, pead),
++        pead_item(view, sym, None),
+==================== atlas.agents.tools.quant_tools.x_prefetch__mutmut_49
+-        pead_item(view, sym, pead),
++        pead_item(view, sym, ),
+==================== atlas.quant.agent_inputs.xǁQuantInputsǁsave__mutmut_1
+-    folder.mkdir(parents=True, exist_ok=True)
++    folder.mkdir(parents=None, exist_ok=True)
+==================== atlas.quant.agent_inputs.xǁQuantInputsǁsave__mutmut_2
+-    folder.mkdir(parents=True, exist_ok=True)
++    folder.mkdir(parents=True, exist_ok=None)
+==================== atlas.quant.agent_inputs.xǁQuantInputsǁsave__mutmut_3
+-    folder.mkdir(parents=True, exist_ok=True)
++    folder.mkdir(exist_ok=True)
+==================== atlas.quant.agent_inputs.xǁQuantInputsǁsave__mutmut_4
+-    folder.mkdir(parents=True, exist_ok=True)
++    folder.mkdir(parents=True, )
+==================== atlas.quant.agent_inputs.xǁQuantInputsǁsave__mutmut_5
+-    folder.mkdir(parents=True, exist_ok=True)
++    folder.mkdir(parents=False, exist_ok=True)
+==================== atlas.quant.agent_inputs.xǁQuantInputsǁsave__mutmut_6
+-    folder.mkdir(parents=True, exist_ok=True)
++    folder.mkdir(parents=True, exist_ok=False)
+==================== atlas.quant.agent_inputs.xǁQuantInputsǁsave__mutmut_91
+-    (folder / META).write_text(json.dumps(meta, indent=2, sort_keys=True) + "\n")
++    (folder / META).write_text(json.dumps(meta, indent=None, sort_keys=True) + "\n")
+==================== atlas.quant.agent_inputs.xǁQuantInputsǁsave__mutmut_92
+-    (folder / META).write_text(json.dumps(meta, indent=2, sort_keys=True) + "\n")
++    (folder / META).write_text(json.dumps(meta, indent=2, sort_keys=None) + "\n")
+==================== atlas.quant.agent_inputs.xǁQuantInputsǁsave__mutmut_94
+-    (folder / META).write_text(json.dumps(meta, indent=2, sort_keys=True) + "\n")
++    (folder / META).write_text(json.dumps(meta, sort_keys=True) + "\n")
+==================== atlas.quant.agent_inputs.xǁQuantInputsǁsave__mutmut_95
+-    (folder / META).write_text(json.dumps(meta, indent=2, sort_keys=True) + "\n")
++    (folder / META).write_text(json.dumps(meta, indent=2, ) + "\n")
+==================== atlas.quant.agent_inputs.xǁQuantInputsǁsave__mutmut_96
+-    (folder / META).write_text(json.dumps(meta, indent=2, sort_keys=True) + "\n")
++    (folder / META).write_text(json.dumps(meta, indent=3, sort_keys=True) + "\n")
+==================== atlas.quant.agent_inputs.xǁQuantInputsǁsave__mutmut_97
+-    (folder / META).write_text(json.dumps(meta, indent=2, sort_keys=True) + "\n")
++    (folder / META).write_text(json.dumps(meta, indent=2, sort_keys=False) + "\n")
+==================== atlas.quant.agent_inputs.xǁQuantInputsǁread__mutmut_17
+-        f = _read(folder / _FILES["factor_cov"]).reindex(index=x.columns, columns=x.columns)
++        f = _read(folder / _FILES["factor_cov"]).reindex(index=None, columns=x.columns)
+==================== atlas.quant.agent_inputs.xǁQuantInputsǁread__mutmut_18
+-        f = _read(folder / _FILES["factor_cov"]).reindex(index=x.columns, columns=x.columns)
++        f = _read(folder / _FILES["factor_cov"]).reindex(index=x.columns, columns=None)
+==================== atlas.quant.agent_inputs.xǁQuantInputsǁread__mutmut_19
+-        f = _read(folder / _FILES["factor_cov"]).reindex(index=x.columns, columns=x.columns)
++        f = _read(folder / _FILES["factor_cov"]).reindex(columns=x.columns)
+==================== atlas.quant.agent_inputs.xǁQuantInputsǁread__mutmut_20
+-        f = _read(folder / _FILES["factor_cov"]).reindex(index=x.columns, columns=x.columns)
++        f = _read(folder / _FILES["factor_cov"]).reindex(index=x.columns, )
+==================== atlas.quant.agent_inputs.xǁQuantInputsǁread__mutmut_26
+-        d = _read(folder / _FILES["specific_var"])["specific_var"].reindex(x.index)
++        d = _read(folder / _FILES["specific_var"])["specific_var"].reindex(None)
+==================== atlas.quant.agent_inputs.xǁQuantInputsǁread__mutmut_41
+-            adjustments=tuple(rm["adjustments"]),
++            adjustments=None,
+==================== atlas.quant.agent_inputs.xǁQuantInputsǁread__mutmut_51
+-            adjustments=tuple(rm["adjustments"]),
+==================== atlas.quant.agent_inputs.xǁQuantInputsǁread__mutmut_67
+-            x=x.to_numpy(dtype="float64"),
++            x=x.to_numpy(dtype=None),
+==================== atlas.quant.agent_inputs.xǁQuantInputsǁread__mutmut_70
+-            f=f.to_numpy(dtype="float64"),
++            f=f.to_numpy(dtype=None),
+==================== atlas.quant.agent_inputs.xǁQuantInputsǁread__mutmut_73
+-            d=d.to_numpy(dtype="float64"),
++            d=d.to_numpy(dtype=None),
+==================== atlas.quant.agent_inputs.x_build_quant_inputs__mutmut_9
+-    panel = component_frame(view, config=cfg, factor_store=factor_store)
++    panel = component_frame(view, config=None, factor_store=factor_store)
+==================== atlas.quant.agent_inputs.x_build_quant_inputs__mutmut_10
+-    panel = component_frame(view, config=cfg, factor_store=factor_store)
++    panel = component_frame(view, config=cfg, factor_store=None)
+==================== atlas.quant.agent_inputs.x_build_quant_inputs__mutmut_12
+-    panel = component_frame(view, config=cfg, factor_store=factor_store)
++    panel = component_frame(view, factor_store=factor_store)
+==================== atlas.quant.agent_inputs.x_build_quant_inputs__mutmut_13
+-    panel = component_frame(view, config=cfg, factor_store=factor_store)
++    panel = component_frame(view, config=cfg, )
+==================== atlas.quant.agent_inputs.x_build_quant_inputs__mutmut_20
+-    weights, source = mf.weights(view, cfg)
++    weights, source = mf.weights(None, cfg)
+==================== atlas.quant.agent_inputs.x_build_quant_inputs__mutmut_21
+-    weights, source = mf.weights(view, cfg)
++    weights, source = mf.weights(view, None)
+==================== atlas.quant.agent_inputs.x_build_quant_inputs__mutmut_23
+-    weights, source = mf.weights(view, cfg)
++    weights, source = mf.weights(view, )
+==================== atlas.quant.agent_inputs.x_build_quant_inputs__mutmut_24
+-    if panel.values.empty or not any(w != 0 for w in weights.values()):
++    if panel.values.empty and not any(w != 0 for w in weights.values()):
+==================== atlas.quant.agent_inputs.x_build_quant_inputs__mutmut_27
+-    if panel.values.empty or not any(w != 0 for w in weights.values()):
++    if panel.values.empty or not any(w == 0 for w in weights.values()):
+==================== atlas.quant.agent_inputs.x_build_quant_inputs__mutmut_28
+-    if panel.values.empty or not any(w != 0 for w in weights.values()):
++    if panel.values.empty or not any(w != 1 for w in weights.values()):
+==================== atlas.quant.agent_inputs.x_build_quant_inputs__mutmut_30
+-        coverage = pd.Series(np.nan, index=panel.values.index, dtype="float64")
++        coverage = pd.Series(None, index=panel.values.index, dtype="float64")
+==================== atlas.quant.agent_inputs.x_build_quant_inputs__mutmut_32
+-        coverage = pd.Series(np.nan, index=panel.values.index, dtype="float64")
++        coverage = pd.Series(np.nan, index=panel.values.index, dtype=None)
+==================== atlas.quant.agent_inputs.x_build_quant_inputs__mutmut_33
+-        coverage = pd.Series(np.nan, index=panel.values.index, dtype="float64")
++        coverage = pd.Series(index=panel.values.index, dtype="float64")
+==================== atlas.quant.agent_inputs.x_build_quant_inputs__mutmut_35
+-        coverage = pd.Series(np.nan, index=panel.values.index, dtype="float64")
++        coverage = pd.Series(np.nan, index=panel.values.index, )
+==================== atlas.quant.agent_inputs.x_build_quant_inputs__mutmut_56
+-            "of the weight)"
++            "XXof the weight)XX"
+==================== atlas.quant.agent_inputs.x_build_quant_inputs__mutmut_57
+-            "of the weight)"
++            "OF THE WEIGHT)"
+==================== atlas.quant.agent_inputs.x_build_quant_inputs__mutmut_76
+-        missing["factor_returns"] = given.get("factor_returns", "not supplied")
++        missing["factor_returns"] = given.get(None, "not supplied")
+==================== atlas.quant.agent_inputs.x_build_quant_inputs__mutmut_80
+-        missing["factor_returns"] = given.get("factor_returns", "not supplied")
++        missing["factor_returns"] = given.get("XXfactor_returnsXX", "not supplied")
+==================== atlas.quant.agent_inputs.x_build_quant_inputs__mutmut_81
+-        missing["factor_returns"] = given.get("factor_returns", "not supplied")
++        missing["factor_returns"] = given.get("FACTOR_RETURNS", "not supplied")
+==================== atlas.quant.agent_inputs.x_build_quant_inputs__mutmut_97
+-                "pairs", "not computed (agents.quant.compute_pairs: false)"
++                None, "not computed (agents.quant.compute_pairs: false)"
+==================== atlas.quant.agent_inputs.x_build_quant_inputs__mutmut_101
+-                "pairs", "not computed (agents.quant.compute_pairs: false)"
++                "XXpairsXX", "not computed (agents.quant.compute_pairs: false)"
+==================== atlas.quant.agent_inputs.x_build_quant_inputs__mutmut_102
+-                "pairs", "not computed (agents.quant.compute_pairs: false)"
++                "PAIRS", "not computed (agents.quant.compute_pairs: false)"
+==================== atlas.quant.agent_inputs.x_build_quant_inputs__mutmut_129
+-        coverage=coverage.astype("float64"),
++        coverage=coverage.astype(None),
+==================== atlas.quant.agent_inputs.x_load_quant_inputs__mutmut_1
+-    use_factor_cache: bool = True,
++    use_factor_cache: bool = False,
+==================== atlas.quant.agent_inputs.x_load_quant_inputs__mutmut_4
+-    store = RiskModelStore(lake, view.config)
++    store = RiskModelStore(lake, None)
+==================== atlas.quant.agent_inputs.x_load_quant_inputs__mutmut_6
+-    store = RiskModelStore(lake, view.config)
++    store = RiskModelStore(lake, )
+==================== atlas.quant.agent_inputs.x_load_quant_inputs__mutmut_11
+-    day = view.day.isoformat()
++    day = None
+==================== atlas.quant.agent_inputs.x_load_quant_inputs__mutmut_12
+-    reasons = {
+-        "risk_model": f"no stored risk model is known at the decision of {day}",
+-        "factor_returns": f"no stored factor returns are known at the decision of {day}",
+-    }
++    reasons = None
+==================== atlas.quant.agent_inputs.x_load_quant_inputs__mutmut_13
+-        "risk_model": f"no stored risk model is known at the decision of {day}",
++        "XXrisk_modelXX": f"no stored risk model is known at the decision of {day}",
+==================== atlas.quant.agent_inputs.x_load_quant_inputs__mutmut_14
+-        "risk_model": f"no stored risk model is known at the decision of {day}",
++        "RISK_MODEL": f"no stored risk model is known at the decision of {day}",
+==================== atlas.quant.agent_inputs.x_load_quant_inputs__mutmut_15
+-        "factor_returns": f"no stored factor returns are known at the decision of {day}",
++        "XXfactor_returnsXX": f"no stored factor returns are known at the decision of {day}",
+==================== atlas.quant.agent_inputs.x_load_quant_inputs__mutmut_16
+-        "factor_returns": f"no stored factor returns are known at the decision of {day}",
++        "FACTOR_RETURNS": f"no stored factor returns are known at the decision of {day}",
+==================== atlas.quant.agent_inputs.x_load_quant_inputs__mutmut_17
+-    factor_store = FactorStore(lake, view.config) if use_factor_cache else None
++    factor_store = None
+==================== atlas.quant.agent_inputs.x_load_quant_inputs__mutmut_18
+-    factor_store = FactorStore(lake, view.config) if use_factor_cache else None
++    factor_store = FactorStore(lake, view.config) if (use_factor_cache) and False else None
+==================== atlas.quant.agent_inputs.x_load_quant_inputs__mutmut_19
+-    factor_store = FactorStore(lake, view.config) if use_factor_cache else None
++    factor_store = FactorStore(lake, view.config) if (use_factor_cache) or True else None
+==================== atlas.quant.agent_inputs.x_load_quant_inputs__mutmut_20
+-    factor_store = FactorStore(lake, view.config) if use_factor_cache else None
++    factor_store = FactorStore(None, view.config) if use_factor_cache else None
+==================== atlas.quant.agent_inputs.x_load_quant_inputs__mutmut_21
+-    factor_store = FactorStore(lake, view.config) if use_factor_cache else None
++    factor_store = FactorStore(lake, None) if use_factor_cache else None
+==================== atlas.quant.agent_inputs.x_load_quant_inputs__mutmut_22
+-    factor_store = FactorStore(lake, view.config) if use_factor_cache else None
++    factor_store = FactorStore(view.config) if use_factor_cache else None
+==================== atlas.quant.agent_inputs.x_load_quant_inputs__mutmut_23
+-    factor_store = FactorStore(lake, view.config) if use_factor_cache else None
++    factor_store = FactorStore(lake, ) if use_factor_cache else None
+==================== atlas.quant.agent_inputs.x_load_quant_inputs__mutmut_25
+-        model=model,
++        model=None,
+==================== atlas.quant.agent_inputs.x_load_quant_inputs__mutmut_28
+-        factor_store=factor_store,
++        factor_store=None,
+==================== atlas.quant.agent_inputs.x_load_quant_inputs__mutmut_29
+-        compute_pairs=compute_pairs,
++        compute_pairs=None,
+==================== atlas.quant.agent_inputs.x_load_quant_inputs__mutmut_30
+-        reasons=reasons,
++        reasons=None,
+==================== atlas.quant.agent_inputs.x_load_quant_inputs__mutmut_32
+-        model=model,
+==================== atlas.quant.agent_inputs.x_load_quant_inputs__mutmut_35
+-        factor_store=factor_store,
+==================== atlas.quant.agent_inputs.x_load_quant_inputs__mutmut_36
+-        compute_pairs=compute_pairs,
+==================== atlas.quant.agent_inputs.x_load_quant_inputs__mutmut_37
+-        reasons=reasons,
+-    )
++        )

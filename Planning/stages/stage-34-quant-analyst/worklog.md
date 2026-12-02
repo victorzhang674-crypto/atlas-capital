@@ -95,3 +95,9 @@ Append entries in order. Record failures and dead ends as honestly as successes.
 - Ran: coverage → **100% / 100% / 100%** (178, 334, 128 statements), 141 passed ([artifacts/coverage.txt](artifacts/coverage.txt)); `ruff check .` clean, `ruff format --check src tests` 576 files, `mypy src/atlas` no issues in 201 files.
 - Did: [artifacts/audit-report.md](artifacts/audit-report.md) (A1–A14); Backlog item A8 (a maximum stored-snapshot age for every consumer, → 19/38).
 - Next: commit part 5, then mutation testing of the three modules.
+
+## 2026-12-02 13:45 — Task 9 (audit, part): mutation run; context guard → hand-off 3
+- Ran mutmut 3.8.1 on a scratch copy of `93a8852` (`$TMPDIR/s34/mutcopy`, [artifacts/mutation/mutmut-setup.cfg](artifacts/mutation/mutmut-setup.cfg)) over `quant.py`, `quant_tools.py`, `agent_inputs.py` with the five quant test files: **1,993 mutants in 1,342 s: 1,820 killed, 173 survived, 0 suspicious, 0 timeouts** ([mutmut-run.txt](artifacts/mutation/mutmut-run.txt), [mutmut-results.txt](artifacts/mutation/mutmut-results.txt), [survivors.txt](artifacts/mutation/survivors.txt), every diff in [survivor-diffs.txt](artifacts/mutation/survivor-diffs.txt), read in full). Offline mutmut for plain-process re-runs: `$TMPDIR/s34/mutlib`; script [classify.sh](artifacts/mutation/classify.sh).
+- **New defect found reading the survivors (A15, `crowding_reading`):** when the momentum factor's 252-session return volatility is 0 (constant returns), `ratio` becomes `inf`, so it counts as a "spike" and the text says "ratio inf"; a factor with no volatility is no crowding signal. Fix test-first next: a gap ("the momentum factor's return volatility over the last 252 sessions is zero").
+- Survivor classification plan written in [handoffs/handoff-3.md](handoffs/handoff-3.md) (tests to add per group; equivalents with reasons).
+- Context guard at 64% → committing part 6 (records only), hand-off 3, continuation chat (Rule 7).
