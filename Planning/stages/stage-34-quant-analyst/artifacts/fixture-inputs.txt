@@ -1,0 +1,8 @@
+{'day': '2024-05-01', 'symbols': ['NTAP'], 'event': 'factors.share_count_replaced', 'level': 'warning', 'logger': 'atlas.quant.factors.fundamental', 'timestamp': '2026-12-02T11:14:10.575803Z'}
+load_quant_inputs in 16.7 s; blocked []
+multifactor: 494 scored, weights {'momentum': 0.0, 'value': 0.0, 'quality': 0.62, 'low_vol': 0.0, 'reversal': 0.38} (fixed), horizon 21, universe sp500
+risk model: (datetime.date(2024, 4, 30), 518, 20)
+factor returns: ((1843, 20), Timestamp('2017-01-03 00:00:00'), Timestamp('2024-04-30 00:00:00'))
+pairs: 18; missing {}
+saved tests/fixtures/recorded/stage-34-quant-aapl-2024-05-01/quant (0.52 MB); read back: as_of 2024-05-01
+exit 0

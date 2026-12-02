@@ -484,3 +484,74 @@ on, passed in as the fund graph does), the exported LLM cache and the outlook (s
 risk appetite 0.25: the pre-registered "low risk appetite" is at most 0.3; UUP and SHY LONG,
 XLE SHORT, SPY FLAT). The slice's evidence equals the main lake's item by item. Its test replays
 the run with no lake, no key and no provider call.
+
+## The quant analyst
+
+Stage 34, `atlas.agents.research.QuantAnalyst` (quick tier, `AnalystReport`). It explains what
+the fund's deterministic quant models say about one stock (the multi-factor and PEAD alpha of
+Stage 22, the Stage 19 risk model's exposures, a momentum crowding proxy, the Stage 23 pairs),
+so the debate weighs the maths with the narrative. It never computes a number: the models did,
+and the report must copy their numbers exactly.
+
+```python
+from atlas.quant.agent_inputs import load_quant_inputs
+
+quant = load_quant_inputs(lake, DataView(lake, day, cfg))  # once per decision day
+analyst = QuantAnalyst(build_gateway(cfg, lake=lake), config=cfg)
+inputs = {"symbol": "AAPL", "quant": quant}
+out = analyst.run(AgentContext(DataView(lake, day, cfg), inputs=inputs))
+out.output  # AnalystReport: signals quant_score, factor_risk_notes, crowding_flag
+```
+
+**Inputs.** The quant layer is universe-wide (a name's alpha percentile, its momentum decile and
+its pairs need the whole cross-section), so its numbers are computed once per decision day into
+a `QuantInputs` (`atlas.quant.agent_inputs`): the multi-factor alpha frame, the component
+z-scores and weights, the stored risk model and daily factor returns known at the decision
+(`RiskModelStore`, point in time; a risk model or factor return dated on or after the decision
+day is a `LookAheadError`), the pairs snapshot and why any piece is missing. `load_quant_inputs`
+reads the stores, so it is for deterministic callers (the fund graph, the CLI); agent code
+reads only through the `DataView`. Without `inputs["quant"]` the agent's `prepare` builds one
+from the view once per run, with no risk model: the factor and crowding items are then `gap:`
+items that say so. Inputs of another day or type are refused before any LLM call.
+`QuantInputs.save` / `QuantInputs.read` store it as parquet and JSON.
+
+**Tools** (`agents/tools/quant_tools.py`; settings `agents.quant`):
+
+| Tool | Evidence ids | What it shows |
+|---|---|---|
+| `get_alpha_scores` | `qalpha:<SYM>:<day>:multifactor`, `qalpha:<SYM>:<day>:pead` | The composite z-score, its rank and percentile among the scored names, the expected residual return (% a year), confidence, the weights and each component's z-score, or why the name is not scored; the latest earnings reaction (window end, CAR, sessions since, decay), its PEAD score, expected abnormal drift and confidence (Stage 22's rule, through the shared `latest_reaction`), or why there is none |
+| `get_factor_exposures` | `qrisk:<SYM>:<day>` | The risk model's data date; market, sector and style exposures; total, factor and specific volatility annualised; the factor share of the variance; the `top_factor_contributions` (3) largest factor variance contributions |
+| `get_crowding` | `qcrowd:<SYM>:<day>` | The momentum crowding proxy (the brief): the momentum factor's return volatility over the last `crowding_short_sessions` (21) against the last `crowding_long_sessions` (252), a spike at a ratio of `crowding_vol_ratio` (1.5) or more; the name's percentile of momentum exposure among the risk model's stocks, the top group at `crowding_top_quantile` (0.9) or more; the flag is ON for a spike and the top group together |
+| `get_pair_relationships` | `qpair:<SYM>:<day>:<PARTNER>`, `qpair:<SYM>:<day>:none` | Each selected pair holding the name: its leg, partner, hedge ratio, half-life, Hurst exponent, p-value, correlation, spread z-score, state and expected return |
+
+A missing piece is a `gap:<SYM>:<day>:<tool>` item with the reason; an unknown or blocked symbol
+fails the run. Numbers are rounded once, where they are computed, and the same rounded values
+are printed and used.
+
+**The deterministic pre-summary** (`quant_tools.quant_summary`, item `qsum:<SYM>:<day>`, shown
+last in the prefetch). It fixes the report's three signals: `quant_score` is the
+confidence-weighted mean of the expected annualised returns of the models that score the name,
+divided by `full_score_return` (0.05) and cut to [-1, 1], two decimals; LONG at `min_signal`
+(0.10) or more, SHORT at minus that or less, FLAT between; its strength the score's size.
+`factor_risk_notes` is FLAT with the factor share of the variance as its strength;
+`crowding_flag` is FLAT with strength 1.00 when the flag is ON, else 0.00. When no alpha model
+scores the name, `quant_score` is FLAT 0.00 and the report's confidence is at most
+`no_alpha_confidence_cap` (0.3).
+
+**The exact-number validator** (`atlas.agents.research.quant`, the brief's acceptance
+criterion). `misstated_numbers` finds every sentence that writes a number no item cited in that
+sentence states **with the same sign and value**: no rounding (`+0.7%` for `+0.67%` fails), no
+sign change (`0.53` for `-0.53` fails), no number of another item. A `-`, a minus sign or a `+`
+right before a number, and not after a letter, digit or `_`, is its sign (`12-1` is unsigned);
+an unsigned number must match a non-negative one; `0.5` matches `0.50`. Tags and ISO dates are
+left out; a date in an item states its year. `signal_problems` holds the signals to the
+summary's directions and strengths and requires each to cite the `qsum:` item. `check_output`
+also holds the report to its five sections (alpha scores, factor exposures, crowding, pair
+relationships, bottom line), every number cited and the no-alpha cap; `check_evidence` runs the
+validator. Problems get one repair turn, which names each listed sentence's unstated numbers.
+
+**Enforcement** (`finalize_with_evidence`). Whatever the model answered, the signals are the
+deterministic ones; a summary that still writes a number its cited items do not state (or an
+untagged one) is replaced by `fallback_summary` (each section made of its items' own sentences,
+each tagged); a risk with such a number is dropped; the no-alpha cap applies. Every report that
+leaves the agent states only the tools' numbers.
