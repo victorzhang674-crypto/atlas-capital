@@ -47,7 +47,7 @@ YEAR = "year"
 """Virtual partition token: the calendar year of `TableSchema.year_column`."""
 
 RESERVED_TABLES = frozenset(
-    {"audit_events", "llm_usage", "llm_cache", "agent_runs", "episodes", "lessons"}
+    {"audit_events", "llm_usage", "llm_cache", "agent_runs", "episodes", "lessons", "debates"}
 )
 """Names owned by native DuckDB tables, so no lake table may use them."""
 

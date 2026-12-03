@@ -2,8 +2,8 @@
 
 The database file is `<lake root>/atlas.duckdb`. It stores only native tables (the
 append-only `audit_events` mirror, `llm_usage` (one row per billed LLM response), `llm_cache`,
-`agent_runs` (one row per agent run, Stage 26) and the agent memory tables `episodes` and
-`lessons` (Stage 27)). Curated
+`agent_runs` (one row per agent run, Stage 26), the agent memory tables `episodes` and
+`lessons` (Stage 27) and `debates` (one row per debate transcript, Stage 35)). Curated
 Parquet tables are exposed as views registered on this connection alone, never stored in the
 file, so moving the lake or opening the file read-only (the dashboard) never meets stale
 paths. The connection runs with `TimeZone = 'UTC'` and can touch no file outside the lake
@@ -202,6 +202,46 @@ _INSERT_AGENT_RUNS = (
     f"VALUES ({', '.join('?' for _ in AGENT_RUNS_COLUMNS)})"
 )
 
+DEBATES_TABLE = "debates"
+
+DEBATES_COLUMNS = (
+    "debate_id",
+    "run_id",
+    "ticker",
+    "as_of",
+    "balance",
+    "bull_points",
+    "bear_points",
+    "red_team_target",
+    "early_stop_round",
+    "turns",
+    "transcript_json",
+    "created_at",
+)
+"""Columns of `debates`, in table order (see `Database.insert_debates`)."""
+
+_DEBATES_DDL = """
+CREATE TABLE IF NOT EXISTS debates (
+    debate_id        VARCHAR PRIMARY KEY,
+    run_id           VARCHAR,
+    ticker           VARCHAR NOT NULL,
+    as_of            DATE NOT NULL,
+    balance          DOUBLE NOT NULL,
+    bull_points      INTEGER NOT NULL,
+    bear_points      INTEGER NOT NULL,
+    red_team_target  VARCHAR,
+    early_stop_round INTEGER,
+    turns            INTEGER NOT NULL,
+    transcript_json  VARCHAR NOT NULL,
+    created_at       TIMESTAMPTZ NOT NULL
+)
+"""
+
+_INSERT_DEBATES = (
+    f"INSERT INTO debates ({', '.join(DEBATES_COLUMNS)}) "
+    f"VALUES ({', '.join('?' for _ in DEBATES_COLUMNS)})"
+)
+
 EPISODES_TABLE = "episodes"
 
 EPISODES_COLUMNS = (
@@ -286,8 +326,8 @@ class Database:
 
     def __init__(self, lake: Lake, *, read_only: bool = False) -> None:
         """Open (creating if needed, unless `read_only`) the lake's database file and create
-        `audit_events`, `llm_usage`, `llm_cache`, `agent_runs`, `episodes` and `lessons` if
-        missing. `read_only` needs an existing file."""
+        `audit_events`, `llm_usage`, `llm_cache`, `agent_runs`, `episodes`, `lessons` and
+        `debates` if missing. `read_only` needs an existing file."""
         self._lake = lake
         self._path = lake.root / DB_FILENAME
         self._read_only = read_only
@@ -305,6 +345,7 @@ class Database:
                 self._con.execute(_AGENT_RUNS_DDL)
                 self._con.execute(_EPISODES_DDL)
                 self._con.execute(_LESSONS_DDL)
+                self._con.execute(_DEBATES_DDL)
             self._confine_to_lake()
             self.refresh()
         except BaseException:
@@ -471,6 +512,15 @@ class Database:
         with missing or unknown columns and on a read-only database.
         """
         return self._append("agent_runs", AGENT_RUNS_COLUMNS, _INSERT_AGENT_RUNS, rows)
+
+    def insert_debates(self, rows: Sequence[Mapping[str, object]]) -> int:
+        """Append rows to `debates` (one per debate transcript, Stage 35) and return how many.
+
+        Each row maps exactly `DEBATES_COLUMNS` to values (see `atlas.agents.debate.store`:
+        `debate_id` is the record's ULID, `transcript_json` the whole `DebateTranscript`). The
+        batch is one transaction; a repeated `debate_id` or a null in a required column raises
+        `DataError` and stores nothing."""
+        return self._append(DEBATES_TABLE, DEBATES_COLUMNS, _INSERT_DEBATES, rows)
 
     def insert_episodes(self, rows: Sequence[Mapping[str, object]]) -> int:
         """Append rows to `episodes` (agent memory, Stage 27) and return how many.

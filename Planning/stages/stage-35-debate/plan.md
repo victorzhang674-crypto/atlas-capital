@@ -1,7 +1,7 @@
 # Stage 35 — Bull / Bear / Red-team debate · Plan
 
 - **Brief:** [brief.md](brief.md)
-- **Status:** IN PROGRESS (part 1: Tasks 1–3 done, [hand-off 1](handoffs/handoff-1.md))
+- **Status:** IN PROGRESS (part 1: Tasks 1–3 done, [hand-off 1](handoffs/handoff-1.md); part 2 from Task 4)
 - **Kick-off (owner's words):** "help me to plan, execute and audit stage 35". Planned, executed and audited in one go (inline TDD, no subagents), the owner's standing preference.
 - **Gate check:** Stage 34 is DONE ([verification.md](../stage-34-quant-analyst/verification.md) says ALL CRITERIA VERIFIED); `uv run pytest -q` on the clean worktree at `379fd24` → 6644 passed, 87 deselected, exit 0 in 8 min 51 s ([artifacts/gate-pytest.txt](artifacts/gate-pytest.txt), 2026-12-03)
 
@@ -31,6 +31,7 @@ Brief readings (no higher document says otherwise; recorded in the Decisions log
   - `debate_balance = (bull_points − bear_points) / (bull_points + bear_points)` ∈ [-1, 1], 0 when both are 0 (the brief's count);
   - the side **winning** before the red team = the sign of the balance after the exchange rounds; a tie is broken by the sides' summed effective strength; still tied → the red team attacks both (`red_team_target = None`);
   - **key points** of a side = the `key_points` (default 2) claims of its latest turn with the highest effective strength; **early stop** when, after a rebuttal round, each side's latest turn concedes every key point of the other side's previous turn.
+- **D12 Simultaneous rounds and cited contests (part 2 refinement of D3–D5).** Both sides of a round see only the rounds before it (the protocol shows each turn of round r the transcript up to round r−1; the finals see everything up to the critique). Scoring matches: only a claim or a concession of a *later round* acts on a claim, and only a **cited** claim contests. Why: with "a later claim" the bear, which speaks second in every round, could contest the bull's final while its own final stood unanswerable (a built-in bear bias in `debate_balance`, the Director's input); and an uncited rebuttal could knock out a cited point for free, which defeats "uncited claims are discounted". Turn checks add: every turn makes at least one claim (Stage 26's citation check refuses an output that cites nothing, so a conceding turn still argues one point; found in Task 7).
 - **D6 Transcript contract** (`atlas.core.types.research`, crosses agents ↔ orchestration): `DebatePhase` (OPENING, REBUTTAL, CRITIQUE, FINAL); `DebateEntry{round, phase, turn: DebateTurn, low_quality, dropped_ids}`; `DebateTranscript{ticker, as_of, entries, red_team_target: DebateRole | None, early_stop_round: int | None, bull_points, bear_points, balance ∈ [-1, 1], evidence: tuple[str, ...]}` with a `turns` property. Validators: rounds non-decreasing, phases in protocol order, the critique a RED_TEAM turn. The balance stored equals the scoring of its entries (tested; the core type cannot import the scorer).
 - **D7 Storage and rendering.** DuckDB native table `debates` (`debate_id` record ULID, `run_id`, `ticker`, `as_of`, `balance`, `bull_points`, `bear_points`, `transcript_json`, `created_at`), written through `Database.insert_debates` like `agent_runs`; `DebateStore` (DuckDB or memory, thread-safe). `render_transcript(t) -> str` gives Markdown for reports: one section per turn with labels, strengths, citations, an "uncited — discounted" mark, concessions, questions, and the score.
 - **D8 Graph integration.** `DebateFn` returns a `DebateTranscript` (ticker and as_of checked like reports); `ResearchState.debate` holds it; `DirectorFn` gets it; `FundState` / `ResearchOutput` gain `debates: dict[Symbol, DebateTranscript]` (merge_keyed), written by `publish`. The stub debate builds a scored transcript; the stub director takes it. The checkpoint allow-list gains the analysts' report subclasses and their nested types (`TechnicalReport`, `TechnicalSignal`, `Timing`, `NewsReport`, `NewsCatalyst`, `Impact`, `SentimentReport`, `ScoreDivergence`, ...), found by visiting a declared list of report classes; a checkpoint round trip with real report subclasses and a transcript is tested.
@@ -57,28 +58,28 @@ Brief readings (no higher document says otherwise; recorded in the Decisions log
 
 ### Task 4 — Labels, references and scoring (D3, D5)
 - Files: create `scoring.py` · test `test_debate_scoring.py`
-- [ ] Failing tests (hand-computed): labels; reference / concession parsing; contested vs conceded; uncited discount (effective strength, never in the balance); duplicates counted once; balance cases (all bull, all bear, tie, none); winning side with tie-break; key points; early-stop predicate → FAIL
-- [ ] Implement → PASS
+- [x] Failing tests (hand-computed): labels; reference / concession parsing; contested vs conceded; uncited discount (effective strength, never in the balance); duplicates counted once; balance cases (all bull, all bear, tie, none); winning side with tie-break; key points; early-stop predicate → FAIL
+- [x] Implement → PASS
 
 ### Task 5 — Turn checks and validation (D4)
 - Files: create `turns.py` · test `test_debate_turns.py`
-- [ ] Failing tests: each `turn_problems` rule; `validate_turn` forces speaker, keeps strongest `max_claims` in order, strips unknown ids into `dropped_ids` → FAIL
-- [ ] Implement → PASS
+- [x] Failing tests: each `turn_problems` rule; `validate_turn` forces speaker, keeps strongest `max_claims` in order, strips unknown ids into `dropped_ids` → FAIL
+- [x] Implement → PASS
 
 ### Task 6 — Debater agents and prompts (D2)
 - Files: create `bull.py`, `bear.py`, `red_team.py`, `src/atlas/agents/prompts/debate_*.j2`, `_partials/_debate_rules.j2` · test `test_debaters.py`
-- [ ] Failing tests (FakeLLM): prompt holds the evidence lines, transcript labels, questions addressed to the speaker, target, lessons recalled (and none when `memory_k` 0); a bad turn gets one repair turn then `low_quality`; prompt versions → FAIL
-- [ ] Implement → PASS
+- [x] Failing tests (FakeLLM): prompt holds the evidence lines, transcript labels, questions addressed to the speaker, target, lessons recalled (and none when `memory_k` 0); a bad turn gets one repair turn then `low_quality`; prompt versions → FAIL
+- [x] Implement → PASS
 
 ### Task 7 — Protocol state machine (D3–D5)
 - Files: create `protocol.py` · test `test_debate_protocol.py`
-- [ ] Failing tests (FakeLLM answering per request): default 7 turns in order; `max_rounds` 1 and 3; early stop after round 2 of 3; red-team target follows the balance; uncited claims measurably discounted end to end; transcript balance = rescoring; a failing debater fails the debate (no partial transcript); determinism → FAIL
-- [ ] Implement → PASS
+- [x] Failing tests (FakeLLM answering per request): default 7 turns in order; `max_rounds` 1 and 3; early stop after round 2 of 3; red-team target follows the balance; uncited claims measurably discounted end to end; transcript balance = rescoring; a failing debater fails the debate (no partial transcript); determinism → FAIL
+- [x] Implement → PASS
 
 ### Task 8 — Store and renderer (D7)
 - Files: create `store.py`, `render.py`; modify `src/atlas/core/storage/db.py`, `schema.py` · tests `test_debate_store.py`, `test_debate_render.py`, storage tests
-- [ ] Failing tests: DuckDB round trip and memory store; duplicate id refused; render golden text → FAIL
-- [ ] Implement → PASS
+- [x] Failing tests: DuckDB round trip and memory store; duplicate id refused; render golden text → FAIL
+- [x] Implement → PASS
 
 ### Task 9 — Graph integration (D8)
 - Files: modify `src/atlas/orchestration/{research_graph.py,state.py,stubs.py,checkpoint.py,__init__.py}`, `docs/orchestration.md` · tests in `tests/unit/orchestration/`

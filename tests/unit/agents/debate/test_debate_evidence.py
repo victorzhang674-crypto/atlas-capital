@@ -3,17 +3,15 @@
 from datetime import UTC, date, datetime
 
 import pytest
-from debate_world import DAY
+from debate_world import DAY, outlook
 
 from atlas.agents.debate.evidence import MACRO_SOURCE, SOURCE, debate_evidence
 from atlas.core.errors import DataError
 from atlas.core.pit import AsOf
 from atlas.core.types import (
     AnalystReport,
-    AssetView,
     Direction,
     Impact,
-    MacroOutlook,
     NewsCatalyst,
     NewsReport,
     ScoreDivergence,
@@ -177,30 +175,6 @@ def test_odd_or_repeated_signal_names_fall_back_to_their_position() -> None:
     assert ids[1:4] == ["rpt:f:sig:1", "rpt:f:sig:dup", "rpt:f:sig:3"]
     found = by_id(debate_evidence({"f": report}, AS_OF, symbol="AAPL"))
     assert found["rpt:f:sig:1"].text.endswith("sources: none")
-
-
-def outlook(day: date = DAY) -> MacroOutlook:
-    return MacroOutlook(
-        as_of=day,
-        regime_summary="Late cycle [E:reg:1]",
-        growth="slowing",
-        inflation="sticky",
-        policy="on hold",
-        credit="tight",
-        risks=("Recession risk",),
-        asset_views=(
-            AssetView(
-                etf="SPY",
-                direction=Direction.FLAT,
-                conviction=0.4,
-                horizon_days=63,
-                evidence_ids=("reg:1",),
-            ),
-        ),
-        sector_tilts={"Information Technology": -0.2},
-        risk_appetite=0.45,
-        evidence=("reg:1",),
-    )
 
 
 def test_macro_items_with_the_sector_tilt() -> None:

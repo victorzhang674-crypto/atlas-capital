@@ -4,12 +4,15 @@ from collections.abc import Sequence
 from datetime import date
 
 from atlas.core.types import (
+    AssetView,
     Claim,
     DebateEntry,
     DebatePhase,
     DebateRole,
     DebateTranscript,
     DebateTurn,
+    Direction,
+    MacroOutlook,
     debate_balance,
 )
 
@@ -64,4 +67,29 @@ def transcript(
         bear_points=bear,
         balance=debate_balance(bull, bear),
         **kw,  # type: ignore[arg-type]
+    )
+
+
+def outlook(day: date = DAY, tilts: dict[str, float] | None = None) -> MacroOutlook:
+    """A macro outlook of `day` (one view, one risk; tilts default to IT -0.2)."""
+    return MacroOutlook(
+        as_of=day,
+        regime_summary="Late cycle [E:reg:1]",
+        growth="slowing",
+        inflation="sticky",
+        policy="on hold",
+        credit="tight",
+        risks=("Recession risk",),
+        asset_views=(
+            AssetView(
+                etf="SPY",
+                direction=Direction.FLAT,
+                conviction=0.4,
+                horizon_days=63,
+                evidence_ids=("reg:1",),
+            ),
+        ),
+        sector_tilts={"Information Technology": -0.2} if tilts is None else tilts,
+        risk_appetite=0.45,
+        evidence=("reg:1",),
     )

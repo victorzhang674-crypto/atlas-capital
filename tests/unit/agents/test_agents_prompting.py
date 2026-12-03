@@ -76,6 +76,8 @@ def test_every_shipped_partial_has_a_version_line() -> None:
     assert [p.name for p in partials] == [
         "_data_block.j2",
         "_date_rules.j2",
+        "_debate_rules.j2",  # Stage 35
+        "_debate_turn.j2",  # Stage 35
         "_memory.j2",  # Stage 27
         "_output_rules.j2",
     ]

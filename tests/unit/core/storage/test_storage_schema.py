@@ -80,6 +80,7 @@ def test_static_schema_may_omit_available_at() -> None:
         {"name": "agent_runs"},  # reserved for the native agent trace table (Stage 26)
         {"name": "episodes"},  # reserved for the native agent memory tables (Stage 27)
         {"name": "lessons"},  # reserved for the native agent memory tables (Stage 27)
+        {"name": "debates"},  # reserved for the native debate transcripts table (Stage 35)
         {"version": 0},
     ],
 )
