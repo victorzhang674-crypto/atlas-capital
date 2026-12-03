@@ -624,6 +624,13 @@ agents:
     top_factor_contributions: 3  # largest factor variance contributions listed by get_factor_exposures
     compute_pairs: true  # compute the pairs snapshot from the view when the caller supplies none
     no_alpha_confidence_cap: 0.3  # highest confidence (0-1) of a report on a name no alpha model scores
+  debate:  # the bull / bear / red-team debate (Stage 35, atlas.agents.debate)
+    max_rounds: 2  # bull/bear exchange rounds before the red team (1 = openings only, 2 = openings + rebuttals); critique and finals always follow
+    max_claims: 5  # most claims one turn keeps (its strongest)
+    uncited_weight: 0.25  # factor (0 to <1) on the strength of a claim citing no known evidence; such a claim never counts toward the balance
+    key_points: 2  # a turn's strongest claims that are its key points (early stop: each side concedes every key point of the other); at most max_claims
+    memory_k: 3  # lessons each debater recalls per turn (0 = none)
+    day_inputs_cache_days: 4  # decision days whose regime and quant inputs the research team keeps in memory
 
 # Fund graph (Stage 28): LangGraph research fan-out, checkpoints in data/runs/<run_id>/.
 orchestration:

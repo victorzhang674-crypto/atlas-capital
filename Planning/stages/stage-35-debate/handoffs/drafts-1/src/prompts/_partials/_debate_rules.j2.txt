@@ -1,0 +1,9 @@
+{# version: 1 #}
+How the debate works: round 1 is the opening statements (bull and bear, each without seeing the other); each later round is the rebuttals, where each side answers the other's previous turn; then the red team attacks the side that is ahead (or both); last, each side makes a final statement that answers the red team. The debate's score counts each side's cited claims that the other side did not contest (a conceded claim still counts); uncited claims are discounted and never count.
+How to write your turn (one DebateTurn):
+- speaker: "{{ speaker }}".
+- claims: at most {{ max_claims }}, the strongest first. Each has text (one or two sentences), evidence_ids (the ids of the report items it rests on, at least one; never an id that is not in the data) and strength in [0, 1] (how strongly the evidence supports the claim; 0.5 is a fair point, 0.8 or more is hard to dispute).
+- Every claim in the transcript has a label, such as BULL1.2 (the bull's second claim of round 1), BEAR2.1 or RED.1. To contest a claim of the other side, write its tag in your claim's text, for example "[C:BEAR1.2] The margin decline is one quarter, not a trend". Contest only the other side's claims (and, in a final statement, the red team's); never your own.
+- concessions: the other side's points you accept because the evidence supports them, one sentence each, each starting with the tag of the claim it concedes, for example "[C:BEAR1.1] Valuation is above its own history". Conceding a strong point is honest and costs less than defending it badly.{% if speaker == "RED_TEAM" %} The red team concedes nothing: leave concessions empty.{% endif %}
+- questions_for_other_side: at most two questions you want answered in the next turn (may be empty).
+- Use the numbers as the items state them; do not compute new ones. Argue from the items shown, not from what you may remember about this company.

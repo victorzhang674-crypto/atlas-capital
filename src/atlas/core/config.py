@@ -1484,6 +1484,36 @@ class QuantAnalystConfig(_Frozen):
         return self
 
 
+class DebateConfig(_Frozen):
+    """The bull / bear / red-team debate (Stage 35).
+
+    `max_rounds`: Bull/Bear exchange rounds before the red team (1 = the openings only, 2 =
+    the openings and one round of rebuttals); the red-team critique and one round of final
+    statements always follow. `max_claims`: the most claims one turn keeps (its strongest).
+    `uncited_weight`: the factor in [0, 1) applied to the strength of a claim that cites no
+    known evidence (such a claim never counts toward the balance). `key_points`: how many of
+    a turn's strongest claims are its key points (at most `max_claims`); the exchange stops
+    early when each side concedes every key point of the other's previous turn.
+    `memory_k`: lessons each debater recalls per turn (0: none). `day_inputs_cache_days`:
+    decision days whose regime and quant inputs the research team keeps in memory.
+    """
+
+    max_rounds: Annotated[int, BeforeValidator(reject_bool), Field(ge=1, le=5)] = 2
+    max_claims: Annotated[int, BeforeValidator(reject_bool), Field(ge=1, le=10)] = 5
+    uncited_weight: Annotated[float, BeforeValidator(reject_bool), Field(ge=0, lt=1)] = 0.25
+    key_points: Annotated[int, BeforeValidator(reject_bool), Field(ge=1, le=10)] = 2
+    memory_k: Annotated[int, BeforeValidator(reject_bool), Field(ge=0, le=20)] = 3
+    day_inputs_cache_days: Annotated[int, BeforeValidator(reject_bool), Field(ge=1, le=64)] = 4
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if self.key_points > self.max_claims:
+            raise ValueError(
+                f"need key_points ({self.key_points}) <= max_claims ({self.max_claims})"
+            )
+        return self
+
+
 class AgentsConfig(_Frozen):
     """The agent framework (Stage 26).
 
@@ -1500,6 +1530,7 @@ class AgentsConfig(_Frozen):
     `sentiment`: the sentiment analyst's tools and report checks (Stage 32).
     `macro`: the macro economist's tools and outlook checks (Stage 33).
     `quant`: the quant analyst's summary and crowding rule (Stage 34).
+    `debate`: the bull / bear / red-team debate (Stage 35).
     """
 
     max_tool_rounds: Annotated[int, Field(ge=1)] = 4
@@ -1512,6 +1543,7 @@ class AgentsConfig(_Frozen):
     sentiment: SentimentAnalystConfig = Field(default_factory=SentimentAnalystConfig)
     macro: MacroEconomistConfig = Field(default_factory=MacroEconomistConfig)
     quant: QuantAnalystConfig = Field(default_factory=QuantAnalystConfig)
+    debate: DebateConfig = Field(default_factory=DebateConfig)
 
 
 class OrchestrationConfig(_Frozen):

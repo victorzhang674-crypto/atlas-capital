@@ -1,0 +1,75 @@
+"""Debate transcripts as text (Stage 35, plan D7).
+
+`prompt_transcript` is what the debaters read: every turn so far with its claim labels.
+`render_transcript` is the Markdown a report shows: each turn with its labels, strengths,
+citations (an uncited claim is marked as discounted), concessions and questions, then the
+score.
+"""
+
+from collections.abc import Sequence
+
+from atlas.agents.debate.scoring import entry_labels, is_cited
+from atlas.core.types import DebateEntry, DebateRole, DebateTranscript
+
+NO_TURNS = "(no turns yet)"
+"""What `prompt_transcript` gives before the first turn."""
+
+_SPEAKERS = {DebateRole.BULL: "Bull", DebateRole.BEAR: "Bear", DebateRole.RED_TEAM: "Red team"}
+
+
+def _heading(entry: DebateEntry) -> str:
+    phase = entry.phase.value.lower()
+    return f"Round {entry.round}, {entry.turn.speaker.value} ({phase})"
+
+
+def prompt_transcript(entries: Sequence[DebateEntry]) -> str:
+    """The turns so far as plain text with claim labels (`(no turns yet)` when empty)."""
+    if not entries:
+        return NO_TURNS
+    lines: list[str] = []
+    for entry in entries:
+        lines.append(f"{_heading(entry)}:")
+        for label, claim in zip(entry_labels(entry), entry.turn.claims, strict=True):
+            cites = ", ".join(claim.evidence_ids) or "nothing"
+            lines.append(f"  {label} [strength {claim.strength}; cites {cites}]: {claim.text}")
+        lines.extend(f"  Concedes: {c}" for c in entry.turn.concessions)
+        lines.extend(f"  Asks: {q}" for q in entry.turn.questions_for_other_side)
+    return "\n".join(lines)
+
+
+def render_transcript(transcript: DebateTranscript) -> str:
+    """The transcript as Markdown for reports."""
+    target = (
+        "both sides" if transcript.red_team_target is None else transcript.red_team_target.value
+    )
+    out = [
+        f"## Debate on {transcript.ticker}, {transcript.as_of.isoformat()}",
+        "",
+        f"Balance {transcript.balance:+.2f} (bull {transcript.bull_points} uncontested cited "
+        f"claims, bear {transcript.bear_points}); red team attacked {target}"
+        + (
+            f"; the exchange stopped early after round {transcript.early_stop_round}"
+            if transcript.early_stop_round is not None
+            else ""
+        )
+        + ".",
+    ]
+    for entry in transcript.entries:
+        speaker = _SPEAKERS[entry.turn.speaker]
+        note = " — low quality (checks still failing after the repair turn)" if entry.low_quality else ""
+        out += ["", f"### Round {entry.round}: {speaker}, {entry.phase.value.lower()}{note}", ""]
+        for label, claim in zip(entry_labels(entry), entry.turn.claims, strict=True):
+            cites = (
+                "cites " + ", ".join(f"`{e}`" for e in claim.evidence_ids)
+                if is_cited(claim)
+                else "**uncited — discounted**"
+            )
+            out.append(f"- **{label}** (strength {claim.strength:.2f}; {cites}): {claim.text}")
+        out += [f"- Concedes: {c}" for c in entry.turn.concessions]
+        out += [f"- Asks: {q}" for q in entry.turn.questions_for_other_side]
+        if entry.dropped_ids:
+            out.append("- Unknown evidence ids removed: " + ", ".join(f"`{e}`" for e in entry.dropped_ids))
+    return "\n".join(out) + "\n"
+
+
+__all__ = ["NO_TURNS", "prompt_transcript", "render_transcript"]

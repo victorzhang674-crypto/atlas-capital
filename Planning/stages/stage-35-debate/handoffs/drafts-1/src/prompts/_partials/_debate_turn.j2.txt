@@ -1,0 +1,10 @@
+{# version: 1 #}
+Write the {{ phase_text }} of the {{ speaker }} on {{ symbol }} as of {{ as_of }} (round {{ round }}){% if speaker == "RED_TEAM" %}: attack {{ target_text }}{% endif %}.
+The report items below are the evidence of this debate; cite them by their ids.
+{% include "_partials/_data_block.j2" %}
+The debate so far (claim labels in front of each claim):
+{{ data_block(transcript, source="debate_transcript") }}
+{% if questions %}Questions put to you:
+{% for q in questions %}- {{ q }}
+{% endfor %}{% endif %}Lessons from your memory (may be empty):
+{% include "_partials/_memory.j2" %}

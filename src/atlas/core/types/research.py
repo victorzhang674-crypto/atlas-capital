@@ -227,6 +227,107 @@ class DebateTurn(AtlasModel):
     questions_for_other_side: tuple[NonEmptyStr, ...] = ()
 
 
+class DebatePhase(StrEnum):
+    """Where a turn sits in the debate protocol (Stage 35), in protocol order: the openings
+    (round 1), the rebuttals (rounds 2 on), the red team's critique, the final statements."""
+
+    OPENING = "OPENING"
+    REBUTTAL = "REBUTTAL"
+    CRITIQUE = "CRITIQUE"
+    FINAL = "FINAL"
+
+
+_PHASE_ORDER = {phase: i for i, phase in enumerate(DebatePhase)}
+_EXCHANGE = (DebatePhase.OPENING, DebatePhase.REBUTTAL)
+Round = Annotated[int, BeforeValidator(reject_bool), Field(ge=1)]
+Count = Annotated[int, BeforeValidator(reject_bool), Field(ge=0)]
+
+
+def debate_balance(bull_points: int, bear_points: int) -> float:
+    """`(bull - bear) / (bull + bear)` in [-1, 1] (0 when both are 0): the debate's balance
+    from each side's uncontested cited claims (Stage 35); positive favours the bull."""
+    if bull_points < 0 or bear_points < 0:
+        raise ValueError(f"points must be non-negative, got {bull_points} and {bear_points}")
+    total = bull_points + bear_points
+    return 0.0 if total == 0 else (bull_points - bear_points) / total
+
+
+class DebateEntry(AtlasModel):
+    """One turn as a debate transcript keeps it (Stage 35): its `round` (1-based; the critique
+    carries the round of the final statements that follow it), its `phase`, the validated
+    `turn`, whether the debater's output was `low_quality` (citations or checks still failing
+    after the repair turn), and the evidence ids it cited that the debate never showed
+    (`dropped_ids`, removed from its claims)."""
+
+    round: Round
+    phase: DebatePhase
+    turn: DebateTurn
+    low_quality: bool = False
+    dropped_ids: tuple[NonEmptyStr, ...] = ()
+
+    @model_validator(mode="after")
+    def _fits_phase(self) -> Self:
+        red = self.turn.speaker is DebateRole.RED_TEAM
+        if red != (self.phase is DebatePhase.CRITIQUE):
+            raise ValueError(
+                f"a {self.phase.value} turn cannot be spoken by {self.turn.speaker.value}"
+            )
+        if (self.phase is DebatePhase.OPENING) != (self.round == 1) and self.phase in _EXCHANGE:
+            raise ValueError(f"a {self.phase.value} turn cannot be in round {self.round}")
+        return self
+
+
+class DebateTranscript(AtlasModel):
+    """The debate on `ticker` for decision day `as_of` (Stage 35).
+
+    `entries` in the order spoken (openings, rebuttals, at most one critique, finals; the
+    critique and the finals in the round after the last exchange round); `red_team_target`
+    the side the red team attacked (`None`: both, the sides were level); `early_stop_round`
+    the round after which the exchange stopped early (`None`: it ran every round);
+    `bull_points` / `bear_points` each side's uncontested cited claims; `balance` =
+    `debate_balance(bull_points, bear_points)` in [-1, 1] (positive favours the bull);
+    `evidence` the ids of the items the debate showed (`atlas.agents.debate.evidence`).
+    """
+
+    ticker: Symbol
+    as_of: date
+    entries: tuple[DebateEntry, ...] = ()
+    red_team_target: DebateRole | None = None
+    early_stop_round: Annotated[int, BeforeValidator(reject_bool), Field(ge=2)] | None = None
+    bull_points: Count = 0
+    bear_points: Count = 0
+    balance: Annotated[Real, Field(ge=-1, le=1)] = 0.0
+    evidence: tuple[NonEmptyStr, ...] = ()
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if self.red_team_target is DebateRole.RED_TEAM:
+            raise ValueError("red_team_target must be BULL, BEAR or None (both)")
+        if abs(self.balance - debate_balance(self.bull_points, self.bear_points)) > 1e-12:
+            raise ValueError(
+                f"balance {self.balance} does not match bull_points {self.bull_points} and "
+                f"bear_points {self.bear_points}"
+            )
+        phases = [_PHASE_ORDER[e.phase] for e in self.entries]
+        if phases != sorted(phases):
+            raise ValueError("entries must follow the protocol order")
+        if sum(e.phase is DebatePhase.CRITIQUE for e in self.entries) > 1:
+            raise ValueError("a debate has at most one critique")
+        rounds = [e.round for e in self.entries]
+        if rounds != sorted(rounds):
+            raise ValueError("entry rounds must not decrease")
+        exchange = [e.round for e in self.entries if e.phase in _EXCHANGE]
+        closing = {e.round for e in self.entries if e.phase not in _EXCHANGE}
+        if exchange and closing and closing != {max(exchange) + 1}:
+            raise ValueError("the critique and the finals must be in the round after the exchange")
+        return self
+
+    @property
+    def turns(self) -> tuple[DebateTurn, ...]:
+        """The turns, in the order spoken."""
+        return tuple(e.turn for e in self.entries)
+
+
 class ReturnDistribution(AtlasModel):
     """Quantiles of the simple return over a horizon (0.05 = +5%); each >= -1 and ordered
     `p10 <= p50 <= p90`."""
