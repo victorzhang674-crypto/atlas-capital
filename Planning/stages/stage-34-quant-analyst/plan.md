@@ -1,7 +1,7 @@
 # Stage 34 — Quant analyst agent · Plan
 
 - **Brief:** [brief.md](brief.md)
-- **Status:** IN PROGRESS (Tasks 1–4 done in part 1; hand-off 1; Tasks 5–6 done in part 2; Task 7–8 in parts 3–4; Task 9 in parts 5–7 (hand-offs 2–3); Task 10 in part 7)
+- **Status:** DONE 2026-12-02, merged into `main` at `72f0954` (Tasks 1–4 done in part 1; hand-off 1; Tasks 5–6 done in part 2; Task 7–8 in parts 3–4; Task 9 in parts 5–7 (hand-offs 2–3); Task 10 in parts 7–8)
 - **Kick-off (owner's words):** "help me to plan, execute and audit stage 34". Planned, executed and audited in one go (inline TDD, no subagents), the owner's standing preference.
 - **Gate check:** Stage 33 is DONE ([verification.md](../stage-33-macro-economist/verification.md) says ALL CRITERIA VERIFIED); `uv run pytest -q` on the clean worktree at `413783d` → 6468 passed, 86 deselected, exit 0 in 8 min 49 s ([artifacts/gate-pytest.txt](artifacts/gate-pytest.txt), 2026-12-02)
 
@@ -77,4 +77,4 @@ None. Roadmap row 34 (S, depends on 19, 22, 28); spec §6 "Quant Analyst | LLM (
 
 ### Task 10 — Verification and git
 - [x] `make check`, `uv run pytest -q`, the brief's Verify command, `make test-integration`; raw output to `artifacts/`; `verification.md`; PROGRESS.md
-- [ ] Commit `stage-34: Quant analyst agent`, merge into `main`, merged-result checks, push, CI
+- [x] Commit `stage-34: Quant analyst agent`, merge into `main`, merged-result checks, push, CI

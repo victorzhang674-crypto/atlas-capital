@@ -20,3 +20,6 @@ Filled in only with output from commands run in this stage's final chat (part 7,
 - Waivers: none
 
 **Result:** ALL CRITERIA VERIFIED
+
+- Stage commit **`007dafe`** (`stage-34: Quant analyst agent`) and hand-off commit `72f0954` (`stage-34 (records): hand-off 4`); `origin/main` (`413783d`) was their ancestor, so `main` was fast-forwarded to `72f0954` (no merge commit, no conflict; run by owner — AI could not run: the app's auto-mode classifier refused it in the Terminal panel, and the sandbox cannot write the main checkout; checked by the AI after). Merged result (`72f0954`): `uv run pytest -q` → 6644 passed, 87 deselected, exit 0 · `make check` → exit 0 (ruff clean, 585 files formatted, mypy clean on 201 files, 6641 + 3 timing passed) · raw: [artifacts/merged-pytest.txt](artifacts/merged-pytest.txt), [artifacts/merged-make-check.txt](artifacts/merged-make-check.txt)
+- Pushed `main` (`413783d..72f0954`) and the stage branch at `72f0954` (level with `origin`); `git branch --merged main` lists the stage branch; CI (`make check` + `make test-integration`) success on both runs (47033565756 main, 46918071462 branch; 46917950418 on `007dafe` cancelled by the newer push to the branch) · raw: [artifacts/ci-runs-72f0954.json](artifacts/ci-runs-72f0954.json)
