@@ -1,10 +1,10 @@
 """The LangGraph state of the fund graph and of one symbol's research subgraph (Stage 28).
 
-`FundState` is the fund-level state (the brief's keys). A field that parallel nodes write has
-a reducer that merges the writes: `reports` (`merge_reports`, symbol → analyst → report),
-`theses` and `proposals` (`merge_keyed`), `errors` (`append_errors`). Every other field has a
-single writer and keeps LangGraph's last-value channel, so two parallel writes to it raise
-LangGraph's `InvalidUpdateError`.
+`FundState` is the fund-level state (the brief's keys). A field that parallel nodes write has a
+reducer that merges the writes: `reports` (`merge_reports`, symbol → analyst → report),
+`theses`, `debates` and `proposals` (`merge_keyed`), `errors` (`append_errors`). Every other
+field has a single writer and keeps LangGraph's last-value channel, so two parallel writes to
+it raise LangGraph's `InvalidUpdateError`.
 
 The reducers never mutate their inputs and, for disjoint writes, give the same result in any
 order. Writing the same value twice under one key is accepted (idempotent); writing a
@@ -27,14 +27,17 @@ from atlas.core.types import (
     AnalystReport,
     CapitalAllocation,
     ComplianceResult,
-    DebateTurn,
+    DebateTranscript,
     InvestmentThesis,
     MacroOutlook,
+    NewsReport,
     Order,
     PodProposal,
     RiskDecision,
+    SentimentReport,
     Symbol,
     TargetPortfolio,
+    TechnicalReport,
 )
 from atlas.orchestration.errors import NodeError
 from atlas.quant.regime.state import RegimeState
@@ -75,6 +78,9 @@ Reports = Annotated[dict[Symbol, dict[str, AnalystReport]], merge_reports]
 """symbol → analyst name → report, merged across parallel writers."""
 Theses = Annotated[dict[Symbol, InvestmentThesis], merge_keyed]
 """symbol → thesis, merged across parallel writers."""
+Debates = Annotated[dict[Symbol, DebateTranscript], merge_keyed]
+"""symbol → debate transcript (Stage 35), merged across parallel writers."""
+
 Errors = Annotated[list[NodeError], append_errors]
 """Failed nodes, in the order their updates were applied."""
 
@@ -85,7 +91,8 @@ class FundState(TypedDict, total=False):
     `regime` (Stage 21), `macro_outlook` (Stage 33), `research_queue` (symbols to research
     today, Stage 37), `reports` and `theses` (written by the research subgraphs), `proposals`
     (pod id → proposal, Stages 39-44), `allocation` (CIO), `target` (portfolio
-    construction), `risk_decision`, `compliance`, `orders`, `errors` (failed nodes).
+    construction), `risk_decision`, `compliance`, `orders`, `errors` (failed nodes),
+    `debates` (symbol → the research debate's transcript, Stage 35).
     """
 
     as_of: date
@@ -94,6 +101,7 @@ class FundState(TypedDict, total=False):
     research_queue: list[Symbol]
     reports: Reports
     theses: Theses
+    debates: Debates
     proposals: Annotated[dict[str, PodProposal], merge_keyed]
     allocation: CapitalAllocation
     target: TargetPortfolio
@@ -115,27 +123,41 @@ class ResearchOutput(TypedDict, total=False):
 
     reports: Reports
     theses: Theses
+    debates: Debates
     errors: Errors
 
 
 class ResearchState(TypedDict, total=False):
     """One symbol's research subgraph state: the input, the work in progress
-    (`analyst_reports`, `debate`, `thesis`) and the output fields."""
+    (`analyst_reports`, `debate` (the transcript, Stage 35), `thesis`) and the output fields."""
 
     symbol: Symbol
     as_of: date
     analyst_reports: Annotated[dict[str, AnalystReport], merge_keyed]
-    debate: list[DebateTurn]
+    debate: DebateTranscript
     thesis: InvestmentThesis
     reports: Reports
     theses: Theses
+    debates: Debates
     errors: Errors
+
+
+REPORT_TYPES: tuple[type[AnalystReport], ...] = (
+    AnalystReport,
+    TechnicalReport,
+    NewsReport,
+    SentimentReport,
+)
+"""Every report class an analyst may return (Stages 29-34): a state field typed
+`AnalystReport` can hold any of them, so the checkpoint allow-list visits each (a type hint
+names only the base class)."""
 
 
 def state_types() -> tuple[tuple[str, str], ...]:
     """`(module, class name)` of every Pydantic model and enum a `FundState` or
-    `ResearchState` value can hold (nested fields included), sorted: the checkpoint
-    serializer's allow-list (`atlas.orchestration.checkpoint.serializer`)."""
+    `ResearchState` value can hold (nested fields included, and every report subclass of
+    `REPORT_TYPES`), sorted: the checkpoint serializer's allow-list
+    (`atlas.orchestration.checkpoint.serializer`)."""
     found: set[type] = set()
 
     def visit(hint: object) -> None:
@@ -155,4 +177,6 @@ def state_types() -> tuple[tuple[str, str], ...]:
     for schema in (FundState, ResearchState):
         for hint in get_type_hints(schema, include_extras=True).values():
             visit(hint)
+    for report_type in REPORT_TYPES:
+        visit(report_type)
     return tuple(sorted((cls.__module__, cls.__qualname__) for cls in found))

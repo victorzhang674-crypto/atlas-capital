@@ -253,7 +253,7 @@ def test_a5_runs_log_their_id_checkpoint_and_dropped_symbols(tmp_path: Path) -> 
     ("node", "replace", "prefix"),
     [
         ("news", lambda out: "text", "analyst 'news' returned str"),
-        ("debate", lambda out: [7], "debate returned a int"),
+        ("debate", lambda out: [7], "debate returned list"),
         ("director", lambda out: "text", "director returned str"),
     ],
 )

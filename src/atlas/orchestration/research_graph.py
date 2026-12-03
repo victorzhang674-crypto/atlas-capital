@@ -1,10 +1,10 @@
 """The research graph: one subgraph per symbol, fanned out over the research queue (Stage 28).
 
-**Research subgraph** (one symbol, `ResearchState`): the analysts run in parallel from
-`START`; `join` waits for all of them; then `debate`, then `director`, then `publish`, the only
-node that writes the symbol's `reports` and `theses` to the fund state. After `join`, `debate`
-and `director` a router ends the subgraph early when the symbol has an error, so a failing
-symbol is dropped for the day with nothing half-written (error policy:
+**Research subgraph** (one symbol, `ResearchState`): the analysts run in parallel from `START`;
+`join` waits for all of them; then `debate`, then `director`, then `publish`, the only node
+that writes the symbol's `reports`, `debates` and `theses` to the fund state. After `join`,
+`debate` and `director` a router ends the subgraph early when the symbol has an error, so a
+failing symbol is dropped for the day with nothing half-written (error policy:
 `atlas.orchestration.errors`).
 
 **Fund graph** (`FundState`): `prepare` de-duplicates the research queue, then one LangGraph
@@ -12,9 +12,10 @@ symbol is dropped for the day with nothing half-written (error policy:
 them. An empty queue goes straight to `collect`.
 
 **Agents** plug in through a `ResearchTeam`: plain callables taking a `ResearchTask` (symbol,
-decision day). Stage 28 uses the stubs of `atlas.orchestration.stubs`; real agents (Stages
-29-34) wrap `BaseAgent.run` into the same slots. Their outputs are checked (type, ticker,
-`as_of`, analyst name): a wrong one is a `DataError`, i.e. a dropped symbol.
+decision day). Stage 28 uses the stubs of `atlas.orchestration.stubs`; the real analysts
+(Stages 29-34) and the real debate (Stage 35) fill the same slots (`atlas.orchestration.team`).
+Their outputs are checked (type, ticker, `as_of`, analyst name; the debate's transcript like a
+report): a wrong one is a `DataError`, i.e. a dropped symbol.
 
 **Concurrency** (`orchestration.max_concurrency` = N): at most N agent calls run at once in the
 whole graph (a semaphore held only around each call), and at most N symbols are in flight
@@ -41,7 +42,7 @@ from pydantic import TypeAdapter, ValidationError
 
 from atlas.core.errors import DataError, OrchestrationError
 from atlas.core.logging import get_logger
-from atlas.core.types import AnalystReport, DebateTurn, InvestmentThesis, Symbol
+from atlas.core.types import AnalystReport, DebateTranscript, InvestmentThesis, Symbol
 from atlas.orchestration.errors import NodeFn, failed_symbols, guarded
 from atlas.orchestration.state import FundState, ResearchInput, ResearchOutput, ResearchState
 
@@ -66,12 +67,13 @@ class ResearchTask:
 
 AnalystFn = Callable[[ResearchTask], AnalystReport]
 """An analyst: the task → its report on the symbol."""
-DebateFn = Callable[[ResearchTask, Mapping[str, AnalystReport]], Sequence[DebateTurn]]
-"""The debate: the task and the reports (analyst → report, read-only) → the turns."""
+DebateFn = Callable[[ResearchTask, Mapping[str, AnalystReport]], DebateTranscript]
+"""The debate: the task and the reports (analyst → report, read-only, roster order) → the
+scored transcript (Stage 35)."""
 DirectorFn = Callable[
-    [ResearchTask, Mapping[str, AnalystReport], Sequence[DebateTurn]], InvestmentThesis
+    [ResearchTask, Mapping[str, AnalystReport], DebateTranscript], InvestmentThesis
 ]
-"""The research director: the task, the reports and the debate → the thesis."""
+"""The research director: the task, the reports and the debate's transcript → the thesis."""
 
 
 @dataclass(frozen=True)
@@ -134,13 +136,10 @@ def _in_roster_order(
 def _debate_work(run: DebateFn, roster: Sequence[str]) -> Callable[[ResearchState], dict[str, Any]]:
     def work(state: ResearchState) -> dict[str, Any]:
         reports = MappingProxyType(_in_roster_order(state["analyst_reports"], roster))
-        turns = list(run(_task(state), reports))
-        for turn in turns:
-            if not isinstance(turn, DebateTurn):
-                raise DataError(
-                    f"debate returned a {type(turn).__name__}, expected DebateTurn items"
-                )
-        return {"debate": turns}
+        task = _task(state)
+        out = run(task, reports)
+        _check(task, out, DebateTranscript, "debate")
+        return {"debate": out}
 
     return work
 
@@ -151,7 +150,7 @@ def _director_work(
     def work(state: ResearchState) -> dict[str, Any]:
         task = _task(state)
         reports = MappingProxyType(_in_roster_order(state["analyst_reports"], roster))
-        out = run(task, reports, tuple(state.get("debate", ())))
+        out = run(task, reports, state["debate"])
         _check(task, out, InvestmentThesis, "director")
         return {"thesis": out}
 
@@ -165,10 +164,11 @@ def _join(state: ResearchState) -> dict[str, Any]:
 
 def _publisher(roster: Sequence[str]) -> NodeFn[ResearchState]:
     def publish(state: ResearchState) -> dict[str, Any]:
-        """Hand the symbol's reports (in roster order) and thesis to the fund state."""
+        """Hand the symbol's reports (in roster order), debate and thesis to the fund state."""
         symbol = state["symbol"]
         return {
             "reports": {symbol: _in_roster_order(state["analyst_reports"], roster)},
+            "debates": {symbol: state["debate"]},
             "theses": {symbol: state["thesis"]},
         }
 

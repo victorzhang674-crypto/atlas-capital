@@ -40,7 +40,8 @@ BRIEF_KEYS = {
 
 
 def test_fund_state_has_the_brief_keys() -> None:
-    assert set(typing.get_type_hints(FundState)) == BRIEF_KEYS
+    # Stage 28's brief keys, plus `debates` (Stage 35: symbol -> debate transcript)
+    assert set(typing.get_type_hints(FundState)) == BRIEF_KEYS | {"debates"}
 
 
 def _reducer(schema: type, key: str) -> Any:
@@ -54,6 +55,7 @@ def _reducer(schema: type, key: str) -> Any:
     [
         ("reports", merge_reports),
         ("theses", merge_keyed),
+        ("debates", merge_keyed),
         ("proposals", merge_keyed),
         ("errors", append_errors),
     ],
@@ -81,8 +83,8 @@ def test_single_writer_fields_have_no_reducer(key: str) -> None:
 
 
 def test_research_output_carries_only_the_merged_fields() -> None:
-    assert set(typing.get_type_hints(ResearchOutput)) == {"reports", "theses", "errors"}
-    for key in ("reports", "theses", "errors"):
+    assert set(typing.get_type_hints(ResearchOutput)) == {"reports", "theses", "debates", "errors"}
+    for key in ("reports", "theses", "debates", "errors"):
         assert _reducer(ResearchOutput, key) is _reducer(FundState, key)
         assert _reducer(ResearchState, key) is _reducer(FundState, key)
 

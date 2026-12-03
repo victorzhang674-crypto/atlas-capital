@@ -2,6 +2,8 @@
 
 Every output is a pure function of the task (symbol, decision day) and, for the debate and
 the director, of the reports they are given: no network, no LLM, no clock, no randomness. The
+debate (Stage 35) is two opening statements scored like a real transcript; the director, still
+a stub until Stage 36, takes the transcript and ignores it. The
 numbers come from BLAKE2b hashes, so they are equal across processes (Python's `hash()` is
 salted per process), which lets a resumed run be compared with an uninterrupted one.
 """
@@ -11,10 +13,15 @@ from collections.abc import Mapping, Sequence
 
 from ulid import ULID
 
+from atlas.agents.debate.scoring import score_entries
+from atlas.core.config import DebateConfig
 from atlas.core.types import (
     AnalystReport,
     Claim,
+    DebateEntry,
+    DebatePhase,
     DebateRole,
+    DebateTranscript,
     DebateTurn,
     Direction,
     IdPrefix,
@@ -71,8 +78,10 @@ def stub_analyst(name: str) -> AnalystFn:
     return run
 
 
-def stub_debate(task: ResearchTask, reports: Mapping[str, AnalystReport]) -> list[DebateTurn]:
-    """A bull turn citing the LONG signals and a bear turn citing the others."""
+def stub_debate(task: ResearchTask, reports: Mapping[str, AnalystReport]) -> DebateTranscript:
+    """Two opening statements, the bull citing the LONG signals and the bear the others,
+    scored like a real debate (`atlas.agents.debate.scoring`): every claim stands, so the
+    balance is the share of LONG signals mapped to [-1, 1]."""
     signals = [signal for report in reports.values() for signal in report.signals]
     bull = tuple(s for s in signals if s.direction is Direction.LONG)
     bear = tuple(s for s in signals if s.direction is not Direction.LONG)
@@ -87,16 +96,28 @@ def stub_debate(task: ResearchTask, reports: Mapping[str, AnalystReport]) -> lis
             for s in side
         )
 
-    return [
-        DebateTurn(speaker=DebateRole.BULL, claims=claims(bull)),
-        DebateTurn(speaker=DebateRole.BEAR, claims=claims(bear)),
-    ]
+    entries = tuple(
+        DebateEntry(
+            round=1, phase=DebatePhase.OPENING, turn=DebateTurn(speaker=role, claims=claims(side))
+        )
+        for role, side in ((DebateRole.BULL, bull), (DebateRole.BEAR, bear))
+    )
+    score = score_entries(entries, DebateConfig().uncited_weight)
+    return DebateTranscript(
+        ticker=task.symbol,
+        as_of=task.as_of,
+        entries=entries,
+        bull_points=score.bull_points,
+        bear_points=score.bear_points,
+        balance=score.balance,
+        evidence=tuple(e for s in signals for e in s.evidence_ids),
+    )
 
 
 def stub_director(
     task: ResearchTask,
     reports: Mapping[str, AnalystReport],
-    debate: Sequence[DebateTurn],
+    debate: DebateTranscript,
 ) -> InvestmentThesis:
     """A thesis on the strength-weighted majority signal direction, citing every report's
     evidence. `exp_return` quantiles are simple returns over `horizon_days` = 20 trading days

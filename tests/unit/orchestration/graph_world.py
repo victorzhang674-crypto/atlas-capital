@@ -17,7 +17,10 @@ from atlas.core.types import (
     Catalyst,
     Claim,
     ComplianceResult,
+    DebateEntry,
+    DebatePhase,
     DebateRole,
+    DebateTranscript,
     DebateTurn,
     Direction,
     IdPrefix,
@@ -153,9 +156,9 @@ class Spy:
             self.seen[(task.symbol, "debate")] = dict(reports)
             return self._call(task, "debate", lambda: self._stubs.debate(task, reports))
 
-        def director(task: ResearchTask, reports: Mapping[str, Any], turns: Any) -> Any:
-            self.seen[(task.symbol, "director")] = (dict(reports), list(turns))
-            return self._call(task, "director", lambda: self._stubs.director(task, reports, turns))
+        def director(task: ResearchTask, reports: Mapping[str, Any], debate: Any) -> Any:
+            self.seen[(task.symbol, "director")] = (dict(reports), debate)
+            return self._call(task, "director", lambda: self._stubs.director(task, reports, debate))
 
         return ResearchTeam(
             analysts={name: analyst(name) for name in self.analysts},
@@ -189,6 +192,19 @@ def barrier_hook(parties: int, timeout: float = 5.0) -> Hook:
 
 
 # --- a full fund state (every contract type the state can hold) -------------------------
+
+
+def transcript(symbol: str, claim: Claim | None = None) -> DebateTranscript:
+    """A one-entry debate transcript on `symbol` (Stage 35): the bull's opening, scored."""
+    claim = claim or Claim(text="cheap", evidence_ids=("e1",), strength=0.6)
+    entry = DebateEntry(
+        round=1,
+        phase=DebatePhase.OPENING,
+        turn=DebateTurn(speaker=DebateRole.BULL, claims=(claim,)),
+    )
+    return DebateTranscript(
+        ticker=symbol, as_of=DAY, entries=(entry,), bull_points=1, balance=1.0, evidence=("e1",)
+    )
 
 
 def full_fund_state() -> dict[str, Any]:
@@ -248,6 +264,7 @@ def full_fund_state() -> dict[str, Any]:
         ),
         "research_queue": ["AAA", "BBB"],
         "reports": {"AAA": {"news": report("AAA", "news")}},
+        "debates": {"AAA": transcript("AAA")},
         "theses": {
             "AAA": thesis("AAA").model_copy(
                 update={
@@ -299,9 +316,10 @@ def full_research_state() -> dict[str, Any]:
         "symbol": "AAA",
         "as_of": DAY,
         "analyst_reports": reports,
-        "debate": [DebateTurn(speaker=DebateRole.BULL, claims=(claim,))],
+        "debate": transcript("AAA", claim),
         "thesis": thesis("AAA"),
         "reports": {"AAA": reports},
         "theses": {"AAA": thesis("AAA")},
+        "debates": {"AAA": transcript("AAA", claim)},
         "errors": [node_error("quant", "AAA")],
     }

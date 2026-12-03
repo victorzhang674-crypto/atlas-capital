@@ -5,7 +5,7 @@ from datetime import date
 import pytest
 from graph_world import DAY
 
-from atlas.core.types import AnalystReport, DebateTurn, InvestmentThesis
+from atlas.core.types import AnalystReport, DebateTranscript, InvestmentThesis
 from atlas.orchestration.research_graph import ResearchTask
 from atlas.orchestration.stubs import ANALYSTS, stub_team
 
@@ -24,9 +24,10 @@ def test_stub_outputs_are_valid_contracts_for_the_task() -> None:
     for name, report in reports.items():
         assert isinstance(report, AnalystReport)
         assert (report.ticker, report.as_of, report.analyst) == ("AAA", DAY, name)
-    turns = team.debate(TASK, reports)
-    assert turns and all(isinstance(turn, DebateTurn) for turn in turns)
-    thesis = team.director(TASK, reports, turns)
+    debate = team.debate(TASK, reports)
+    assert isinstance(debate, DebateTranscript) and (debate.ticker, debate.as_of) == ("AAA", DAY)
+    assert len(debate.entries) == 2
+    thesis = team.director(TASK, reports, debate)
     assert isinstance(thesis, InvestmentThesis)
     assert (thesis.ticker, thesis.as_of) == ("AAA", DAY)
     cited = {e for report in reports.values() for s in report.signals for e in s.evidence_ids}

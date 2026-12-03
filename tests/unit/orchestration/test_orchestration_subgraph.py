@@ -21,8 +21,8 @@ def _expected(symbol: str = "AAA") -> dict[str, Any]:
     team = stub_team()
     task = ResearchTask(symbol=symbol, as_of=DAY)
     reports = {name: run(task) for name, run in team.analysts.items()}
-    turns = team.debate(task, reports)
-    return {"reports": reports, "thesis": team.director(task, reports, turns)}
+    debate = team.debate(task, reports)
+    return {"reports": reports, "debate": debate, "thesis": team.director(task, reports, debate)}
 
 
 # --- team validation --------------------------------------------------------------------
@@ -65,8 +65,9 @@ def test_the_team_roster_cannot_be_changed_after_construction() -> None:
 def test_one_symbol_publishes_every_report_and_the_thesis() -> None:
     out = build_research_subgraph(stub_team()).invoke(INPUT)
     expected = _expected()
-    assert set(out) == {"reports", "theses", "errors"}
+    assert set(out) == {"reports", "theses", "debates", "errors"}
     assert out["reports"] == {"AAA": expected["reports"]}
+    assert out["debates"] == {"AAA": expected["debate"]}
     assert out["theses"] == {"AAA": expected["thesis"]}
     assert out["errors"] == []
 
@@ -76,9 +77,9 @@ def test_debate_sees_all_reports_and_director_sees_reports_and_debate() -> None:
     build_research_subgraph(spy.team()).invoke(INPUT)
     expected = _expected()
     assert spy.seen[("AAA", "debate")] == expected["reports"]
-    reports, turns = spy.seen[("AAA", "director")]
+    reports, debate = spy.seen[("AAA", "director")]
     assert reports == expected["reports"]
-    assert turns == list(stub_team().debate(ResearchTask("AAA", DAY), expected["reports"]))
+    assert debate == expected["debate"]
     assert spy.calls_of("AAA")[-2:] == ["debate", "director"]
     assert sorted(spy.calls_of("AAA")[:-2]) == sorted(ANALYSTS)
 
@@ -134,7 +135,9 @@ def test_agents_get_a_read_only_view_of_the_reports() -> None:
         ("news", lambda out: report("BBB", "news"), "ticker"),
         ("news", lambda out: report("AAA", "quant"), "analyst"),
         ("news", lambda out: out.model_copy(update={"as_of": DAY.replace(day=4)}), "as_of"),
-        ("debate", lambda out: ["not a turn"], "DebateTurn"),
+        ("debate", lambda out: ["not a turn"], "DebateTranscript"),
+        ("debate", lambda out: out.model_copy(update={"ticker": "BBB"}), "ticker"),
+        ("debate", lambda out: out.model_copy(update={"as_of": DAY.replace(day=4)}), "as_of"),
         ("director", lambda out: "not a thesis", "InvestmentThesis"),
         ("director", lambda out: thesis("BBB"), "ticker"),
         ("director", lambda out: out.model_copy(update={"as_of": DAY.replace(day=4)}), "as_of"),
@@ -150,6 +153,6 @@ def test_a_wrong_output_drops_the_symbol(node: str, replace: Any, needle: str) -
 
 
 def test_an_empty_debate_is_accepted() -> None:
-    spy = Spy(outputs={("AAA", "debate"): lambda out: []})
+    spy = Spy(outputs={("AAA", "debate"): lambda out: out.model_copy(update={"entries": ()})})
     out = build_research_subgraph(spy.team()).invoke(INPUT)
     assert out["errors"] == [] and set(out["theses"]) == {"AAA"}

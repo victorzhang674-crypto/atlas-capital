@@ -1,7 +1,7 @@
 # Stage 35 — Bull / Bear / Red-team debate · Plan
 
 - **Brief:** [brief.md](brief.md)
-- **Status:** IN PROGRESS (part 1: Tasks 1–3 done, [hand-off 1](handoffs/handoff-1.md); part 2 from Task 4)
+- **Status:** IN PROGRESS (part 1: Tasks 1–3, [hand-off 1](handoffs/handoff-1.md); part 2: Tasks 4–9, [hand-off 2](handoffs/handoff-2.md); part 3 from Task 10)
 - **Kick-off (owner's words):** "help me to plan, execute and audit stage 35". Planned, executed and audited in one go (inline TDD, no subagents), the owner's standing preference.
 - **Gate check:** Stage 34 is DONE ([verification.md](../stage-34-quant-analyst/verification.md) says ALL CRITERIA VERIFIED); `uv run pytest -q` on the clean worktree at `379fd24` → 6644 passed, 87 deselected, exit 0 in 8 min 51 s ([artifacts/gate-pytest.txt](artifacts/gate-pytest.txt), 2026-12-03)
 
@@ -83,8 +83,8 @@ Brief readings (no higher document says otherwise; recorded in the Decisions log
 
 ### Task 9 — Graph integration (D8)
 - Files: modify `src/atlas/orchestration/{research_graph.py,state.py,stubs.py,checkpoint.py,__init__.py}`, `docs/orchestration.md` · tests in `tests/unit/orchestration/`
-- [ ] Failing tests: `debates` published; wrong ticker/as_of transcript drops the symbol; stub transcript scored; allow-list holds the subclasses; checkpoint round trip with real subclass reports and a transcript; existing Stage 28 tests adapted only where the signature changed → FAIL
-- [ ] Implement → PASS (whole `tests/unit/orchestration`)
+- [x] Failing tests: `debates` published; wrong ticker/as_of transcript drops the symbol; stub transcript scored; allow-list holds the subclasses; checkpoint round trip with real subclass reports and a transcript; existing Stage 28 tests adapted only where the signature changed → FAIL
+- [x] Implement → PASS (whole `tests/unit/orchestration`)
 
 ### Task 10 — Real research team (D9)
 - Files: create `src/atlas/orchestration/team.py` · test `tests/unit/orchestration/test_team.py`
