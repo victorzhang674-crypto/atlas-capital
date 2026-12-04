@@ -108,4 +108,4 @@ Brief readings (no higher document says otherwise; recorded in the Decisions log
 - [x] Self-audit against brief, spec and Rule 8 (findings A1…), each defect fixed test-first; re-run Task 13 (A1–A5 fixed; mutation survivors classified, part 5)
 
 ### Task 15 — Records and git
-- [ ] `verification.md`, `PROGRESS.md` (handoff, Decisions log, Backlog); commit `stage-35: Bull / Bear / Red-team debate`; merge into `main`; merged-result checks; push; CI (records and the stage commit done in part 5; merge, merged-result checks, push and CI in part 6)
+- [x] `verification.md`, `PROGRESS.md` (handoff, Decisions log, Backlog); commit `stage-35: Bull / Bear / Red-team debate`; merge into `main`; merged-result checks; push; CI (records and the stage commit done in part 5; merge, merged-result checks, push and CI in part 6)
