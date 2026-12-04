@@ -360,3 +360,49 @@ def test_ledger_row_keeps_cache_write_tokens(make_gateway: MakeGateway) -> None:
         row.output_tokens,
         row.reasoning_tokens,
     ) == (1, 2, 3, 5, 4)
+
+
+def _hold_database_reservation(root, ready, release) -> None:
+    from atlas.core.storage import Database
+
+    with Database(Lake(root), read_only=True) as database:
+        guard = BudgetGuard(LLMBudgets(daily_usd=1.0), CostLedger(database))
+        with guard.reserve(0.75, day=OFF_PEAK.date(), run_id="shared"):
+            ready.set()
+            assert release.wait(timeout=30)
+
+
+def test_in_flight_budget_is_exclusive_across_database_processes(tmp_lake: Lake) -> None:
+    from multiprocessing import get_context
+
+    from atlas.core.storage import Database
+
+    # Read-only connections let both processes inspect the same real ledger concurrently.
+    # DuckDB's writable connection lock would otherwise mask a missing reservation lock.
+    with Database(tmp_lake):
+        pass
+    context = get_context("spawn")
+    ready, release = context.Event(), context.Event()
+    child = context.Process(target=_hold_database_reservation, args=(tmp_lake.root, ready, release))
+    child.start()
+    try:
+        assert ready.wait(timeout=30)
+        with Database(tmp_lake, read_only=True) as database:
+            guard = BudgetGuard(LLMBudgets(daily_usd=1.0), CostLedger(database))
+            with (
+                pytest.raises(LLMError, match="in flight"),
+                guard.reserve(0.75, day=OFF_PEAK.date(), run_id="shared"),
+            ):
+                pytest.fail("both processes reserved more than the daily cap")
+    finally:
+        release.set()
+        child.join(timeout=30)
+        if child.is_alive():
+            child.terminate()
+            child.join(timeout=5)
+    assert child.exitcode == 0
+
+    with Database(tmp_lake, read_only=True) as database:
+        guard = BudgetGuard(LLMBudgets(daily_usd=1.0), CostLedger(database))
+        with guard.reserve(0.75, day=OFF_PEAK.date(), run_id="shared"):
+            pass

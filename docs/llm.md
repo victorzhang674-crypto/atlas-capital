@@ -241,3 +241,8 @@ reads live data and a recorded answer must never stand in for a new call).
 
 Any key can also be set from the environment as `ATLAS__LLM__<KEY>` (for example
 `ATLAS__LLM__BUDGETS__DAILY_USD=2`).
+
+Database-backed gateways use an advisory lock beside `atlas.duckdb` from reservation through
+cost recording. Threads in one process still share the daily and per-run reservation pool.
+A simultaneous caller in another process gets an `LLMError` before reaching the provider and
+can retry after the active calls finish. The OS releases the lock when the holder exits.
