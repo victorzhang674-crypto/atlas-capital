@@ -83,19 +83,23 @@ RISK_MODEL_SNAPSHOTS = DEFAULT_REGISTRY.register(
 """`risk_model_snapshots` (module docstring)."""
 
 
-def risk_model_config_hash(config: AtlasConfig) -> str:
-    """A 12-hex-char tag of the settings the stored values depend on: `quant.risk_model`
-    (factor model, history and condition limits) and the factor library
-    (`factor_config_hash`)."""
+def _config_hash(config: AtlasConfig, *, include_etf: bool) -> str:
     rm = config.quant.risk_model
     payload = {
-        "factor_model": rm.factor_model.model_dump(mode="json"),
+        "factor_model": rm.factor_model.model_dump(
+            mode="json", exclude=set() if include_etf else {"etf"}
+        ),
         "min_history": rm.min_history,
         "max_condition": rm.max_condition,
         "factors": factor_config_hash(config),
     }
     text = json.dumps(payload, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(text.encode()).hexdigest()[:12]
+
+
+def risk_model_config_hash(config: AtlasConfig) -> str:
+    """Snapshot tag and legacy factor-return tag, including the ETF mapping settings."""
+    return _config_hash(config, include_etf=True)
 
 
 def _point(as_of: date | AsOf, config: AtlasConfig) -> AsOf:
@@ -108,12 +112,14 @@ def _point(as_of: date | AsOf, config: AtlasConfig) -> AsOf:
 
 class RiskModelStore:
     """Read and write the risk model's tables in `lake` for the settings of `config`
-    (default `AtlasConfig()`); only rows with the current `config_hash` are read."""
+    (default `AtlasConfig()`). Daily returns use a tag independent of ETF mapping,
+    and older returns are also readable with the config that wrote them."""
 
     def __init__(self, lake: Lake, config: AtlasConfig | None = None) -> None:
         self._lake = lake
         self._cfg = config if config is not None else AtlasConfig()
         self.config_hash = risk_model_config_hash(self._cfg)
+        self.factor_returns_hash = _config_hash(self._cfg, include_etf=False)
         self._factors = FactorSet.from_config(self._cfg.quant.risk_model.factor_model)
         self._calendar = TradingCalendar(config=self._cfg.calendar)
 
@@ -160,7 +166,7 @@ class RiskModelStore:
                         "value": row.to_numpy(dtype="float64"),
                         "r2": float(history.r2[stamp]),
                         "n_names": int(history.n_names[stamp]),
-                        "config_hash": self.config_hash,
+                        "config_hash": self.factor_returns_hash,
                         AVAILABLE_AT: self._available(day),
                     }
                 )
@@ -186,7 +192,14 @@ class RiskModelStore:
         point = _point(as_of, self._cfg)
         if not self._lake.has_table(FACTOR_RETURNS.name):
             return pd.DataFrame(columns=list(FACTOR_RETURNS.column_names))
-        known = pit_filter(self._rows(FACTOR_RETURNS.name, [("date", "<=", point.day)]), point)
+        rows = self._lake.read_table(
+            FACTOR_RETURNS.name,
+            filters=[
+                ("date", "<=", point.day),
+                ("config_hash", "in", [self.factor_returns_hash, self.config_hash]),
+            ],
+        )
+        known = pit_filter(rows, point)
         assert_no_lookahead(known, point)
         return known
 
