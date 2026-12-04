@@ -328,11 +328,13 @@ in `news`, keyed by `<provider>-<vendor id>`, and an agent cites it as `news:<ar
 1. **Only the headline and summary are stored.** Article bodies are never requested
    (`include_content=false`) and summaries are cut to 1000 characters, for copyright and size.
    An agent reasons from headlines and summaries, not full text. Yahoo items have no summary.
-2. **Availability is the publish time, and later edits leak.** An article is known from its
-   vendor publish time (`available_at = published_at`, strictly before the cutoff). The stored
-   headline and summary are the vendor's latest version at ingest time; when the vendor
-   updated an article after publishing it (`updated_at`), a backtest reads the edited text at
-   the original time. Benzinga's edits are mostly small, but a corrected headline can leak.
+2. **First-seen revisions and legacy timestamps.** New ingests date the first fetched
+   headline and summary no earlier than the vendor's `updated_at` time when supplied. A known
+   original remains visible until a later recorded correction becomes available. Legacy
+   tables can still contain a first-seen revision backdated to publication. For example,
+   the Stage 31 recorded lake includes one such row whose update follows the decision
+   cutoff. Recovering a first version requires an original archive. Existing rows and
+   recorded fixtures have not been rewritten.
 3. **Yahoo is recent only and found by search.** The fallback serves whatever Yahoo's search
    API still lists (about the last days to weeks), so a historical backfill without Alpaca keys
    holds almost no history. yfinance's `Ticker.get_news` endpoint answered HTTP 404 in

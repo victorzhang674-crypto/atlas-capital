@@ -151,3 +151,8 @@ Append entries in order. Record failures and dead ends as honestly as successes.
 ## 2026-11-02 — Phase 1 checkpoint follow-up (Tier 2): `PROGRAMMING_ERRORS` moved
 - Owner's words: "Start Tier 2". Report: [stage-14 artifacts/phase1-checkpoint-2026-11-02-report.md](../stage-14-data-cli/artifacts/phase1-checkpoint-2026-11-02-report.md). No behaviour change here: `PROGRAMMING_ERRORS` moved from `atlas.data.events.earnings` to `atlas.data.providers.base` so Stage 11's Yahoo news adapter can share it; `earnings.py` imports it. Brief's Verify `tests/unit/data/events tests/unit/data/sentiment` → 183 passed, 4 deselected (incl. `test_yahoo_programming_error_not_retried`); full suite 2131 passed · raw: [stage-07 artifacts/phase1-checkpoint-2026-11-02-tier2-verify.txt](../stage-07-price-data/artifacts/phase1-checkpoint-2026-11-02-tier2-verify.txt)
 - Code files changed: `src/atlas/data/events/earnings.py`.
+
+## 2026-12-03 — Audit follow-up on sentiment score versions
+
+- `src/atlas/data/sentiment/aggregate.py` filters stored score reads by the same availability window as the article read. The old reader admitted an edit exactly at the cutoff to the score map, although the article selector excluded it from the aggregate.
+- Removed `pit_scores` from `src/atlas/data/sentiment/lexicon.py`. `tests/unit/data/sentiment/test_sentiment_versions.py` now also creates and migrates an actual v1-schema lake and exercises the original and edited scores through the production reader.
