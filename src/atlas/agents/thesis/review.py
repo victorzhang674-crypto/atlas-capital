@@ -156,12 +156,13 @@ def evaluate_daily(
     context_for: Callable[[ThesisRecord], KillContext],
     config: DirectorConfig,
     calendar: TradingCalendar,
+    ticker: str | None = None,
 ) -> tuple[ReviewReport, ...]:
-    """Evaluate every ACTIVE thesis of `registry` on `day` (`context_for` builds each one's
-    `KillContext`) and apply the actions (see the module docstring); the reports come in
-    ticker order."""
+    """Evaluate every ACTIVE thesis of `registry` (only `ticker`'s when given) on `day`
+    (`context_for` builds each one's `KillContext`) and apply the actions (see the module
+    docstring); the reports come in ticker order."""
     reports: list[ReviewReport] = []
-    for record in registry.active():
+    for record in registry.active(ticker):
         out = review(record, context_for(record), config=config, calendar=calendar)
         thesis_id = record.thesis.id
         if out.action is ReviewAction.INVALIDATE:

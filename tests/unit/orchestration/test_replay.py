@@ -2,123 +2,38 @@
 replayed offline (no key, no provider, no main lake) into the real research team."""
 
 import json
-import os
-import shutil
-import sys
-from datetime import date, timedelta
+from datetime import date
 from pathlib import Path
 
 import pytest
-
-_UNIT = Path(__file__).resolve().parents[1]
-for _path in (_UNIT / "agents" / "research", _UNIT / "agents" / "debate"):
-    if str(_path) not in sys.path:
-        sys.path.append(str(_path))
-
-from recorded_debate import (  # noqa: E402
+from replay_world import (
     AS_OF,
+    DEBATE,
+    NAME,
     SOURCES,
     SYMBOL,
     expected_transcript,
+    make_fixtures,
     recorded_reports,
 )
 
-from atlas.agents.context import AgentContext  # noqa: E402
-from atlas.agents.director import ResearchDirector  # noqa: E402
-from atlas.agents.thesis.draft import DirectorDraft  # noqa: E402
-from atlas.agents.thesis.registry import ThesisRegistry  # noqa: E402
-from atlas.agents.trace import TraceStore  # noqa: E402
-from atlas.core.errors import CacheMiss  # noqa: E402
-from atlas.core.storage import Lake, get_database  # noqa: E402
-from atlas.core.types import Catalyst, Direction, InvestmentThesis, ReturnDistribution  # noqa: E402
-from atlas.data.view import DataView  # noqa: E402
-from atlas.llm import FakeLLM, LLMCache, LLMGateway, build_gateway  # noqa: E402
-from atlas.llm.cache import write_export  # noqa: E402
-from atlas.orchestration import build_research_graph, integrity_errors  # noqa: E402
-from atlas.orchestration.replay import (  # noqa: E402
+from atlas.agents.thesis.registry import ThesisRegistry
+from atlas.agents.trace import TraceStore
+from atlas.core.errors import CacheMiss
+from atlas.core.types import Direction, InvestmentThesis
+from atlas.orchestration import build_research_graph, integrity_errors
+from atlas.orchestration.replay import (
     BUNDLE_FILE,
     FIXTURES,
     ReplayError,
-    bundle_name,
     load_bundle,
-    replay_config,
     replay_team,
 )
-from atlas.orchestration.team import ANALYST_CLASSES  # noqa: E402
-
-DEBATE = "stage-35-debate-aapl-2024-05-01"
-NAME = bundle_name(SYMBOL, AS_OF)
+from atlas.orchestration.team import ANALYST_CLASSES
 
 
 def test_bundle_names() -> None:
     assert NAME == "stage-36-research-aapl-2024-05-01"
-
-
-def upstream() -> dict[str, str]:
-    out = {name: folder.name for name, folder in SOURCES.items()}
-    out["debate"] = DEBATE
-    return out
-
-
-def make_fixtures(root: Path, *, manifest: object | None = None, cache: bool = True) -> Path:
-    """A fixtures folder of `root` linking the real upstream fixtures, with a stage 36 bundle
-    for AAPL whose Director cache was recorded from a scripted FakeLLM on the recorded
-    reports and transcript (the offline twin of the live recording)."""
-    fixtures = root / "recorded"
-    fixtures.mkdir(parents=True)
-    for folder in [*SOURCES.values(), FIXTURES / DEBATE]:
-        os.symlink(folder, fixtures / folder.name)
-    os.symlink(FIXTURES.parent / "sentiment", root / "sentiment")
-    bundle = fixtures / NAME
-    technical = SOURCES["fundamental_analyst"]
-    shutil.copytree(technical / "lake", bundle / "lake")
-    if cache:
-        record_director(root / "record", technical / "lake", bundle / "llm_cache.jsonl")
-    body = manifest or {
-        "symbol": SYMBOL,
-        "as_of": AS_OF.isoformat(),
-        "upstream": upstream(),
-        "lexicon_sample": "../sentiment/lm_master_sample.csv",
-    }
-    (bundle / BUNDLE_FILE).write_text(json.dumps(body), encoding="utf-8")
-    return fixtures
-
-
-def record_director(work: Path, source_lake: Path, out: Path) -> None:
-    lake_dir = work / "lake"
-    shutil.copytree(source_lake, lake_dir)
-    lake = Lake(lake_dir)
-    config = replay_config(lake_dir, "record")
-    draft = DirectorDraft(
-        direction=Direction.LONG,
-        exp_return=ReturnDistribution(p10=-0.05, p50=0.04, p90=0.12),
-        horizon_days=40,
-        conviction=0.5,
-        catalysts=(Catalyst(description="Q3 results", expected_date=AS_OF + timedelta(days=90)),),
-        kill_criteria=("drawdown_from_entry(0.12)",),
-        evidence=tuple(
-            f"rpt:{name}:summary"
-            for name in ("fundamental_analyst", "technical_analyst", "news_analyst")
-        ),
-        rationale="Services growth supports the long [E:rpt:fundamental_analyst:summary].",
-    )
-    cache = LLMCache(get_database(lake))
-    fake = FakeLLM({"research_director": draft})
-    # the cache key names the provider and its endpoint: record under the replay's own
-    stand_in = build_gateway(replay_config(lake_dir)).provider
-    fake.name, fake.endpoint = stand_in.name, stand_in.endpoint  # type: ignore[misc, attr-defined]
-    gateway = LLMGateway(fake, config, cache=cache)
-    ResearchDirector(gateway, config=config, traces=TraceStore()).run(
-        AgentContext(
-            DataView(lake, AS_OF, config),
-            inputs={
-                "symbol": SYMBOL,
-                "reports": recorded_reports(),
-                "debate": expected_transcript(),
-            },
-        )
-    )
-    write_export(cache.entries(), out)
 
 
 @pytest.fixture(scope="module")
@@ -177,6 +92,17 @@ def test_an_unknown_upstream_key_and_a_missing_cache_are_refused(tmp_path: Path)
     body["upstream"]["news_analyst"] = SOURCES["news_analyst"].name
     path.write_text(json.dumps(body), "utf-8")
     with pytest.raises(ReplayError, match=r"no llm_cache\.jsonl"):  # the Director's own cache
+        load_bundle(fixtures, SYMBOL, AS_OF)
+
+
+def test_a_missing_lexicon_sample_is_refused(tmp_path: Path) -> None:
+    fixtures = make_fixtures(tmp_path, cache=False)
+    (fixtures / NAME / "llm_cache.jsonl").write_text("", encoding="utf-8")
+    path = fixtures / NAME / BUNDLE_FILE
+    body = json.loads(path.read_text("utf-8"))
+    body["lexicon_sample"] = "../sentiment/absent.csv"
+    path.write_text(json.dumps(body), "utf-8")
+    with pytest.raises(ReplayError, match="is not a file"):
         load_bundle(fixtures, SYMBOL, AS_OF)
 
 

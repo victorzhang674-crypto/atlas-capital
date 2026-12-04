@@ -53,7 +53,9 @@ from pydantic import ValidationError
 from rich.console import Console
 from rich.progress import BarColumn, MofNCompleteColumn, Progress, TextColumn, TimeElapsedColumn
 from rich.table import Table
+from typer.core import TyperGroup
 
+from atlas.cli.thesis_cmd import evaluate_thesis, parse_day, parse_ticker, run_thesis
 from atlas.core.audit import AuditLog, EventType, audit_path
 from atlas.core.calendar import TradingCalendar
 from atlas.core.config import AtlasConfig, load_config
@@ -81,8 +83,25 @@ from atlas.quant.statarb import (
     pairs_snapshot,
 )
 
+
+class _ResearchGroup(TyperGroup):
+    """The `research` group, where `atlas research AAPL --date 2024-05-01` is the hidden
+    command `thesis` (Stage 36): when the first argument is neither a command nor an option,
+    `thesis` is put in front of it, so `signal`, `pairs`, `--help` and `thesis AAPL ...` itself
+    are unchanged."""
+
+    def parse_args(self, ctx: Any, args: list[str]) -> list[str]:
+        if args and not args[0].startswith("-") and args[0] not in self.commands:
+            args = ["thesis", *args]
+        return super().parse_args(ctx, args)
+
+
 research_app = typer.Typer(
-    help="Signal research: information coefficients, quantiles, decay, long-short backtest.",
+    cls=_ResearchGroup,
+    help=(
+        "Research: signal evaluation (signal, pairs) and `atlas research TICKER --date "
+        "YYYY-MM-DD`, which runs the research team on one symbol and prints its thesis."
+    ),
     no_args_is_help=True,
     add_completion=False,
     pretty_exceptions_enable=False,
@@ -221,6 +240,57 @@ def _refuse_holdout(check: HoldoutCheck) -> typer.BadParameter:
         f"(spec A7). The last --to that stays in sample is {check.latest_decision_in_sample}. "
         "Pass --allow-holdout to run anyway; the override is written to the audit log.",
         param_hint="--to",
+    )
+
+
+@research_app.command("thesis", hidden=True)
+def thesis_cmd(
+    ctx: typer.Context,
+    ticker: Annotated[str, typer.Argument(help="The symbol to research, for example AAPL.")],
+    day: Annotated[str, typer.Option("--date", help="The decision day, YYYY-MM-DD.")],
+    replay: Annotated[
+        bool,
+        typer.Option(
+            "--replay", help="Replay the recorded bundle of the pair offline (no key, no lake)."
+        ),
+    ] = False,
+    fixtures: Annotated[
+        Path | None,
+        typer.Option(help="Recorded fixtures folder for --replay (default: the repository's)."),
+    ] = None,
+    out: Annotated[
+        Path | None,
+        typer.Option(help="Output directory (default: <lake>/runs/<run_id>/research/<T>-<day>)."),
+    ] = None,
+    no_html: Annotated[bool, typer.Option("--no-html", help="Do not write thesis.html.")] = False,
+    evaluate: Annotated[
+        bool,
+        typer.Option(
+            "--evaluate",
+            help="Evaluate the stored thesis for the day (kill criteria, review) instead.",
+        ),
+    ] = False,
+) -> None:
+    """Run the research team on one symbol and print its investment thesis."""
+    console = _console()
+    symbol, decision_day = parse_ticker(ticker), parse_day(day)
+    if evaluate and replay:
+        raise typer.BadParameter(
+            "--evaluate reads the stored registry, not a recording", param_hint="--replay"
+        )
+    config = _config(ctx, console)
+    if evaluate:
+        evaluate_thesis(config, console, symbol, decision_day)
+        return
+    run_thesis(
+        config,
+        console,
+        symbol,
+        decision_day,
+        replay=replay,
+        fixtures=fixtures,
+        out=out,
+        write_html=not no_html,
     )
 
 

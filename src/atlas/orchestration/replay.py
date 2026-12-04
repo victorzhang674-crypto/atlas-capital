@@ -149,13 +149,16 @@ def load_bundle(fixtures: Path, symbol: str, as_of: date) -> Bundle:
     for needed in ("lake", "llm_cache.jsonl"):
         if not (directory / needed).exists():
             raise _fail(directory, f"no {needed}")
+    lexicon = None if sample is None else fixtures / str(sample)
+    if lexicon is not None and not lexicon.is_file():
+        raise _fail(directory, f"lexicon_sample {lexicon} is not a file")
     return Bundle(
         directory=directory,
         symbol=symbol,
         as_of=as_of,
         analysts={name: folders[name] for name in names},
         debate=folders[DEBATE_KEY],
-        lexicon_sample=None if sample is None else fixtures / str(sample),
+        lexicon_sample=lexicon,
     )
 
 
@@ -243,6 +246,13 @@ def replay_team(
     )
 
 
+def replay_view(work: Path, day: date) -> DataView:
+    """A view at `day` of the Director's scratch lake that `replay_team(..., work)` made: the
+    market data the Director and the kill criteria read in the replay."""
+    lake = Lake(work / "director" / "lake")
+    return DataView(lake, day, replay_config(lake.root))
+
+
 def _scratch(work: Path) -> Path:
     work.mkdir(parents=True)
     return work
@@ -261,4 +271,5 @@ __all__ = [
     "replay_lake",
     "replay_lexicon",
     "replay_team",
+    "replay_view",
 ]

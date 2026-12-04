@@ -321,3 +321,18 @@ def test_a_review_is_recorded_once_per_reason_set() -> None:
 
 def test_the_daily_run_of_an_empty_registry_is_empty() -> None:
     assert daily(ThesisRegistry(clock=StepClock(T0)), contexts({})) == ()
+
+
+def test_the_daily_run_can_be_limited_to_one_ticker() -> None:
+    reg = make_registry()
+    closes = {"AAPL": 100.0, "MSFT": 100.0, "NVDA": 100.0}  # every kill criterion is hit
+    reports = evaluate_daily(
+        reg,
+        day=DAY_10,
+        context_for=contexts(closes),
+        config=CONFIG,
+        calendar=CAL,
+        ticker="AAPL",
+    )
+    assert [r.ticker for r in reports] == ["AAPL"]
+    assert [r.thesis.ticker for r in reg.active()] == ["MSFT", "NVDA"]  # the others are untouched
