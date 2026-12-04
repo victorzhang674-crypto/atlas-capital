@@ -59,6 +59,14 @@ so a 2019 backtest sees AIV, CELG, ETFC, …, not today's list), but not all of 
    list reviewed by hand against EDGAR SIC codes (Phase 2 checkpoint, 2026-11-13), **not from
    a data provider**, also as of now and not point in time. The other former members (no
    price bars) have no sector.
+   `DataView.sector_data_is_point_in_time` is false, and `panel_sectors` exposes the same
+   flag in the returned Series attributes. A consumer that cannot accept this bias can
+   call `DataView.sector(symbol, require_point_in_time=True)` to fail before using the
+   reference value. The fallback can misstate peer membership, fills, neutralised
+   exposures and factor-risk attribution. Atlas has no verified, complete free,
+   effective-dated GICS feed across the research universe. Public reclassification
+   notices only cover selected changes. [S&P GICS dataset](https://www.marketplace.spglobal.com/datasets/gics-%2890%29?kw=%2525257bkeyword%2525257d)
+   · [S&P and MSCI's selected 2018 reclassifications](https://press.spglobal.com/2018-01-11-S-P-Dow-Jones-Indices-And-MSCI-Announce-Select-List-Of-Companies-Changing-Due-To-Revisions-To-The-GICS-R-Structure-In-2018).
    `first_trade_date` / `last_trade_date` come from the prices in the lake **when the
    reference data was last refreshed**: null if prices were ingested later, and stale until
    the next `refresh_universe_reference`. `tradable()` reads `prices_daily` directly, so it

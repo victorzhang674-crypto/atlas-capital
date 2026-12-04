@@ -115,3 +115,7 @@ Append entries in order. Record failures and dead ends as honestly as successes.
 
 - Backlog (wrong cover-page counts): a fresh count more than `share_count_fallback_max_ratio` from a fresh confirmed weighted average (both in today's shares) is replaced by it (`factors.share_count_replaced`); HBAN and STX in 2015 were such cases. Backlog (TAP, ABNB): an average without net income / EPS can be confirmed by the latest cover-page count of any age. `FACTOR_DEFINITIONS_VERSION` 3.
 - Backlog (cache keyed by settings only): `factor_exposures` schema version 2 with `data_fingerprint` (`input_fingerprint`: rows of facts, bars and actions known at the panel's cutoff, sectors, membership up to its day; with a migration from version 1). Readers treat a changed or missing fingerprint as not stored (`factors.cache_stale`); `build_factor_cache` recomputes stale dates; `FactorStore(..., data_lake=)` for a store on another lake. Readers stay opt-in, now safe by default.
+
+## 2026-12-03 — Audit follow-up on sector provenance
+
+- `src/atlas/quant/factors/fundamental.py` now obtains GICS through `DataView.sector` and marks the sector Series as static. `docs/data-limitations.md` records the implications for factor and risk calculations.

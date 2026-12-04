@@ -545,7 +545,7 @@ def panel_sectors(view: DataView, symbols: Sequence[str]) -> pd.Series:
     missing: list[str] = []
     for symbol in symbols:
         try:
-            out[symbol] = view.instrument(symbol).sector
+            out[symbol] = view.sector(symbol)
         except DataError as exc:  # not in the instruments table: an unknown sector, logged
             _log.warning("factors.no_instrument", symbol=symbol, error=str(exc))
             out[symbol] = None
@@ -555,7 +555,9 @@ def panel_sectors(view: DataView, symbols: Sequence[str]) -> pd.Series:
             f"none of the {len(symbols)} names has a row in the instruments table: sync the "
             "reference data (instruments) before building factor panels"
         )
-    return pd.Series(out, dtype="object", index=pd.Index(list(symbols), name="symbol"))
+    sectors = pd.Series(out, dtype="object", index=pd.Index(list(symbols), name="symbol"))
+    sectors.attrs["sector_data_is_point_in_time"] = view.sector_data_is_point_in_time
+    return sectors
 
 
 def _empty_panel(view: DataView, config_hash: str) -> FactorPanel:
