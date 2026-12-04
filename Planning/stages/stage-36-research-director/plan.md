@@ -95,8 +95,8 @@ None found against the roadmap (row 36, M, depends on 35, 27; completes M3) or s
 
 ### Task 8 — Director agent and prompt (D6)
 - Files: create `src/atlas/agents/director.py`, `src/atlas/agents/prompts/director.j2` · test `test_director.py`
-- [ ] Failing tests (FakeLLM): prompt holds the evidence lines, transcript labels, balance, last close, metric catalog, lessons and own episodes recalled (none when `memory_k` 0), prior thesis and review report on a re-run; the prompt limits are the config numbers; a bad draft gets one repair turn then `low_quality` (conviction capped); the thesis id / status / as-of are not model output; tier is deep; prompt version → FAIL
-- [ ] Implement → PASS
+- [x] Failing tests (FakeLLM): prompt holds the evidence lines, transcript labels, balance, last close, metric catalog, lessons and own episodes recalled (none when `memory_k` 0), prior thesis and review report on a re-run; the prompt limits are the config numbers; a bad draft gets one repair turn then `low_quality` (conviction capped); the thesis id / status / as-of are not model output; tier is deep; prompt version → FAIL
+- [x] Implement → PASS
 
 ### Task 9 — Director slot: publish, prediction, episode (D7, D10)
 - Files: modify `src/atlas/agents/director.py`, `src/atlas/orchestration/team.py`, `__init__` exports · tests `test_director_slot.py`, `tests/unit/orchestration/test_team_director.py`

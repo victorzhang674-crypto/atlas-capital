@@ -9,6 +9,7 @@ from news_world import NewsWorld
 
 from atlas.agents.thesis.context import event_types, kill_context, metric_catalog, metric_value
 from atlas.agents.thesis.kill_criteria import Status, evaluate, parse_criterion
+from atlas.core.errors import DataError
 from atlas.core.types import Direction
 from atlas.data.sentiment import SentimentAggregate
 from atlas.data.view import DataView
@@ -152,3 +153,12 @@ def test_macro_events_count_once_they_happened(nworld: NewsWorld) -> None:
     assert "cpi" in event_types(after, "AAA", date(2024, 3, 1))
     before = nworld.view("clean", date(2024, 3, 12))  # 08:00 ET, the release is at 12:30 UTC
     assert "cpi" not in event_types(before, "AAA", date(2024, 3, 1))
+
+
+def test_sentiment_is_unknown_when_the_news_was_never_ingested(fworld: FundamentalWorld) -> None:
+    # The Stage 29 world has no news table: a gap is `unknown`, not a crash of the daily run.
+    view = fworld.view("clean", AS_OF)
+    assert metric_value(view, "BBB", "sentiment_score") is None
+    assert "sentiment_score" not in metric_catalog(view, "BBB")
+    with pytest.raises(DataError):
+        metric_value(view, "ZZZ", "sentiment_score")  # an unknown symbol still raises

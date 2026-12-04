@@ -18,7 +18,9 @@ come from `DataView.past_events`, macro events (FOMC, CPI, ...) from
 `DataView.past_macro_events`; both show only what has happened before the view's cutoff.
 
 **Metrics** are the entries of `DataView.fundamentals(symbol)` (ratios as fractions) and
-`sentiment_score` (the lexicon sentiment, in [-1, 1]); a value that is NaN is unknown.
+`sentiment_score` (the lexicon sentiment, in [-1, 1]); a value that is NaN is unknown, and so is
+the sentiment of a lake whose news was never ingested (a gap, not a failure: the criterion is
+reported `unknown`).
 """
 
 import math
@@ -50,7 +52,11 @@ def metric_value(view: DataView, symbol: str, name: str) -> float | None:
     """The metric `name` of `symbol` at the view's cutoff, `None` when it is unknown (NaN, or
     not a metric)."""
     if name == SENTIMENT_METRIC:
-        return _finite(float(view.sentiment(symbol).score))
+        try:
+            return _finite(float(view.sentiment(symbol).score))
+        except DataError:
+            view.instrument(symbol)  # a blocked or unknown symbol still raises
+            return None  # the news was never ingested: the sentiment is unknown, not an error
     series = view.fundamentals(symbol)
     if name not in series.index:
         return None
@@ -68,6 +74,17 @@ def metric_catalog(view: DataView, symbol: str) -> tuple[str, ...]:
     if metric_value(view, symbol, SENTIMENT_METRIC) is not None:
         names.add(SENTIMENT_METRIC)
     return tuple(sorted(names))
+
+
+def latest_close(view: DataView, symbol: str) -> float:
+    """The last raw close of `symbol` known at the view's cutoff (a thesis' first price
+    context; for a thesis already running read `kill_context(...).last_close()`, which is in
+    the entry's share basis). `DataError` when no bar is known."""
+    bars = view.prices([symbol], _WINDOW_SLACK)
+    own = bars[bars["symbol"] == symbol]
+    if own.empty:
+        raise DataError(f"{symbol}: no close known on {view.day.isoformat()}")
+    return float(own["close"].iloc[-1])
 
 
 def _after_entry(frame: pd.DataFrame, entry_day: date, entry_cutoff: pd.Timestamp) -> set[str]:
@@ -127,4 +144,11 @@ def kill_context(
     )
 
 
-__all__ = ["SENTIMENT_METRIC", "event_types", "kill_context", "metric_catalog", "metric_value"]
+__all__ = [
+    "SENTIMENT_METRIC",
+    "event_types",
+    "kill_context",
+    "latest_close",
+    "metric_catalog",
+    "metric_value",
+]

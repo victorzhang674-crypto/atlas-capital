@@ -7,9 +7,10 @@ from pathlib import Path
 
 import pytest
 
-_RESEARCH = Path(__file__).resolve().parents[1] / "research"
-if str(_RESEARCH) not in sys.path:
-    sys.path.append(str(_RESEARCH))
+for _folder in ("research", "debate"):
+    _path = Path(__file__).resolve().parents[1] / _folder
+    if str(_path) not in sys.path:
+        sys.path.append(str(_path))
 
 from fundamental_world import FundamentalWorld, build_fundamental_world  # noqa: E402
 from news_world import NewsWorld, build_news_world  # noqa: E402
