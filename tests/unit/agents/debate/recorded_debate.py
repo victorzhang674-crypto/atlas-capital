@@ -14,11 +14,11 @@ from pathlib import Path
 from typing import Any
 
 from atlas.agents.debate.scoring import entry_labels, references, score_entries
-from atlas.core.config import AtlasConfig, DebateConfig
-from atlas.core.storage import Lake, get_database
+from atlas.core.config import DebateConfig
+from atlas.core.storage import Lake
 from atlas.core.types import AnalystReport, DebateEntry, DebatePhase, DebateRole, DebateTranscript
-from atlas.llm import LLMCache
-from atlas.llm.cache import read_export
+from atlas.orchestration.replay import cache_only_lake
+from atlas.orchestration.replay import replay_config as replay_config  # re-export for the tests
 from atlas.orchestration.team import ANALYST_CLASSES
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
@@ -60,18 +60,7 @@ def recorded_debate_run() -> dict[str, Any]:
 
 def debate_replay_lake(root: Path) -> Lake:
     """An empty lake under `root` with the recorded debate cache loaded."""
-    target = root / "debate-lake"
-    target.mkdir(parents=True)
-    lake = Lake(target)
-    LLMCache(get_database(lake)).load(read_export(FIXTURE / "llm_cache.jsonl"))
-    return lake
-
-
-def replay_config(lake: Path) -> AtlasConfig:
-    """The default settings with `lake` as the data lake and the LLM cache replay-only."""
-    return AtlasConfig.model_validate(
-        {"data": {"lake_path": str(lake)}, "llm": {"cache": {"mode": "replay_only"}}}
-    )
+    return cache_only_lake(root / "debate-lake", FIXTURE / "llm_cache.jsonl")
 
 
 def _cited_references(entry: DebateEntry) -> set[str]:
