@@ -110,8 +110,8 @@ None found against the roadmap (row 36, M, depends on 35, 27; completes M3) or s
 
 ### Task 11 — Replay package and CLI (D11, D12)
 - Files: create `src/atlas/orchestration/replay.py`; modify `src/atlas/cli/research_cmd.py`, `docs/` · tests `tests/unit/orchestration/test_replay.py`, `tests/unit/cli/test_research_thesis_cmd.py`
-- [ ] Failing tests: `atlas research AAPL --date ...` and `atlas research thesis AAPL ...` route alike; `signal` / `pairs` / `--help` unchanged; bad date / bad ticker exit 2; `--replay` without a bundle exit 2; `--replay` needs no key (env cleared) and no lake; `--evaluate`; outputs written under `runs/<run_id>/research/`; Stage 29–35 recorded tests still pass on the moved helpers → FAIL
-- [ ] Implement → PASS
+- [x] Failing tests: `atlas research AAPL --date ...` and `atlas research thesis AAPL ...` route alike; `signal` / `pairs` / `--help` unchanged; bad date / bad ticker exit 2; `--replay` without a bundle exit 2; `--replay` needs no key (env cleared) and no lake; `--evaluate`; outputs written under `runs/<run_id>/research/`; Stage 29–35 recorded tests still pass on the moved helpers → FAIL
+- [x] Implement → PASS
 
 ### Task 12 — Live recordings (D12, D13)
 - Files: `Planning/stages/stage-36-research-director/artifacts/record_director.py`, fixtures under `tests/fixtures/recorded/`, tests `test_director_recorded.py`
