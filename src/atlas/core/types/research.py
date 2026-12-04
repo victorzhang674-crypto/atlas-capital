@@ -245,7 +245,8 @@ Count = Annotated[int, BeforeValidator(reject_bool), Field(ge=0)]
 
 def debate_balance(bull_points: int, bear_points: int) -> float:
     """`(bull - bear) / (bull + bear)` in [-1, 1] (0 when both are 0): the debate's balance
-    from each side's uncontested cited claims (Stage 35); positive favours the bull."""
+    from each side's uncontested cited opening and rebuttal claims (Stage 35); positive favours
+    the bull."""
     if bull_points < 0 or bear_points < 0:
         raise ValueError(f"points must be non-negative, got {bull_points} and {bear_points}")
     total = bull_points + bear_points
@@ -284,7 +285,8 @@ class DebateTranscript(AtlasModel):
     critique and the finals in the round after the last exchange round); `red_team_target`
     the side the red team attacked (`None`: both, the sides were level); `early_stop_round`
     the round after which the exchange stopped early (`None`: it ran every round);
-    `bull_points` / `bear_points` each side's uncontested cited claims; `balance` =
+    `bull_points` / `bear_points` each side's uncontested cited opening and rebuttal claims
+    (`atlas.agents.debate.scoring`); `balance` =
     `debate_balance(bull_points, bear_points)` in [-1, 1] (positive favours the bull);
     `evidence` the ids of the items the debate showed (`atlas.agents.debate.evidence`).
     """

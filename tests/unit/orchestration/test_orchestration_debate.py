@@ -55,7 +55,9 @@ def test_the_stub_debate_is_a_scored_transcript() -> None:
         (1, DebatePhase.OPENING, DebateRole.BEAR),
     ]
     longs = sum(s.direction is Direction.LONG for r in reports.values() for s in r.signals)
-    score = score_entries(t.entries, DebateConfig().uncited_weight)
+    score = score_entries(
+        t.entries, DebateConfig().uncited_weight, red_team_target=t.red_team_target
+    )
     assert (t.bull_points, t.bear_points) == (score.bull_points, score.bear_points)
     assert (t.bull_points, t.bear_points) == (longs, len(ANALYSTS) - longs)
     assert t.balance == debate_balance(t.bull_points, t.bear_points)

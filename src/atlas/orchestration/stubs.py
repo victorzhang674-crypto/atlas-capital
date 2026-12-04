@@ -102,7 +102,7 @@ def stub_debate(task: ResearchTask, reports: Mapping[str, AnalystReport]) -> Deb
         )
         for role, side in ((DebateRole.BULL, bull), (DebateRole.BEAR, bear))
     )
-    score = score_entries(entries, DebateConfig().uncited_weight)
+    score = score_entries(entries, DebateConfig().uncited_weight, red_team_target=None)
     return DebateTranscript(
         ticker=task.symbol,
         as_of=task.as_of,

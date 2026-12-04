@@ -22,22 +22,27 @@ outlook (the only recorded one is of 2020-03-16), no memory. The debate reads no
 (its evidence is the reports, `atlas.agents.debate.evidence`), so the run used an empty scratch
 lake holding only the LLM cache, and so does the replay.
 
-**Recorded** 2026-12-03 with `Planning/stages/stage-35-debate/artifacts/record_debate.py`
-(steps `live`, `export`; output in that folder's `live-run.txt` and `fixture-export.txt`):
+**Recorded** 2026-12-03 (second recording, after the stage audit changed the scoring and the
+prompts; the first, with prompts v1, is described in the stage's `worklog.md`) with
+`Planning/stages/stage-35-debate/artifacts/record_debate.py` (steps `live`, `export`; output in
+that folder's `live-run-2.txt` and `fixture-export-2.txt`):
 DeepSeek `deepseek-flash` (quick tier, `openai_compatible`), default `agents.debate`
 (`max_rounds` 2, `max_claims` 5, `uncited_weight` 0.25, `key_points` 2), prompts
-`debate_bull.j2@v1`, `debate_bear.j2@v1`, `debate_red_team.j2@v1`; seven LLM calls, every turn
-status `ok`, 82,990 input + 7,634 output tokens, USD 0.034, 40.8 s.
+`debate_bull.j2@v2`, `debate_bear.j2@v2`, `debate_red_team.j2@v2`; seven LLM calls, every turn
+status `ok`, 82,181 input + 7,410 output tokens, USD 0.034, 44.4 s.
 
-**Result.** Bull 13 uncontested cited claims, bear 9, balance +0.18. After the exchange the bear
-was ahead (9 to 8: the bull's rebuttal conceded four of the bear's opening points), so the red
-team attacked the bear; no early stop (none is possible with `max_rounds` 2).
+**Result.** Points: bull 8, bear 1 (cited opening and rebuttal claims left uncontested; final
+statements score no point), balance +0.78. After the exchange the bear was ahead (10 to 8: the
+bull's rebuttal conceded all five of the bear's opening points), so the red team attacked the
+bear (BEAR1.1–1.4 and BEAR2.3): its attacks stand even on the four points the bull had conceded, and the bull's final contests every
+claim of the bear's rebuttal; the bear's BEAR1.5 is the one bear point left. No early stop (none
+is possible with `max_rounds` 2).
 
 **Pre-registered criterion** (written in the stage's `worklog.md` before recording): (a) the seven
 turns in protocol order and the balance equal to the rescoring; (b) no low-quality entry and no
 dropped evidence id; (c) in round 2 each side contests a claim of the other side's opening, and
-the critique contests a claim of its target. Met by the first live debate, part by part
-(`run.json › criterion`).
+the critique contests a claim of its target. Met by the first live debate of each
+recording, part by part (`run.json › criterion`).
 
 **Re-recording** gives another debate (the model is not deterministic) and needs a new
 `expected_transcript.json`; any change to a debate prompt, to the evidence texts

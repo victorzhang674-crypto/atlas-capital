@@ -103,6 +103,7 @@ class Debater(BaseAgent[DebateTurn]):
             phase=ctx.inputs["phase"],
             visible=ctx.inputs["visible"],
             max_claims=self._settings.debate.max_claims,
+            target=ctx.inputs.get("target"),
         )
 
     def finalize(self, ctx: AgentContext, output: DebateTurn) -> DebateTurn:

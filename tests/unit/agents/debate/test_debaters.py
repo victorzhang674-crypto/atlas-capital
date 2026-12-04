@@ -74,7 +74,7 @@ def test_the_three_debaters() -> None:
         assert (cls.name, cls.role, cls.prompt_template) == (name, role, template)
         assert cls.tier == "quick" and cls.tools == () and cls.output_schema is DebateTurn
         agent = debater(cls, FakeLLM())
-        assert agent.prompt_version == f"{template}@v1|"
+        assert agent.prompt_version == f"{template}@v2|"
     assert REQUIRED_INPUTS == ("symbol", "phase", "round", "evidence", "transcript", "visible")
     assert set(PHASE_TEXT) == set(DebatePhase)
 
@@ -120,8 +120,10 @@ def test_an_opening_shows_no_questions(world: World) -> None:
 def test_the_red_team_is_told_whom_to_attack(
     world: World, target: DebateRole | None, text: str
 ) -> None:
-    fake = FakeLLM({"red_team": turn(RED, claim("[C:BEAR1.1] Priced in.", SUMMARY))})
-    out = debater(RedTeam, fake).run(ctx(world, DebatePhase.CRITIQUE, target=target))
+    label = "BULL1.1" if target is BULL else "BEAR1.1"
+    fake = FakeLLM({"red_team": turn(RED, claim(f"[C:{label}] Priced in.", SUMMARY))})
+    run = ctx(world, DebatePhase.CRITIQUE, target=target, visible=("BULL1.1", "BEAR1.1"))
+    out = debater(RedTeam, fake).run(run)
     assert not out.low_quality
     assert f"Write the critique of the RED_TEAM on AAA as of 2024-03-01 (round 2): {text}." in (
         user_text(fake.calls[0])
@@ -218,3 +220,14 @@ def test_inputs_are_checked_before_any_call(world: World) -> None:
         with pytest.raises(ConfigError, match="cannot speak"):
             red.run(ctx(world, phase))
     assert fake.calls == []
+
+
+def test_a_red_team_attack_on_the_side_behind_gets_a_repair_turn(world: World) -> None:
+    off = turn(RED, claim("[C:BULL1.1] Crowded.", SUMMARY))
+    on = turn(RED, claim("[C:BEAR1.1] Priced in.", SUMMARY))
+    fake = FakeLLM({("red_team", "round-1"): off, ("red_team", "output_repair"): on})
+    run = ctx(world, DebatePhase.CRITIQUE, target=BEAR, visible=("BULL1.1", "BEAR1.1"))
+    out = debater(RedTeam, fake).run(run)
+    assert not out.low_quality and out.output == on
+    assert len(fake.calls) == 2
+    assert "attack only the side that is ahead, the bear" in fake.calls[1].messages[-1].content

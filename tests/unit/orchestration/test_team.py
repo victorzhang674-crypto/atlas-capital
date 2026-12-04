@@ -460,3 +460,50 @@ def test_research_team_gives_each_real_analyst_its_inputs(
         "sentiment_analyst": {"symbol": "AAA"},
         "quant_analyst": {"symbol": "AAA", "quant": "quant 2024-03-01"},
     }
+
+
+class FakeMacro:
+    """A `MacroOutlookCache` stand-in: records what each `get` was given."""
+
+    def __init__(self) -> None:
+        self.calls: list[tuple[date, object, object]] = []
+
+    def get(self, view: DataView, *, regime: object = None, memory: object = None) -> Any:
+        self.calls.append((view.day, regime, memory))
+        return SimpleNamespace(output=outlook(view.day))
+
+
+@pytest.mark.parametrize("regime_fails", [False, True])
+def test_research_team_gives_the_debate_the_days_macro_outlook(
+    world: World, monkeypatch: pytest.MonkeyPatch, regime_fails: bool
+) -> None:
+    """`research_team(macro=...)`: the debate gets the day's outlook from the shared cache,
+    which is given the day's regime (none when it cannot be computed for want of data: the
+    economist then computes it itself) and the team's memory."""
+
+    def regime_of(view: DataView) -> str:
+        if regime_fails:
+            raise DataError("no benchmark history")
+        return f"regime {view.day}"
+
+    monkeypatch.setattr(team_module, "regime_at", regime_of)
+    cfg = config()
+    memory = AgentMemory(HashEmbedder(), config=cfg)
+    macro = FakeMacro()
+    team = research_team(
+        world.clean,
+        LLMGateway(debaters(), cfg),
+        config=cfg,
+        memory=memory,
+        macro=macro,  # type: ignore[arg-type]
+    )
+    out = team.debate(task(), {"fundamental_analyst": report("AAA", "fundamental_analyst")})
+    assert "rpt:macro:outlook" in out.evidence
+    assert macro.calls == [(DAY, None if regime_fails else f"regime {DAY}", memory)]
+
+
+def test_day_cache_and_protocol_expose_their_settings() -> None:
+    assert DayCache(Counter(), size=2, name="regime").name == "regime"
+    cfg = config(max_claims=3)
+    protocol = DebateProtocol(LLMGateway(FakeLLM(), cfg), config=cfg)
+    assert protocol.settings == cfg.agents.debate and protocol.settings.max_claims == 3

@@ -66,9 +66,9 @@ def questions_block(request: ProviderRequest) -> str:
 def default_script() -> FakeLLM:
     """A full default debate. After the exchange: bull BULL1.1, BULL2.1 (BULL1.2 contested by
     BEAR2.1) = 2; bear BEAR2.1 (BEAR1.1 contested by BULL2.1) = 1 -> the red team attacks the
-    bull. It contests BULL1.1; the bear's final concedes BULL2.1; the bull's
-    final stands. The bear's final repeats BEAR2.1 (one point). Final: bull BULL2.1, BULL3.1 =
-    2; bear BEAR2.1 = 1 -> balance 1/3."""
+    bull. It contests BULL1.1; the bear's final concedes BULL2.1; the finals score no point
+    (the bear's repeats BEAR2.1's text, still one point). Final: bull BULL2.1 = 1; bear
+    BEAR2.1 = 1 -> balance 0."""
     return script(
         bull=[
             turn(BULL, claim("Cheap.", S, strength=0.7), claim("Momentum.", G)),
@@ -118,9 +118,11 @@ def test_the_default_debate(world: World) -> None:
     ]
     assert (t.ticker, t.as_of) == (SYMBOL, world.view().day)
     assert t.red_team_target is BULL and t.early_stop_round is None
-    assert (t.bull_points, t.bear_points) == (2, 1)
-    assert t.balance == pytest.approx(1 / 3)
-    rescored = score_entries(t.entries, config().agents.debate.uncited_weight)
+    assert (t.bull_points, t.bear_points) == (1, 1)
+    assert t.balance == 0.0
+    rescored = score_entries(
+        t.entries, config().agents.debate.uncited_weight, red_team_target=t.red_team_target
+    )
     assert (rescored.bull_points, rescored.bear_points) == (t.bull_points, t.bear_points)
     assert t.evidence == (S, G, K)
     assert not any(e.low_quality for e in t.entries)
@@ -222,8 +224,11 @@ def test_early_stop_when_both_sides_concede_the_key_points(world: World) -> None
         (3, F),
     ]
     assert "unused" not in " ".join(c.text for e in t.entries for c in e.turn.claims)
-    # both openings conceded (a concession beats the red team's contest): 1 v 1, plus BULL3.1
-    assert (t.bull_points, t.bear_points) == (2, 1)
+    # both openings conceded; level points, the bull stronger -> the red team attacks the bull's
+    # "Cheap." (BULL1.1), which no concession lifts and which holds against its repeat BULL2.1
+    # (audit A2, A5); the bear's "Thin." stands; the finals score no point: 0 v 1
+    assert t.red_team_target is BULL
+    assert (t.bull_points, t.bear_points) == (0, 1)
 
 
 def test_converging_in_the_last_round_is_not_an_early_stop(world: World) -> None:
@@ -252,8 +257,9 @@ def test_one_side_conceding_does_not_stop_the_debate(world: World) -> None:
 
 
 def citation_script(cited: bool) -> FakeLLM:
-    """A one-round debate whose only difference is whether the bull's opening cites. Both
-    finals make one cited point."""
+    """A one-round debate whose only difference is whether the bull's opening cites. The red
+    team contests no claim (it attacks the bull in one world and the bear in the other); the
+    finals answer it and score no point."""
     final = turn(BULL, claim("[C:RED.1] Red is wrong.", S))
     opening = (
         turn(BULL, claim("Cheap.", S), claim("Momentum.", G))
@@ -264,7 +270,7 @@ def citation_script(cited: bool) -> FakeLLM:
         # the uncited opening is answered again in its repair turn (and stays uncited)
         bull=[opening, final] if cited else [opening, opening, final],
         bear=[turn(BEAR, claim("Thin coverage.", K)), turn(BEAR, claim("[C:RED.1] No.", K))],
-        red=[turn(RED, claim("[C:BEAR1.1] Coverage is a small risk.", S))],
+        red=[turn(RED, claim("Both sides ignore the base rate.", S))],
     )
 
 
@@ -273,15 +279,21 @@ def test_uncited_claims_are_measurably_discounted(world: World) -> None:
     w = config().agents.debate.uncited_weight
     cited = run(world, citation_script(True), config(max_rounds=1)).transcript
     uncited = run(world, citation_script(False), config(max_rounds=1)).transcript
-    # cited: bull Cheap., Momentum., its final = 3; bear only its final (RED.1 contests
-    # BEAR1.1) = 1 -> 0.5. Uncited: bull only its final = 1; bear 1 -> 0.
-    assert (cited.bull_points, cited.bear_points, cited.balance) == (3, 1, 0.5)
-    assert (uncited.bull_points, uncited.bear_points, uncited.balance) == (1, 1, 0.0)
+    # cited: bull Cheap., Momentum. = 2; bear Thin coverage. = 1 -> 1/3. Uncited: the bull's
+    # opening scores nothing: 0 v 1 -> -1.
+    assert (cited.bull_points, cited.bear_points) == (2, 1)
+    assert cited.balance == pytest.approx(1 / 3)
+    assert (uncited.bull_points, uncited.bear_points, uncited.balance) == (0, 1, -1.0)
+    assert (cited.red_team_target, uncited.red_team_target) == (BULL, BEAR)
     opening = uncited.entries[0]
     assert opening.low_quality and opening.dropped_ids == ("made:up",)
     assert all(not c.evidence_ids for c in opening.turn.claims)
-    assert score_entries(uncited.entries[:2], w).strength(BULL) == pytest.approx(2 * 0.5 * w)
-    assert score_entries(cited.entries[:2], w).strength(BULL) == pytest.approx(1.0)
+    assert score_entries(uncited.entries[:2], w, red_team_target=None).strength(
+        BULL
+    ) == pytest.approx(2 * 0.5 * w)
+    assert score_entries(cited.entries[:2], w, red_team_target=None).strength(
+        BULL
+    ) == pytest.approx(1.0)
     assert (cited.red_team_target, uncited.red_team_target) == (BULL, BEAR)
 
 

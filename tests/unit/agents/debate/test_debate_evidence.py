@@ -4,6 +4,7 @@ from datetime import UTC, date, datetime
 
 import pytest
 from debate_world import DAY, outlook
+from pydantic import BaseModel
 
 from atlas.agents.debate.evidence import MACRO_SOURCE, SOURCE, debate_evidence
 from atlas.core.errors import DataError
@@ -217,3 +218,35 @@ def test_an_analyst_name_that_cannot_be_an_id_is_refused() -> None:
 
 def test_no_reports_no_items() -> None:
     assert debate_evidence({}, AS_OF, symbol="AAPL") == ()
+
+
+def test_a_fallback_id_that_is_taken_gets_a_suffix() -> None:
+    report = fundamental().model_copy(
+        update={
+            "signals": (
+                Signal(name="2", direction=Direction.FLAT, strength=0.1),
+                Signal(name="p/e", direction=Direction.FLAT, strength=0.1),
+            )
+        }
+    )
+    ids = [e.id for e in debate_evidence({"f": report}, AS_OF, symbol="AAPL")]
+    assert ids[1:3] == ["rpt:f:sig:2", "rpt:f:sig:2_"]
+
+
+class _Tagged(BaseModel):
+    label: str
+    tags: tuple[str, ...] = ()
+
+
+class _TaggedReport(AnalystReport):
+    items: tuple[_Tagged, ...] = ()
+
+
+def test_list_values_inside_an_extra_field_are_listed() -> None:
+    report = _TaggedReport(
+        **fundamental().model_dump(),
+        items=(_Tagged(label="a", tags=("x [E:fund:AAPL:gm]", "y")), _Tagged(label="b")),
+    )
+    found = by_id(debate_evidence({"f": report}, AS_OF, symbol="AAPL"))
+    assert found["rpt:f:items:1"].text == "f items: label a; tags x (source fund:AAPL:gm), y"
+    assert found["rpt:f:items:2"].text == "f items: label b; tags none"

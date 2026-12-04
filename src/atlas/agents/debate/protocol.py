@@ -8,9 +8,9 @@ Rounds (`agents.debate`):
    rebuttal round with rounds still to go, the exchange **stops early** when each side
    concedes every key point of the other side's previous turn (`scoring.converged`).
 3. **Critique**: the red team attacks the side ahead after the exchange
-   (`scoring.winning_side`; level → both).
+   (`scoring.winning_side`; level → both); its turn may contest only that side's claims.
 4. **Finals** (the next round): the bull and the bear answer everything, the critique
-   included.
+   included; their claims contest and concede but score no point (`scoring`).
 
 Each turn is checked (`turns.turn_problems`, one repair turn) and validated
 (`turns.validate_turn`: own role as speaker, the strongest `max_claims` claims, unknown evidence
@@ -159,7 +159,9 @@ class DebateProtocol:
                 early = rnd
                 break
             previous = pair
-        target = winning_side(score_entries(state.entries, settings.uncited_weight))
+        target = winning_side(
+            score_entries(state.entries, settings.uncited_weight, red_team_target=None)
+        )
         state.target = target
         final = rounds + 1
         state.entries.append(
@@ -170,7 +172,7 @@ class DebateProtocol:
         shown = tuple(state.entries)
         for debater in (self.bull, self.bear):
             state.entries.append(self._turn(state, debater, DebatePhase.FINAL, final, shown))
-        score = score_entries(state.entries, settings.uncited_weight)
+        score = score_entries(state.entries, settings.uncited_weight, red_team_target=target)
         transcript = DebateTranscript(
             ticker=symbol,
             as_of=view.day,

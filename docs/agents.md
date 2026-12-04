@@ -607,8 +607,10 @@ Director can trace every claim to a report.
    (`early_stop_round` records it; with the default `max_rounds` 2 there is no later rebuttal to
    skip).
 3. Critique: the red team attacks the side ahead after the exchange (`red_team_target`; level →
-   both): hidden assumptions, base rates, what is priced in, crowding, tail risks.
-4. Finals (the next round): bull and bear answer everything, the critique included.
+   both): hidden assumptions, base rates, what is priced in, crowding, tail risks. It may
+   contest only that side's claims.
+4. Finals (the next round): bull and bear answer everything, the critique included. A final
+   contests and concedes, but its own claims score no point (nothing comes after them).
 
 Default debate: seven turns. A debater that fails fails the debate: no partial transcript is
 returned or stored, and the graph drops the symbol.
@@ -618,16 +620,22 @@ returned or stored, and the graph drops the symbol.
 names the claim it concedes the same way. Turn checks (`turn_problems`, one repair turn, then
 `low_quality`): the speaker is the debater's role; at most `max_claims` claims and at least one
 (Stage 26's citation check refuses an output that cites nothing); no references or concessions
-in an opening; references name visible claims of the other side (the red team: either side);
-the red team concedes nothing. `validate_turn` then keeps the `max_claims` strongest claims and
+in an opening; references name visible claims of the other side (the red team: only the side
+it attacks, both when level); the red team concedes nothing. `validate_turn` then keeps the `max_claims` strongest claims and
 strips evidence ids the debate did not show (`DebateEntry.dropped_ids`).
 
-**Scoring** (`score_entries`, pure). A claim left with no known evidence id is **uncited**: its
-effective strength is `strength × uncited_weight` (0.25) and it never counts. A cited claim of a
-side is **contested** when a cited claim of the other side or of the red team in a *later round*
-references it, unless the other side conceded it in a later round (a concession wins). A side's
-points are its distinct cited claims that stand; `debate_balance = (bull − bear) / (bull + bear)`,
-0 when both are 0. Only later rounds act on a claim because rounds are simultaneous: the bear
+**Scoring** (`score_entries(entries, uncited_weight, red_team_target=...)`, pure). A claim left
+with no known evidence id is **uncited**: its effective strength is `strength × uncited_weight`
+(0.25) and it never counts. A cited claim of a side is **contested** when a cited claim of a
+*later round* references it: one of the other side's, unless the other side also conceded the
+claim in a later round (a concession lifts only the conceding side's own contest), or one of
+the red team's when it attacks that side, which stands even on a conceded claim (a point both
+sides accept is the consensus the red team is there to test). A side's **points** are its
+distinct cited claims of the openings and rebuttals that are not contested; a claim repeated
+word for word is one claim (contested in one copy, contested in all; conceded in one copy,
+conceded in all). Final statements score no point: "uncontested" only means something for a
+claim a later turn could have contested. `debate_balance = (bull − bear) / (bull + bear)`, 0
+when both are 0. Only later rounds act on a claim because rounds are simultaneous: the bear
 speaks second in every round, and letting it contest the bull's final would build a bear bias
 into the balance; and an uncited rebuttal knocks out nothing, so uncited claims are discounted
 in their effect on the other side too.

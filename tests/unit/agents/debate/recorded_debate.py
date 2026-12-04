@@ -88,7 +88,9 @@ def criterion(transcript: DebateTranscript) -> dict[str, bool]:
     shape = [(e.round, e.phase, e.turn.speaker) for e in entries]
     o, r, c, f = DebatePhase.OPENING, DebatePhase.REBUTTAL, DebatePhase.CRITIQUE, DebatePhase.FINAL
     bull, bear, red = DebateRole.BULL, DebateRole.BEAR, DebateRole.RED_TEAM
-    score = score_entries(entries, DebateConfig().uncited_weight)
+    score = score_entries(
+        entries, DebateConfig().uncited_weight, red_team_target=transcript.red_team_target
+    )
     complete = shape == [
         (1, o, bull),
         (1, o, bear),

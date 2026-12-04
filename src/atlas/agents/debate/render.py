@@ -46,8 +46,9 @@ def render_transcript(transcript: DebateTranscript) -> str:
     """The transcript as Markdown for reports (module docstring)."""
     t = transcript
     headline = (
-        f"Balance {t.balance:+.2f} (bull {t.bull_points} uncontested cited claims, "
-        f"bear {t.bear_points}); the red team attacked {_TARGETS[t.red_team_target]}"
+        f"Balance {t.balance:+.2f} (points: bull {t.bull_points}, bear {t.bear_points}, "
+        "cited opening and rebuttal claims left uncontested); "
+        f"the red team attacked {_TARGETS[t.red_team_target]}"
     )
     if t.early_stop_round is not None:
         headline += f"; the exchange stopped early after round {t.early_stop_round}"

@@ -15,8 +15,11 @@ def problems(
     phase: DebatePhase = R,
     visible: tuple[str, ...] = SHOWN,
     max_claims: int = 3,
+    target: DebateRole | None = None,
 ) -> tuple[str, ...]:
-    return turn_problems(t, role=role, phase=phase, visible=visible, max_claims=max_claims)
+    return turn_problems(
+        t, role=role, phase=phase, visible=visible, max_claims=max_claims, target=target
+    )
 
 
 def test_a_good_rebuttal_has_no_problems() -> None:
@@ -66,7 +69,7 @@ def test_a_concession_must_name_its_claim() -> None:
     )
 
 
-def test_the_red_team_concedes_nothing_and_attacks_either_side() -> None:
+def test_the_red_team_concedes_nothing_and_attacks_both_sides_when_level() -> None:
     good = turn(RED, claim("[C:BULL1.1] [C:BEAR1.1] both assume growth", "x"))
     assert problems(good, role=RED, phase=C) == ()
     bad = turn(RED, claim("x", "x"), concessions=["[C:BULL1.1] fine"])
@@ -126,3 +129,19 @@ def test_validate_with_no_claims_and_ties() -> None:
     t = turn(BULL, claim("a", "x"), claim("b", "x"), claim("c", "x"))
     kept, _ = validate_turn(t, role=BULL, known_ids={"x"}, max_claims=2)
     assert [c.text for c in kept.claims] == ["a", "b"]  # equal strength: the earlier stay
+
+
+def test_the_red_team_attacks_only_the_side_ahead() -> None:
+    # Audit A3: the brief's red team "attacks whichever side is winning".
+    both = turn(RED, claim("[C:BULL1.1] [C:BEAR1.1] both assume growth", "x"))
+    assert problems(both, role=RED, phase=C, target=BULL) == (
+        "[C:BEAR1.1] is not the bull's claim: attack only the side that is ahead, the bull.",
+    )
+    assert problems(both, role=RED, phase=C, target=BEAR) == (
+        "[C:BULL1.1] is not the bear's claim: attack only the side that is ahead, the bear.",
+    )
+    on_target = turn(RED, claim("[C:BULL1.2] priced in", "x"))
+    assert problems(on_target, role=RED, phase=C, target=BULL) == ()
+    # the target binds the red team only: a side's final may answer either label it sees
+    final = turn(BEAR, claim("[C:BULL1.1] [C:RED.1] wrong", "x"))
+    assert problems(final, role=BEAR, phase=F, visible=(*SHOWN, "RED.1"), target=BULL) == ()

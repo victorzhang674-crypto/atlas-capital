@@ -84,7 +84,9 @@ def criterion(transcript) -> dict[str, object]:  # noqa: ANN001
         (2, "REBUTTAL", "BEAR"), (3, "CRITIQUE", "RED_TEAM"), (3, "FINAL", "BULL"),
         (3, "FINAL", "BEAR"),
     ]  # fmt: skip
-    score = score_entries(entries, DebateConfig().uncited_weight)
+    score = score_entries(
+        entries, DebateConfig().uncited_weight, red_team_target=transcript.red_team_target
+    )
     complete = (
         shape == expected
         and (score.bull_points, score.bear_points, score.balance)

@@ -21,7 +21,7 @@ T0 = datetime(2026, 12, 3, 12, 0, tzinfo=UTC)
 
 def scored(ticker: str = "AAPL") -> object:
     entries = default_entries()
-    s = score_entries(entries, 0.25)
+    s = score_entries(entries, 0.25, red_team_target=DebateRole.BULL)
     t = transcript(entries, s.bull_points, s.bear_points, red_team_target=DebateRole.BULL)
     return t.model_copy(update={"ticker": ticker})
 
@@ -40,7 +40,7 @@ def test_the_row_and_back() -> None:
     assert tuple(row) == DEBATES_COLUMNS
     assert row["ticker"] == "AAPL" and row["as_of"] == DAY and row["turns"] == 7
     assert row["red_team_target"] == "BULL" and row["early_stop_round"] is None
-    assert (row["balance"], row["bull_points"], row["bear_points"]) == (0.0, 2, 2)
+    assert (row["balance"], row["bull_points"], row["bear_points"]) == (0.0, 1, 1)
     assert debate_from_row(row) == stored
 
 

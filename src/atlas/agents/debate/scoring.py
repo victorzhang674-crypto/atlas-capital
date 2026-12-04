@@ -15,18 +15,39 @@ claim or a concession of a *later round* acts on a claim; within a round neither
 last word (the bear speaks second in every round, and its final would otherwise stand
 unanswerable while the bull's could be contested).
 
-**Balance.** A side's claim is *contested* when a cited claim of a later round, of the other
-side or of the red team, references it, unless the other side conceded it in a later round (a
-concession wins). A side's points are its distinct (same text, ignoring case, spacing and
-reference tags) cited claims that are not contested;
-`debate_balance = (bull - bear) / (bull + bear)`, 0 when both are 0.
+**Contests.** A side's claim is *contested* when a cited claim of a later round references it:
+
+- one of the **other side's**, unless the other side also conceded the claim in a later round
+  (a concession lifts the conceding side's own contest: it cannot both accept and dispute a
+  point);
+- one of the **red team's**, when the red team attacks that side (`red_team_target` is that side
+  or `None`, both). The red team's attack stands even on a claim the other side conceded: a
+  point both sides accept is exactly the consensus the red team is there to test (hidden
+  assumptions, what is priced in, crowding). A red-team reference to the side it does not
+  attack contests nothing (its turn check also refuses it).
+
+**Points and balance.** A side's points are its distinct (same text, ignoring case, spacing and
+reference tags) cited claims of the openings and rebuttals that are not contested. A claim
+repeated word for word is one claim: the red team's attack on any copy, or the other side's
+contest of any copy, holds against them all, and the other side's concession of any copy lifts
+its contests of them all (else a side could escape a contest by repeating itself). A final
+statement's claims are answers: they contest and concede, but score no point, because nothing
+comes after them, so none of them could have been contested ("uncontested" means it stood up to
+a later turn). `debate_balance = (bull - bear) / (bull + bear)`, 0 when both are 0.
 """
 
 import re
 from collections.abc import Collection, Sequence
 from dataclasses import dataclass
 
-from atlas.core.types import Claim, DebateEntry, DebateRole, DebateTurn, debate_balance
+from atlas.core.types import (
+    Claim,
+    DebateEntry,
+    DebatePhase,
+    DebateRole,
+    DebateTurn,
+    debate_balance,
+)
 
 REFERENCE_RE = re.compile(r"\[C:((?:BULL|BEAR)[1-9][0-9]*\.[1-9][0-9]*|RED\.[1-9][0-9]*)\]")
 """A reference to a claim, `[C:<label>]`."""
@@ -108,13 +129,15 @@ def _normalised(text: str) -> str:
 
 @dataclass(frozen=True)
 class ScoredClaim:
-    """One claim with its label and how it scored: `cited`, its `effective_strength`, the
-    labels of the later-round cited claims that contest it, and whether the other side
+    """One claim with its label, phase and how it scored: `cited`, its `effective_strength`,
+    the labels of the later-round cited claims that contest it (`contested_by`: the other
+    side's, and the red team's when it attacks this side) and whether the other side
     `conceded` it in a later round."""
 
     label: str
     speaker: DebateRole
     round: int
+    phase: DebatePhase
     claim: Claim
     cited: bool
     effective_strength: float
@@ -122,13 +145,28 @@ class ScoredClaim:
     conceded: bool
 
     @property
+    def attacked(self) -> bool:
+        """Whether the red team contests the claim (a concession does not lift it)."""
+        return any(label_side(by) is DebateRole.RED_TEAM for by in self.contested_by)
+
+    @property
+    def disputed(self) -> bool:
+        """Whether the other side contests the claim and did not concede it."""
+        return not self.conceded and any(
+            label_side(by) is not DebateRole.RED_TEAM for by in self.contested_by
+        )
+
+    @property
     def counts(self) -> bool:
-        """Whether the claim is a point for its side: a bull or bear claim that is cited, and
-        conceded or uncontested."""
+        """Whether this claim, on its own, is a point for its side: a cited bull or bear claim
+        of an opening or a rebuttal that neither the red team contests nor the other side
+        disputes. A side's points group the copies of one claim (module docstring)."""
         return (
             self.speaker is not DebateRole.RED_TEAM
+            and self.phase is not DebatePhase.FINAL
             and self.cited
-            and (self.conceded or not self.contested_by)
+            and not self.attacked
+            and not self.disputed
         )
 
 
@@ -150,24 +188,35 @@ class DebateScore:
         return sum(c.effective_strength for c in self.claims if c.speaker is side)
 
 
-def score_entries(entries: Sequence[DebateEntry], uncited_weight: float) -> DebateScore:
-    """Score a transcript's entries (module docstring)."""
+def score_entries(
+    entries: Sequence[DebateEntry],
+    uncited_weight: float,
+    *,
+    red_team_target: DebateRole | None,
+) -> DebateScore:
+    """Score a transcript's entries (module docstring); `red_team_target` is the side the red
+    team attacked (`None`: both; the transcript's `red_team_target`)."""
+    if red_team_target is DebateRole.RED_TEAM:
+        raise ValueError("red_team_target must be BULL, BEAR or None (both)")
     labelled = [
-        (entry.round, label, entry.turn.speaker, claim)
+        (entry.round, entry.phase, label, entry.turn.speaker, claim)
         for entry in entries
         for label, claim in zip(entry_labels(entry), entry.turn.claims, strict=True)
     ]
     scored: list[ScoredClaim] = []
-    for rnd, label, speaker, claim in labelled:
+    for rnd, phase, label, speaker, claim in labelled:
         contested: tuple[str, ...] = ()
         conceded = False
         if speaker is not DebateRole.RED_TEAM:
             rival = opponent(speaker)
+            attackable = red_team_target in (None, speaker)
             contested = tuple(
                 later_label
-                for later_round, later_label, later_speaker, later_claim in labelled
+                for later_round, _, later_label, later_speaker, later_claim in labelled
                 if later_round > rnd
-                and later_speaker is not speaker
+                and (
+                    later_speaker is rival or (later_speaker is DebateRole.RED_TEAM and attackable)
+                )
                 and is_cited(later_claim)
                 and label in references(later_claim.text)
             )
@@ -182,6 +231,7 @@ def score_entries(entries: Sequence[DebateEntry], uncited_weight: float) -> Deba
                 label=label,
                 speaker=speaker,
                 round=rnd,
+                phase=phase,
                 claim=claim,
                 cited=is_cited(claim),
                 effective_strength=effective_strength(claim, uncited_weight),
@@ -189,15 +239,32 @@ def score_entries(entries: Sequence[DebateEntry], uncited_weight: float) -> Deba
                 conceded=conceded,
             )
         )
-    points: dict[DebateRole, set[str]] = {DebateRole.BULL: set(), DebateRole.BEAR: set()}
+    copies: dict[tuple[DebateRole, str], list[ScoredClaim]] = {}
     for item in scored:
-        if item.counts:
-            points[item.speaker].add(_normalised(item.claim.text))
+        if item.speaker is not DebateRole.RED_TEAM:
+            copies.setdefault((item.speaker, _normalised(item.claim.text)), []).append(item)
+    points = {DebateRole.BULL: 0, DebateRole.BEAR: 0}
+    for (side, _), group in copies.items():
+        if _point(group):
+            points[side] += 1
     return DebateScore(
         claims=tuple(scored),
-        bull_points=len(points[DebateRole.BULL]),
-        bear_points=len(points[DebateRole.BEAR]),
+        bull_points=points[DebateRole.BULL],
+        bear_points=points[DebateRole.BEAR],
     )
+
+
+def _point(copies: Sequence[ScoredClaim]) -> bool:
+    """Whether the copies of one claim make a point (module docstring): one of them is a cited
+    opening or rebuttal claim, no copy is attacked by the red team, and the other side
+    contests no copy or conceded one."""
+    if not any(c.cited and c.phase is not DebatePhase.FINAL for c in copies):
+        return False
+    if any(c.attacked for c in copies):
+        return False
+    conceded = any(c.conceded for c in copies)
+    rival = any(label_side(by) is not DebateRole.RED_TEAM for c in copies for by in c.contested_by)
+    return conceded or not rival
 
 
 def winning_side(score: DebateScore) -> DebateRole | None:

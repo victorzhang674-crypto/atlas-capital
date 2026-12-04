@@ -21,11 +21,14 @@ def turn_problems(
     phase: DebatePhase,
     visible: Collection[str],
     max_claims: int,
+    target: DebateRole | None = None,
 ) -> tuple[str, ...]:
     """The problems of `role`'s `turn` in `phase`, `visible` being the claim labels shown in
-    the transcript so far (the rounds before this one; empty for an opening). Every turn makes
-    at least one claim: Stage 26's citation check refuses an output that cites nothing, so a
-    turn that only concedes still argues one point."""
+    the transcript so far (the rounds before this one; empty for an opening) and `target` the
+    side the red team attacks (`None`: both; read for the red team only, which may contest
+    only that side's claims). Every turn makes at least one claim: Stage 26's citation check
+    refuses an output that cites nothing, so a turn that only concedes still argues one
+    point."""
     problems: list[str] = []
     if turn.speaker is not role:
         problems.append(f"speaker must be {role.value}, not {turn.speaker.value}.")
@@ -49,6 +52,11 @@ def turn_problems(
         elif label_side(label) is role:
             problems.append(
                 f"[C:{label}] is your own claim: reference only the other side's claims."
+            )
+        elif role is DebateRole.RED_TEAM and target is not None and label_side(label) is not target:
+            problems.append(
+                f"[C:{label}] is not the {target.value.lower()}'s claim: attack only the side "
+                f"that is ahead, the {target.value.lower()}."
             )
     for i, concession in enumerate(turn.concessions, start=1):
         if not references(concession):

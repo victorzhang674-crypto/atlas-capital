@@ -5,7 +5,7 @@ import pytest
 from debate_world import BEAR, BULL, RED, claim, default_entries, entry, turn
 
 from atlas.agents.debate import scoring as sc
-from atlas.core.types import DebatePhase
+from atlas.core.types import DebatePhase, DebateRole
 
 OP, R, C, F = DebatePhase.OPENING, DebatePhase.REBUTTAL, DebatePhase.CRITIQUE, DebatePhase.FINAL
 W = 0.25
@@ -59,9 +59,9 @@ def test_the_citation_discount() -> None:
 
 
 def test_the_default_debate_scores_by_hand() -> None:
-    # BULL1.1 is contested by RED.1; BEAR1.1 by BULL2.1; BULL2.1, BEAR2.1 and both finals stand:
-    # bull 2 (BULL2.1, BULL3.1), bear 2 (BEAR2.1, BEAR3.1) -> balance 0.
-    score = sc.score_entries(default_entries(), W)
+    # BULL1.1 is contested by RED.1; BEAR1.1 by BULL2.1; BULL2.1 and BEAR2.1 stand; the finals
+    # stand too but score no point (A4): bull 1 (BULL2.1), bear 1 (BEAR2.1) -> balance 0.
+    score = sc.score_entries(default_entries(), W, red_team_target=BULL)
     status = {c.label: (c.cited, c.contested_by, c.counts) for c in score.claims}
     assert [c.label for c in score.claims] == [
         "BULL1.1",
@@ -77,7 +77,9 @@ def test_the_default_debate_scores_by_hand() -> None:
     assert status["BULL2.1"] == (True, (), True)
     assert status["BEAR2.1"] == (True, (), True)
     assert status["RED.1"] == (True, (), False)  # the red team scores for nobody
-    assert (score.bull_points, score.bear_points, score.balance) == (2, 2, 0.0)
+    assert status["BULL3.1"] == (True, (), False)  # a final scores no point
+    assert status["BEAR3.1"] == (True, (), False)
+    assert (score.bull_points, score.bear_points, score.balance) == (1, 1, 0.0)
 
 
 def test_a_concession_beats_a_contest() -> None:
@@ -91,7 +93,7 @@ def test_a_concession_beats_a_contest() -> None:
             turn(BEAR, claim("[C:BULL1.1] not cheap", "y"), concessions=["[C:BULL1.1] fair"]),
         ),
     )
-    score = sc.score_entries(entries, W)
+    score = sc.score_entries(entries, W, red_team_target=None)
     bull11 = next(c for c in score.claims if c.label == "BULL1.1")
     assert bull11.contested_by == ("BEAR2.1",) and bull11.conceded and bull11.counts
     # bull: BULL1.1 (conceded), BULL2.1 -> 2; bear: BEAR1.1 contested, BEAR2.1 stands -> 1
@@ -99,18 +101,20 @@ def test_a_concession_beats_a_contest() -> None:
     assert score.balance == pytest.approx(1 / 3)
 
 
-def test_a_red_team_contest_is_lifted_only_by_the_other_side_conceding() -> None:
+def test_a_red_team_attack_is_lifted_by_no_concession() -> None:
     base = (
         entry(1, OP, turn(BULL, claim("cheap", "x"))),
         entry(1, OP, turn(BEAR, claim("slowing", "y"))),
         entry(2, C, turn(RED, claim("[C:BULL1.1] priced in", "x"))),
     )
-    assert sc.score_entries(base, W).bull_points == 0
-    # the bull conceding its own claim is not a concession by the other side
+    assert sc.score_entries(base, W, red_team_target=BULL).bull_points == 0
+    # neither the bull conceding its own claim nor the bear conceding it lifts the attack (A2)
     own = (*base, entry(2, F, turn(BULL, concessions=["[C:BULL1.1] maybe"])))
-    assert sc.score_entries(own, W).bull_points == 0
+    assert sc.score_entries(own, W, red_team_target=BULL).bull_points == 0
     other = (*base, entry(2, F, turn(BULL)), entry(2, F, turn(BEAR, concessions=["[C:BULL1.1]"])))
-    assert sc.score_entries(other, W).bull_points == 1
+    scored = sc.score_entries(other, W, red_team_target=BULL)
+    assert scored.claims[0].conceded and scored.claims[0].attacked
+    assert scored.bull_points == 0
 
 
 def test_only_later_rounds_contest_or_concede() -> None:
@@ -128,13 +132,13 @@ def test_only_later_rounds_contest_or_concede() -> None:
         entry(3, F, turn(BULL, claim("final", "x"))),
         entry(3, F, turn(BEAR, claim("[C:BULL3.1] last word", "y"))),
     )
-    score = sc.score_entries(entries, W)
+    score = sc.score_entries(entries, W, red_team_target=None)
     by_label = {c.label: c for c in score.claims}
     assert by_label["BULL1.1"].contested_by == ()  # own and same-round references
     assert by_label["BULL1.1"].conceded  # BEAR's round-2 concession is a later round
     assert by_label["BULL2.1"].contested_by == ()
     assert by_label["BULL3.1"].contested_by == ()
-    assert (score.bull_points, score.bear_points) == (3, 3)
+    assert (score.bull_points, score.bear_points) == (2, 2)  # the finals score no point
 
 
 def test_an_earlier_claim_cannot_contest_a_later_one() -> None:
@@ -144,7 +148,7 @@ def test_an_earlier_claim_cannot_contest_a_later_one() -> None:
         entry(2, R, turn(BULL)),
         entry(2, R, turn(BEAR, claim("late", "y"))),
     )
-    assert sc.score_entries(entries, W).bear_points == 1
+    assert sc.score_entries(entries, W, red_team_target=None).bear_points == 1
 
 
 def test_an_uncited_claim_neither_scores_nor_contests() -> None:
@@ -154,7 +158,7 @@ def test_an_uncited_claim_neither_scores_nor_contests() -> None:
         entry(2, R, turn(BULL, claim("[C:BEAR1.1] says who", strength=1.0))),
         entry(2, R, turn(BEAR, claim("[C:BULL1.1] not cheap", "y"))),
     )
-    score = sc.score_entries(entries, W)
+    score = sc.score_entries(entries, W, red_team_target=None)
     by_label = {c.label: c for c in score.claims}
     assert by_label["BEAR1.1"].contested_by == ()  # the uncited rebuttal does not contest
     assert by_label["BULL1.1"].contested_by == ("BEAR2.1",)
@@ -169,7 +173,7 @@ def test_uncited_claims_never_count_but_keep_a_discounted_weight() -> None:
         entry(1, OP, turn(BULL, claim("a", strength=0.8), claim("b", "x", strength=0.4))),
         entry(1, OP, turn(BEAR, claim("c", strength=0.9))),
     )
-    score = sc.score_entries(entries, W)
+    score = sc.score_entries(entries, W, red_team_target=None)
     assert (score.bull_points, score.bear_points) == (1, 0)
     assert score.balance == 1.0
     assert score.strength(BULL) == pytest.approx(0.8 * W + 0.4)
@@ -184,32 +188,32 @@ def test_the_same_claim_twice_is_one_point() -> None:
         entry(2, R, turn(BULL, claim("[C:BEAR1.1] margins rise ", "x"))),
         entry(2, R, turn(BEAR)),
     )
-    assert sc.score_entries(entries, W).bull_points == 1
+    assert sc.score_entries(entries, W, red_team_target=None).bull_points == 1
 
 
 def test_no_entries_score_zero() -> None:
-    score = sc.score_entries((), W)
+    score = sc.score_entries((), W, red_team_target=None)
     assert (score.claims, score.bull_points, score.bear_points, score.balance) == ((), 0, 0, 0.0)
 
 
 def test_winning_side_and_its_tie_break() -> None:
     lead = (entry(1, OP, turn(BULL, claim("a", "x"))), entry(1, OP, turn(BEAR)))
-    assert sc.winning_side(sc.score_entries(lead, W)) is BULL
+    assert sc.winning_side(sc.score_entries(lead, W, red_team_target=None)) is BULL
     behind = (entry(1, OP, turn(BULL)), entry(1, OP, turn(BEAR, claim("a", "x"))))
-    assert sc.winning_side(sc.score_entries(behind, W)) is BEAR
+    assert sc.winning_side(sc.score_entries(behind, W, red_team_target=None)) is BEAR
     level = (
         entry(1, OP, turn(BULL, claim("a", "x", strength=0.3))),
         entry(1, OP, turn(BEAR, claim("b", "x", strength=0.6))),
     )
-    assert sc.winning_side(sc.score_entries(level, W)) is BEAR
+    assert sc.winning_side(sc.score_entries(level, W, red_team_target=None)) is BEAR
     level_bull = (
         entry(1, OP, turn(BULL, claim("a", "x", strength=0.6))),
         entry(1, OP, turn(BEAR, claim("b", "x", strength=0.3))),
     )
-    assert sc.winning_side(sc.score_entries(level_bull, W)) is BULL
+    assert sc.winning_side(sc.score_entries(level_bull, W, red_team_target=None)) is BULL
     even = (entry(1, OP, turn(BULL, claim("a", "x"))), entry(1, OP, turn(BEAR, claim("b", "y"))))
-    assert sc.winning_side(sc.score_entries(even, W)) is None
-    assert sc.winning_side(sc.score_entries((), W)) is None
+    assert sc.winning_side(sc.score_entries(even, W, red_team_target=None)) is None
+    assert sc.winning_side(sc.score_entries((), W, red_team_target=None)) is None
 
 
 def test_key_points_are_the_strongest_by_effective_strength() -> None:
@@ -255,3 +259,101 @@ def test_converged_needs_both_sides() -> None:
     # a side with no claims has no key points to concede: no early stop
     empty = (prev[0], entry(1, OP, turn(BEAR)))
     assert not sc.converged(empty, both, 2, W)
+
+
+def test_a_red_team_attack_stands_even_on_a_conceded_claim() -> None:
+    # Audit A2: a concession lifts only the conceding side's own contest; the red team tests
+    # the consensus, so its attack on a claim both sides accept still stands.
+    entries = (
+        entry(1, OP, turn(BULL, claim("cheap", "x"), claim("growing", "x"))),
+        entry(1, OP, turn(BEAR, claim("slowing", "y"))),
+        entry(2, R, turn(BULL, claim("b", "x"))),
+        entry(
+            2,
+            R,
+            turn(
+                BEAR,
+                claim("[C:BULL1.2] not growing", "y"),
+                concessions=["[C:BULL1.1] fair", "[C:BULL1.2] fair"],
+            ),
+        ),
+        entry(3, C, turn(RED, claim("[C:BULL1.1] priced in", "x"))),
+        entry(3, F, turn(BULL, claim("f", "x"))),
+        entry(3, F, turn(BEAR, claim("g", "y"))),
+    )
+    score = sc.score_entries(entries, W, red_team_target=BULL)
+    by = {c.label: c for c in score.claims}
+    assert by["BULL1.1"].conceded and by["BULL1.1"].contested_by == ("RED.1",)
+    assert by["BULL1.1"].attacked and not by["BULL1.1"].disputed and not by["BULL1.1"].counts
+    assert by["BULL1.2"].conceded and by["BULL1.2"].contested_by == ("BEAR2.1",)
+    assert not by["BULL1.2"].attacked and not by["BULL1.2"].disputed and by["BULL1.2"].counts
+    # bull: BULL1.2, BULL2.1 -> 2; bear: BEAR1.1, BEAR2.1 -> 2 (finals score nothing)
+    assert (score.bull_points, score.bear_points, score.balance) == (2, 2, 0.0)
+
+
+def test_final_statements_score_no_points_but_their_contests_do() -> None:
+    # Audit A4: nothing comes after a final, so none of its claims could be contested.
+    entries = (
+        entry(1, OP, turn(BULL, claim("cheap", "x"))),
+        entry(1, OP, turn(BEAR, claim("slowing", "y"))),
+        entry(2, C, turn(RED, claim("[C:BEAR1.1] one quarter", "x"))),
+        entry(2, F, turn(BULL, claim("[C:BEAR1.1] noise", "x"), claim("buybacks", "x"))),
+        entry(2, F, turn(BEAR, claim("dear", "y"))),
+    )
+    score = sc.score_entries(entries, W, red_team_target=BEAR)
+    by = {c.label: c for c in score.claims}
+    assert by["BEAR1.1"].contested_by == ("RED.1", "BULL2.1") and not by["BEAR1.1"].counts
+    for label in ("BULL2.1", "BULL2.2", "BEAR2.1"):
+        assert by[label].phase is F and by[label].cited and by[label].contested_by == ()
+        assert not by[label].counts
+    assert (score.bull_points, score.bear_points, score.balance) == (1, 0, 1.0)
+
+
+def test_the_red_team_contests_only_the_side_it_attacks() -> None:
+    # Audit A3: a red-team reference to the side it does not attack contests nothing.
+    entries = (
+        entry(1, OP, turn(BULL, claim("cheap", "x"))),
+        entry(1, OP, turn(BEAR, claim("slowing", "y"))),
+        entry(2, C, turn(RED, claim("[C:BULL1.1] [C:BEAR1.1] both wrong", "x"))),
+    )
+
+    def contested(target: DebateRole | None) -> dict[str, tuple[str, ...]]:
+        score = sc.score_entries(entries, W, red_team_target=target)
+        return {c.label: c.contested_by for c in score.claims if c.speaker is not RED}
+
+    assert contested(BULL) == {"BULL1.1": ("RED.1",), "BEAR1.1": ()}
+    assert contested(BEAR) == {"BULL1.1": (), "BEAR1.1": ("RED.1",)}
+    assert contested(None) == {"BULL1.1": ("RED.1",), "BEAR1.1": ("RED.1",)}
+    with pytest.raises(ValueError, match="BULL, BEAR or None"):
+        sc.score_entries(entries, W, red_team_target=RED)
+
+
+def test_a_claim_contested_in_one_copy_is_contested_in_all() -> None:
+    # Audit A5: a side's points are its distinct claims, so a claim repeated word for word is
+    # one claim: an attack or a dispute of one copy holds against the repeat, and a concession
+    # of one copy lifts the other side's dispute of every copy.
+    attacked = (
+        entry(1, OP, turn(BULL, claim("Cheap.", "x"))),
+        entry(1, OP, turn(BEAR, claim("Thin.", "y"))),
+        entry(2, R, turn(BULL, claim("cheap. ", "x"))),
+        entry(2, R, turn(BEAR, claim("Thin.", "y"))),
+        entry(3, C, turn(RED, claim("[C:BULL1.1] Crowded.", "x"))),
+    )
+    score = sc.score_entries(attacked, W, red_team_target=BULL)
+    by = {c.label: c for c in score.claims}
+    assert by["BULL2.1"].counts and not by["BULL2.1"].attacked  # the copy on its own
+    assert (score.bull_points, score.bear_points) == (0, 1)
+    disputed = (
+        entry(1, OP, turn(BULL, claim("Cheap.", "x"))),
+        entry(1, OP, turn(BEAR, claim("Thin.", "y"))),
+        entry(2, R, turn(BULL, claim("Cheap.", "x"))),
+        entry(2, R, turn(BEAR, claim("[C:BULL1.1] Not cheap.", "y"))),
+    )
+    assert sc.score_entries(disputed, W, red_team_target=None).bull_points == 0
+    conceded = (
+        *disputed,
+        entry(3, C, turn(RED, claim("[C:BEAR2.1] Weak.", "x"))),
+        entry(3, F, turn(BULL, claim("f", "x"))),
+        entry(3, F, turn(BEAR, claim("g", "y"), concessions=["[C:BULL2.1] Fair."])),
+    )
+    assert sc.score_entries(conceded, W, red_team_target=BEAR).bull_points == 1

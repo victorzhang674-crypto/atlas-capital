@@ -10,8 +10,8 @@ OP, R, C, F = DebatePhase.OPENING, DebatePhase.REBUTTAL, DebatePhase.CRITIQUE, D
 GOLDEN = """\
 ## Debate on AAPL, 2024-05-01
 
-Balance +0.33 (bull 2 uncontested cited claims, bear 1); the red team attacked the bull; \
-the exchange stopped early after round 2.
+Balance +0.33 (points: bull 2, bear 1, cited opening and rebuttal claims left \
+uncontested); the red team attacked the bull; the exchange stopped early after round 2.
 
 ### Round 1: Bull, opening
 
@@ -91,9 +91,12 @@ def test_render_a_level_debate_without_early_stop() -> None:
     t = transcript((), 0, 0, red_team_target=None)
     assert render_transcript(t) == (
         "## Debate on AAPL, 2024-05-01\n\n"
-        "Balance +0.00 (bull 0 uncontested cited claims, bear 0); "
-        "the red team attacked both sides.\n"
+        "Balance +0.00 (points: bull 0, bear 0, cited opening and rebuttal claims left "
+        "uncontested); the red team attacked both sides.\n"
     )
     bear = transcript((), 0, 3, red_team_target=DebateRole.BEAR)
-    assert "Balance -1.00 (bull 0 uncontested cited claims, bear 3); " in render_transcript(bear)
+    assert (
+        "Balance -1.00 (points: bull 0, bear 3, cited opening and rebuttal claims left "
+        "uncontested); " in render_transcript(bear)
+    )
     assert "the red team attacked the bear." in render_transcript(bear)

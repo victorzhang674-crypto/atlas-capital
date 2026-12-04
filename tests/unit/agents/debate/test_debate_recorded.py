@@ -85,14 +85,14 @@ def test_uncited_claims_are_measurably_discounted_on_the_recorded_debate() -> No
     opening points it had and the balance falls; with the bear's rebuttal uncited, its
     contests no longer knock out the bull's claims they attacked."""
     t = expected_transcript()
-    base = score_entries(t.entries, WEIGHT)
+    base = score_entries(t.entries, WEIGHT, red_team_target=t.red_team_target)
     opening = 0
     stripped = tuple(
         _uncite(e) if (e.phase, e.turn.speaker) == (DebatePhase.OPENING, DebateRole.BULL) else e
         for e in t.entries
     )
     assert stripped[opening] != t.entries[opening]
-    after = score_entries(stripped, WEIGHT)
+    after = score_entries(stripped, WEIGHT, red_team_target=t.red_team_target)
     bull_opening = [c for c in base.claims if c.label.startswith("BULL1.")]
     stood = sum(c.counts for c in bull_opening)
     assert stood > 0
@@ -112,7 +112,7 @@ def test_uncited_claims_are_measurably_discounted_on_the_recorded_debate() -> No
         _uncite(e) if (e.phase, e.turn.speaker) == (DebatePhase.REBUTTAL, DebateRole.BEAR) else e
         for e in t.entries
     )
-    quiet = score_entries(silenced, WEIGHT)
+    quiet = score_entries(silenced, WEIGHT, red_team_target=t.red_team_target)
     for claim in quiet.claims:
         if claim.label in contested_by_bear_rebuttal:
             assert not any(by.startswith("BEAR2.") for by in claim.contested_by)
@@ -120,11 +120,13 @@ def test_uncited_claims_are_measurably_discounted_on_the_recorded_debate() -> No
         c.label
         for c in base.claims
         if c.speaker is DebateRole.BULL
+        and c.phase is not DebatePhase.FINAL  # a final scores no point either way (A4)
         and c.cited
         and not c.counts
+        and c.contested_by
         and all(by.startswith("BEAR2.") for by in c.contested_by)
     }
-    assert rescued
+    assert rescued == {"BULL1.4", "BULL1.5"}
     assert quiet.bull_points == base.bull_points + len(rescued)
     assert quiet.bear_points <= base.bear_points
     assert quiet.balance > base.balance
