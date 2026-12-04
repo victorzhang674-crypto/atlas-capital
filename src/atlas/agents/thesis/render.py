@@ -10,6 +10,8 @@ square brackets in the model's words are never interpreted). `render_html` is on
 self-contained page: inline style only, no script, no external resource, every value escaped;
 each cited evidence id links to its item further down the page when the item is known.
 
+The text table shortens each evidence item to `EVIDENCE_CHARS`; the page keeps it whole.
+
 Returns are fractions (0.05 = +5%) shown as percentages; the horizon is in trading sessions.
 """
 
@@ -29,6 +31,9 @@ from atlas.core.types import Evidence, InvestmentThesis
 
 WIDTH = 100
 """The width of the text table, in characters."""
+
+EVIDENCE_CHARS = 160
+"""The most characters of an evidence item the text table shows (the page shows all)."""
 
 NOT_EVALUATED = "not evaluated"
 NO_CATALYSTS = "No catalysts"
@@ -78,9 +83,15 @@ def _review_lines(report: ReviewReport) -> list[str]:
     return lines
 
 
+def _short(text: str) -> str:
+    """The first `EVIDENCE_CHARS` characters of `text` on one line (an ellipsis marks a cut)."""
+    flat = " ".join(text.split())
+    return flat if len(flat) <= EVIDENCE_CHARS else flat[: EVIDENCE_CHARS - 1].rstrip() + "…"
+
+
 def _evidence_line(evidence_id: str, items: Mapping[str, Evidence]) -> str:
     found = items.get(evidence_id)
-    return f"{evidence_id} — {found.text if found else NO_ITEM}"
+    return f"{evidence_id} — {_short(found.text) if found else NO_ITEM}"
 
 
 def render_text(

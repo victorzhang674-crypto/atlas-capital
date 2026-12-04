@@ -1,0 +1,33 @@
+                                    XOM SHORT thesis, 2024-05-01                                    
+Ticker         XOM (th_4THP4H1881B59G5BXY52J3GXMA)                                                  
+Status         ACTIVE, version 1, entered 2024-05-01                                                
+Direction      SHORT                                                                                
+Return         p10 -12.0% · p50 -4.0% · p90 +5.0% over 63 sessions                                  
+Conviction     0.55                                                                                 
+Horizon        63 sessions                                                                          
+Entry price    118.27                                                                               
+Catalysts      Guyana Block S8 award decision by Guyana's energy ministry; binary and could go      
+               against XOM                                                                          
+               Two Guyana offshore oil projects shut for two weeks each for pipeline tie-in,        
+               reducing output                                                                      
+               Sector-wide weak refining margins persist, as evidenced by Marathon's ~$2B Q1 hit    
+Rationale      Short XOM: the bear case survives the debate. TTM net income -46.8%, FCF -45.1%,     
+               growth percentile 15 [E:rpt:fundamental_analyst:sig:growth]; P/S at 98th, P/B at 88th
+               of own history [E:rpt:fundamental_analyst:sig:valuation]. Q1 adj EPS $2.06 missed    
+               $2.20 and news_flow signal is SHORT 0.45 [E:rpt:news_analyst:sig:news_flow]. Quant   
+               corroborates with quant_score -0.71 SHORT [E:rpt:quant_analyst:sig:quant_score].     
+               Technicals are not entry-friendly: MACD histogram at own 8th percentile, volume      
+               elevated on down days [E:rpt:technical_analyst:sig:momentum]. Receivables flag adds  
+               fundamental risk [E:rpt:fundamental_analyst:risk:2]. The bull conceded growth,       
+               valuation, momentum, and the red team showed the revenue beat does not negate margin 
+               collapse. Positive catalysts (Pioneer close, target raises) are not enough to offset 
+               shrinking cash flows near peak multiples. We short with stop above 120.09.           
+Kill criteria  price_above(120.09): not evaluated                                                   
+               metric_above(net_income_ttm, 40000000000): not evaluated                             
+               date_passed(2024-07-31): not evaluated                                               
+Evidence       rpt:fundamental_analyst:sig:growth — item not available                              
+               rpt:fundamental_analyst:sig:valuation — item not available                           
+               rpt:news_analyst:sig:news_flow — item not available                                  
+               rpt:quant_analyst:sig:quant_score — item not available                               
+               rpt:technical_analyst:sig:momentum — item not available                              
+               rpt:fundamental_analyst:risk:2 — item not available                                  

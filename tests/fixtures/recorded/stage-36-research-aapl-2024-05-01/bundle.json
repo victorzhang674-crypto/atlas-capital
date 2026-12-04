@@ -1,0 +1,13 @@
+{
+  "symbol": "AAPL",
+  "as_of": "2024-05-01",
+  "upstream": {
+    "fundamental_analyst": "stage-29-fundamental-aapl-2024-05-01",
+    "technical_analyst": "stage-30-technical-aapl-2024-05-01",
+    "news_analyst": "stage-31-news-aapl-2024-05-01",
+    "sentiment_analyst": "stage-32-sentiment-aapl-2024-05-01",
+    "quant_analyst": "stage-34-quant-aapl-2024-05-01",
+    "debate": "stage-35-debate-aapl-2024-05-01"
+  },
+  "lexicon_sample": "../sentiment/lm_master_sample.csv"
+}

@@ -1,0 +1,29 @@
+{
+  "thesis": {
+    "id": "th_7M3M0MCV8M3032X73RSC2H811V",
+    "ticker": "JPM",
+    "as_of": "2024-05-01",
+    "direction": "FLAT",
+    "exp_return": {
+      "p10": -0.08,
+      "p50": 0.0,
+      "p90": 0.08
+    },
+    "horizon_days": 30,
+    "conviction": 0.3,
+    "catalysts": [],
+    "kill_criteria": [
+      "price_above(199.77)",
+      "price_below(179.2)"
+    ],
+    "evidence": [
+      "rpt:fundamental_analyst:summary",
+      "rpt:technical_analyst:summary",
+      "rpt:quant_analyst:summary",
+      "rpt:news_analyst:summary"
+    ],
+    "status": "ACTIVE"
+  },
+  "entry_price": 191.74000549316406,
+  "rationale": "No durable edge: technical trend is firmly up (close +17.8% vs SMA200, ret126d +43.01%) [E:rpt:technical_analyst:summary], but price sits only -4% below 52w high with elevated 21d vol and volume quiet, so near-term upside is limited. Fundamental growth is strong (22.9% TTM rev, EPS +34.2%) [E:rpt:fundamental_analyst:summary], yet quarterly net income fell from 14.47B to 9.31B and P/B is 98th own percentile, making valuation/history rich. Quant notes composite z -0.67 with PEAD CAR -4.69%, but both fade: multifactor confidence 0.50 and PEAD decay 0.83 [E:rpt:quant_analyst:summary]. News is mixed: target cuts are Buy/Overweight trims, but JPMorgan analysts cut forecasts and Dimon warned stagflation [E:rpt:news_analyst:summary]. Debate balance +0.23 bull but red team showed bear's quant/debt evidence is unmeasured, while bull conceded no reacceleration. Sentiment unavailable, no dated catalyst. Thus expected return near zero with wide uncertainty over 30d."
+}

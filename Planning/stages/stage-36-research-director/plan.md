@@ -115,9 +115,9 @@ None found against the roadmap (row 36, M, depends on 35, 27; completes M3) or s
 
 ### Task 12 — Live recordings (D12, D13)
 - Files: `Planning/stages/stage-36-research-director/artifacts/record_director.py`, fixtures under `tests/fixtures/recorded/`, tests `test_director_recorded.py`
-- [ ] Pre-register the criterion in `worklog.md` (D13 text, unedited)
-- [ ] AAPL: Director live (deep tier) on the six recorded upstream fixtures; JPM and XOM: the whole team live; export the caches and lake slices; check the criterion; kill-criteria walk-forward of 20 sessions on the main lake
-- [ ] Replay tests offline (no key, no provider) for all three; `atlas research AAPL --date 2024-05-01 --replay` outputs a complete thesis → PASS
+- [x] Pre-register the criterion in `worklog.md` (D13 text, unedited)
+- [x] AAPL: Director live (deep tier) on the six recorded upstream fixtures; JPM and XOM: the whole team live; export the caches and lake slices; check the criterion; kill-criteria walk-forward of 20 sessions on the main lake
+- [x] Replay tests offline (no key, no provider) for all three; `atlas research AAPL --date 2024-05-01 --replay` outputs a complete thesis → PASS
 
 ### Task 13 — Docs, exports, Backlog
 - [ ] `docs/` page (`docs/research-director.md`: DSL grammar, lifecycle, triggers, prediction mapping, CLI); package `__all__` and public-API tests; Backlog items closed / added (Stage 41 view mapping, Stage 53 settlement, Stage 54 calibration of `conviction`)

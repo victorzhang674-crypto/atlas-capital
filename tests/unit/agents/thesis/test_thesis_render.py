@@ -215,3 +215,12 @@ def test_text_golden() -> None:
     rec = record()
     got = render_text(rec, report_for(rec), EVIDENCE)
     assert [line.rstrip() for line in got.splitlines()] == GOLDEN.splitlines()
+
+
+def test_text_shortens_long_evidence_items_and_html_keeps_them_whole() -> None:
+    long_text = "word " * 200
+    ev = {"rpt:fundamental:summary": item("rpt:fundamental:summary", long_text)}
+    rec = record()
+    text = render_text(rec, None, ev)
+    assert long_text.strip() not in text and "…" in text
+    assert long_text.strip() in render_html(rec, None, ev)

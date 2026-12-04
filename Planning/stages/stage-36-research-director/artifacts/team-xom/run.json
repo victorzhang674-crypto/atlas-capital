@@ -1,0 +1,532 @@
+{
+  "symbol": "XOM",
+  "as_of": "2024-05-01",
+  "seconds": 134.1,
+  "errors": [],
+  "integrity_errors": 0,
+  "agents": [
+    {
+      "agent": "sentiment_analyst",
+      "status": "low_quality",
+      "llm_calls": 2,
+      "cost_usd": 0.001384464
+    },
+    {
+      "agent": "fundamental_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cost_usd": 0.00171786
+    },
+    {
+      "agent": "news_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cost_usd": 0.003441996
+    },
+    {
+      "agent": "technical_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cost_usd": 0.001311978
+    },
+    {
+      "agent": "quant_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cost_usd": 0.0022644419999999998
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 2,
+      "cost_usd": 0.00224814
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 2,
+      "cost_usd": 0.00225969
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cost_usd": 0.001980456
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 2,
+      "cost_usd": 0.0028034159999999995
+    },
+    {
+      "agent": "red_team",
+      "status": "ok",
+      "llm_calls": 2,
+      "cost_usd": 0.0029998919999999997
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 2,
+      "cost_usd": 0.0036539999999999997
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cost_usd": 0.0024057059999999996
+    },
+    {
+      "agent": "research_director",
+      "status": "ok",
+      "llm_calls": 1,
+      "cost_usd": 0.022408144
+    }
+  ],
+  "cost_usd": 0.050880184,
+  "criteria": {
+    "a_llm_calls": 1,
+    "a_status": "ok",
+    "a_ok": true,
+    "c_problems": [],
+    "c_ok": true,
+    "cost_usd": 0.022408144,
+    "prompt_version": 1,
+    "tokens": {
+      "input_tokens": 14479,
+      "cached_input_tokens": 1792,
+      "cache_write_tokens": 0,
+      "output_tokens": 6471,
+      "reasoning_tokens": 5846
+    }
+  },
+  "debate_balance": -0.8,
+  "walk": {
+    "days": 21,
+    "unknown": 0,
+    "b_ok": true,
+    "rows": [
+      {
+        "day": "2024-05-01",
+        "results": [
+          {
+            "criterion": "price_above(120.09)",
+            "status": "clear",
+            "observed": "last close 118.27"
+          },
+          {
+            "criterion": "metric_above(net_income_ttm, 40000000000)",
+            "status": "clear",
+            "observed": "net_income_ttm = 3.28e+10"
+          },
+          {
+            "criterion": "date_passed(2024-07-31)",
+            "status": "clear",
+            "observed": "evaluation day 2024-05-01"
+          }
+        ]
+      },
+      {
+        "day": "2024-05-02",
+        "results": [
+          {
+            "criterion": "price_above(120.09)",
+            "status": "clear",
+            "observed": "last close 116.03"
+          },
+          {
+            "criterion": "metric_above(net_income_ttm, 40000000000)",
+            "status": "clear",
+            "observed": "net_income_ttm = 3.28e+10"
+          },
+          {
+            "criterion": "date_passed(2024-07-31)",
+            "status": "clear",
+            "observed": "evaluation day 2024-05-02"
+          }
+        ]
+      },
+      {
+        "day": "2024-05-03",
+        "results": [
+          {
+            "criterion": "price_above(120.09)",
+            "status": "clear",
+            "observed": "last close 116.24"
+          },
+          {
+            "criterion": "metric_above(net_income_ttm, 40000000000)",
+            "status": "clear",
+            "observed": "net_income_ttm = 3.28e+10"
+          },
+          {
+            "criterion": "date_passed(2024-07-31)",
+            "status": "clear",
+            "observed": "evaluation day 2024-05-03"
+          }
+        ]
+      },
+      {
+        "day": "2024-05-06",
+        "results": [
+          {
+            "criterion": "price_above(120.09)",
+            "status": "clear",
+            "observed": "last close 116.00"
+          },
+          {
+            "criterion": "metric_above(net_income_ttm, 40000000000)",
+            "status": "clear",
+            "observed": "net_income_ttm = 3.28e+10"
+          },
+          {
+            "criterion": "date_passed(2024-07-31)",
+            "status": "clear",
+            "observed": "evaluation day 2024-05-06"
+          }
+        ]
+      },
+      {
+        "day": "2024-05-07",
+        "results": [
+          {
+            "criterion": "price_above(120.09)",
+            "status": "clear",
+            "observed": "last close 116.75"
+          },
+          {
+            "criterion": "metric_above(net_income_ttm, 40000000000)",
+            "status": "clear",
+            "observed": "net_income_ttm = 3.28e+10"
+          },
+          {
+            "criterion": "date_passed(2024-07-31)",
+            "status": "clear",
+            "observed": "evaluation day 2024-05-07"
+          }
+        ]
+      },
+      {
+        "day": "2024-05-08",
+        "results": [
+          {
+            "criterion": "price_above(120.09)",
+            "status": "clear",
+            "observed": "last close 116.17"
+          },
+          {
+            "criterion": "metric_above(net_income_ttm, 40000000000)",
+            "status": "clear",
+            "observed": "net_income_ttm = 3.28e+10"
+          },
+          {
+            "criterion": "date_passed(2024-07-31)",
+            "status": "clear",
+            "observed": "evaluation day 2024-05-08"
+          }
+        ]
+      },
+      {
+        "day": "2024-05-09",
+        "results": [
+          {
+            "criterion": "price_above(120.09)",
+            "status": "clear",
+            "observed": "last close 116.15"
+          },
+          {
+            "criterion": "metric_above(net_income_ttm, 40000000000)",
+            "status": "clear",
+            "observed": "net_income_ttm = 3.28e+10"
+          },
+          {
+            "criterion": "date_passed(2024-07-31)",
+            "status": "clear",
+            "observed": "evaluation day 2024-05-09"
+          }
+        ]
+      },
+      {
+        "day": "2024-05-10",
+        "results": [
+          {
+            "criterion": "price_above(120.09)",
+            "status": "clear",
+            "observed": "last close 118.44"
+          },
+          {
+            "criterion": "metric_above(net_income_ttm, 40000000000)",
+            "status": "clear",
+            "observed": "net_income_ttm = 3.28e+10"
+          },
+          {
+            "criterion": "date_passed(2024-07-31)",
+            "status": "clear",
+            "observed": "evaluation day 2024-05-10"
+          }
+        ]
+      },
+      {
+        "day": "2024-05-13",
+        "results": [
+          {
+            "criterion": "price_above(120.09)",
+            "status": "clear",
+            "observed": "last close 117.96"
+          },
+          {
+            "criterion": "metric_above(net_income_ttm, 40000000000)",
+            "status": "clear",
+            "observed": "net_income_ttm = 3.28e+10"
+          },
+          {
+            "criterion": "date_passed(2024-07-31)",
+            "status": "clear",
+            "observed": "evaluation day 2024-05-13"
+          }
+        ]
+      },
+      {
+        "day": "2024-05-14",
+        "results": [
+          {
+            "criterion": "price_above(120.09)",
+            "status": "clear",
+            "observed": "last close 117.91"
+          },
+          {
+            "criterion": "metric_above(net_income_ttm, 40000000000)",
+            "status": "clear",
+            "observed": "net_income_ttm = 3.28e+10"
+          },
+          {
+            "criterion": "date_passed(2024-07-31)",
+            "status": "clear",
+            "observed": "evaluation day 2024-05-14"
+          }
+        ]
+      },
+      {
+        "day": "2024-05-15",
+        "results": [
+          {
+            "criterion": "price_above(120.09)",
+            "status": "clear",
+            "observed": "last close 117.67"
+          },
+          {
+            "criterion": "metric_above(net_income_ttm, 40000000000)",
+            "status": "clear",
+            "observed": "net_income_ttm = 3.28e+10"
+          },
+          {
+            "criterion": "date_passed(2024-07-31)",
+            "status": "clear",
+            "observed": "evaluation day 2024-05-15"
+          }
+        ]
+      },
+      {
+        "day": "2024-05-16",
+        "results": [
+          {
+            "criterion": "price_above(120.09)",
+            "status": "clear",
+            "observed": "last close 118.58"
+          },
+          {
+            "criterion": "metric_above(net_income_ttm, 40000000000)",
+            "status": "clear",
+            "observed": "net_income_ttm = 3.28e+10"
+          },
+          {
+            "criterion": "date_passed(2024-07-31)",
+            "status": "clear",
+            "observed": "evaluation day 2024-05-16"
+          }
+        ]
+      },
+      {
+        "day": "2024-05-17",
+        "results": [
+          {
+            "criterion": "price_above(120.09)",
+            "status": "clear",
+            "observed": "last close 117.87"
+          },
+          {
+            "criterion": "metric_above(net_income_ttm, 40000000000)",
+            "status": "clear",
+            "observed": "net_income_ttm = 3.28e+10"
+          },
+          {
+            "criterion": "date_passed(2024-07-31)",
+            "status": "clear",
+            "observed": "evaluation day 2024-05-17"
+          }
+        ]
+      },
+      {
+        "day": "2024-05-20",
+        "results": [
+          {
+            "criterion": "price_above(120.09)",
+            "status": "clear",
+            "observed": "last close 119.64"
+          },
+          {
+            "criterion": "metric_above(net_income_ttm, 40000000000)",
+            "status": "clear",
+            "observed": "net_income_ttm = 3.28e+10"
+          },
+          {
+            "criterion": "date_passed(2024-07-31)",
+            "status": "clear",
+            "observed": "evaluation day 2024-05-20"
+          }
+        ]
+      },
+      {
+        "day": "2024-05-21",
+        "results": [
+          {
+            "criterion": "price_above(120.09)",
+            "status": "clear",
+            "observed": "last close 118.67"
+          },
+          {
+            "criterion": "metric_above(net_income_ttm, 40000000000)",
+            "status": "clear",
+            "observed": "net_income_ttm = 3.28e+10"
+          },
+          {
+            "criterion": "date_passed(2024-07-31)",
+            "status": "clear",
+            "observed": "evaluation day 2024-05-21"
+          }
+        ]
+      },
+      {
+        "day": "2024-05-22",
+        "results": [
+          {
+            "criterion": "price_above(120.09)",
+            "status": "clear",
+            "observed": "last close 117.85"
+          },
+          {
+            "criterion": "metric_above(net_income_ttm, 40000000000)",
+            "status": "clear",
+            "observed": "net_income_ttm = 3.28e+10"
+          },
+          {
+            "criterion": "date_passed(2024-07-31)",
+            "status": "clear",
+            "observed": "evaluation day 2024-05-22"
+          }
+        ]
+      },
+      {
+        "day": "2024-05-23",
+        "results": [
+          {
+            "criterion": "price_above(120.09)",
+            "status": "clear",
+            "observed": "last close 115.48"
+          },
+          {
+            "criterion": "metric_above(net_income_ttm, 40000000000)",
+            "status": "clear",
+            "observed": "net_income_ttm = 3.28e+10"
+          },
+          {
+            "criterion": "date_passed(2024-07-31)",
+            "status": "clear",
+            "observed": "evaluation day 2024-05-23"
+          }
+        ]
+      },
+      {
+        "day": "2024-05-24",
+        "results": [
+          {
+            "criterion": "price_above(120.09)",
+            "status": "clear",
+            "observed": "last close 113.51"
+          },
+          {
+            "criterion": "metric_above(net_income_ttm, 40000000000)",
+            "status": "clear",
+            "observed": "net_income_ttm = 3.28e+10"
+          },
+          {
+            "criterion": "date_passed(2024-07-31)",
+            "status": "clear",
+            "observed": "evaluation day 2024-05-24"
+          }
+        ]
+      },
+      {
+        "day": "2024-05-28",
+        "results": [
+          {
+            "criterion": "price_above(120.09)",
+            "status": "clear",
+            "observed": "last close 113.42"
+          },
+          {
+            "criterion": "metric_above(net_income_ttm, 40000000000)",
+            "status": "clear",
+            "observed": "net_income_ttm = 3.28e+10"
+          },
+          {
+            "criterion": "date_passed(2024-07-31)",
+            "status": "clear",
+            "observed": "evaluation day 2024-05-28"
+          }
+        ]
+      },
+      {
+        "day": "2024-05-29",
+        "results": [
+          {
+            "criterion": "price_above(120.09)",
+            "status": "clear",
+            "observed": "last close 114.86"
+          },
+          {
+            "criterion": "metric_above(net_income_ttm, 40000000000)",
+            "status": "clear",
+            "observed": "net_income_ttm = 3.28e+10"
+          },
+          {
+            "criterion": "date_passed(2024-07-31)",
+            "status": "clear",
+            "observed": "evaluation day 2024-05-29"
+          }
+        ]
+      },
+      {
+        "day": "2024-05-30",
+        "results": [
+          {
+            "criterion": "price_above(120.09)",
+            "status": "clear",
+            "observed": "last close 113.63"
+          },
+          {
+            "criterion": "metric_above(net_income_ttm, 40000000000)",
+            "status": "clear",
+            "observed": "net_income_ttm = 3.28e+10"
+          },
+          {
+            "criterion": "date_passed(2024-07-31)",
+            "status": "clear",
+            "observed": "evaluation day 2024-05-30"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,189 @@
+2026-12-04T18:23:55.209153Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] as_of=2024-05-01 day=2024-05-01 mode=dev run_id=01M914RRW91VK4XSJW60XHXV9G stage=research.thesis symbols=['NTAP']
+                                    AAPL LONG thesis, 2024-05-01                                    
+Ticker         AAPL (th_6SYYYP80208SFQ99BB7NKP6XBG)                                                 
+Status         ACTIVE, version 1, entered 2024-05-01                                                
+Direction      LONG                                                                                 
+Return         p10 -9.0% · p50 +2.0% · p90 +13.0% over 20 sessions                                  
+Conviction     0.45                                                                                 
+Horizon        20 sessions                                                                          
+Entry price    170.33                                                                               
+Catalysts      AAPL earnings estimated for 2024-05-02 after the market close (2024-05-02)           
+               Apple May 7 digital launch event, possible catalyst after a 12% decline in 2024      
+               (2024-05-07)                                                                         
+Rationale      Long AAPL on exceptional quality and cash generation: 99th-percentile quality        
+               composite, FCF margin 27.7%, and P/E 26.1 below sector median 33.6                   
+               [E:rpt:fundamental_analyst:summary]. Quant composite z-score +1.83 (rank 28/494,     
+               94.5th percentile) with crowding flag OFF and momentum exposure on the short side, so
+               a momentum unwind is not the main risk [E:rpt:quant_analyst:summary]. The debate     
+               settled that the bear's earnings scare is the tail, not the base rate: 7 of 8 past   
+               reactions were positive with mean absolute 3-session move of only 2.1%, against a    
+               -5.9% single worst case [E:rpt:news_analyst:summary]. The bear conceded this         
+               tail-vs-base-rate distinction, and the red team showed the trend short is late       
+               (ret_5d +2.06%, MACD positive, UP market regime) [E:rpt:technical_analyst:summary].  
+               Position modest, with a stop below the 52-week low at 163.44 and a date kill if      
+               upside fails to materialise by end of May.                                           
+Kill criteria  price_below(163.44): clear — the last close is below 163.44: False                   
+               drawdown_from_entry(0.06): clear — the price has moved 6% against the entry price:   
+               False                                                                                
+               date_passed(2024-05-31): clear — the date 2024-05-31 has passed: False               
+Review         action NONE on 2024-05-01                                                            
+               age 0 sessions · move since entry +0.0%                                              
+Evidence       rpt:fundamental_analyst:summary — fundamental_analyst on AAPL, confidence 0.72:      
+               Business quality: Apple's TTM margins to 2023-12-30 are gross 45.0%, operating 30.8%,
+               net 26.2% and free cash flow 27.7% (source fsum:AAPL:2023-12-30:margins), with ROE of
+               136.2% and ROA of 28.5% ranking at the 96th percentile of Information Technology     
+               peers and a quality composite at percentile 99 (source                               
+               frank:AAPL:2024-05-01:quality). Cash conversion is strong: TTM operating cash flow of
+               USD 116.4B against capex of only USD 9.564B (source                                  
+               fsum:AAPL:2023-12-30:operating_cash_flow)(source fsum:AAPL:2023-12-30:capex).        
+               Growth trajectory: TTM revenue slipped -0.5% year on year while operating income rose
+               +4.1%, net income +6.0%, EPS +9.0% and free cash flow +9.6% (source                  
+               fsum:AAPL:2023-12-30:growth), and the 3-year revenue CAGR of +9.5% a year sits only  
+               at percentile 45 with a growth composite at percentile 42 (source                    
+               frank:AAPL:2024-05-01:growth). The latest quarter was the strongest of the series at 
+               USD 119.6B revenue and USD 2.18 diluted EPS (source                                  
+               fsum:AAPL:2023-12-30:revenue)(source fsum:AAPL:2023-12-30:eps_diluted), so the       
+               trajectory is stabilising rather than compounding.                                   
+               Valuation: at USD 2.63T market cap the stock trades at P/E 26.1 versus a sector      
+               median of 33.6 and its own median of 26.5 (percentile 48 of its history) (source     
+               val:AAPL:2024-05-01:market)(source val:AAPL:2024-05-01:pe), with EV/EBITDA 20.7 below
+               the sector median 22.4 and FCF yield 4.1% above the sector median 3.3% (source       
+               val:AAPL:2024-05-01:ev_ebitda)(source val:AAPL:2024-05-01:fcf_yield). P/S of 6.8 is  
+               modestly above both its own median of 6.6 and the sector median of 5.7 (source       
+               val:AAPL:2024-05-01:ps), and the value composite at percentile 56 is only mildly     
+               cheap (source frank:AAPL:2024-05-01:value).                                          
+               Balance-sheet risk: total debt of USD 108B against cash of USD 40.76B and equity of  
+               USD 74.1B gives debt/equity of 1.46 (percentile 82) but net debt/EBITDA of only 0.52 
+               (percentile 42) (source fsum:AAPL:2023-12-30:total_debt)(source                      
+               fsum:AAPL:2023-12-30:cash_and_equivalents)(source                                    
+               fsum:AAPL:2023-12-30:stockholders_equity)(source frank:AAPL:2024-05-01:leverage). TTM
+               free cash flow of USD 106.9B comfortably covers the debt load (source                
+               rflag:AAPL:2024-05-01:fcf_debt).                                                     
+               Red flags: accruals, receivables, FCF-versus-debt and dilution checks are all CLEAR, 
+               with accruals at -4.4% of assets, receivables excess of -1.9 points and share count  
+               down -2.4% year on year (source rflag:AAPL:2024-05-01:accruals)(source               
+               rflag:AAPL:2024-05-01:receivables)(source rflag:AAPL:2024-05-01:dilution); the       
+               going-concern check is NOT EVALUATED for lack of MD&A text (source                   
+               rflag:AAPL:2024-05-01:going_concern).                                                
+               What would change my mind: a return to revenue decline with margin compression, a P/E
+               moving back toward its own high of 70.4 (source val:AAPL:2024-05-01:pe), or any      
+               accruals or receivables flag turning negative would flip the quality and valuation   
+               views; conversely, evidence of reaccelerating revenue growth would raise the growth  
+               signal.                                                                              
+               rpt:quant_analyst:summary — quant_analyst on AAPL, confidence 0.5: Alpha scores: The 
+               multi-factor composite is strongly positive at z-score +1.83, rank 28 of 494 scored  
+               names (percentile 94.5%), with expected residual return +2.98% a year at confidence  
+               0.50 (source qalpha:AAPL:2024-05-01:multifactor). The composite is driven by quality 
+               (component +2.81, pull +1.74) while reversal pulls against it (-0.39) and momentum   
+               (-1.50) and value (-0.06) carry zero weight (source                                  
+               qalpha:AAPL:2024-05-01:multifactor). PEAD does not corroborate: score +0.03, expected
+               abnormal drift +0.20% a year, confidence 0.00, from a CAR of +0.33% 58 sessions      
+               before the decision (source qalpha:AAPL:2024-05-01:pead). So the two alpha models do 
+               not agree; the composite carries the view and PEAD is effectively silent.            
+               Factor exposures: The largest exposures are quality +2.89, size +1.88, momentum -1.18
+               and market +1.00 with sector Information Technology +1.00 (source                    
+               qrisk:AAPL:2024-05-01). Total volatility is 24.4% a year, of which factor 16.7% and  
+               specific 17.8%, a factor share of variance of 46.9% (source qrisk:AAPL:2024-05-01).  
+               The largest factor variance contributions are market +28.6%, Information Technology  
+               +9.1% and quality +4.7% of the variance (source qrisk:AAPL:2024-05-01).              
+               Crowding: The momentum trade is not crowded: momentum factor return volatility is    
+               5.6% a year over the last 21 sessions against 4.7% over the last 252 sessions, ratio 
+               1.19, below the 1.50 spike level (source qcrowd:AAPL:2024-05-01). AAPL's momentum    
+               exposure -1.18 ranks at percentile 26.0% of the 488 stocks in the risk model, not in 
+               the top group, and the crowding flag is OFF (source qcrowd:AAPL:2024-05-01). The     
+               stock is on the short side of momentum, so a momentum unwind would not be the main   
+               risk here.                                                                           
+               Pair relationships: AAPL is in none of the 18 pairs selected at the 2024-05-01       
+               decision (source qpair:AAPL:2024-05-01:none). There is therefore no hedge ratio,     
+               half-life, cointegration p-value or spread state to lean on, and no pair-implied     
+               trade in the name.                                                                   
+               Bottom line: The deterministic summary gives quant_score +0.60, a LONG with strength 
+               0.60, from the confidence-weighted expected return +2.98% a year at confidence 0.50  
+               divided by the full-score return 5.00% a year (source qsum:AAPL:2024-05-01).         
+               factor_risk_notes is FLAT with strength 0.47 (factor share of variance 46.9%) and    
+               crowding_flag is FLAT with strength 0.00 (crowding flag OFF) (source                 
+               qsum:AAPL:2024-05-01). The maths lean long on a quality-led composite, but with      
+               confidence 0.50 in the composite, a PEAD confidence of 0.00 and a factor share of    
+               variance of 46.9%, the edge is moderate rather than strong (source                   
+               qalpha:AAPL:2024-05-01:multifactor) (source qalpha:AAPL:2024-05-01:pead) (source     
+               qrisk:AAPL:2024-05-01).                                                              
+               rpt:news_analyst:summary — news_analyst on AAPL, confidence 0.55: Material vs noise: 
+               The material items are the Bernstein upgrade to Outperform with a $195 target (source
+               news:alpaca-38483234), the Citigroup Buy with a lowered $210 target (source          
+               news:alpaca-38490439), the reported 16% Q1 iPhone decline with 9.3M units lost while 
+               the industry grew 10% (source news:alpaca-38511556), the Zurich AI lab and Google    
+               poaching story (source news:alpaca-38526799) (source news:alpaca-38512134), the May 7
+               launch event framed against a 12% 2024 decline (source news:alpaca-38491531), and the
+               iPadOS gatekeeper designation by the European Commission (source                     
+               news:alpaca-38490910). Noise is the repeated Market Clubhouse morning memo (source   
+               news:alpaca-38491899) (source news:alpaca-38358078) (source news:alpaca-38249729),   
+               the alarm bug with no fix timeline (source news:alpaca-38542253), the iPad-in-Ukraine
+               story (source news:alpaca-38520025), the Corning and PayPal read-throughs (source    
+               news:alpaca-38530062) (source news:alpaca-38520908) and the whale-alert and          
+               trending-stock roundups (source news:alpaca-38498638) (source news:alpaca-38489891). 
+               Catalysts: The estimated 2024-05-02 after-close earnings print is the dominant       
+               near-term catalyst (source evt:AAPL:earnings:2024-05-02), with the May 7 product     
+               launch event a second dated one (source news:alpaca-38491531); the Bernstein upgrade 
+               and the analyst view that growth may not inflect until the end of the June quarter   
+               set expectations low (source news:alpaca-38483234) (source news:alpaca-38540655).    
+               Risk events: The earnings print is binary and comes after a rally that Jim Cramer    
+               already calls unsustainable (source news:alpaca-38509852), and the iPhone unit       
+               decline is a concrete demand risk into the report (source news:alpaca-38511556). The 
+               iPadOS gatekeeper label adds a regulatory overhang (source news:alpaca-38490910), and
+               Meta opening its VR OS challenges the closed ecosystem (source news:alpaca-38481178).
+               Narrative shifts: The story moved from a 12% 2024 decline and weak iPhone data to an 
+               upgrade-driven rally and an AI narrative built on the Zurich lab and WWDC features   
+               (source news:alpaca-38491531) (source news:alpaca-38483234) (source                  
+               news:alpaca-38526799). China exposure is being reframed positively after Tim Cook's  
+               visit, with one analyst calling Apple and Tesla the only two companies able to thread
+               the China-US needle (source news:alpaca-38491219).                                   
+               What the market may be missing: Hypothesis: with 7 of 8 past earnings reactions      
+               positive and a mean absolute 3-session abnormal move of 2.1% (source                 
+               rxs:AAPL:2024-05-01:summary), the setup into an estimated 2024-05-02 print is        
+               asymmetric to the upside if expectations are as low as the bearish previews suggest  
+               (source news:alpaca-38540655); the offsetting evidence is the -5.9% worst case in    
+               that same history (source rxs:AAPL:2024-05-01:summary) and the -3.7% gap at the last 
+               report (source rx:AAPL:2024-02-01).                                                  
+               Event calendar: Earnings estimated for 2024-05-02 after the close (source            
+               evt:AAPL:earnings:2024-05-02), the May 7 launch event (source news:alpaca-38491531), 
+               and no ex-dividend date was provided in the data.                                    
+               rpt:technical_analyst:summary — technical_analyst on AAPL, confidence 0.5: Trend:    
+               AAPL is in a corrective downtrend: the last close 170.33 sits +0.42% above SMA20     
+               169.62 but -1.45% below SMA50 172.84 and -5.99% below SMA200 181.18, with SMA50 4.60%
+               below SMA200 (source pxs:AAPL:2024-04-30:ma). Price-to-SMA200 at 0.940 ranks in only 
+               the 11th own percentile and 16th universe percentile, and the 63-day return of -9.30%
+               is in the 16th own percentile, so the medium-term trend is weak (source              
+               tsnap:AAPL:2024-04-30:trend) (source tsnap:AAPL:2024-04-30:momentum). The stock is   
+               -14.56% from its 52-week high and only +4.22% off its low, at 19.2% of the range     
+               (source pxs:AAPL:2024-04-30:range).                                                  
+               Momentum: Short-term momentum is improving against the trend: ret_5d +2.06% (74th own
+               percentile) and MACD histogram +0.57 (84th own percentile) with MACD -0.86 above its 
+               signal -1.43 (source tsnap:AAPL:2024-04-30:momentum) (source                         
+               tsnap:AAPL:2024-04-30:trend). RSI 14 at 49.3 is neutral, and the longer horizons stay
+               poor (ret_252d +0.92% at the 2nd own percentile, momentum_12_1 +0.74% at the 1st), so
+               this is a bounce inside a weak trend rather than a confirmed reversal (source        
+               tsnap:AAPL:2024-04-30:momentum). The -1.83% last session (6th own percentile) shows  
+               the bounce is fragile (source tsnap:AAPL:2024-04-30:momentum).                       
+               Volatility regime: Realised volatility is elevated against the stock's own history:  
+               vol_21d 24.06% annualised (85th own percentile), vol_63d 21.09% (75th) and ATR(14)   
+               3.41 USD = 2.00% of the last close (89th own percentile) (source                     
+               tsnap:AAPL:2024-04-30:volatility) (source pxs:AAPL:2024-04-30:stops). Against the    
+               index it is only moderate (58th universe percentile on vol_21d, beta 1.029), and the 
+               market regime is NORMAL volatility with an UP trend and risk scalar 1.00 (source     
+               tsnap:AAPL:2024-04-30:volatility) (source regime:2024-05-01:market).                 
+               Levels: Support is close: SMA20 169.62 (-0.42%), then the 20- and 63-session low     
+               164.08 (-3.67%) and the 52-week low 163.44 (-4.05%) (source                          
+               pxs:AAPL:2024-04-30:levels). Resistance overhead: SMA50 172.84 (+1.47%), the         
+               20-session high 178.36 (+4.71%) and SMA200 181.18 (+6.37%) (source                   
+               pxs:AAPL:2024-04-30:levels). Bollinger %B 0.562 leaves the price mid-band with no    
+               edge (source tsnap:AAPL:2024-04-30:levels).                                          
+               Timing and entry: The setup is a range trade at best, so wait for a pullback toward  
+               the 164.08-163.44 support shelf rather than buying into resistance at the SMA50      
+               172.84 (source pxs:AAPL:2024-04-30:levels). A close back above SMA50 172.84 would be 
+               the alternative trigger, but the weak 63-day return of -9.30% and 252-day return of  
+               +0.92% argue against chasing (source pxs:AAPL:2024-04-30:levels) (source             
+               tsnap:AAPL:2024-04-30:momentum).                                                     
+               Invalidation: A daily close below the 52-week low 163.44 (-4.05% from the last close)
+               breaks the range floor and voids any long bias (source pxs:AAPL:2024-04-30:levels).  
+
+Run 01M914RRW91VK4XSJW60XHXV9G (replay). Wrote /tmp/claude-501/replay-out

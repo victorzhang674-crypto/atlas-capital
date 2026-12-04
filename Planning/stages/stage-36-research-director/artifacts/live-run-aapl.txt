@@ -1,0 +1,73 @@
+{
+  "symbol": "AAPL",
+  "as_of": "2024-05-01",
+  "recorded_on": "2026-12-04",
+  "provider": "openai_compatible",
+  "model": "deepseek-v4-pro",
+  "settings": {
+    "memory_k": 3,
+    "max_kill_criteria": 6,
+    "min_evidence": 3,
+    "min_band": 0.01,
+    "max_band": 1.5,
+    "edge_band": 0.005,
+    "conviction_floor": 0.35,
+    "conviction_slope": 0.6,
+    "against_balance": 0.3,
+    "min_horizon_days": 5,
+    "max_horizon_days": 126,
+    "rationale_max_chars": 1200,
+    "review_sigmas": 2.0
+  },
+  "debate_balance": 0.7777777777777778,
+  "seconds": 38.0,
+  "criteria": {
+    "a_llm_calls": 1,
+    "a_status": "ok",
+    "a_ok": true,
+    "c_problems": [],
+    "c_ok": true,
+    "cost_usd": 0.019911540000000002,
+    "prompt_version": 1,
+    "tokens": {
+      "input_tokens": 18097,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 0,
+      "output_tokens": 4024,
+      "reasoning_tokens": 3482
+    }
+  },
+  "entry_price": 170.3300018310547,
+  "review_due": "2024-05-02"
+}
+                                    AAPL LONG thesis, 2024-05-01                                    
+Ticker         AAPL (th_6SYYYP80208SFQ99BB7NKP6XBG)                                                 
+Status         ACTIVE, version 1, entered 2024-05-01                                                
+Direction      LONG                                                                                 
+Return         p10 -9.0% · p50 +2.0% · p90 +13.0% over 20 sessions                                  
+Conviction     0.45                                                                                 
+Horizon        20 sessions                                                                          
+Entry price    170.33                                                                               
+Catalysts      AAPL earnings estimated for 2024-05-02 after the market close (2024-05-02)           
+               Apple May 7 digital launch event, possible catalyst after a 12% decline in 2024      
+               (2024-05-07)                                                                         
+Rationale      Long AAPL on exceptional quality and cash generation: 99th-percentile quality        
+               composite, FCF margin 27.7%, and P/E 26.1 below sector median 33.6                   
+               [E:rpt:fundamental_analyst:summary]. Quant composite z-score +1.83 (rank 28/494,     
+               94.5th percentile) with crowding flag OFF and momentum exposure on the short side, so
+               a momentum unwind is not the main risk [E:rpt:quant_analyst:summary]. The debate     
+               settled that the bear's earnings scare is the tail, not the base rate: 7 of 8 past   
+               reactions were positive with mean absolute 3-session move of only 2.1%, against a    
+               -5.9% single worst case [E:rpt:news_analyst:summary]. The bear conceded this         
+               tail-vs-base-rate distinction, and the red team showed the trend short is late       
+               (ret_5d +2.06%, MACD positive, UP market regime) [E:rpt:technical_analyst:summary].  
+               Position modest, with a stop below the 52-week low at 163.44 and a date kill if      
+               upside fails to materialise by end of May.                                           
+Kill criteria  price_below(163.44): not evaluated                                                   
+               drawdown_from_entry(0.06): not evaluated                                             
+               date_passed(2024-05-31): not evaluated                                               
+Evidence       rpt:fundamental_analyst:summary — item not available                                 
+               rpt:quant_analyst:summary — item not available                                       
+               rpt:news_analyst:summary — item not available                                        
+               rpt:technical_analyst:summary — item not available                                   
+
