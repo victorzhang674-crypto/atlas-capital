@@ -127,3 +127,12 @@ def test_section_text_is_the_text_up_to_the_next_section() -> None:
     assert section_text(summary, "Gamma", labels) == "three"
     assert section_text("Beta: two", "Alpha", labels) == ""
     assert section_text("Alpha: a\nGamma: c", "Alpha", labels) == "a"  # Beta missing
+
+
+def test_grounding_repair_names_a_number_beyond_the_excerpt() -> None:
+    sentence = "The reported figure has several caveats " + "and qualifications " * 8
+    sentence += "but the final amount was 987.65 [E:source]."
+    problems = checks.grounding_problems(sentence, (), {"source": "The final amount was 2.00."})
+    assert len(problems) == 1
+    assert "987.65" in problems[0]
+    assert "but the final amount was 987.65 [E:source]." in problems[0]

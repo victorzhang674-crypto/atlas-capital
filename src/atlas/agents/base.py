@@ -100,8 +100,8 @@ _log = get_logger(__name__)
 class AgentOutput[OutT: BaseModel]:
     """What `BaseAgent.run` returns: the parsed `output`, the `evidence` it cites (known items,
     in citation order), `low_quality` (citations still invalid or `problems` left after the
-    repairs: the output's confidence was capped), the `citations` check, the run's `trace`
-    (cost, usage, ...) and the `check_output` `problems` left (empty when it passed)."""
+    repairs: the output's confidence was capped), the pre-finalization `citations` check, the
+    run's `trace` and any remaining `check_output` problems."""
 
     output: OutT
     evidence: tuple[Evidence, ...]
@@ -281,12 +281,19 @@ class BaseAgent[OutT: BaseModel]:
                 uncited=list(citations.uncited_claims),
                 problems=list(problems),
             )
+        final_citations = check_citations(output, state.ledger.ids)
         trace = self._finish(
-            ctx, agent_run_id, started, state, status=status, output=output, citations=citations
+            ctx,
+            agent_run_id,
+            started,
+            state,
+            status=status,
+            output=output,
+            citations=final_citations,
         )
         return AgentOutput(
             output=output,
-            evidence=state.ledger.select(citations.cited),
+            evidence=state.ledger.select(final_citations.cited),
             low_quality=low_quality,
             citations=citations,
             trace=trace,

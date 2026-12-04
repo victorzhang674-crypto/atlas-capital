@@ -753,3 +753,27 @@ def test_with_no_news_saying_so_in_another_section_is_not_enough(nworld: NewsWor
     out = analyst(fake).run(ctx(nworld, "P03"))
     assert out.trace.status == "ok" and out.output == no_news_report()
     assert 'say so plainly in "Material vs noise:"' in fake.calls[1].messages[-1].content
+
+
+def test_every_sentence_of_a_catalyst_uses_its_structured_citation(nworld: NewsWorld) -> None:
+    bad = report(catalysts=(catalyst(description="Earnings grew 987.65%. The story matters."),))
+    fake = FakeLLM({STEP: bad, (AGENT, "output_repair"): report()})
+    result = analyst(fake).run(ctx(nworld))
+    assert result.output == report()
+    assert "987.65%" in fake.calls[1].messages[-1].content
+
+
+def test_no_company_news_cannot_leave_a_directional_news_flow(nworld: NewsWorld) -> None:
+    good = no_news_report()
+    signals = tuple(
+        s.model_copy(update={"direction": Direction.LONG, "strength": 0.9})
+        if s.name == "news_flow"
+        else s
+        for s in good.signals
+    )
+    bad = no_news_report(signals=signals)
+    result = analyst(FakeLLM({STEP: bad, (AGENT, "output_repair"): bad})).run(ctx(nworld, "P03"))
+    assert result.low_quality
+    flow = next(s for s in result.output.signals if s.name == "news_flow")
+    assert flow.direction is Direction.FLAT and flow.strength == 0.0
+    assert result.output.catalysts == good.catalysts

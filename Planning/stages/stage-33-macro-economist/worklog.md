@@ -195,3 +195,7 @@ Append entries in order. Record failures and dead ends as honestly as successes.
 - Pushed `main` (`362ecf6..aa28ed4`) and the branch (`69ce4b5..aa28ed4`) from the sandbox; `git status -sb` level with `origin` on both; `git branch --merged main` lists `claude/stage-33-planning-audit-129e0f`.
 - CI on `aa28ed46e55219af01d6ec5da1243861337edca2` (`make check` + `make test-integration`): run 46790190029 (`main`, push) → **success**; run 46790188720 (branch, push) → **success** · [artifacts/ci-runs-aa28ed4.json](artifacts/ci-runs-aa28ed4.json).
 - Then the records commit `stage-33 (records): merge, merged-result checks and CI` (this entry, `verification.md`, `PROGRESS.md`, plan.md's last box), fast-forwarded into `main`, pushed, its CI checked by full SHA (reported in the final reply; Rule 6A.7).
+
+## 2026-12-03 — Audit follow-up on stress-override citations
+
+- `src/atlas/agents/research/macro.py` uses the shared structured-claim citation helper so each sentence of the override is checked against the override's evidence IDs.
