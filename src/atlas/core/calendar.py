@@ -7,6 +7,7 @@ rather than guessing. A `datetime` where a trading day is expected raises `TypeE
 an instant with `market_date()` first).
 """
 
+import threading
 import warnings
 from datetime import UTC, date, datetime
 from functools import lru_cache
@@ -30,14 +31,26 @@ def market_date(ts: datetime) -> date:
     return ts.astimezone(MARKET_TZ).date()
 
 
+_BUILD_LOCK = threading.Lock()
+
+
 @lru_cache(maxsize=8)
-def _xnys(start: date, end: date) -> ExchangeCalendar:
-    """The underlying `exchange_calendars` XNYS calendar for `[start, end]`, built once."""
+def _build_xnys(start: date, end: date) -> ExchangeCalendar:
     # exchange_calendars 4.13 trips a pandas-4 deprecation notice while it builds; that notice
     # is about the library's internals, not our use, so only that category is silenced here.
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", Pandas4Warning)
         return xcals.get_calendar("XNYS", start=start.isoformat(), end=end.isoformat())
+
+
+def _xnys(start: date, end: date) -> ExchangeCalendar:
+    """The underlying `exchange_calendars` XNYS calendar for `[start, end]`, built once.
+
+    Callers are serialised: `warnings.catch_warnings` changes the process-wide filters and is
+    not thread-safe, and the research graph builds its analysts' views in parallel (Stage 35).
+    """
+    with _BUILD_LOCK:
+        return _build_xnys(start, end)
 
 
 def _utc(ts: pd.Timestamp) -> datetime:

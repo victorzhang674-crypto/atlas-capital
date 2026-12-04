@@ -1,0 +1,497 @@
+{
+  "ticker": "AAPL",
+  "as_of": "2024-05-01",
+  "entries": [
+    {
+      "round": 1,
+      "phase": "OPENING",
+      "turn": {
+        "speaker": "BULL",
+        "claims": [
+          {
+            "text": "Apple's business quality is exceptional and the core of the long case: TTM gross margin 45.0%, operating 30.8%, net 26.2% and FCF margin 27.7%, with ROE 136.2% and ROA 28.5% at the 96th percentile of IT peers and a quality composite at percentile 99 [E:rpt:fundamental_analyst:summary].",
+            "evidence_ids": [
+              "rpt:fundamental_analyst:summary",
+              "rpt:fundamental_analyst:sig:quality"
+            ],
+            "strength": 0.9
+          },
+          {
+            "text": "Cash generation is enormous and cheap relative to earnings: TTM operating cash flow of USD 116.4B against capex of only USD 9.564B, TTM FCF of USD 106.9B, and an FCF yield of 4.1% above the sector median 3.3% [E:rpt:fundamental_analyst:summary].",
+            "evidence_ids": [
+              "rpt:fundamental_analyst:summary",
+              "rpt:fundamental_analyst:sig:balance_sheet"
+            ],
+            "strength": 0.85
+          },
+          {
+            "text": "Valuation is not stretched: P/E 26.1 sits below the sector median 33.6 and at only the 48th percentile of its own history, EV/EBITDA 20.7 is below the sector median 22.4, and the value composite is at percentile 56 [E:rpt:fundamental_analyst:summary].",
+            "evidence_ids": [
+              "rpt:fundamental_analyst:summary",
+              "rpt:fundamental_analyst:sig:valuation"
+            ],
+            "strength": 0.7
+          },
+          {
+            "text": "The quant composite is strongly positive at z-score +1.83, rank 28 of 494 names (94.5th percentile), driven by quality (+2.81) with the crowding flag OFF and no momentum crowding [E:rpt:quant_analyst:summary].",
+            "evidence_ids": [
+              "rpt:quant_analyst:summary",
+              "rpt:quant_analyst:sig:quant_score",
+              "rpt:quant_analyst:sig:crowding_flag"
+            ],
+            "strength": 0.7
+          },
+          {
+            "text": "The near-term setup is asymmetric into the estimated 2024-05-02 print: 7 of 8 past earnings reactions were positive with a mean absolute 3-session abnormal move of 2.1%, expectations are framed as 'brutal', and Bernstein upgraded to Outperform with a $195 target while Citigroup keeps Buy at $210 [E:rpt:news_analyst:summary].",
+            "evidence_ids": [
+              "rpt:news_analyst:summary",
+              "rpt:news_analyst:sig:news_flow",
+              "rpt:news_analyst:sig:catalysts"
+            ],
+            "strength": 0.55
+          }
+        ],
+        "concessions": [],
+        "questions_for_other_side": [
+          "If quality is at the 99th percentile and P/E is below the sector median, what specifically in the evidence says the market is overpaying rather than underpaying for that quality?",
+          "The technical report itself flags that a close above SMA50 172.84 would flip the short-term trend and that momentum is already turning up (MACD histogram +0.57); how much weight should a 63-day downtrend carry against a quality-led fundamental case?"
+        ]
+      },
+      "low_quality": false,
+      "dropped_ids": []
+    },
+    {
+      "round": 1,
+      "phase": "OPENING",
+      "turn": {
+        "speaker": "BEAR",
+        "claims": [
+          {
+            "text": "The stock is in a corrective downtrend, not an uptrend: at 170.33 it sits -1.45% below SMA50 and -5.99% below SMA200, with SMA50 4.60% below SMA200, and the 63-day return of -9.30% is in only the 16th own percentile [E:rpt:technical_analyst:summary]. The technical analyst's own trend signal is SHORT at 0.55 with timing AVOID, so the tape offers no reason to own it here.",
+            "evidence_ids": [
+              "rpt:technical_analyst:summary",
+              "rpt:technical_analyst:sig:trend"
+            ],
+            "strength": 0.7
+          },
+          {
+            "text": "The core franchise is shrinking: TTM revenue slipped -0.5% year on year and the 3-year revenue CAGR of +9.5% sits only at percentile 45 with a growth composite at percentile 42 [E:rpt:fundamental_analyst:summary]. The fundamental analyst's growth signal is FLAT at 0.3, and earnings growth is therefore coming from margin expansion that may not persist [E:rpt:fundamental_analyst:risk:1].",
+            "evidence_ids": [
+              "rpt:fundamental_analyst:summary",
+              "rpt:fundamental_analyst:sig:growth",
+              "rpt:fundamental_analyst:risk:1"
+            ],
+            "strength": 0.7
+          },
+          {
+            "text": "Demand is deteriorating in the most important product: iPhone sales fell 16% in Q1 2024, a 9.3M unit drop globally while the industry grew 10% [E:rpt:news_analyst:catalysts:6]. That is a concrete demand risk heading into guidance, and the news analyst flags it as such [E:rpt:news_analyst:risk:3].",
+            "evidence_ids": [
+              "rpt:news_analyst:catalysts:6",
+              "rpt:news_analyst:risk:3"
+            ],
+            "strength": 0.75
+          },
+          {
+            "text": "The near-term setup is a binary event with negative skew: earnings are estimated for 2024-05-02 after the close, past reactions include a worst 3-session abnormal return of -5.9% and a -3.7% gap at the last report [E:rpt:news_analyst:risk:2]. The news analyst's event_risk signal is SHORT at 0.5, and the print follows an upgrade-driven rally that Jim Cramer already calls unsustainable [E:rpt:news_analyst:risk:1].",
+            "evidence_ids": [
+              "rpt:news_analyst:risk:2",
+              "rpt:news_analyst:risk:1",
+              "rpt:news_analyst:sig:event_risk"
+            ],
+            "strength": 0.65
+          },
+          {
+            "text": "Sentiment is at an extreme: the reading is at percentile 98 of its last 90 sessions, near the 90-session high of +0.13, so the crowd is crowded on the optimistic side and a contrarian short bias is warranted [E:rpt:sentiment_analyst:summary]. The sentiment analyst's contrarian signal is SHORT at 0.5, and the extreme rests on a small absolute level (+0.10) with a tight 0.08 standard deviation, so it can mean-revert quickly [E:rpt:sentiment_analyst:risk:2].",
+            "evidence_ids": [
+              "rpt:sentiment_analyst:summary",
+              "rpt:sentiment_analyst:sig:contrarian",
+              "rpt:sentiment_analyst:risk:2"
+            ],
+            "strength": 0.6
+          }
+        ],
+        "concessions": [],
+        "questions_for_other_side": [
+          "If revenue is flat to down and the growth signal is FLAT, what besides margin expansion is supposed to drive the next leg of earnings growth?",
+          "How do you square a 16% iPhone unit decline with the claim that the May 7 event and AI narrative de-risk the 2024-05-02 print?"
+        ]
+      },
+      "low_quality": false,
+      "dropped_ids": []
+    },
+    {
+      "round": 2,
+      "phase": "REBUTTAL",
+      "turn": {
+        "speaker": "BULL",
+        "claims": [
+          {
+            "text": "[C:BEAR1.2] The 'shrinking franchise' framing is contradicted by the same report: TTM operating income rose +4.1%, net income +6.0%, EPS +9.0% and free cash flow +9.6%, and the latest quarter was the strongest of the series at USD 119.6B revenue and USD 2.18 diluted EPS [E:rpt:fundamental_analyst:summary]. Flat revenue with expanding profit and a -2.4% share count is per-share compounding, not shrinkage [E:rpt:fundamental_analyst:summary].",
+            "evidence_ids": [
+              "rpt:fundamental_analyst:summary"
+            ],
+            "strength": 0.8
+          },
+          {
+            "text": "[C:BEAR1.1] The technical report itself says the trend signal is weak evidence, not a sell case: confidence 0.5, momentum FLAT, levels FLAT, and it explicitly flags that a close above SMA50 172.84 would flip the short-term trend and that the 5-day return +2.06% with MACD histogram +0.57 shows momentum already turning up [E:rpt:technical_analyst:summary][E:rpt:technical_analyst:risk:1][E:rpt:technical_analyst:risk:2]. The market regime is UP with breadth 73% above the 200-session average, which can lift AAPL against its own weak trend [E:rpt:technical_analyst:risk:4].",
+            "evidence_ids": [
+              "rpt:technical_analyst:summary",
+              "rpt:technical_analyst:risk:1",
+              "rpt:technical_analyst:risk:2",
+              "rpt:technical_analyst:risk:4"
+            ],
+            "strength": 0.65
+          },
+          {
+            "text": "[C:BEAR1.4] The event-risk skew is not one-sided: 7 of 8 past earnings reactions were positive with a mean absolute 3-session abnormal move of 2.1%, and the news analyst's own hypothesis is that the setup is asymmetric to the upside if expectations are as low as the bearish previews suggest [E:rpt:news_analyst:summary]. The -5.9% worst case is the offsetting tail, not the base case [E:rpt:news_analyst:summary].",
+            "evidence_ids": [
+              "rpt:news_analyst:summary"
+            ],
+            "strength": 0.6
+          },
+          {
+            "text": "[C:BEAR1.5] The sentiment extreme is a crowded-long caution, not a sell signal: the same analyst's sentiment_level and sentiment_trend signals are LONG at 0.45 and 0.55, and the absolute level is only +0.10, so the 'extreme' is a thin, mean-revertible reading rather than evidence of euphoria [E:rpt:sentiment_analyst:summary][E:rpt:sentiment_analyst:sig:sentiment_level][E:rpt:sentiment_analyst:sig:sentiment_trend].",
+            "evidence_ids": [
+              "rpt:sentiment_analyst:summary",
+              "rpt:sentiment_analyst:sig:sentiment_level",
+              "rpt:sentiment_analyst:sig:sentiment_trend"
+            ],
+            "strength": 0.55
+          },
+          {
+            "text": "[C:BEAR1.3] The 16% iPhone decline is real, but the news flow around it is net positive: Bernstein upgraded to Outperform with a $195 target, Citigroup keeps Buy at $210, and the AI-lab and China-optimism stories are the genuinely positive items the sentiment analyst identifies [E:rpt:news_analyst:summary][E:rpt:news_analyst:sig:news_flow]. The May 7 launch is a dated positive catalyst, not a de-risking of the print [E:rpt:news_analyst:catalysts:2].",
+            "evidence_ids": [
+              "rpt:news_analyst:summary",
+              "rpt:news_analyst:sig:news_flow",
+              "rpt:news_analyst:catalysts:2"
+            ],
+            "strength": 0.55
+          }
+        ],
+        "concessions": [
+          "[C:BEAR1.2] Revenue is flat to slightly down (-0.5% TTM) and the growth signal is FLAT at 0.3, so the next leg of earnings growth does depend on margin and buyback, not on top-line reacceleration.",
+          "[C:BEAR1.3] iPhone sales fell 16% in Q1 2024, a 9.3M unit drop while the industry grew 10%, and that is a genuine demand risk into guidance.",
+          "[C:BEAR1.4] The 2024-05-02 print is binary and the historical worst 3-session abnormal return is -5.9%, so position sizing matters.",
+          "[C:BEAR1.5] Sentiment at percentile 98 of its last 90 sessions is a crowded-long caution and the contrarian signal is SHORT at 0.5."
+        ],
+        "questions_for_other_side": [
+          "If the quality composite is at percentile 99 and P/E 26.1 is below the sector median 33.6, what in the evidence says the market is overpaying rather than underpaying for that quality?",
+          "The quant composite is z-score +1.83 at the 94.5th percentile with the crowding flag OFF; which cited item contradicts that quality-led alpha?"
+        ]
+      },
+      "low_quality": false,
+      "dropped_ids": []
+    },
+    {
+      "round": 2,
+      "phase": "REBUTTAL",
+      "turn": {
+        "speaker": "BEAR",
+        "claims": [
+          {
+            "text": "The bull's quality case [C:BULL1.1] is real but already priced: P/E 26.1 sits at the 48th percentile of its own history and the value composite at only percentile 56, so the fundamental analyst's own valuation signal is LONG at just 0.35 strength and flags 'little margin of safety if growth stalls' [E:rpt:fundamental_analyst:sig:valuation][E:rpt:fundamental_analyst:risk:5]. A 99th-percentile quality score with a mid-range multiple is not an underpayment; it is a fair price for a franchise whose revenue is not growing.",
+            "evidence_ids": [
+              "rpt:fundamental_analyst:sig:valuation",
+              "rpt:fundamental_analyst:risk:5",
+              "rpt:fundamental_analyst:summary"
+            ],
+            "strength": 0.65
+          },
+          {
+            "text": "The bull's quant support [C:BULL1.4] is thinner than the z-score implies: the composite's confidence is 0.50, PEAD confidence is 0.00, and the edge rests on quality (+2.81) while momentum (-1.50) and reversal (-1.02) pull against it, so a quality factor reversal would hit the position [E:rpt:quant_analyst:risk:1][E:rpt:quant_analyst:risk:2]. The quant analyst himself calls the edge 'moderate rather than strong' [E:rpt:quant_analyst:summary].",
+            "evidence_ids": [
+              "rpt:quant_analyst:risk:1",
+              "rpt:quant_analyst:risk:2",
+              "rpt:quant_analyst:summary"
+            ],
+            "strength": 0.6
+          },
+          {
+            "text": "On the technical question: the downtrend deserves weight because the technical analyst's trend signal is SHORT at 0.55 with timing AVOID, and the 5-day bounce (+2.06%) and MACD histogram (+0.57) are explicitly framed as 'a bounce inside a weak trend rather than a confirmed reversal' with the 252-day return at the 2nd own percentile [E:rpt:technical_analyst:summary][E:rpt:technical_analyst:sig:trend]. The bull's own cited trigger, a close above SMA50 172.84, has not happened; until it does, the tape is a range trade at best.",
+            "evidence_ids": [
+              "rpt:technical_analyst:summary",
+              "rpt:technical_analyst:sig:trend",
+              "rpt:technical_analyst:risk:2"
+            ],
+            "strength": 0.6
+          },
+          {
+            "text": "The bull's asymmetric-earnings claim [C:BULL1.5] is contradicted by the same history it cites: the news analyst's event_risk signal is SHORT at 0.5, the worst 3-session abnormal return is -5.9%, and the last report gapped -3.7% [E:rpt:news_analyst:sig:event_risk][E:rpt:news_analyst:risk:2]. With iPhone units down 16% while the industry grew 10%, the skew into the print is not clearly to the upside [E:rpt:news_analyst:catalysts:6].",
+            "evidence_ids": [
+              "rpt:news_analyst:sig:event_risk",
+              "rpt:news_analyst:risk:2",
+              "rpt:news_analyst:catalysts:6"
+            ],
+            "strength": 0.6
+          },
+          {
+            "text": "Sentiment is a contrarian headwind, not a tailwind: the reading is at percentile 98 of its last 90 sessions and the sentiment analyst's contrarian signal is SHORT at 0.5, with the extreme resting on a small +0.10 level and 0.08 standard deviation that can mean-revert quickly [E:rpt:sentiment_analyst:summary][E:rpt:sentiment_analyst:risk:2]. The bull's upgrade-driven rally is exactly the crowded optimism this measures.",
+            "evidence_ids": [
+              "rpt:sentiment_analyst:summary",
+              "rpt:sentiment_analyst:risk:2",
+              "rpt:sentiment_analyst:sig:contrarian"
+            ],
+            "strength": 0.55
+          }
+        ],
+        "concessions": [
+          "[C:BULL1.1] The quality metrics are genuinely exceptional: 45.0% gross margin, 30.8% operating margin, ROE 136.2% and a quality composite at percentile 99 are not disputable.",
+          "[C:BULL1.2] Cash generation is strong and the balance sheet is not the problem: TTM FCF of USD 106.9B and net debt/EBITDA of 0.52 support the long case.",
+          "[C:BULL1.3] On the sector comparison the multiple is not stretched: P/E 26.1 below the sector median 33.6 and EV/EBITDA 20.7 below 22.4 are fair points."
+        ],
+        "questions_for_other_side": [
+          "If the quality is already reflected at the 48th percentile of its own P/E history, what specific evidence shows the market is underpaying rather than fairly pricing a franchise with -0.5% TTM revenue growth?",
+          "Given the news analyst's own event_risk signal is SHORT at 0.5 and the last report gapped -3.7%, on what evidence do you call the 2024-05-02 setup asymmetric to the upside rather than a coin flip with negative tail risk?"
+        ]
+      },
+      "low_quality": false,
+      "dropped_ids": []
+    },
+    {
+      "round": 3,
+      "phase": "CRITIQUE",
+      "turn": {
+        "speaker": "RED_TEAM",
+        "claims": [
+          {
+            "text": "[C:BEAR1.1] The bear's trend case leans on a signal the technical analyst himself rates at confidence 0.5 with timing AVOID, and the same report says the medium-term weakness coexists with an UP market regime and breadth 73% above the 200-session average that 'can lift AAPL against its own weak trend' [E:rpt:technical_analyst:risk:4]. A SHORT trend signal at 0.55 with AVOID timing is a reason not to chase, not a reason to be short a 99th-percentile quality franchise into a binary print.",
+            "evidence_ids": [
+              "rpt:technical_analyst:sig:trend",
+              "rpt:technical_analyst:risk:4",
+              "rpt:technical_analyst:summary"
+            ],
+            "strength": 0.6
+          },
+          {
+            "text": "[C:BEAR1.4] The bear's negative-skew claim is built on the tail, not the base rate: the same history shows 7 of 8 past earnings reactions positive with a mean absolute 3-session abnormal move of 2.1%, and the news analyst's own hypothesis is that the setup is asymmetric to the upside if expectations are as low as the bearish previews suggest [E:rpt:news_analyst:summary]. The -5.9% worst case is one observation in eight, and the bear cites it as if it were the expected outcome.",
+            "evidence_ids": [
+              "rpt:news_analyst:summary",
+              "rpt:news_analyst:risk:2"
+            ],
+            "strength": 0.6
+          },
+          {
+            "text": "[C:BEAR1.5] The bear's contrarian case overstates what the sentiment data can support: the sentiment analyst's own level and trend signals are LONG at 0.45 and 0.55, the absolute reading is only +0.10, and with social posts off and short interest unavailable the analyst explicitly says crowding on either side is unmeasured [E:rpt:sentiment_analyst:risk:4][E:rpt:sentiment_analyst:sig:sentiment_level]. A percentile-98 reading on a 0.08 standard deviation is a thin statistical artifact, not evidence of euphoria the bear can trade against.",
+            "evidence_ids": [
+              "rpt:sentiment_analyst:risk:4",
+              "rpt:sentiment_analyst:sig:sentiment_level",
+              "rpt:sentiment_analyst:summary"
+            ],
+            "strength": 0.55
+          },
+          {
+            "text": "[C:BEAR2.1] The bear's 'already priced' argument cuts both ways and is not a short thesis: P/E 26.1 at the 48th percentile of its own history with EV/EBITDA 20.7 below the sector median 22.4 and FCF yield 4.1% above the sector median 3.3% is a fair-to-cheap multiple, and the fundamental analyst's valuation signal is still LONG, just at low strength [E:rpt:fundamental_analyst:summary][E:rpt:fundamental_analyst:sig:valuation]. 'Fairly priced quality' is a reason for low expected return, not a reason to be short.",
+            "evidence_ids": [
+              "rpt:fundamental_analyst:summary",
+              "rpt:fundamental_analyst:sig:valuation"
+            ],
+            "strength": 0.55
+          },
+          {
+            "text": "[C:BEAR2.2] The bear attacks the quant composite's confidence but ignores what the quant report actually says about crowding: the crowding flag is OFF, AAPL's momentum exposure ranks at only the 26th percentile, and the stock is on the short side of momentum so a momentum unwind is not the main risk [E:rpt:quant_analyst:summary]. The bear's 'thin edge' point is a sizing argument, not evidence the long case is wrong.",
+            "evidence_ids": [
+              "rpt:quant_analyst:summary",
+              "rpt:quant_analyst:sig:crowding_flag"
+            ],
+            "strength": 0.5
+          }
+        ],
+        "concessions": [],
+        "questions_for_other_side": [
+          "If the trend signal is SHORT at only 0.55 with timing AVOID and the market regime is UP with 73% breadth, what is the bear's actual downside target and stop, and which cited level supports it?",
+          "The bear concedes quality, cash generation and a non-stretched sector multiple; on what cited evidence is the expected return negative rather than merely modest?"
+        ]
+      },
+      "low_quality": false,
+      "dropped_ids": []
+    },
+    {
+      "round": 3,
+      "phase": "FINAL",
+      "turn": {
+        "speaker": "BULL",
+        "claims": [
+          {
+            "text": "[C:BEAR2.1] The 'already priced' argument is answered by the report's own numbers: P/E 26.1 is below the sector median 33.6, EV/EBITDA 20.7 is below the sector median 22.4, FCF yield 4.1% is above the sector median 3.3%, and the fundamental analyst's valuation signal is LONG, not flat or short [E:rpt:fundamental_analyst:summary][E:rpt:fundamental_analyst:sig:valuation]. A 99th-percentile quality composite bought at a below-sector multiple is not the market overpaying; the 48th own-history percentile says the multiple is mid-range, not rich [E:rpt:fundamental_analyst:summary].",
+            "evidence_ids": [
+              "rpt:fundamental_analyst:summary",
+              "rpt:fundamental_analyst:sig:valuation"
+            ],
+            "strength": 0.7
+          },
+          {
+            "text": "[C:BEAR2.2] The quant edge is moderate in confidence but unambiguous in direction: quant_score is LONG at 0.60, the composite is z-score +1.83 at the 94.5th percentile, and the crowding flag is OFF with AAPL's momentum exposure at only the 26th percentile, so the bear's 'thin edge' point is a sizing argument, not a short thesis [E:rpt:quant_analyst:summary][E:rpt:quant_analyst:sig:quant_score][E:rpt:quant_analyst:sig:crowding_flag].",
+            "evidence_ids": [
+              "rpt:quant_analyst:summary",
+              "rpt:quant_analyst:sig:quant_score",
+              "rpt:quant_analyst:sig:crowding_flag"
+            ],
+            "strength": 0.6
+          },
+          {
+            "text": "[C:BEAR2.4] On the print I do not claim a coin flip is a sure thing: the base rate is 7 of 8 past earnings reactions positive with a mean absolute 3-session abnormal move of 2.1%, and the news analyst's own hypothesis is that the setup is asymmetric to the upside if expectations are as low as the bearish previews suggest [E:rpt:news_analyst:summary]. The -5.9% worst case and the -3.7% last gap are the tail I concede, which is why this is a sized position, not a leveraged bet [E:rpt:news_analyst:risk:2].",
+            "evidence_ids": [
+              "rpt:news_analyst:summary",
+              "rpt:news_analyst:risk:2"
+            ],
+            "strength": 0.55
+          },
+          {
+            "text": "[C:BEAR2.3] The tape is a timing caution, not a fundamental verdict: the trend signal is SHORT at only 0.55 with timing AVOID, momentum and levels are FLAT, and the report itself says a close above SMA50 172.84 would flip the short-term trend while the market regime is UP with breadth 73% above the 200-session average [E:rpt:technical_analyst:sig:trend][E:rpt:technical_analyst:risk:1][E:rpt:technical_analyst:risk:4].",
+            "evidence_ids": [
+              "rpt:technical_analyst:sig:trend",
+              "rpt:technical_analyst:risk:1",
+              "rpt:technical_analyst:risk:4"
+            ],
+            "strength": 0.55
+          },
+          {
+            "text": "[C:BEAR2.5] Sentiment is a caution on crowding, not evidence of euphoria: the sentiment analyst's level and trend signals are LONG at 0.45 and 0.55, the absolute reading is only +0.10, and with social posts off and short interest unavailable crowding on either side is explicitly unmeasured [E:rpt:sentiment_analyst:sig:sentiment_level][E:rpt:sentiment_analyst:sig:sentiment_trend][E:rpt:sentiment_analyst:risk:4].",
+            "evidence_ids": [
+              "rpt:sentiment_analyst:sig:sentiment_level",
+              "rpt:sentiment_analyst:sig:sentiment_trend",
+              "rpt:sentiment_analyst:risk:4"
+            ],
+            "strength": 0.55
+          }
+        ],
+        "concessions": [
+          "[C:BEAR1.2] Revenue is flat to slightly down (-0.5% TTM) with a growth composite at percentile 42 and a FLAT growth signal, so the next leg of per-share earnings depends on margin and buyback rather than top-line reacceleration.",
+          "[C:BEAR1.3] iPhone sales fell 16% in Q1 2024, a 9.3M unit drop while the industry grew 10%, and that is a genuine demand risk into guidance.",
+          "[C:BEAR1.4] The 2024-05-02 print is binary, the news analyst's event_risk signal is SHORT at 0.5, and the historical worst 3-session abnormal return is -5.9% with a -3.7% gap at the last report, so position sizing matters.",
+          "[C:BEAR1.5] Sentiment at percentile 98 of its last 90 sessions is a crowded-long caution and the contrarian signal is SHORT at 0.5.",
+          "[C:RED.1] The technical trend signal is weak evidence at confidence 0.5 with timing AVOID, and the UP market regime with 73% breadth can lift AAPL against its own weak trend.",
+          "[C:RED.2] The earnings base rate is 7 of 8 positive reactions with a mean absolute 3-session move of 2.1%, and the -5.9% worst case is one observation in eight rather than the expected outcome.",
+          "[C:RED.3] The percentile-98 sentiment reading rests on a small +0.10 level and a 0.08 standard deviation, and crowding is unmeasured with social posts off and short interest unavailable.",
+          "[C:RED.4] P/E 26.1 at the 48th percentile of its own history with EV/EBITDA 20.7 below the sector median and FCF yield 4.1% above it is a fair-to-cheap multiple, and the valuation signal is LONG only at low strength.",
+          "[C:RED.5] The quant composite's confidence is 0.50 and PEAD confidence is 0.00, so the edge is moderate and the crowding flag is OFF."
+        ],
+        "questions_for_other_side": []
+      },
+      "low_quality": false,
+      "dropped_ids": []
+    },
+    {
+      "round": 3,
+      "phase": "FINAL",
+      "turn": {
+        "speaker": "BEAR",
+        "claims": [
+          {
+            "text": "[C:RED.4] The red team is right that 'fairly priced quality' is not a short thesis on its own, and I do not claim a negative expected return from the multiple: P/E 26.1 at the 48th percentile of its own history with the value composite at percentile 56 means the quality is priced, so the long case has no valuation cushion if growth stalls [E:rpt:fundamental_analyst:summary][E:rpt:fundamental_analyst:risk:5]. My case is that the evidence supports staying away and sizing small, not a high-conviction short: the fundamental analyst's own valuation signal is LONG at only 0.35 and the growth signal is FLAT at 0.3 [E:rpt:fundamental_analyst:sig:valuation][E:rpt:fundamental_analyst:sig:growth].",
+            "evidence_ids": [
+              "rpt:fundamental_analyst:summary",
+              "rpt:fundamental_analyst:risk:5",
+              "rpt:fundamental_analyst:sig:valuation",
+              "rpt:fundamental_analyst:sig:growth"
+            ],
+            "strength": 0.6
+          },
+          {
+            "text": "[C:RED.2] The red team's base-rate point is fair and I concede the -5.9% worst case is one observation, not the expected outcome; but the news analyst's own event_risk signal is SHORT at 0.5, and the last report gapped -3.7% [E:rpt:news_analyst:sig:event_risk][E:rpt:news_analyst:risk:2]. Combined with iPhone units down 16% while the industry grew 10%, the print is a coin flip with a real negative tail, which is a reason not to add exposure into 2024-05-02 [E:rpt:news_analyst:catalysts:6].",
+            "evidence_ids": [
+              "rpt:news_analyst:sig:event_risk",
+              "rpt:news_analyst:risk:2",
+              "rpt:news_analyst:catalysts:6"
+            ],
+            "strength": 0.55
+          },
+          {
+            "text": "[C:RED.1] On the red team's trend question: the technical analyst's own invalidation is a daily close below the 52-week low 163.44, -4.05% from the last close, with the 20- and 63-session low at 164.08 just above it, and the suggested stop is 6% [E:rpt:technical_analyst:summary]. That is the cited downside reference, and the trend signal is SHORT at 0.55 with timing AVOID, so the tape argues against new longs rather than for aggressive shorts [E:rpt:technical_analyst:sig:trend].",
+            "evidence_ids": [
+              "rpt:technical_analyst:summary",
+              "rpt:technical_analyst:sig:trend"
+            ],
+            "strength": 0.55
+          },
+          {
+            "text": "[C:RED.3] I accept the sentiment extreme is a thin statistical artifact, not tradable euphoria; but the sentiment analyst's contrarian signal is still SHORT at 0.5 and the reading is at percentile 98 of its last 90 sessions, so sentiment offers no tailwind to the long case and can mean-revert quickly [E:rpt:sentiment_analyst:sig:contrarian][E:rpt:sentiment_analyst:risk:2].",
+            "evidence_ids": [
+              "rpt:sentiment_analyst:sig:contrarian",
+              "rpt:sentiment_analyst:risk:2"
+            ],
+            "strength": 0.5
+          },
+          {
+            "text": "[C:RED.5] The red team is right that the quant crowding flag is OFF and that my 'thin edge' point is a sizing argument; the quant analyst himself calls the edge 'moderate rather than strong' with composite confidence 0.50 and PEAD confidence 0.00, so the quant case does not add conviction to a long into the print [E:rpt:quant_analyst:summary][E:rpt:quant_analyst:risk:2].",
+            "evidence_ids": [
+              "rpt:quant_analyst:summary",
+              "rpt:quant_analyst:risk:2"
+            ],
+            "strength": 0.5
+          }
+        ],
+        "concessions": [
+          "[C:BULL1.1] The quality metrics are genuinely exceptional: 45.0% gross margin, 30.8% operating margin, ROE 136.2% and a quality composite at percentile 99 are not disputable.",
+          "[C:BULL1.2] Cash generation is strong: TTM FCF of USD 106.9B and net debt/EBITDA of 0.52 mean the balance sheet is not the problem.",
+          "[C:BULL1.3] On the sector comparison the multiple is not stretched: P/E 26.1 below the sector median 33.6 and EV/EBITDA 20.7 below 22.4 are fair points.",
+          "[C:BULL2.1] Flat revenue with +9.0% EPS and a -2.4% share count is per-share compounding, not shrinkage.",
+          "[C:RED.4] 'Fairly priced quality' is a reason for low expected return, not a reason to be short."
+        ],
+        "questions_for_other_side": []
+      },
+      "low_quality": false,
+      "dropped_ids": []
+    }
+  ],
+  "red_team_target": "BEAR",
+  "early_stop_round": null,
+  "bull_points": 13,
+  "bear_points": 9,
+  "balance": 0.18181818181818182,
+  "evidence": [
+    "rpt:fundamental_analyst:summary",
+    "rpt:fundamental_analyst:sig:quality",
+    "rpt:fundamental_analyst:sig:valuation",
+    "rpt:fundamental_analyst:sig:growth",
+    "rpt:fundamental_analyst:sig:balance_sheet",
+    "rpt:fundamental_analyst:risk:1",
+    "rpt:fundamental_analyst:risk:2",
+    "rpt:fundamental_analyst:risk:3",
+    "rpt:fundamental_analyst:risk:4",
+    "rpt:fundamental_analyst:risk:5",
+    "rpt:technical_analyst:summary",
+    "rpt:technical_analyst:sig:trend",
+    "rpt:technical_analyst:sig:momentum",
+    "rpt:technical_analyst:sig:volatility",
+    "rpt:technical_analyst:sig:levels",
+    "rpt:technical_analyst:risk:1",
+    "rpt:technical_analyst:risk:2",
+    "rpt:technical_analyst:risk:3",
+    "rpt:technical_analyst:risk:4",
+    "rpt:news_analyst:summary",
+    "rpt:news_analyst:sig:news_flow",
+    "rpt:news_analyst:sig:catalysts",
+    "rpt:news_analyst:sig:event_risk",
+    "rpt:news_analyst:risk:1",
+    "rpt:news_analyst:risk:2",
+    "rpt:news_analyst:risk:3",
+    "rpt:news_analyst:risk:4",
+    "rpt:news_analyst:risk:5",
+    "rpt:news_analyst:catalysts:1",
+    "rpt:news_analyst:catalysts:2",
+    "rpt:news_analyst:catalysts:3",
+    "rpt:news_analyst:catalysts:4",
+    "rpt:news_analyst:catalysts:5",
+    "rpt:news_analyst:catalysts:6",
+    "rpt:news_analyst:catalysts:7",
+    "rpt:news_analyst:catalysts:8",
+    "rpt:sentiment_analyst:summary",
+    "rpt:sentiment_analyst:sig:sentiment_level",
+    "rpt:sentiment_analyst:sig:sentiment_trend",
+    "rpt:sentiment_analyst:sig:contrarian",
+    "rpt:sentiment_analyst:risk:1",
+    "rpt:sentiment_analyst:risk:2",
+    "rpt:sentiment_analyst:risk:3",
+    "rpt:sentiment_analyst:risk:4",
+    "rpt:quant_analyst:summary",
+    "rpt:quant_analyst:sig:quant_score",
+    "rpt:quant_analyst:sig:factor_risk_notes",
+    "rpt:quant_analyst:sig:crowding_flag",
+    "rpt:quant_analyst:risk:1",
+    "rpt:quant_analyst:risk:2",
+    "rpt:quant_analyst:risk:3",
+    "rpt:quant_analyst:risk:4",
+    "rpt:quant_analyst:risk:5"
+  ]
+}

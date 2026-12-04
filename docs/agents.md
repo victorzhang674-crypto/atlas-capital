@@ -571,3 +571,91 @@ each component's pull to the multi-factor item; the second run (prompt v2) neede
 turn (an untagged numeric sentence, and a risk citing the wrong item for a 0.50), then passed.
 The slice's evidence equals the main lake's item by item. Its test replays the run with no lake,
 no key and no provider call.
+
+## The debate
+
+Stage 35, `atlas.agents.debate` (spec §2 "bull vs bear vs red team, evidence must be cited").
+Three quick-tier LLM debaters, `BullDebater`, `BearDebater` and `RedTeam`
+(`BaseAgent[DebateTurn]`, no tools), argue over the analysts' reports before a thesis is formed;
+`DebateProtocol` runs the rounds and returns a scored `DebateTranscript` whose `debate_balance`
+in [-1, 1] is the Director's input (Stage 36).
+
+```python
+protocol = DebateProtocol(build_gateway(cfg, lake=lake), config=cfg, store=DebateStore(db))
+result = protocol.run(DataView(lake, day, cfg), "AAPL", reports, outlook=outlook, memory=memory)
+result.transcript.balance  # in [-1, 1]; result.outputs: each turn's AgentOutput
+print(render_transcript(result.transcript))  # Markdown for reports
+```
+
+**Evidence: the reports.** The debate stress-tests the analysts' combined picture, so what the
+debaters may cite is the reports themselves (`debate_evidence`, in roster order):
+`rpt:<analyst>:summary`, `rpt:<analyst>:sig:<signal>` (direction, strength, a technical
+signal's timing and stop, its sources), `rpt:<analyst>:risk:<n>`, a report subclass's list
+fields (`rpt:news_analyst:catalysts:<n>`, ...) and, when the day's `MacroOutlook` is given,
+`rpt:macro:outlook` (with the symbol's sector tilt) and `rpt:macro:risk:<n>`. `[E:x]` tags inside
+report text become `(source x)`, so the trail to the primary data stays readable. Items are
+stamped one microsecond before the decision cutoff. The debaters fetch nothing new: the
+Director can trace every claim to a report.
+
+**Rounds** (`agents.debate` in `config/fund.yaml`):
+
+1. Openings (round 1): bull and bear, each seeing no other turn.
+2. Rebuttals (rounds 2..`max_rounds`; default 2 = one rebuttal round): both sides see the same
+   transcript (the rounds before), so neither has the last word within a round. After a
+   rebuttal round with rounds still to go, the exchange **stops early** when each side concedes
+   every one of the other side's `key_points` strongest claims of its previous turn
+   (`early_stop_round` records it; with the default `max_rounds` 2 there is no later rebuttal to
+   skip).
+3. Critique: the red team attacks the side ahead after the exchange (`red_team_target`; level →
+   both): hidden assumptions, base rates, what is priced in, crowding, tail risks.
+4. Finals (the next round): bull and bear answer everything, the critique included.
+
+Default debate: seven turns. A debater that fails fails the debate: no partial transcript is
+returned or stored, and the graph drops the symbol.
+
+**Claims and references.** Each claim gets a label from its position: `BULL<round>.<n>`,
+`BEAR<round>.<n>`, `RED.<n>`. A claim contests another by writing `[C:<label>]`; a concession
+names the claim it concedes the same way. Turn checks (`turn_problems`, one repair turn, then
+`low_quality`): the speaker is the debater's role; at most `max_claims` claims and at least one
+(Stage 26's citation check refuses an output that cites nothing); no references or concessions
+in an opening; references name visible claims of the other side (the red team: either side);
+the red team concedes nothing. `validate_turn` then keeps the `max_claims` strongest claims and
+strips evidence ids the debate did not show (`DebateEntry.dropped_ids`).
+
+**Scoring** (`score_entries`, pure). A claim left with no known evidence id is **uncited**: its
+effective strength is `strength × uncited_weight` (0.25) and it never counts. A cited claim of a
+side is **contested** when a cited claim of the other side or of the red team in a *later round*
+references it, unless the other side conceded it in a later round (a concession wins). A side's
+points are its distinct cited claims that stand; `debate_balance = (bull − bear) / (bull + bear)`,
+0 when both are 0. Only later rounds act on a claim because rounds are simultaneous: the bear
+speaks second in every round, and letting it contest the bull's final would build a bear bias
+into the balance; and an uncited rebuttal knocks out nothing, so uncited claims are discounted
+in their effect on the other side too.
+
+**Memory.** Each debater recalls up to `memory_k` (3) lessons (Stage 27, `kind="lesson"`, point
+in time, symbol-scoped) for "<role> debate on <symbol>" (0 = no recall).
+
+**Storage and rendering.** `DebateStore` keeps every finished transcript in the lake database's
+native `debates` table (`debate_id`, `run_id`, `ticker`, `as_of`, `balance`, the points, the
+target, the early-stop round, the turn count, the transcript as JSON), or in memory without a
+database. `render_transcript` writes the Markdown for reports: the score, each turn with its
+labels, strengths and citations, uncited claims marked "uncited, discounted", concessions and
+questions. In the research graph the transcript is published in `FundState.debates`.
+
+**In the research graph.** `atlas.orchestration.research_team` puts the five analysts and the
+debate into the graph's slots (`docs/orchestration.md`); `day_inputs_cache_days` (4) bounds how
+many decision days of shared inputs (views, regime, `QuantInputs`) it keeps.
+
+Settings (`agents.debate`): `max_rounds` (2, 1–5), `max_claims` (5, 1–10), `uncited_weight`
+(0.25, [0, 1)), `key_points` (2, at most `max_claims`), `memory_k` (3, 0–20),
+`day_inputs_cache_days` (4, 1–64).
+
+**Recorded run.** `tests/fixtures/recorded/stage-35-debate-aapl-2024-05-01/` holds a live debate
+(DeepSeek quick tier, default settings) on the five recorded AAPL 2024-05-01 reports of Stages
+29–32 and 34: the exported LLM cache (seven turns, no repair), the transcript and its rendering.
+It met its pre-registered criterion (seven turns in order, no low-quality turn or dropped id,
+each side contesting the other's opening, the red team contesting its target): bull 13, bear 9,
+balance +0.18, the red team attacking the bear (which led after the exchange). Its tests replay
+it with no lake data, no key and no provider call, show the citation discount on the real
+transcript, and run the whole research graph offline from the six fixtures
+(`tests/unit/orchestration/test_graph_recorded.py`).

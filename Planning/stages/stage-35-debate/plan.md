@@ -1,7 +1,7 @@
 # Stage 35 — Bull / Bear / Red-team debate · Plan
 
 - **Brief:** [brief.md](brief.md)
-- **Status:** IN PROGRESS (part 1: Tasks 1–3, [hand-off 1](handoffs/handoff-1.md); part 2: Tasks 4–9, [hand-off 2](handoffs/handoff-2.md); part 3 from Task 10)
+- **Status:** IN PROGRESS (part 1: Tasks 1–3, [hand-off 1](handoffs/handoff-1.md); part 2: Tasks 4–9, [hand-off 2](handoffs/handoff-2.md); part 3: Tasks 10–12, [hand-off 3](handoffs/handoff-3.md); part 4 from Task 13)
 - **Kick-off (owner's words):** "help me to plan, execute and audit stage 35". Planned, executed and audited in one go (inline TDD, no subagents), the owner's standing preference.
 - **Gate check:** Stage 34 is DONE ([verification.md](../stage-34-quant-analyst/verification.md) says ALL CRITERIA VERIFIED); `uv run pytest -q` on the clean worktree at `379fd24` → 6644 passed, 87 deselected, exit 0 in 8 min 51 s ([artifacts/gate-pytest.txt](artifacts/gate-pytest.txt), 2026-12-03)
 
@@ -88,17 +88,17 @@ Brief readings (no higher document says otherwise; recorded in the Decisions log
 
 ### Task 10 — Real research team (D9)
 - Files: create `src/atlas/orchestration/team.py` · test `tests/unit/orchestration/test_team.py`
-- [ ] Failing tests: roster and names; each analyst gets symbol / regime / quant of the day; `DayInputs` computes once per day across threads and re-raises a cached failure; a failing analyst drops only its symbol; graph run with FakeLLM agents → FAIL
-- [ ] Implement → PASS
+- [x] Failing tests: roster and names; each analyst gets symbol / regime / quant of the day; `DayInputs` computes once per day across threads and re-raises a cached failure; a failing analyst drops only its symbol; graph run with FakeLLM agents → FAIL
+- [x] Implement → PASS
 
 ### Task 11 — Recorded debate and the offline acceptance run (D11)
 - Files: `Planning/stages/stage-35-debate/artifacts/record_debate.py`, `tests/fixtures/recorded/stage-35-debate-aapl-2024-05-01/`, tests `test_debate_recorded.py`, `tests/unit/orchestration/test_graph_recorded.py`
-- [ ] Pre-register the criterion in `worklog.md`
-- [ ] Record live (DeepSeek quick tier), export the cache; check the criterion
-- [ ] Replay test offline (no key, no provider); full graph offline from the six fixtures → PASS
+- [x] Pre-register the criterion in `worklog.md`
+- [x] Record live (DeepSeek quick tier), export the cache; check the criterion
+- [x] Replay test offline (no key, no provider); full graph offline from the six fixtures → PASS
 
 ### Task 12 — Docs, exports, Backlog
-- [ ] `docs/` page for the debate (or the agents page section); package `__all__` and public-API tests; Backlog items closed / added
+- [x] `docs/` page for the debate (or the agents page section); package `__all__` and public-API tests; Backlog items closed / added
 
 ### Task 13 — Verification
 - [ ] `uv run pytest tests/unit/agents/debate -q` (brief), `uv run pytest -q`, `make check`, `make test-integration`; coverage of the debate package; mutation run; secrets scan; artifacts saved

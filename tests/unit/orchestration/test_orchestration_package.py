@@ -47,11 +47,23 @@ PACKAGE_DIR = Path(orchestration.__file__).resolve().parent
 
 PHASE_3_CHECKPOINT = {"INTEGRITY_ERRORS", "integrity_errors"}  # Tier 2 item 2
 
+STAGE_35 = {
+    "ANALYST_CLASSES",
+    "REPORT_TYPES",
+    "RESEARCH_ANALYSTS",
+    "DayCache",
+    "DayInputs",
+    "analyst_slot",
+    "debate_slot",
+    "research_team",
+}
+
 
 def test_public_api_is_exported() -> None:
-    assert set(orchestration.__all__) == STAGE_28 | PHASE_3_CHECKPOINT
+    expected = STAGE_28 | PHASE_3_CHECKPOINT | STAGE_35
+    assert set(orchestration.__all__) == expected
     assert len(orchestration.__all__) == len(set(orchestration.__all__))
-    for name in STAGE_28 | PHASE_3_CHECKPOINT:
+    for name in expected:
         assert getattr(orchestration, name) is not None
 
 
@@ -102,5 +114,13 @@ def test_the_docs_explain_the_graph(repo_root: Path) -> None:
         "invoke_untraced",
         "LANGSMITH_TRACING",
         "fingerprint",
+        "research_team",
+        "analyst_slot",
+        "debate_slot",
+        "DayInputs",
+        "DayCache",
+        "day_inputs_cache_days",
+        "RESEARCH_ANALYSTS",
+        "test_graph_recorded.py",
     ):
         assert needle in text, needle

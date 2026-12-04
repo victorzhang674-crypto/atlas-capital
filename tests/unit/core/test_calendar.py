@@ -150,3 +150,46 @@ def test_dst_fall_back_close(cal: TradingCalendar) -> None:
     # Clocks go back on Sunday 2024-11-03: the close moves from 20:00 to 21:00 UTC.
     assert cal.session_close(date(2024, 11, 1)) == datetime(2024, 11, 1, 20, 0, tzinfo=UTC)
     assert cal.session_close(date(2024, 11, 4)) == datetime(2024, 11, 4, 21, 0, tzinfo=UTC)
+
+
+def test_concurrent_first_builds_neither_leak_the_warning_nor_change_the_filters() -> None:
+    """Stage 35 (the research graph builds its analysts' views in parallel): the XNYS build's
+    pandas notice is silenced with `warnings.catch_warnings`, which is not thread-safe, so
+    concurrent first builds must not run it at the same time (the notice escaped, and the
+    process-wide warning filters could be left changed)."""
+    import threading
+    import warnings
+
+    from pandas.errors import Pandas4Warning
+
+    from atlas.core import calendar as calendar_module
+
+    before = list(warnings.filters)
+    leaked: list[str] = []
+    for attempt in range(3):
+        calendar_module._build_xnys.cache_clear()
+        barrier = threading.Barrier(8)
+        errors: list[BaseException] = []
+
+        def build(
+            attempt: int = attempt,
+            barrier: threading.Barrier = barrier,
+            errors: list[BaseException] = errors,
+        ) -> None:
+            barrier.wait()
+            try:
+                TradingCalendar(date(2010, 1, 4), date(2012, 12, 31 - attempt))
+            except BaseException as exc:  # reported below
+                errors.append(exc)
+
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always", Pandas4Warning)
+            threads = [threading.Thread(target=build) for _ in range(8)]
+            for t in threads:
+                t.start()
+            for t in threads:
+                t.join()
+        assert errors == []
+        leaked += [str(w.message) for w in caught if issubclass(w.category, Pandas4Warning)]
+        assert list(warnings.filters) == before
+    assert leaked == []

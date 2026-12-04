@@ -1,0 +1,137 @@
+{
+  "symbol": "AAPL",
+  "as_of": "2024-05-01",
+  "recorded_on": "2026-12-03",
+  "provider": "openai_compatible",
+  "model": "deepseek-flash",
+  "settings": {
+    "max_rounds": 2,
+    "max_claims": 5,
+    "uncited_weight": 0.25,
+    "key_points": 2,
+    "memory_k": 3,
+    "day_inputs_cache_days": 4
+  },
+  "reports": {
+    "fundamental_analyst": "stage-29-fundamental-aapl-2024-05-01/expected_report.json",
+    "technical_analyst": "stage-30-technical-aapl-2024-05-01/expected_report.json",
+    "news_analyst": "stage-31-news-aapl-2024-05-01/expected_report.json",
+    "sentiment_analyst": "stage-32-sentiment-aapl-2024-05-01/expected_report.json",
+    "quant_analyst": "stage-34-quant-aapl-2024-05-01/expected_report.json"
+  },
+  "prompt_versions": {
+    "bull_debater": "debate_bull.j2@v1|",
+    "bear_debater": "debate_bear.j2@v1|",
+    "red_team": "debate_red_team.j2@v1|"
+  },
+  "turns": [
+    {
+      "round": 1,
+      "phase": "OPENING",
+      "speaker": "BULL",
+      "status": "ok",
+      "llm_calls": 1,
+      "claims": 5,
+      "concessions": 0,
+      "low_quality": false,
+      "dropped_ids": [],
+      "problems": []
+    },
+    {
+      "round": 1,
+      "phase": "OPENING",
+      "speaker": "BEAR",
+      "status": "ok",
+      "llm_calls": 1,
+      "claims": 5,
+      "concessions": 0,
+      "low_quality": false,
+      "dropped_ids": [],
+      "problems": []
+    },
+    {
+      "round": 2,
+      "phase": "REBUTTAL",
+      "speaker": "BULL",
+      "status": "ok",
+      "llm_calls": 1,
+      "claims": 5,
+      "concessions": 4,
+      "low_quality": false,
+      "dropped_ids": [],
+      "problems": []
+    },
+    {
+      "round": 2,
+      "phase": "REBUTTAL",
+      "speaker": "BEAR",
+      "status": "ok",
+      "llm_calls": 1,
+      "claims": 5,
+      "concessions": 3,
+      "low_quality": false,
+      "dropped_ids": [],
+      "problems": []
+    },
+    {
+      "round": 3,
+      "phase": "CRITIQUE",
+      "speaker": "RED_TEAM",
+      "status": "ok",
+      "llm_calls": 1,
+      "claims": 5,
+      "concessions": 0,
+      "low_quality": false,
+      "dropped_ids": [],
+      "problems": []
+    },
+    {
+      "round": 3,
+      "phase": "FINAL",
+      "speaker": "BULL",
+      "status": "ok",
+      "llm_calls": 1,
+      "claims": 5,
+      "concessions": 9,
+      "low_quality": false,
+      "dropped_ids": [],
+      "problems": []
+    },
+    {
+      "round": 3,
+      "phase": "FINAL",
+      "speaker": "BEAR",
+      "status": "ok",
+      "llm_calls": 1,
+      "claims": 5,
+      "concessions": 5,
+      "low_quality": false,
+      "dropped_ids": [],
+      "problems": []
+    }
+  ],
+  "llm_calls": 7,
+  "evidence_items": 53,
+  "red_team_target": "BEAR",
+  "early_stop_round": null,
+  "bull_points": 13,
+  "bear_points": 9,
+  "balance": 0.18181818181818182,
+  "usage": {
+    "input_tokens": 82990,
+    "cached_input_tokens": 4096,
+    "cache_write_tokens": 0,
+    "output_tokens": 7634,
+    "reasoning_tokens": 0
+  },
+  "cost_usd": 0.034082376,
+  "seconds": 40.8,
+  "criterion": {
+    "a_complete": true,
+    "b_evidence_bound": true,
+    "c_bull_contests_bear_opening": true,
+    "c_bear_contests_bull_opening": true,
+    "c_red_team_contests_its_target": true,
+    "met": true
+  }
+}

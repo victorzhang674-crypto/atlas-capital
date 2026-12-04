@@ -1,4 +1,4 @@
-"""Orchestration: fund state, fund graph, daily cycle."""
+"""Orchestration: fund state, fund graph, daily cycle; the real research team (Stage 35)."""
 
 from atlas.orchestration.checkpoint import (
     CHECKPOINT_FILE,
@@ -30,6 +30,7 @@ from atlas.orchestration.research_graph import (
     invoke_untraced,
 )
 from atlas.orchestration.state import (
+    REPORT_TYPES,
     FundState,
     ResearchInput,
     ResearchOutput,
@@ -40,15 +41,29 @@ from atlas.orchestration.state import (
     state_types,
 )
 from atlas.orchestration.stubs import ANALYSTS, stub_team
+from atlas.orchestration.team import (
+    ANALYST_CLASSES,
+    RESEARCH_ANALYSTS,
+    DayCache,
+    DayInputs,
+    analyst_slot,
+    debate_slot,
+    research_team,
+)
 
 __all__ = [
     "ANALYSTS",
+    "ANALYST_CLASSES",
     "CHECKPOINT_FILE",
     "GRAPH_METADATA_KEY",
     "INTEGRITY_ERRORS",
     "MAX_MESSAGE_CHARS",
+    "REPORT_TYPES",
+    "RESEARCH_ANALYSTS",
     "RESERVED_NODES",
     "AnalystFn",
+    "DayCache",
+    "DayInputs",
     "DebateFn",
     "DirectorFn",
     "FundState",
@@ -59,16 +74,19 @@ __all__ = [
     "ResearchState",
     "ResearchTask",
     "ResearchTeam",
+    "analyst_slot",
     "append_errors",
     "build_research_graph",
     "build_research_subgraph",
     "checkpoint_path",
+    "debate_slot",
     "failed_symbols",
     "guarded",
     "integrity_errors",
     "invoke_untraced",
     "merge_keyed",
     "merge_reports",
+    "research_team",
     "resume_graph",
     "run_graph",
     "serializer",
