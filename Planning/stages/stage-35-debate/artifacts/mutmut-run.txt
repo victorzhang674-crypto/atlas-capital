@@ -1,0 +1,8 @@
+$ PYTHONPATH=<copy>/mutants/src uv run --project <worktree> --with mutmut==3.8.1 mutmut run --max-children 4   # 2026-12-04T02:56:40Z, copy of bfd38f5
+⠏ 1336/1343  🎉 1133 🫥 0  ⏰ 0  🤔 189  🙁 14  🔇 0  🧙 0
+⠋ 1337/1343  🎉 1134 🫥 0  ⏰ 0  🤔 189  🙁 14  🔇 0  🧙 0
+⠙ 1338/1343  🎉 1135 🫥 0  ⏰ 0  🤔 189  🙁 14  🔇 0  🧙 0
+⠹ 1343/1343  🎉 1139 🫥 0  ⏰ 1  🤔 189  🙁 14  🔇 0  🧙 0
+1.84 mutations/second
+seconds 811
+exit 0

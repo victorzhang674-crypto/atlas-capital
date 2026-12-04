@@ -1,7 +1,7 @@
 # Stage 35 — Bull / Bear / Red-team debate · Plan
 
 - **Brief:** [brief.md](brief.md)
-- **Status:** IN PROGRESS (part 1: Tasks 1–3, [hand-off 1](handoffs/handoff-1.md); part 2: Tasks 4–9, [hand-off 2](handoffs/handoff-2.md); part 3: Tasks 10–12, [hand-off 3](handoffs/handoff-3.md); part 4: Tasks 13–15)
+- **Status:** IN PROGRESS (part 1: Tasks 1–3, [hand-off 1](handoffs/handoff-1.md); part 2: Tasks 4–9, [hand-off 2](handoffs/handoff-2.md); part 3: Tasks 10–12, [hand-off 3](handoffs/handoff-3.md); part 4: Task 13 baseline, Task 14 audit A1–A5, coverage, mutation run, [hand-off 4](handoffs/handoff-4.md); part 5 from the mutation classification)
 - **Kick-off (owner's words):** "help me to plan, execute and audit stage 35". Planned, executed and audited in one go (inline TDD, no subagents), the owner's standing preference.
 - **Gate check:** Stage 34 is DONE ([verification.md](../stage-34-quant-analyst/verification.md) says ALL CRITERIA VERIFIED); `uv run pytest -q` on the clean worktree at `379fd24` → 6644 passed, 87 deselected, exit 0 in 8 min 51 s ([artifacts/gate-pytest.txt](artifacts/gate-pytest.txt), 2026-12-03)
 

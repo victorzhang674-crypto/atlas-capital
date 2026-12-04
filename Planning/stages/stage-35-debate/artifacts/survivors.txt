@@ -1,0 +1,15 @@
+    atlas.agents.debate.store.x_debate_row__mutmut_18
+    atlas.agents.debate.store.x_debate_from_row__mutmut_4
+    atlas.agents.debate.store.x_debate_from_row__mutmut_8
+    atlas.agents.debate.store.x_debate_from_row__mutmut_9
+    atlas.agents.debate.store.xǁDebateStoreǁdebates__mutmut_11
+    atlas.agents.debate.store.xǁDebateStoreǁdebates__mutmut_12
+    atlas.agents.debate.store.xǁDebateStoreǁdebates__mutmut_14
+    atlas.agents.debate.store.xǁDebateStoreǁdebates__mutmut_27
+    atlas.agents.debate.render.x_render_transcript__mutmut_26
+    atlas.agents.debate.render.x_render_transcript__mutmut_29
+    atlas.agents.debate.render.x_render_transcript__mutmut_31
+    atlas.agents.debate.scoring.x_converged__mutmut_8
+    atlas.agents.debate.scoring.x_converged__mutmut_9
+    atlas.agents.debate.scoring.x_converged__mutmut_19
+    atlas.agents.debate.evidence.x__part__mutmut_8
