@@ -250,3 +250,34 @@ def test_list_values_inside_an_extra_field_are_listed() -> None:
     found = by_id(debate_evidence({"f": report}, AS_OF, symbol="AAPL"))
     assert found["rpt:f:items:1"].text == "f items: label a; tags x (source fund:AAPL:gm), y"
     assert found["rpt:f:items:2"].text == "f items: label b; tags none"
+
+
+class _Sourced(BaseModel):
+    note: str
+    evidence_ids: tuple[str, ...] = ()
+
+
+class _MixedReport(AnalystReport):
+    missing: str | None = None
+    detail: _Sourced | None = None
+    words: tuple[str, ...] = ()
+    score: float = 0.0
+
+
+def test_every_extra_field_after_a_missing_one_or_a_model_is_shown() -> None:
+    # Mutation (Task 13): an unset extra field is skipped, not the end of the fields; a model
+    # field is one item and the fields after it still follow; a list of plain values gives
+    # one item per value; several sources are listed comma-separated.
+    report = _MixedReport(
+        **fundamental().model_dump(),
+        detail=_Sourced(note="n [E:x:1]", evidence_ids=("x:1", "x:2")),
+        words=("alpha", "beta [E:x:3]"),
+        score=0.5,
+    )
+    found = by_id(debate_evidence({"f": report}, AS_OF, symbol="AAPL"))
+    assert found["rpt:f:summary"].text.startswith("f on AAPL, confidence ")
+    assert "; score 0.5: " in found["rpt:f:summary"].text
+    assert found["rpt:f:detail"].text == "f detail: note n (source x:1); sources: x:1, x:2"
+    assert found["rpt:f:words:1"].text == "f words: alpha"
+    assert found["rpt:f:words:2"].text == "f words: beta (source x:3)"
+    assert not any(i.startswith("rpt:f:missing") for i in found)

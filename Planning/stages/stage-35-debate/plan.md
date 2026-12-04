@@ -1,7 +1,7 @@
 # Stage 35 — Bull / Bear / Red-team debate · Plan
 
 - **Brief:** [brief.md](brief.md)
-- **Status:** IN PROGRESS (part 1: Tasks 1–3, [hand-off 1](handoffs/handoff-1.md); part 2: Tasks 4–9, [hand-off 2](handoffs/handoff-2.md); part 3: Tasks 10–12, [hand-off 3](handoffs/handoff-3.md); part 4: Task 13 baseline, Task 14 audit A1–A5, coverage, mutation run, [hand-off 4](handoffs/handoff-4.md); part 5 from the mutation classification)
+- **Status:** IN PROGRESS (part 1: Tasks 1–3, [hand-off 1](handoffs/handoff-1.md); part 2: Tasks 4–9, [hand-off 2](handoffs/handoff-2.md); part 3: Tasks 10–12, [hand-off 3](handoffs/handoff-3.md); part 4: Task 13 baseline, Task 14 audit A1–A5, coverage, mutation run, [hand-off 4](handoffs/handoff-4.md); part 5: mutation classification, final Task 13 run, Task 15 records and the stage commit, [hand-off 5](handoffs/handoff-5.md); part 6: merge into `main`, merged-result checks, push, CI) — stage **DONE** 2026-12-03 ([verification.md](verification.md))
 - **Kick-off (owner's words):** "help me to plan, execute and audit stage 35". Planned, executed and audited in one go (inline TDD, no subagents), the owner's standing preference.
 - **Gate check:** Stage 34 is DONE ([verification.md](../stage-34-quant-analyst/verification.md) says ALL CRITERIA VERIFIED); `uv run pytest -q` on the clean worktree at `379fd24` → 6644 passed, 87 deselected, exit 0 in 8 min 51 s ([artifacts/gate-pytest.txt](artifacts/gate-pytest.txt), 2026-12-03)
 
@@ -102,10 +102,10 @@ Brief readings (no higher document says otherwise; recorded in the Decisions log
 - [x] `docs/` page for the debate (or the agents page section); package `__all__` and public-API tests; Backlog items closed / added
 
 ### Task 13 — Verification
-- [ ] `uv run pytest tests/unit/agents/debate -q` (brief), `uv run pytest -q`, `make check`, `make test-integration`; coverage of the debate package; mutation run; secrets scan; artifacts saved
+- [x] `uv run pytest tests/unit/agents/debate -q` (brief), `uv run pytest -q`, `make check`, `make test-integration`; coverage of the debate package; mutation run; secrets scan; artifacts saved (final run in part 5, after the audit fixes and the mutation tests)
 
 ### Task 14 — Audit
-- [ ] Self-audit against brief, spec and Rule 8 (findings A1…), each defect fixed test-first; re-run Task 13
+- [x] Self-audit against brief, spec and Rule 8 (findings A1…), each defect fixed test-first; re-run Task 13 (A1–A5 fixed; mutation survivors classified, part 5)
 
 ### Task 15 — Records and git
-- [ ] `verification.md`, `PROGRESS.md` (handoff, Decisions log, Backlog); commit `stage-35: Bull / Bear / Red-team debate`; merge into `main`; merged-result checks; push; CI
+- [ ] `verification.md`, `PROGRESS.md` (handoff, Decisions log, Backlog); commit `stage-35: Bull / Bear / Red-team debate`; merge into `main`; merged-result checks; push; CI (records and the stage commit done in part 5; merge, merged-result checks, push and CI in part 6)

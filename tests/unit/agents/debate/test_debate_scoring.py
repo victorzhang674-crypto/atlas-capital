@@ -44,7 +44,7 @@ def test_sides() -> None:
     assert sc.label_side("BEAR1.1") is BEAR
     assert sc.label_side("RED.1") is RED
     assert sc.opponent(BULL) is BEAR and sc.opponent(BEAR) is BULL
-    with pytest.raises(ValueError, match="no opponent"):
+    with pytest.raises(ValueError, match=r"^the red team has no opponent side$"):
         sc.opponent(RED)
     assert sc.label_round("BULL12.3") == 12
     assert sc.label_round("RED.2") is None
@@ -261,6 +261,82 @@ def test_converged_needs_both_sides() -> None:
     assert not sc.converged(empty, both, 2, W)
 
 
+def test_converged_ranks_each_sides_key_points_with_the_discount() -> None:
+    # Mutation (Task 13): each side's key points are its own `k` strongest claims by effective
+    # strength. An uncited claim, however strong, is discounted below the cited ones, and a
+    # claim outside the top `k` need not be conceded.
+    prev = (
+        entry(
+            1,
+            OP,
+            turn(
+                BULL,
+                claim("a", "x", strength=0.9),
+                claim("b", "x", strength=0.5),
+                claim("c", strength=0.95),  # uncited: 0.2375
+            ),
+        ),
+        entry(
+            1,
+            OP,
+            turn(
+                BEAR,
+                claim("d", "y", strength=0.8),
+                claim("e", "y", strength=0.6),
+                claim("f", strength=1.0),  # uncited: 0.25
+                claim("g", "y", strength=0.1),
+            ),
+        ),
+    )
+    now = (
+        entry(2, R, turn(BULL, concessions=["[C:BEAR1.1] ok", "[C:BEAR1.2] ok"])),
+        entry(2, R, turn(BEAR, concessions=["[C:BULL1.1] ok", "[C:BULL1.2] ok"])),
+    )
+    assert sc.key_points(prev[0], 2, W) == ("BULL1.1", "BULL1.2")
+    assert sc.key_points(prev[1], 2, W) == ("BEAR1.1", "BEAR1.2")
+    assert sc.converged(prev, now, 2, W)
+    # without the discount the uncited claims would be key points nobody conceded
+    assert not sc.converged(prev, now, 2, 1.0)
+    # with every claim a key point, neither side conceded enough
+    assert not sc.converged(prev, now, 4, W)
+
+
+def test_every_scored_claim_in_full() -> None:
+    # Mutation (Task 13): the whole `ScoredClaim` of each claim, the red team's included (it
+    # is never conceded); a concession in the same round acts on nothing (plan D12), so the
+    # bear's final still contests BULL2.1.
+    op, r, c, f = DebatePhase.OPENING, DebatePhase.REBUTTAL, DebatePhase.CRITIQUE, DebatePhase.FINAL
+    cheap, margins = claim("Cheap.", "x", strength=0.7), claim("Margins expand.", "x", strength=0.6)
+    red = claim("[C:BULL1.1] Priced in.", "z", strength=0.4)
+    entries = (
+        entry(1, op, turn(BULL, cheap)),
+        entry(1, op, turn(BEAR, claim("Thin.", "y"))),
+        entry(2, r, turn(BULL, margins)),
+        entry(2, r, turn(BEAR, claim("[C:BULL1.1] No.", "y"), concessions=["[C:BULL2.1] ok"])),
+        entry(3, c, turn(RED, red)),
+        entry(3, f, turn(BULL, claim("[C:RED.1] No.", "x"))),
+        entry(3, f, turn(BEAR, claim("[C:BULL2.1] Margins peak.", "y"))),
+    )
+    s = sc.score_entries(entries, W, red_team_target=BULL)
+    assert [x.label for x in s.claims] == [
+        "BULL1.1",
+        "BEAR1.1",
+        "BULL2.1",
+        "BEAR2.1",
+        "RED.1",
+        "BULL3.1",
+        "BEAR3.1",
+    ]
+    assert s.claims[0] == sc.ScoredClaim(
+        "BULL1.1", BULL, 1, op, cheap, True, 0.7, ("BEAR2.1", "RED.1"), False
+    )
+    assert s.claims[2] == sc.ScoredClaim(
+        "BULL2.1", BULL, 2, r, margins, True, 0.6, ("BEAR3.1",), False
+    )
+    assert s.claims[4] == sc.ScoredClaim("RED.1", RED, 3, c, red, True, 0.4, (), False)
+    assert (s.bull_points, s.bear_points) == (0, 2)
+
+
 def test_a_red_team_attack_stands_even_on_a_conceded_claim() -> None:
     # Audit A2: a concession lifts only the conceding side's own contest; the red team tests
     # the consensus, so its attack on a claim both sides accept still stands.
@@ -324,7 +400,7 @@ def test_the_red_team_contests_only_the_side_it_attacks() -> None:
     assert contested(BULL) == {"BULL1.1": ("RED.1",), "BEAR1.1": ()}
     assert contested(BEAR) == {"BULL1.1": (), "BEAR1.1": ("RED.1",)}
     assert contested(None) == {"BULL1.1": ("RED.1",), "BEAR1.1": ("RED.1",)}
-    with pytest.raises(ValueError, match="BULL, BEAR or None"):
+    with pytest.raises(ValueError, match=r"^red_team_target must be BULL, BEAR or None \(both\)$"):
         sc.score_entries(entries, W, red_team_target=RED)
 
 

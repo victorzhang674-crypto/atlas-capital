@@ -4,6 +4,7 @@ questions each speaker gets, the citation discount end to end, the balance equal
 scoring of the entries, fail safe and determinism."""
 
 from collections.abc import Sequence
+from pathlib import Path
 
 import pytest
 from agent_helpers import report
@@ -254,6 +255,153 @@ def test_one_side_conceding_does_not_stop_the_debate(world: World) -> None:
     )
     t = run(world, fake, config(max_rounds=3)).transcript
     assert t.early_stop_round is None and len(t.entries) == 9
+
+
+def test_early_stop_weighs_the_key_points_as_configured(world: World) -> None:
+    # Mutation (Task 13): the protocol hands `key_points` (2) and `uncited_weight` to the
+    # early-stop check. Each opening has an uncited claim stronger than its third, cited one;
+    # discounted (0.9 x 0.25 < 0.3), it is not a key point, so conceding the other two stops
+    # the debate. Every claim a key point, or no discount, would let round 3 run.
+    bull_open = turn(
+        BULL,
+        claim("Cheap.", S, strength=0.7),
+        claim("Hype.", strength=0.9),
+        claim("Buybacks.", G, strength=0.3),
+    )
+    bear_open = turn(
+        BEAR,
+        claim("Thin.", K, strength=0.6),
+        claim("Doom.", strength=0.9),
+        claim("Margins.", K, strength=0.3),
+    )
+    fake = script(
+        # each uncited opening is answered again in its repair turn
+        bull=[
+            bull_open,
+            bull_open,
+            turn(BULL, claim("Cheap.", S, strength=0.7), concessions=["[C:BEAR1.1] [C:BEAR1.3]"]),
+            turn(BULL, claim("[C:RED.1] Final.", S)),
+        ],
+        bear=[
+            bear_open,
+            bear_open,
+            turn(BEAR, claim("Thin.", K, strength=0.6), concessions=["[C:BULL1.1] [C:BULL1.3]"]),
+            turn(BEAR, claim("[C:RED.1] Final.", K)),
+        ],
+        red=[turn(RED, claim("Both sides ignore the base rate.", S))],
+    )
+    from structlog.testing import capture_logs
+
+    with capture_logs() as logs:
+        t = run(world, fake, config(max_rounds=3)).transcript
+    assert t.early_stop_round == 2 and len(t.entries) == 7
+    assert t.entries[0].low_quality and t.entries[1].low_quality
+    (done,) = [e for e in logs if e["event"] == "debate.done"]
+    assert (done["early_stop_round"], done["low_quality"]) == (2, 2)
+    assert not t.entries[0].turn.claims[1].evidence_ids
+
+
+def test_a_red_team_attack_on_the_side_behind_is_ignored_in_the_score(world: World) -> None:
+    # Audit A3 end to end (mutation, Task 13): the red team attacks the bull (level points,
+    # the bull stronger) but contests the bear's claim in its turn and in its repair turn. The
+    # turn stays (low quality); the final score ignores that contest, so the bear keeps its
+    # point: 1 v 1, balance 0 (counting it would give 1 v 0).
+    fake = script(
+        bull=[turn(BULL, claim("Cheap.", S, strength=0.7)), turn(BULL, claim("[C:RED.1] No.", S))],
+        bear=[turn(BEAR, claim("Thin.", K, strength=0.6)), turn(BEAR, claim("[C:RED.1] No.", K))],
+        red=[turn(RED, claim("[C:BEAR1.1] Coverage is fine.", G))] * 2,
+    )
+    t = run(world, fake, config(max_rounds=1)).transcript
+    assert t.red_team_target is BULL
+    assert t.entries[2].phase is C and t.entries[2].low_quality
+    assert (t.bull_points, t.bear_points, t.balance) == (1, 1, 0.0)
+
+
+def test_the_protocol_hands_its_services_to_every_debater_and_logs_the_result(
+    world: World, tmp_path: Path
+) -> None:
+    # Mutation (Task 13): the config, prompts, audit log and clock given to the protocol reach
+    # all three debaters, and the finished debate is logged.
+    import json
+    from datetime import UTC, datetime
+
+    from agent_helpers import StepClock
+    from structlog.testing import capture_logs
+
+    from atlas.agents.prompting import PROMPTS_DIR, PromptRegistry
+    from atlas.core.audit import AuditLog
+    from atlas.core.run_context import run_context
+
+    folder = tmp_path / "prompts"
+    folder.mkdir()
+    for name in ("debate_bull", "debate_bear", "debate_red_team"):
+        text = (PROMPTS_DIR / f"{name}.j2").read_text()
+        (folder / f"{name}.j2").write_text(text.replace("{# version: 2 #}", "{# version: 9 #}", 1))
+    cfg = config(max_claims=4)
+    fake = default_script()
+    path = tmp_path / "audit.jsonl"
+    start = datetime(2030, 1, 1, tzinfo=UTC)
+    with run_context(as_of=world.view().day) as active, capture_logs() as logs:
+        p = DebateProtocol(
+            LLMGateway(fake, cfg),
+            config=cfg,
+            prompts=PromptRegistry([folder]),
+            traces=TraceStore(),
+            audit=AuditLog(path),
+            clock=StepClock(start),
+        )
+        result = p.run(world.view(), SYMBOL, REPORTS)
+    # config: every turn is told the configured claim limit
+    assert len(fake.calls) == 7
+    assert all("at most 4," in " ".join(m.content for m in c.messages) for c in fake.calls)
+    # prompts: the given registry's templates
+    assert [d.prompt_version.split("|")[0] for d in (p.bull, p.bear, p.red_team)] == [
+        "debate_bull.j2@v9",
+        "debate_bear.j2@v9",
+        "debate_red_team.j2@v9",
+    ]
+    # audit: one AGENT_REPORT per turn, in the run
+    events = [json.loads(line) for line in path.read_text().splitlines()]
+    assert [e["actor"] for e in events] == [
+        "bull_debater",
+        "bear_debater",
+        "bull_debater",
+        "bear_debater",
+        "red_team",
+        "bull_debater",
+        "bear_debater",
+    ]
+    assert {e["run_id"] for e in events} == {active.run_id}
+    # clock: the trace times are the given clock's
+    assert all(start <= o.trace.started_at < start.replace(minute=5) for o in result.outputs)
+    # the log line of the finished debate
+    (done,) = [e for e in logs if e["event"] == "debate.done"]
+    t = result.transcript
+    assert {k: done[k] for k in ("symbol", "as_of", "turns", "balance")} == {
+        "symbol": SYMBOL,
+        "as_of": world.view().day.isoformat(),
+        "turns": 7,
+        "balance": t.balance,
+    }
+    assert (done["red_team_target"], done["early_stop_round"], done["low_quality"]) == (
+        t.red_team_target.value if t.red_team_target else None,
+        None,
+        0,
+    )
+
+
+def test_a_turn_over_the_claim_limit_keeps_its_strongest_claims(world: World) -> None:
+    # Mutation (Task 13): the protocol caps every turn at `max_claims`, also one whose repair
+    # turn is still over the limit (it stays, low quality).
+    over = turn(BULL, claim("Cheap.", S, strength=0.4), claim("Momentum.", G, strength=0.8))
+    fake = script(
+        bull=[over, over, turn(BULL, claim("[C:RED.1] No.", S))],
+        bear=[turn(BEAR, claim("Thin.", K)), turn(BEAR, claim("[C:RED.1] No.", K))],
+        red=[turn(RED, claim("Both sides ignore the base rate.", S))],
+    )
+    t = run(world, fake, config(max_rounds=1, max_claims=1, key_points=1)).transcript
+    opening = t.entries[0]
+    assert opening.low_quality and [c.text for c in opening.turn.claims] == ["Momentum."]
 
 
 def citation_script(cited: bool) -> FakeLLM:

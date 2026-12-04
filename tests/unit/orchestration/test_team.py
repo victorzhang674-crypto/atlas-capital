@@ -135,6 +135,9 @@ def test_research_team_wires_the_real_agents(world: World) -> None:
     assert isinstance(team, ResearchTeam)
     assert tuple(team.analysts) == RESEARCH_ANALYSTS
     assert team.director is stub_director
+    # without a config the team runs on the defaults (mutation, Task 13)
+    default = research_team(world.clean, LLMGateway(FakeLLM(), AtlasConfig()))
+    assert tuple(default.analysts) == RESEARCH_ANALYSTS
 
 
 # --- analyst slots ----------------------------------------------------------------------------
@@ -180,6 +183,7 @@ def test_a_regime_data_error_leaves_the_regime_to_the_agent(world: World) -> Non
     (warning,) = [log for log in logs if log["event"] == "team.regime_unavailable"]
     assert warning["log_level"] == "warning"
     assert warning["analyst"] == "technical_analyst"
+    assert warning["day"] == "2024-03-01"
     assert "benchmark has no bars" in warning["error"]
 
 
@@ -269,7 +273,10 @@ def test_day_cache_caches_a_failure_and_reraises_it_with_its_own_traceback() -> 
     for _ in range(3):
         with pytest.raises(DataError, match="no input on 2024-03-01") as info:
             cache.get(DAY)
-        depths.append(len(traceback.extract_tb(info.value.__traceback__)))
+        frames = traceback.extract_tb(info.value.__traceback__)
+        depths.append(len(frames))
+        # the computation's own frames: where the error was raised, under `get`
+        assert frames[-1].name == "__call__" and "self._compute(day)" in str(frames[-2].line)
     assert compute.calls == [DAY]
     assert len(set(depths)) == 1  # re-raising does not pile up the consumers' frames
 
@@ -300,6 +307,12 @@ def test_day_cache_logs_each_computation() -> None:
     computed = [log for log in logs if log["event"] == "team.day_input_computed"]
     assert len(computed) == 1
     assert (computed[0]["input"], computed[0]["day"]) == ("regime", "2024-03-01")
+    assert computed[0]["failed"] is False
+    failing = DayCache(Counter(fail=True), size=4, name="quant")
+    with capture_logs() as logs, pytest.raises(DataError):
+        failing.get(DAY)
+    (failed,) = [log for log in logs if log["event"] == "team.day_input_computed"]
+    assert (failed["input"], failed["failed"]) == ("quant", True)
 
 
 # --- DayInputs --------------------------------------------------------------------------------
@@ -323,6 +336,9 @@ def test_day_inputs_compute_the_regime_and_quant_inputs_once_per_day_from_shared
     cfg = config(day_inputs_cache_days=3)
     inputs = DayInputs.from_lake(world.clean, cfg)
     assert inputs.views.size == inputs.regime.size == inputs.quant.size == 3
+    assert (inputs.views.name, inputs.regime.name, inputs.quant.name) == ("view", "regime", "quant")
+    small = DayInputs.from_lake(world.clean, cfg, size=1)
+    assert small.views.size == small.regime.size == small.quant.size == 1
     view = inputs.views(DAY)
     assert isinstance(view, DataView)
     assert (view.day, view.config) == (DAY, cfg)
@@ -462,6 +478,54 @@ def test_research_team_gives_each_real_analyst_its_inputs(
     }
 
 
+def test_research_team_hands_its_services_to_every_analyst(
+    world: World, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Mutation (Task 13): the gateway, config, prompts, traces, audit log and clock given to
+    `research_team` reach all five analysts, every run gets the team's memory and the view of
+    the given `DayInputs`, and the debate slot is named "debate" (its graph node)."""
+    from atlas.agents.prompting import PromptRegistry
+    from atlas.core.audit import AuditLog
+    from atlas.core.clock import LiveClock
+
+    monkeypatch.setattr(team_module, "regime_at", lambda view: f"regime {view.day}")
+    monkeypatch.setattr(team_module, "load_quant_inputs", lambda lake, view: f"quant {view.day}")
+    seen: dict[str, tuple[Any, AgentContext]] = {}
+
+    def fake_run(self: Any, ctx: AgentContext) -> Any:
+        seen[self.name] = (self, ctx)
+        return SimpleNamespace(output=report(ctx.inputs["symbol"], self.name, day=ctx.view.day))
+
+    for cls in ANALYST_CLASSES:
+        monkeypatch.setattr(cls, "run", fake_run)
+    cfg = config(max_claims=3)
+    gateway = LLMGateway(FakeLLM(), cfg)
+    prompts, traces = PromptRegistry(), TraceStore()
+    audit, clock = AuditLog(tmp_path / "audit.jsonl"), LiveClock()
+    memory = AgentMemory(HashEmbedder(), config=cfg)
+    inputs = DayInputs.from_lake(world.clean, cfg, size=1)
+    team = research_team(
+        world.clean,
+        gateway,
+        config=cfg,
+        prompts=prompts,
+        memory=memory,
+        traces=traces,
+        audit=audit,
+        clock=clock,
+        inputs=inputs,
+    )
+    for slot in team.analysts.values():
+        slot(task())
+    assert tuple(seen) == RESEARCH_ANALYSTS
+    for agent, ctx in seen.values():
+        assert agent._gateway is gateway and agent._settings is cfg.agents
+        assert agent._prompts is prompts and agent._traces is traces
+        assert agent._audit is audit and agent._clock is clock
+        assert ctx.memory is memory and ctx.view is inputs.views(DAY)
+    assert team.debate.__name__ == "debate"
+
+
 class FakeMacro:
     """A `MacroOutlookCache` stand-in: records what each `get` was given."""
 
@@ -497,9 +561,41 @@ def test_research_team_gives_the_debate_the_days_macro_outlook(
         memory=memory,
         macro=macro,  # type: ignore[arg-type]
     )
-    out = team.debate(task(), {"fundamental_analyst": report("AAA", "fundamental_analyst")})
+    with capture_logs() as logs:
+        out = team.debate(task(), {"fundamental_analyst": report("AAA", "fundamental_analyst")})
     assert "rpt:macro:outlook" in out.evidence
     assert macro.calls == [(DAY, None if regime_fails else f"regime {DAY}", memory)]
+    warnings = [log for log in logs if log["event"] == "team.regime_unavailable"]
+    assert [w["analyst"] for w in warnings] == (["macro_economist"] if regime_fails else [])
+
+
+def test_research_team_wires_the_debate(world: World) -> None:
+    """Mutation (Task 13): without `macro` the debate gets no outlook; the debate saves its
+    transcript to the team's store, writes its traces to the team's traces (it gets the team's
+    services) and recalls lessons from the team's memory."""
+    from datetime import UTC, datetime
+
+    from atlas.agents.debate import DebateStore
+
+    cfg = config()
+    memory = AgentMemory(HashEmbedder(), config=cfg)
+    lesson = "AAA bull debate lesson: buybacks held up last time."
+    memory.add_lesson("bull_debater", lesson, created_at=datetime(2024, 2, 1, tzinfo=UTC))
+    fake, store, traces = debaters(), DebateStore(), TraceStore()
+    team = research_team(
+        world.clean,
+        LLMGateway(fake, cfg),
+        config=cfg,
+        memory=memory,
+        traces=traces,
+        store=store,
+    )
+    out = team.debate(task(), {"fundamental_analyst": report("AAA", "fundamental_analyst")})
+    assert out.evidence and not any(e.startswith("rpt:macro") for e in out.evidence)
+    (stored,) = store.debates()
+    assert stored.transcript == out
+    assert {t.agent for t in traces.traces()} == {"bull_debater", "bear_debater", "red_team"}
+    assert any(lesson in call.messages[1].content for call in fake.calls)
 
 
 def test_day_cache_and_protocol_expose_their_settings() -> None:

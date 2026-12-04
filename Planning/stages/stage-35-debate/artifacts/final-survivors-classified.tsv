@@ -1,0 +1,26 @@
+mutant	class	reason
+agents.debate.store.xǁDebateStoreǁdebates__mutmut_11	equivalent	`where` instead of `WHERE`: SQL keywords are case-insensitive
+agents.debate.store.xǁDebateStoreǁdebates__mutmut_12	equivalent	`TICKER` instead of `ticker`: DuckDB column names are case-insensitive
+agents.debate.store.xǁDebateStoreǁdebates__mutmut_14	equivalent	`XXXX` instead of '' with no ticker: DuckDB reads it as a table alias (`FROM debates XXXX ORDER BY ...`, checked), same rows
+agents.debate.store.xǁDebateStoreǁdebates__mutmut_27	equivalent	`orient="RECORDS"`: pandas 3.1 lower-cases `orient` (`orient = orient.lower()`, checked)
+agents.debate.render.x_render_transcript__mutmut_26	equivalent	`zip(..., strict=None)`: `entry_labels` makes one label per claim, the lengths are always equal
+agents.debate.render.x_render_transcript__mutmut_29	equivalent	`zip` without `strict`: as above
+agents.debate.render.x_render_transcript__mutmut_31	equivalent	`zip(..., strict=False)`: as above
+agents.debate.render.x_prompt_transcript__mutmut_7	equivalent	`zip(..., strict=None)`: as above
+agents.debate.render.x_prompt_transcript__mutmut_10	equivalent	`zip` without `strict`: as above
+agents.debate.render.x_prompt_transcript__mutmut_12	equivalent	`zip(..., strict=False)`: as above
+agents.debate.scoring.x_score_entries__mutmut_9	equivalent	`zip(..., strict=None)`: as above
+agents.debate.scoring.x_score_entries__mutmut_12	equivalent	`zip` without `strict`: as above
+agents.debate.scoring.x_score_entries__mutmut_14	equivalent	`zip(..., strict=False)`: as above
+agents.debate.scoring.x_winning_side__mutmut_4	equivalent	`>=` instead of `>` on the points: this branch runs only when the points differ
+agents.debate.scoring.x_winning_side__mutmut_11	equivalent	`>=` instead of `>` on the strengths: equal strengths returned `None` just before
+agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_33	equivalent	`rounds = None` before the loop: `max_rounds` >= 1 (config bound), so the loop always sets it
+agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_34	equivalent	`rounds = 1` before the loop: as above
+agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_158	equivalent	`outputs[+1]` instead of `[-1]` for the stored run id: every debater run of a debate has the active run context's `run_id` (`AgentTrace.run_id = ctx.run_id`), and a debate has >= 5 runs
+agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_159	equivalent	`outputs[-2]`: as above
+agents.debate.turns.x_validate_turn__mutmut_21	equivalent	always `model_copy` with the same ids: an equal claim
+agents.debate.evidence.x__report_items__mutmut_65	equivalent	`cast(None, value)`: `typing.cast` returns its value at run time
+agents.debate.evidence.x__report_items__mutmut_69	equivalent	`cast("XXSequence[object]XX", ...)`: as above
+agents.debate.evidence.x__report_items__mutmut_70	equivalent	`cast("sequence[object]", ...)`: as above
+agents.debate.evidence.x__report_items__mutmut_71	equivalent	`cast("SEQUENCE[OBJECT]", ...)`: as above
+orchestration.team.xǁDayCacheǁ_entry__mutmut_7	equivalent	`popitem(last=None)`: `OrderedDict.popitem` reads `last` as a truth value, None = False (the oldest day)

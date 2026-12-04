@@ -1,18 +1,25 @@
-# Stage NN — <title> · Verification evidence
+# Stage 35 — Bull / Bear / Red-team debate · Verification evidence
 
-Fill this in **only** with output from commands actually run in this stage's final chat (Project.md Rule 1). Save full raw outputs under `artifacts/` and quote the key lines here.
+Filled in only with output from commands run in this stage's final chat (part 5, Project.md Rule 1). Raw outputs are under `artifacts/`.
 
-#### Verification evidence — Stage NN — YYYY-MM-DD
-- Commands run (this chat):
-  - `uv run pytest -q` → <N passed, 0 failed, M deselected (live/llm)> · raw: artifacts/pytest.txt
-  - `uv run ruff check .` → <All checks passed>
-  - `uv run ruff format --check .` → <N files already formatted>
-  - `uv run mypy src/atlas` → <Success: no issues found>
-  - `<brief's Verify command>` → <key output line> · raw: artifacts/<file>
-- Acceptance criteria (one line per criterion in brief.md):
-  - [ ] <criterion 1> — evidence: <test name / output / file>
-  - [ ] <criterion 2> — evidence: …
-- Waivers: none | <criterion — owner waiver quote — date>
+#### Verification evidence — Stage 35 — 2026-12-03
+- Commands run (this chat, part 5; the worktree at `fb2a3dc` plus the part-5 tests and records, i.e. the content of the stage commit `stage-35: Bull / Bear / Red-team debate`; no file under `src/` or `config/` changed after `bfd38f5`):
+  - Gate (part 1): `uv run pytest -q` (clean worktree at `379fd24`) → 6644 passed, 87 deselected, exit 0 · raw: [artifacts/gate-pytest.txt](artifacts/gate-pytest.txt)
+  - `uv run pytest tests/unit/agents/debate -q` (brief's Verify) → **147 passed**, exit 0 · raw: [artifacts/verify-brief.txt](artifacts/verify-brief.txt)
+  - `uv run pytest -q` → **6836 passed, 87 deselected** (live/llm), exit 0 in 477 s · raw: [artifacts/pytest.txt](artifacts/pytest.txt) (the `nanobind: leaked …` lines after the summary are DuckDB's bindings at interpreter exit, also in Stages 30–32's and this stage's part-4 runs; no effect on the result)
+  - `make check` → exit 0: `uv run ruff check .` → All checks passed! · `uv run ruff format --check .` → 615 files already formatted · `uv run mypy src/atlas` → Success: no issues found in 213 source files · pytest 6833 passed + 3 timing passed · raw: [artifacts/make-check.txt](artifacts/make-check.txt)
+  - `make test-integration` → 48 passed, 15 skipped, exit 0 · raw: [artifacts/make-test-integration.txt](artifacts/make-test-integration.txt)
+  - Coverage: `uv run pytest tests/unit/agents/debate tests/unit/orchestration -q --cov=src/atlas/agents/debate --cov=src/atlas/orchestration` → 386 passed; `src/atlas/agents/debate/*` and `src/atlas/orchestration/team.py` **100%** (700 statements, 0 missed) · raw: [artifacts/coverage.txt](artifacts/coverage.txt) (a first attempt in the run script with `--cov=<module name>` failed to start, numpy "cannot load module more than once per process": a coverage invocation error, re-run by path)
+  - Mutation (mutmut 3.8.1 on the final code, parts 4–5): 1,343 mutants, **1,318 detected (98.1%)**: 1,317 killed + 1 timeout (an endless loop); 25 equivalent, each with its reason; the 189 "suspicious" re-run in plain processes; no production defect, the killable survivors closed by part-5 tests · [artifacts/mutation-summary.md](artifacts/mutation-summary.md)
+  - Secrets scan: the main checkout's 5 `.env` values (never printed) searched as bytes in 2,720 files under `Planning/ tests/ src/ docs/ config/` → 0 files; tracked `.env` / `.duckdb` / `data/` paths → 0; auth patterns in the Stage 35 fixture → 0 · raw: [artifacts/secrets-scan.txt](artifacts/secrets-scan.txt)
+  - CI on `fb2a3dc…` (the audit code `bfd38f5` + the mutation-run records) → run 47257316674 success (run 47255459093 on `bfd38f5` cancelled by that newer push)
+  - Earlier parts (recorded, not re-run live here): the pre-registered live criterion met by the first debate both times (prompts v1 and, after the audit, v2) ([artifacts/live-run.txt](artifacts/live-run.txt), [artifacts/live-run-2.txt](artifacts/live-run-2.txt)); the v2 recording replays offline in every `pytest` above
+- Acceptance criteria (brief.md: "The full debate runs offline from fixtures (the Stage 29–34 recorded fixtures …); transcript and balance are produced; uncited claims are measurably discounted"):
+  - [x] **The full debate runs offline from fixtures (the Stage 29–34 recorded fixtures)** — evidence: `tests/unit/orchestration/test_graph_recorded.py::test_the_research_graph_runs_the_recorded_analysts_and_debate_offline` (the research graph with the five real analysts each replayed from its own Stage 29, 30, 31, 32, 34 fixture, the debate replayed from the Stage 35 fixture, API keys removed: no errors, reports equal to the recorded ones, every agent run a cache hit at cost 0); `tests/unit/agents/debate/test_debate_recorded.py::test_the_recorded_debate_replays_offline` (7 cache hits, cost 0, prompt versions and settings as recorded); both pass in the brief's Verify and in `uv run pytest -q`
+  - [x] **Transcript and balance are produced** — evidence: the same two tests (the transcript equals the recorded one: 7 entries in protocol order, bull 8, bear 1, balance +0.78, equal to the rescoring of its entries; the pre-registered criterion holds); with FakeLLM `test_debate_protocol.py::test_the_default_debate` and the `max_rounds` 1 / 3, early-stop, red-team-target and balance-equals-rescoring tests; the contract `DebateTranscript` (`test_debate_contracts.py`); stored (`test_debate_store.py`, `test_a_finished_debate_is_stored_and_a_failed_one_is_not`) and rendered (`test_debate_render.py`, the fixture's `transcript.md` equal to `render_transcript`); published by the graph (`tests/unit/orchestration/test_orchestration_debate.py`)
+  - [x] **Uncited claims are measurably discounted** — evidence: `test_debate_protocol.py::test_uncited_claims_are_measurably_discounted` (the same debate cited vs uncited: points 2 v 1 → 0 v 1, balance +1/3 → −1, effective strength ×0.25, `dropped_ids`, the red team's target flips); `test_debate_recorded.py::test_uncited_claims_are_measurably_discounted_on_the_recorded_debate` (on the real transcript: the bull's opening uncited loses exactly its standing points, the balance falls); `test_debate_scoring.py::test_the_citation_discount` and `test_converged_ranks_each_sides_key_points_with_the_discount`
+- Waivers: none
 
-**Result:** NOT YET VERIFIED
-<!-- Change to "ALL CRITERIA VERIFIED" only when every box above is ticked with evidence. -->
+**Result:** ALL CRITERIA VERIFIED
+
+<!-- Stage commit, merge into main, merged-result checks, push and CI: added by the chat that does them (hand-off 5). -->

@@ -1,3 +1,9 @@
+HEAD fb2a3dc56d3e4a0cb5671feb2fa89a3327f82bb9 dirty-files 22 Thu Dec  3 23:03:55 EST 2026
+$ uv run pytest tests/unit/agents/debate tests/unit/orchestration -q --cov=src/atlas/agents/debate --cov=src/atlas/orchestration --cov-report=term-missing  (table: the debate package and team.py)
+EXIT 0
+386 passed in 26.90s
+Name                                        Stmts   Miss  Cover   Missing
+-------------------------------------------------------------------------
 src/atlas/agents/debate/__init__.py            11      0   100%
 src/atlas/agents/debate/bear.py                 7      0   100%
 src/atlas/agents/debate/bull.py                 7      0   100%
@@ -10,5 +16,5 @@ src/atlas/agents/debate/scoring.py            119      0   100%
 src/atlas/agents/debate/store.py               48      0   100%
 src/atlas/agents/debate/turns.py               40      0   100%
 src/atlas/orchestration/team.py               155      0   100%
-TOTAL                                        1109      0   100%
-371 passed in 27.42s
+-------------------------------------------------------------------------
+TOTAL (debate package + team.py) 700 statements, 0 missed, 100%

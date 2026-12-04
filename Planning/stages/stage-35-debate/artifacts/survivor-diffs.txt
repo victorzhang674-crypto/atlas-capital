@@ -1,0 +1,409 @@
+# Stage 35 part 5: diffs of the 135 mutants read (mutmut's 14 survivors + the 121 suspicious that survived in plain processes on the old tests), from the copy of bfd38f5 (= the final src)
+# plus the timeout atlas.agents.debate.evidence.x__part__mutmut_8
+=== atlas.agents.debate.render.x_prompt_transcript__mutmut_12
+-        for label, claim in zip(entry_labels(entry), entry.turn.claims, strict=True):
++        for label, claim in zip(entry_labels(entry), entry.turn.claims, strict=False):
+=== atlas.agents.debate.render.x_prompt_transcript__mutmut_10
+-        for label, claim in zip(entry_labels(entry), entry.turn.claims, strict=True):
++        for label, claim in zip(entry_labels(entry), entry.turn.claims, ):
+=== atlas.agents.debate.render.x_prompt_transcript__mutmut_7
+-        for label, claim in zip(entry_labels(entry), entry.turn.claims, strict=True):
++        for label, claim in zip(entry_labels(entry), entry.turn.claims, strict=None):
+=== atlas.agents.debate.protocol.xǁDebateProtocolǁ__init____mutmut_6
+-        gateway, config=config, prompts=prompts, traces=traces, audit=audit, clock=clock
++        gateway, config=None, prompts=prompts, traces=traces, audit=audit, clock=clock
+=== atlas.agents.debate.protocol.xǁDebateProtocolǁ__init____mutmut_7
+-        gateway, config=config, prompts=prompts, traces=traces, audit=audit, clock=clock
++        gateway, config=config, prompts=None, traces=traces, audit=audit, clock=clock
+=== atlas.agents.debate.protocol.xǁDebateProtocolǁ__init____mutmut_9
+-        gateway, config=config, prompts=prompts, traces=traces, audit=audit, clock=clock
++        gateway, config=config, prompts=prompts, traces=traces, audit=None, clock=clock
+=== atlas.agents.debate.protocol.xǁDebateProtocolǁ__init____mutmut_10
+-        gateway, config=config, prompts=prompts, traces=traces, audit=audit, clock=clock
++        gateway, config=config, prompts=prompts, traces=traces, audit=audit, clock=None
+=== atlas.agents.debate.protocol.xǁDebateProtocolǁ__init____mutmut_12
+-        gateway, config=config, prompts=prompts, traces=traces, audit=audit, clock=clock
++        gateway, prompts=prompts, traces=traces, audit=audit, clock=clock
+=== atlas.agents.debate.protocol.xǁDebateProtocolǁ__init____mutmut_13
+-        gateway, config=config, prompts=prompts, traces=traces, audit=audit, clock=clock
++        gateway, config=config, traces=traces, audit=audit, clock=clock
+=== atlas.agents.debate.protocol.xǁDebateProtocolǁ__init____mutmut_15
+-        gateway, config=config, prompts=prompts, traces=traces, audit=audit, clock=clock
++        gateway, config=config, prompts=prompts, traces=traces, clock=clock
+=== atlas.agents.debate.protocol.xǁDebateProtocolǁ__init____mutmut_16
+-        gateway, config=config, prompts=prompts, traces=traces, audit=audit, clock=clock
+-    )
++        gateway, config=config, prompts=prompts, traces=traces, audit=audit, )
+=== atlas.agents.debate.protocol.xǁDebateProtocolǁ__init____mutmut_19
+-        gateway, config=config, prompts=prompts, traces=traces, audit=audit, clock=clock
++        gateway, config=None, prompts=prompts, traces=traces, audit=audit, clock=clock
+=== atlas.agents.debate.protocol.xǁDebateProtocolǁ__init____mutmut_20
+-        gateway, config=config, prompts=prompts, traces=traces, audit=audit, clock=clock
++        gateway, config=config, prompts=None, traces=traces, audit=audit, clock=clock
+=== atlas.agents.debate.protocol.xǁDebateProtocolǁ__init____mutmut_22
+-        gateway, config=config, prompts=prompts, traces=traces, audit=audit, clock=clock
++        gateway, config=config, prompts=prompts, traces=traces, audit=None, clock=clock
+=== atlas.agents.debate.protocol.xǁDebateProtocolǁ__init____mutmut_23
+-        gateway, config=config, prompts=prompts, traces=traces, audit=audit, clock=clock
++        gateway, config=config, prompts=prompts, traces=traces, audit=audit, clock=None
+=== atlas.agents.debate.protocol.xǁDebateProtocolǁ__init____mutmut_25
+-        gateway, config=config, prompts=prompts, traces=traces, audit=audit, clock=clock
++        gateway, prompts=prompts, traces=traces, audit=audit, clock=clock
+=== atlas.agents.debate.protocol.xǁDebateProtocolǁ__init____mutmut_26
+-        gateway, config=config, prompts=prompts, traces=traces, audit=audit, clock=clock
++        gateway, config=config, traces=traces, audit=audit, clock=clock
+=== atlas.agents.debate.protocol.xǁDebateProtocolǁ__init____mutmut_29
+-        gateway, config=config, prompts=prompts, traces=traces, audit=audit, clock=clock
+-    )
++        gateway, config=config, prompts=prompts, traces=traces, audit=audit, )
+=== atlas.agents.debate.protocol.xǁDebateProtocolǁ__init____mutmut_28
+-        gateway, config=config, prompts=prompts, traces=traces, audit=audit, clock=clock
++        gateway, config=config, prompts=prompts, traces=traces, clock=clock
+=== atlas.agents.debate.protocol.xǁDebateProtocolǁ__init____mutmut_32
+-        gateway, config=config, prompts=prompts, traces=traces, audit=audit, clock=clock
++        gateway, config=None, prompts=prompts, traces=traces, audit=audit, clock=clock
+=== atlas.agents.debate.protocol.xǁDebateProtocolǁ__init____mutmut_33
+-        gateway, config=config, prompts=prompts, traces=traces, audit=audit, clock=clock
++        gateway, config=config, prompts=None, traces=traces, audit=audit, clock=clock
+=== atlas.agents.debate.protocol.xǁDebateProtocolǁ__init____mutmut_35
+-        gateway, config=config, prompts=prompts, traces=traces, audit=audit, clock=clock
++        gateway, config=config, prompts=prompts, traces=traces, audit=None, clock=clock
+=== atlas.agents.debate.protocol.xǁDebateProtocolǁ__init____mutmut_36
+-        gateway, config=config, prompts=prompts, traces=traces, audit=audit, clock=clock
++        gateway, config=config, prompts=prompts, traces=traces, audit=audit, clock=None
+=== atlas.agents.debate.protocol.xǁDebateProtocolǁ__init____mutmut_38
+-        gateway, config=config, prompts=prompts, traces=traces, audit=audit, clock=clock
++        gateway, prompts=prompts, traces=traces, audit=audit, clock=clock
+=== atlas.agents.debate.protocol.xǁDebateProtocolǁ__init____mutmut_39
+-        gateway, config=config, prompts=prompts, traces=traces, audit=audit, clock=clock
++        gateway, config=config, traces=traces, audit=audit, clock=clock
+=== atlas.agents.debate.protocol.xǁDebateProtocolǁ__init____mutmut_41
+-        gateway, config=config, prompts=prompts, traces=traces, audit=audit, clock=clock
++        gateway, config=config, prompts=prompts, traces=traces, clock=clock
+=== atlas.agents.debate.protocol.xǁDebateProtocolǁ__init____mutmut_42
+-        gateway, config=config, prompts=prompts, traces=traces, audit=audit, clock=clock
+-    )
++        gateway, config=config, prompts=prompts, traces=traces, audit=audit, )
+=== atlas.agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_33
+-    rounds = 0
++    rounds = None
+=== atlas.agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_34
+-    rounds = 0
++    rounds = 1
+=== atlas.agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_78
+-            and converged(previous, pair, settings.key_points, settings.uncited_weight)
++            and converged(previous, pair, None, settings.uncited_weight)
+=== atlas.agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_79
+-            and converged(previous, pair, settings.key_points, settings.uncited_weight)
++            and converged(previous, pair, settings.key_points, None)
+=== atlas.agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_128
+-    score = score_entries(state.entries, settings.uncited_weight, red_team_target=target)
++    score = score_entries(state.entries, settings.uncited_weight, red_team_target=None)
+=== atlas.agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_158
+-        self._store.save(transcript, run_id=state.outputs[-1].trace.run_id)
++        self._store.save(transcript, run_id=state.outputs[+1].trace.run_id)
+=== atlas.agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_159
+-        self._store.save(transcript, run_id=state.outputs[-1].trace.run_id)
++        self._store.save(transcript, run_id=state.outputs[-2].trace.run_id)
+=== atlas.agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_160
+-        "debate.done",
++        None,
+=== atlas.agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_161
+-        symbol=symbol,
++        symbol=None,
+=== atlas.agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_162
+-        as_of=view.day.isoformat(),
++        as_of=None,
+=== atlas.agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_163
+-        turns=len(transcript.entries),
++        turns=None,
+=== atlas.agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_164
+-        balance=transcript.balance,
++        balance=None,
+=== atlas.agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_165
+-        red_team_target=None if target is None else target.value,
++        red_team_target=None,
+=== atlas.agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_166
+-        early_stop_round=early,
++        early_stop_round=None,
+=== atlas.agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_167
+-        low_quality=sum(e.low_quality for e in transcript.entries),
++        low_quality=None,
+=== atlas.agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_168
+-        "debate.done",
+=== atlas.agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_169
+-        symbol=symbol,
+=== atlas.agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_170
+-        as_of=view.day.isoformat(),
+=== atlas.agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_171
+-        turns=len(transcript.entries),
+=== atlas.agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_172
+-        balance=transcript.balance,
+=== atlas.agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_173
+-        red_team_target=None if target is None else target.value,
+=== atlas.agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_174
+-        early_stop_round=early,
+=== atlas.agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_175
+-        low_quality=sum(e.low_quality for e in transcript.entries),
+-    )
++        )
+=== atlas.agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_176
+-        "debate.done",
++        "XXdebate.doneXX",
+=== atlas.agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_177
+-        "debate.done",
++        "DEBATE.DONE",
+=== atlas.agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_179
+-        red_team_target=None if target is None else target.value,
++        red_team_target=None if (target is None) or True else target.value,
+=== atlas.agents.debate.protocol.xǁDebateProtocolǁ_turn__mutmut_42
+-        max_claims=self._settings.max_claims,
++        max_claims=None,
+=== atlas.agents.debate.scoring.x_opponent__mutmut_3
+-        raise ValueError("the red team has no opponent side")
++        raise ValueError("XXthe red team has no opponent sideXX")
+=== atlas.agents.debate.scoring.x_score_entries__mutmut_3
+-        raise ValueError("red_team_target must be BULL, BEAR or None (both)")
++        raise ValueError("XXred_team_target must be BULL, BEAR or None (both)XX")
+=== atlas.agents.debate.scoring.x_score_entries__mutmut_9
+-        for label, claim in zip(entry_labels(entry), entry.turn.claims, strict=True)
++        for label, claim in zip(entry_labels(entry), entry.turn.claims, strict=None)
+=== atlas.agents.debate.scoring.x_score_entries__mutmut_12
+-        for label, claim in zip(entry_labels(entry), entry.turn.claims, strict=True)
++        for label, claim in zip(entry_labels(entry), entry.turn.claims, )
+=== atlas.agents.debate.scoring.x_score_entries__mutmut_14
+-        for label, claim in zip(entry_labels(entry), entry.turn.claims, strict=True)
++        for label, claim in zip(entry_labels(entry), entry.turn.claims, strict=False)
+=== atlas.agents.debate.scoring.x_score_entries__mutmut_17
+-        conceded = False
++        conceded = None
+=== atlas.agents.debate.scoring.x_score_entries__mutmut_18
+-        conceded = False
++        conceded = True
+=== atlas.agents.debate.scoring.x_score_entries__mutmut_41
+-                entry.round > rnd
++                entry.round >= rnd
+=== atlas.agents.debate.scoring.x_score_entries__mutmut_48
+-                round=rnd,
++                round=None,
+=== atlas.agents.debate.scoring.x_winning_side__mutmut_4
+-        return DebateRole.BULL if score.bull_points > score.bear_points else DebateRole.BEAR
++        return DebateRole.BULL if score.bull_points >= score.bear_points else DebateRole.BEAR
+=== atlas.agents.debate.scoring.x_winning_side__mutmut_11
+-    return DebateRole.BULL if bull > bear else DebateRole.BEAR
++    return DebateRole.BULL if bull >= bear else DebateRole.BEAR
+=== atlas.agents.debate.turns.x_validate_turn__mutmut_21
+-            claim if ids == claim.evidence_ids else claim.model_copy(update={"evidence_ids": ids})
++            claim if (ids == claim.evidence_ids) and False else claim.model_copy(update={"evidence_ids": ids})
+=== atlas.agents.debate.debater.xǁDebaterǁprompt_inputs__mutmut_11
+-            settings.memory_k,
++            None,
+=== atlas.agents.debate.debater.xǁDebaterǁprompt_inputs__mutmut_12
+-            symbol,
++            None,
+=== atlas.agents.debate.debater.xǁDebaterǁprompt_inputs__mutmut_17
+-            symbol,
+=== atlas.agents.debate.debater.xǁDebaterǁprompt_inputs__mutmut_18
+-            kinds=LESSONS,
+-        )
++            )
+=== atlas.agents.debate.debater.xǁDebaterǁprompt_inputs__mutmut_19
+-            MEMORY_QUERY.format(role=self.role.value.lower(), symbol=symbol),
++            MEMORY_QUERY.format(role=None, symbol=symbol),
+=== atlas.agents.debate.debater.xǁDebaterǁprompt_inputs__mutmut_20
+-            MEMORY_QUERY.format(role=self.role.value.lower(), symbol=symbol),
++            MEMORY_QUERY.format(role=self.role.value.lower(), symbol=None),
+=== atlas.agents.debate.debater.xǁDebaterǁprompt_inputs__mutmut_23
+-            MEMORY_QUERY.format(role=self.role.value.lower(), symbol=symbol),
++            MEMORY_QUERY.format(role=self.role.value.upper(), symbol=symbol),
+=== atlas.agents.debate.debater.xǁDebaterǁprompt_inputs__mutmut_48
+-        "questions": tuple(ctx.inputs.get("questions", ())),
++        "questions": tuple(ctx.inputs.get("questions", None)),
+=== atlas.agents.debate.debater.xǁDebaterǁprompt_inputs__mutmut_50
+-        "questions": tuple(ctx.inputs.get("questions", ())),
++        "questions": tuple(ctx.inputs.get("questions", )),
+=== atlas.agents.debate.debater.xǁDebaterǁcheck_output__mutmut_3
+-        phase=ctx.inputs["phase"],
++        phase=None,
+=== atlas.agents.debate.evidence.x__fields__mutmut_26
+-        parts.append("sources: " + ", ".join(sources))
++        parts.append("sources: " + "XX, XX".join(sources))
+=== atlas.agents.debate.evidence.x__report_items__mutmut_13
+-            continue
++            break
+=== atlas.agents.debate.evidence.x__report_items__mutmut_60
+-            continue
++            break
+=== atlas.agents.debate.evidence.x__report_items__mutmut_65
+-        for i, item in enumerate(cast("Sequence[object]", value), start=1):
++        for i, item in enumerate(cast(None, value), start=1):
+=== atlas.agents.debate.evidence.x__report_items__mutmut_69
+-        for i, item in enumerate(cast("Sequence[object]", value), start=1):
++        for i, item in enumerate(cast("XXSequence[object]XX", value), start=1):
+=== atlas.agents.debate.evidence.x__report_items__mutmut_70
+-        for i, item in enumerate(cast("Sequence[object]", value), start=1):
++        for i, item in enumerate(cast("sequence[object]", value), start=1):
+=== atlas.agents.debate.evidence.x__report_items__mutmut_71
+-        for i, item in enumerate(cast("Sequence[object]", value), start=1):
++        for i, item in enumerate(cast("SEQUENCE[OBJECT]", value), start=1):
+=== atlas.agents.debate.evidence.x__report_items__mutmut_75
+-            text = _fields(item) if isinstance(item, BaseModel) else _value(item)
++            text = _fields(item) if (isinstance(item, BaseModel)) or True else _value(item)
+=== atlas.agents.debate.evidence.x__report_items__mutmut_77
+-            text = _fields(item) if isinstance(item, BaseModel) else _value(item)
++            text = _fields(item) if isinstance(item, BaseModel) else _value(None)
+=== atlas.orchestration.team.xǁDayCacheǁ_entry__mutmut_7
+-                self._entries.popitem(last=False)
++                self._entries.popitem(last=None)
+=== atlas.orchestration.team.xǁDayCacheǁget__mutmut_12
+-                failed=entry.error is not None,
++                failed=None,
+=== atlas.orchestration.team.xǁDayCacheǁget__mutmut_16
+-                failed=entry.error is not None,
+-            )
++                )
+=== atlas.orchestration.team.xǁDayCacheǁget__mutmut_19
+-                failed=entry.error is not None,
++                failed=entry.error is None,
+=== atlas.orchestration.team.xǁDayCacheǁget__mutmut_21
+-            raise entry.error.with_traceback(entry.traceback)
++            raise entry.error.with_traceback(None)
+=== atlas.orchestration.team.xǁDayInputsǁfrom_lake__mutmut_3
+-    days = config.agents.debate.day_inputs_cache_days if size is None else size
++    days = config.agents.debate.day_inputs_cache_days if (size is None) or True else size
+=== atlas.orchestration.team.xǁDayInputsǁfrom_lake__mutmut_8
+-        lambda day: DataView(lake, day, config), size=days, name="view"
++        lambda day: DataView(lake, day, config), size=days, name=None
+=== atlas.orchestration.team.xǁDayInputsǁfrom_lake__mutmut_19
+-        lambda day: DataView(lake, day, config), size=days, name="view"
++        lambda day: DataView(lake, day, config), size=days, name="XXviewXX"
+=== atlas.orchestration.team.xǁDayInputsǁfrom_lake__mutmut_20
+-        lambda day: DataView(lake, day, config), size=days, name="view"
++        lambda day: DataView(lake, day, config), size=days, name="VIEW"
+=== atlas.orchestration.team.xǁDayInputsǁfrom_lake__mutmut_29
+-        regime=DayCache(lambda day: regime_at(views(day)), size=days, name="regime"),
++        regime=DayCache(lambda day: regime_at(views(day)), size=days, name=None),
+=== atlas.orchestration.team.xǁDayInputsǁfrom_lake__mutmut_36
+-        regime=DayCache(lambda day: regime_at(views(day)), size=days, name="regime"),
++        regime=DayCache(lambda day: regime_at(views(day)), size=days, name="XXregimeXX"),
+=== atlas.orchestration.team.xǁDayInputsǁfrom_lake__mutmut_37
+-        regime=DayCache(lambda day: regime_at(views(day)), size=days, name="regime"),
++        regime=DayCache(lambda day: regime_at(views(day)), size=days, name="REGIME"),
+=== atlas.orchestration.team.xǁDayInputsǁfrom_lake__mutmut_40
+-            lambda day: load_quant_inputs(lake, views(day)), size=days, name="quant"
++            lambda day: load_quant_inputs(lake, views(day)), size=days, name=None
+=== atlas.orchestration.team.xǁDayInputsǁfrom_lake__mutmut_50
+-            lambda day: load_quant_inputs(lake, views(day)), size=days, name="quant"
++            lambda day: load_quant_inputs(lake, views(day)), size=days, name="XXquantXX"
+=== atlas.orchestration.team.xǁDayInputsǁfrom_lake__mutmut_51
+-            lambda day: load_quant_inputs(lake, views(day)), size=days, name="quant"
++            lambda day: load_quant_inputs(lake, views(day)), size=days, name="QUANT"
+=== atlas.orchestration.team.x__regime_or_none__mutmut_4
+-        _log.warning("team.regime_unavailable", analyst=who, day=day.isoformat(), error=str(exc))
++        _log.warning("team.regime_unavailable", analyst=who, day=None, error=str(exc))
+=== atlas.orchestration.team.x__regime_or_none__mutmut_8
+-        _log.warning("team.regime_unavailable", analyst=who, day=day.isoformat(), error=str(exc))
++        _log.warning("team.regime_unavailable", analyst=who, error=str(exc))
+=== atlas.orchestration.team.x_debate_slot__mutmut_20
+-    run.__name__ = "debate"
++    run.__name__ = "XXdebateXX"
+=== atlas.orchestration.team.x_debate_slot__mutmut_21
+-    run.__name__ = "debate"
++    run.__name__ = "DEBATE"
+=== atlas.orchestration.team.x_research_team__mutmut_2
+-    cfg = config if config is not None else AtlasConfig()
++    cfg = config if (config is not None) and False else AtlasConfig()
+=== atlas.orchestration.team.x_research_team__mutmut_3
+-    cfg = config if config is not None else AtlasConfig()
++    cfg = config if (config is not None) or True else AtlasConfig()
+=== atlas.orchestration.team.x_research_team__mutmut_4
+-    cfg = config if config is not None else AtlasConfig()
++    cfg = config if config is None else AtlasConfig()
+=== atlas.orchestration.team.x_research_team__mutmut_6
+-    day = inputs if inputs is not None else DayInputs.from_lake(lake, cfg)
++    day = inputs if (inputs is not None) and False else DayInputs.from_lake(lake, cfg)
+=== atlas.orchestration.team.x_research_team__mutmut_26
+-        agent = cls(gateway, **common)
++        agent = cls(None, **common)
+=== atlas.orchestration.team.x_research_team__mutmut_28
+-        agent = cls(gateway, **common)
++        agent = cls(gateway, )
+=== atlas.orchestration.team.x_research_team__mutmut_34
+-            memory=memory,
++            memory=None,
+=== atlas.orchestration.team.x_research_team__mutmut_39
+-            memory=memory,
+-        )
++            )
+=== atlas.orchestration.team.x_research_team__mutmut_46
+-    outlook: OutlookFn | None = None
++    outlook: OutlookFn | None = ""
+=== atlas.orchestration.team.x_research_team__mutmut_52
+-            state = _regime_or_none(day.regime, view.day, "macro_economist")
++            state = _regime_or_none(day.regime, view.day, None)
+=== atlas.orchestration.team.x_research_team__mutmut_56
+-            state = _regime_or_none(day.regime, view.day, "macro_economist")
++            state = _regime_or_none(day.regime, view.day, "XXmacro_economistXX")
+=== atlas.orchestration.team.x_research_team__mutmut_57
+-            state = _regime_or_none(day.regime, view.day, "macro_economist")
++            state = _regime_or_none(day.regime, view.day, "MACRO_ECONOMIST")
+=== atlas.orchestration.team.x_research_team__mutmut_66
+-    protocol = DebateProtocol(gateway, store=store, **common)
++    protocol = DebateProtocol(gateway, store=None, **common)
+=== atlas.orchestration.team.x_research_team__mutmut_68
+-    protocol = DebateProtocol(gateway, store=store, **common)
++    protocol = DebateProtocol(gateway, **common)
+=== atlas.orchestration.team.x_research_team__mutmut_69
+-    protocol = DebateProtocol(gateway, store=store, **common)
++    protocol = DebateProtocol(gateway, store=store, )
+=== atlas.orchestration.team.x_research_team__mutmut_79
+-        debate=debate_slot(protocol, day.views, outlook=outlook, memory=memory),
++        debate=debate_slot(protocol, day.views, outlook=outlook, memory=None),
+=== atlas.orchestration.team.x_research_team__mutmut_83
+-        debate=debate_slot(protocol, day.views, outlook=outlook, memory=memory),
++        debate=debate_slot(protocol, day.views, outlook=outlook, ),
+=== atlas.agents.debate.store.x_debate_row__mutmut_18
+-        "red_team_target": None if t.red_team_target is None else t.red_team_target.value,
++        "red_team_target": None if (t.red_team_target is None) and False else t.red_team_target.value,
+=== atlas.agents.debate.store.x_debate_from_row__mutmut_4
+-    if hasattr(created, "to_pydatetime"):
++    if hasattr(None, "to_pydatetime"):
+=== atlas.agents.debate.store.x_debate_from_row__mutmut_8
+-    if hasattr(created, "to_pydatetime"):
++    if hasattr(created, "XXto_pydatetimeXX"):
+=== atlas.agents.debate.store.x_debate_from_row__mutmut_9
+-    if hasattr(created, "to_pydatetime"):
++    if hasattr(created, "TO_PYDATETIME"):
+=== atlas.agents.debate.store.xǁDebateStoreǁdebates__mutmut_11
+-    where, params = ("WHERE ticker = ?", [ticker]) if ticker is not None else ("", [])
++    where, params = ("where ticker = ?", [ticker]) if ticker is not None else ("", [])
+=== atlas.agents.debate.store.xǁDebateStoreǁdebates__mutmut_12
+-    where, params = ("WHERE ticker = ?", [ticker]) if ticker is not None else ("", [])
++    where, params = ("WHERE TICKER = ?", [ticker]) if ticker is not None else ("", [])
+=== atlas.agents.debate.store.xǁDebateStoreǁdebates__mutmut_14
+-    where, params = ("WHERE ticker = ?", [ticker]) if ticker is not None else ("", [])
++    where, params = ("WHERE ticker = ?", [ticker]) if ticker is not None else ("XXXX", [])
+=== atlas.agents.debate.store.xǁDebateStoreǁdebates__mutmut_27
+-    rows = frame.astype(object).where(frame.notna(), None).to_dict(orient="records")
++    rows = frame.astype(object).where(frame.notna(), None).to_dict(orient="RECORDS")
+=== atlas.agents.debate.render.x_render_transcript__mutmut_26
+-        for label, claim in zip(entry_labels(entry), entry.turn.claims, strict=True):
++        for label, claim in zip(entry_labels(entry), entry.turn.claims, strict=None):
+=== atlas.agents.debate.render.x_render_transcript__mutmut_29
+-        for label, claim in zip(entry_labels(entry), entry.turn.claims, strict=True):
++        for label, claim in zip(entry_labels(entry), entry.turn.claims, ):
+=== atlas.agents.debate.render.x_render_transcript__mutmut_31
+-        for label, claim in zip(entry_labels(entry), entry.turn.claims, strict=True):
++        for label, claim in zip(entry_labels(entry), entry.turn.claims, strict=False):
+=== atlas.agents.debate.scoring.x_converged__mutmut_8
+-    return concedes_all(bull_now.turn, key_points(bear_before, k, uncited_weight)) and concedes_all(
++    return concedes_all(bull_now.turn, key_points(bear_before, None, uncited_weight)) and concedes_all(
+=== atlas.agents.debate.scoring.x_converged__mutmut_9
+-    return concedes_all(bull_now.turn, key_points(bear_before, k, uncited_weight)) and concedes_all(
++    return concedes_all(bull_now.turn, key_points(bear_before, k, None)) and concedes_all(
+=== atlas.agents.debate.scoring.x_converged__mutmut_19
+-        bear_now.turn, key_points(bull_before, k, uncited_weight)
++        bear_now.turn, key_points(bull_before, k, None)
+=== atlas.agents.debate.evidence.x__part__mutmut_8
+-    while part in taken:
++    while part not in taken:

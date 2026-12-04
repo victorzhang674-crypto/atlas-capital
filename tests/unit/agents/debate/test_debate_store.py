@@ -68,6 +68,22 @@ def test_the_database_store_round_trip(database: Database) -> None:
     ]
 
 
+def test_a_debate_with_no_red_team_target_round_trips(database: Database) -> None:
+    # Mutation (Task 13): a tie after the exchange leaves the red team attacking both sides
+    # (`red_team_target` None); such a transcript is stored and read back unchanged, and the
+    # database gives back a plain `datetime`, not a pandas `Timestamp`.
+    entries = default_entries()
+    s = score_entries(entries, 0.25, red_team_target=None)
+    t = transcript(entries, s.bull_points, s.bear_points, red_team_target=None)
+    row = debate_row(StoredDebate("01J", None, T0, t))
+    assert row["red_team_target"] is None
+    assert debate_from_row(row) == StoredDebate("01J", None, T0, t)
+    saved = DebateStore(database, clock=StepClock(T0)).save(t, run_id=None)
+    (back,) = DebateStore(database).debates()
+    assert back == saved and back.transcript.red_team_target is None
+    assert type(back.created_at) is datetime and back.created_at == T0
+
+
 def test_a_duplicate_record_id_is_refused(database: Database) -> None:
     row = debate_row(StoredDebate("01J", None, T0, scored()))  # type: ignore[arg-type]
     assert database.insert_debates([row]) == 1

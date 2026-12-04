@@ -1,0 +1,189 @@
+atlas.agents.debate.render.x_prompt_transcript__mutmut_16 1 1 failed, 75 passed in 5.87s
+atlas.agents.debate.render.x_prompt_transcript__mutmut_12 0 168 passed in 25.14s
+atlas.agents.debate.render.x_prompt_transcript__mutmut_10 0 168 passed in 25.04s
+atlas.agents.debate.render.x_prompt_transcript__mutmut_7 0 168 passed in 25.16s
+atlas.agents.debate.protocol.xǁDebateProtocolǁ__init____mutmut_6 0 168 passed in 27.23s
+atlas.agents.debate.protocol.xǁDebateProtocolǁ__init____mutmut_7 0 168 passed in 26.72s
+atlas.agents.debate.protocol.xǁDebateProtocolǁ__init____mutmut_9 0 168 passed in 27.26s
+atlas.agents.debate.protocol.xǁDebateProtocolǁ__init____mutmut_8 1 1 failed, 167 passed in 27.31s
+atlas.agents.debate.protocol.xǁDebateProtocolǁ__init____mutmut_10 0 168 passed in 26.12s
+atlas.agents.debate.protocol.xǁDebateProtocolǁ__init____mutmut_12 0 168 passed in 25.61s
+atlas.agents.debate.protocol.xǁDebateProtocolǁ__init____mutmut_13 0 168 passed in 25.81s
+atlas.agents.debate.protocol.xǁDebateProtocolǁ__init____mutmut_14 1 1 failed, 167 passed in 26.03s
+atlas.agents.debate.protocol.xǁDebateProtocolǁ__init____mutmut_15 0 168 passed in 26.25s
+atlas.agents.debate.protocol.xǁDebateProtocolǁ__init____mutmut_16 0 168 passed in 25.26s
+atlas.agents.debate.protocol.xǁDebateProtocolǁ__init____mutmut_19 0 168 passed in 25.51s
+atlas.agents.debate.protocol.xǁDebateProtocolǁ__init____mutmut_20 0 168 passed in 25.39s
+atlas.agents.debate.protocol.xǁDebateProtocolǁ__init____mutmut_21 1 1 failed, 167 passed in 26.37s
+atlas.agents.debate.protocol.xǁDebateProtocolǁ__init____mutmut_22 0 168 passed in 22.35s
+atlas.agents.debate.protocol.xǁDebateProtocolǁ__init____mutmut_23 0 168 passed in 22.46s
+atlas.agents.debate.protocol.xǁDebateProtocolǁ__init____mutmut_25 0 168 passed in 22.32s
+atlas.agents.debate.protocol.xǁDebateProtocolǁ__init____mutmut_26 0 168 passed in 27.39s
+atlas.agents.debate.protocol.xǁDebateProtocolǁ__init____mutmut_27 1 1 failed, 167 passed in 35.16s
+atlas.agents.debate.protocol.xǁDebateProtocolǁ__init____mutmut_29 0 168 passed in 35.95s
+atlas.agents.debate.protocol.xǁDebateProtocolǁ__init____mutmut_28 0 168 passed in 36.00s
+atlas.agents.debate.protocol.xǁDebateProtocolǁ__init____mutmut_32 0 168 passed in 31.41s
+atlas.agents.debate.protocol.xǁDebateProtocolǁ__init____mutmut_33 0 168 passed in 28.15s
+atlas.agents.debate.protocol.xǁDebateProtocolǁ__init____mutmut_35 0 168 passed in 28.86s
+atlas.agents.debate.protocol.xǁDebateProtocolǁ__init____mutmut_34 1 1 failed, 167 passed in 29.07s
+atlas.agents.debate.protocol.xǁDebateProtocolǁ__init____mutmut_36 0 168 passed in 27.58s
+atlas.agents.debate.protocol.xǁDebateProtocolǁ__init____mutmut_38 0 168 passed in 28.48s
+atlas.agents.debate.protocol.xǁDebateProtocolǁ__init____mutmut_39 0 168 passed in 29.10s
+atlas.agents.debate.protocol.xǁDebateProtocolǁ__init____mutmut_40 1 1 failed, 167 passed in 29.17s
+atlas.agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_3 1 1 failed, 75 passed in 6.99s
+atlas.agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_19 1 1 failed, 75 passed in 7.00s
+atlas.agents.debate.protocol.xǁDebateProtocolǁ__init____mutmut_41 0 168 passed in 28.83s
+atlas.agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_21 1 1 failed, 71 passed in 6.54s
+atlas.agents.debate.protocol.xǁDebateProtocolǁ__init____mutmut_42 0 168 passed in 29.35s
+atlas.agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_33 0 168 passed in 28.92s
+atlas.agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_34 0 168 passed in 28.54s
+atlas.agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_78 0 168 passed in 28.48s
+atlas.agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_79 0 168 passed in 28.35s
+atlas.agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_128 0 168 passed in 28.63s
+atlas.agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_158 0 168 passed in 29.05s
+atlas.agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_159 0 168 passed in 28.66s
+atlas.agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_160 0 168 passed in 28.80s
+atlas.agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_161 0 168 passed in 27.23s
+atlas.agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_162 0 168 passed in 27.48s
+atlas.agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_163 0 168 passed in 28.24s
+atlas.agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_164 0 168 passed in 27.95s
+atlas.agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_165 0 168 passed in 28.27s
+atlas.agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_166 0 168 passed in 28.96s
+atlas.agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_167 0 168 passed in 32.42s
+atlas.agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_168 0 168 passed in 32.90s
+atlas.agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_169 0 168 passed in 36.46s
+atlas.agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_170 0 168 passed in 35.97s
+atlas.agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_171 0 168 passed in 34.16s
+atlas.agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_172 0 168 passed in 32.46s
+atlas.agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_173 0 168 passed in 29.54s
+atlas.agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_174 0 168 passed in 28.87s
+atlas.agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_175 0 168 passed in 28.39s
+atlas.agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_176 0 168 passed in 28.33s
+atlas.agents.debate.protocol.xǁDebateProtocolǁ_turn__mutmut_32 1 1 failed, 71 passed in 6.27s
+atlas.agents.debate.protocol.xǁDebateProtocolǁ_turn__mutmut_35 1 1 failed, 71 passed in 6.39s
+atlas.agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_177 0 168 passed in 27.81s
+atlas.agents.debate.protocol.xǁDebateProtocolǁrun__mutmut_179 0 168 passed in 27.66s
+atlas.agents.debate.protocol.xǁDebateProtocolǁ_turn__mutmut_42 0 168 passed in 26.83s
+atlas.agents.debate.scoring.x_opponent__mutmut_3 0 168 passed in 27.09s
+atlas.agents.debate.scoring.x_score_entries__mutmut_3 0 168 passed in 26.93s
+atlas.agents.debate.scoring.x_score_entries__mutmut_9 0 168 passed in 27.19s
+atlas.agents.debate.scoring.x_score_entries__mutmut_12 0 168 passed in 21.04s
+atlas.agents.debate.scoring.x_score_entries__mutmut_14 0 168 passed in 21.07s
+atlas.agents.debate.scoring.x_score_entries__mutmut_17 0 168 passed in 20.95s
+atlas.agents.debate.scoring.x_score_entries__mutmut_18 0 168 passed in 20.75s
+atlas.agents.debate.scoring.x_score_entries__mutmut_41 0 168 passed in 31.07s
+atlas.agents.debate.scoring.x_score_entries__mutmut_48 0 168 passed in 31.41s
+atlas.agents.debate.scoring.x_winning_side__mutmut_4 0 168 passed in 31.66s
+atlas.agents.debate.scoring.x_winning_side__mutmut_11 0 168 passed in 31.64s
+atlas.agents.debate.turns.x_turn_problems__mutmut_4 1 1 failed, 75 passed in 7.66s
+atlas.agents.debate.debater.xǁDebaterǁprompt_inputs__mutmut_7 1 1 failed, 71 passed in 6.46s
+atlas.agents.debate.debater.xǁDebaterǁprompt_inputs__mutmut_8 1 1 failed, 127 passed in 8.05s
+atlas.agents.debate.debater.xǁDebaterǁprompt_inputs__mutmut_9 1 1 failed, 71 passed in 6.42s
+atlas.agents.debate.debater.xǁDebaterǁprompt_inputs__mutmut_10 1 1 failed, 71 passed in 7.00s
+atlas.agents.debate.turns.x_validate_turn__mutmut_21 0 168 passed in 29.40s
+atlas.agents.debate.debater.xǁDebaterǁprompt_inputs__mutmut_13 1 1 failed, 71 passed in 8.23s
+atlas.agents.debate.debater.xǁDebaterǁprompt_inputs__mutmut_14 1 1 failed, 71 passed in 8.95s
+atlas.agents.debate.debater.xǁDebaterǁprompt_inputs__mutmut_11 0 168 passed in 32.17s
+atlas.agents.debate.debater.xǁDebaterǁprompt_inputs__mutmut_15 1 1 failed, 71 passed in 8.52s
+atlas.agents.debate.debater.xǁDebaterǁprompt_inputs__mutmut_12 0 168 passed in 32.46s
+atlas.agents.debate.debater.xǁDebaterǁprompt_inputs__mutmut_16 1 1 failed, 71 passed in 8.43s
+atlas.agents.debate.debater.xǁDebaterǁprompt_inputs__mutmut_17 0 168 passed in 35.81s
+atlas.agents.debate.debater.xǁDebaterǁprompt_inputs__mutmut_18 0 168 passed in 35.66s
+atlas.agents.debate.debater.xǁDebaterǁprompt_inputs__mutmut_19 0 168 passed in 35.36s
+atlas.agents.debate.debater.xǁDebaterǁprompt_inputs__mutmut_20 0 168 passed in 34.74s
+atlas.agents.debate.debater.xǁDebaterǁprompt_inputs__mutmut_23 0 168 passed in 29.95s
+atlas.agents.debate.debater.xǁDebaterǁprompt_inputs__mutmut_48 0 168 passed in 29.65s
+atlas.agents.debate.debater.xǁDebaterǁprompt_inputs__mutmut_50 0 168 passed in 29.22s
+atlas.agents.debate.debater.xǁDebaterǁcheck_output__mutmut_3 0 168 passed in 29.85s
+atlas.agents.debate.evidence.x__fields__mutmut_26 0 168 passed in 30.16s
+atlas.agents.debate.evidence.x__report_items__mutmut_13 0 168 passed in 29.76s
+atlas.agents.debate.evidence.x__report_items__mutmut_60 0 168 passed in 29.48s
+atlas.agents.debate.evidence.x__report_items__mutmut_65 0 168 passed in 31.00s
+atlas.agents.debate.evidence.x__report_items__mutmut_69 0 168 passed in 36.07s
+atlas.agents.debate.evidence.x__report_items__mutmut_70 0 168 passed in 36.12s
+atlas.agents.debate.evidence.x__report_items__mutmut_71 0 168 passed in 35.62s
+atlas.agents.debate.evidence.x__report_items__mutmut_75 0 168 passed in 36.47s
+atlas.orchestration.team.xǁDayCacheǁ__init____mutmut_4 1 1 failed, 167 passed in 10.34s
+atlas.orchestration.team.xǁDayCacheǁ__init____mutmut_5 1 1 failed, 167 passed in 10.32s
+atlas.agents.debate.evidence.x__report_items__mutmut_77 0 168 passed in 31.23s
+atlas.orchestration.team.xǁDayCacheǁ_entry__mutmut_7 0 168 passed in 30.25s
+atlas.orchestration.team.xǁDayCacheǁget__mutmut_12 0 168 passed in 28.25s
+atlas.orchestration.team.xǁDayCacheǁget__mutmut_16 0 168 passed in 28.09s
+atlas.orchestration.team.xǁDayCacheǁget__mutmut_19 0 168 passed in 28.25s
+atlas.orchestration.team.xǁDayCacheǁget__mutmut_21 0 168 passed in 27.11s
+atlas.orchestration.team.xǁDayInputsǁfrom_lake__mutmut_13 1 1 failed, 156 passed in 10.53s
+atlas.orchestration.team.xǁDayInputsǁfrom_lake__mutmut_3 0 168 passed in 28.11s
+atlas.orchestration.team.xǁDayInputsǁfrom_lake__mutmut_8 0 168 passed in 27.91s
+atlas.orchestration.team.xǁDayInputsǁfrom_lake__mutmut_19 0 168 passed in 22.96s
+atlas.orchestration.team.xǁDayInputsǁfrom_lake__mutmut_20 0 168 passed in 22.66s
+atlas.orchestration.team.xǁDayInputsǁfrom_lake__mutmut_29 0 168 passed in 21.96s
+atlas.orchestration.team.xǁDayInputsǁfrom_lake__mutmut_36 0 168 passed in 21.91s
+atlas.orchestration.team.xǁDayInputsǁfrom_lake__mutmut_37 0 168 passed in 22.50s
+atlas.orchestration.team.xǁDayInputsǁfrom_lake__mutmut_40 0 168 passed in 25.17s
+atlas.orchestration.team.xǁDayInputsǁfrom_lake__mutmut_50 0 168 passed in 29.20s
+atlas.orchestration.team.xǁDayInputsǁfrom_lake__mutmut_51 0 168 passed in 29.05s
+atlas.orchestration.team.x_analyst_slot__mutmut_23 1 1 failed, 136 passed in 11.31s
+atlas.orchestration.team.x_analyst_slot__mutmut_20 1 1 failed, 154 passed in 11.98s
+atlas.orchestration.team.x__regime_or_none__mutmut_4 0 168 passed in 34.50s
+atlas.orchestration.team.x__regime_or_none__mutmut_8 0 168 passed in 34.06s
+atlas.orchestration.team.x_analyst_slot__mutmut_26 1 1 failed, 136 passed in 9.86s
+atlas.orchestration.team.x_debate_slot__mutmut_3 1 1 failed, 153 passed in 10.42s
+atlas.orchestration.team.x_debate_slot__mutmut_5 1 1 failed, 153 passed in 9.83s
+atlas.orchestration.team.x_debate_slot__mutmut_7 1 1 failed, 153 passed in 10.13s
+atlas.orchestration.team.x_debate_slot__mutmut_12 1 1 failed, 153 passed in 10.80s
+atlas.orchestration.team.x_debate_slot__mutmut_13 1 1 failed, 153 passed in 10.69s
+atlas.orchestration.team.x_debate_slot__mutmut_17 1 1 failed, 153 passed in 9.69s
+atlas.orchestration.team.x_debate_slot__mutmut_18 1 1 failed, 153 passed in 9.94s
+atlas.orchestration.team.x_debate_slot__mutmut_20 0 168 passed in 30.50s
+atlas.orchestration.team.x_debate_slot__mutmut_21 0 168 passed in 30.69s
+atlas.orchestration.team.x_research_team__mutmut_2 0 168 passed in 31.18s
+atlas.orchestration.team.x_research_team__mutmut_3 0 168 passed in 31.25s
+atlas.orchestration.team.x_research_team__mutmut_9 1 1 failed, 156 passed in 11.66s
+atlas.orchestration.team.x_research_team__mutmut_4 0 168 passed in 31.91s
+atlas.orchestration.team.x_research_team__mutmut_6 0 168 passed in 31.82s
+atlas.orchestration.team.x_research_team__mutmut_26 0 168 passed in 31.62s
+atlas.orchestration.team.x_research_team__mutmut_29 1 1 failed, 155 passed in 11.00s
+atlas.orchestration.team.x_research_team__mutmut_31 1 1 failed, 155 passed in 10.46s
+atlas.orchestration.team.x_research_team__mutmut_28 0 168 passed in 30.36s
+atlas.orchestration.team.x_research_team__mutmut_32 1 1 failed, 155 passed in 8.40s
+atlas.orchestration.team.x_research_team__mutmut_33 1 1 failed, 155 passed in 8.32s
+atlas.orchestration.team.x_research_team__mutmut_37 1 1 failed, 155 passed in 10.21s
+atlas.orchestration.team.x_research_team__mutmut_38 1 1 failed, 155 passed in 10.07s
+atlas.orchestration.team.x_research_team__mutmut_34 0 168 passed in 29.02s
+atlas.orchestration.team.x_research_team__mutmut_40 1 1 failed, 155 passed in 11.40s
+atlas.orchestration.team.x_research_team__mutmut_41 1 1 failed, 155 passed in 10.84s
+atlas.orchestration.team.x_research_team__mutmut_42 1 1 failed, 155 passed in 9.91s
+atlas.orchestration.team.x_research_team__mutmut_39 0 168 passed in 32.34s
+atlas.orchestration.team.x_research_team__mutmut_43 1 1 failed, 155 passed in 9.31s
+atlas.orchestration.team.x_research_team__mutmut_44 1 1 failed, 155 passed in 9.85s
+atlas.orchestration.team.x_research_team__mutmut_45 1 1 failed, 155 passed in 9.81s
+atlas.orchestration.team.x_research_team__mutmut_47 1 1 failed, 156 passed in 10.71s
+atlas.orchestration.team.x_research_team__mutmut_48 1 1 failed, 156 passed in 10.08s
+atlas.orchestration.team.x_research_team__mutmut_49 1 1 failed, 156 passed in 10.25s
+atlas.orchestration.team.x_research_team__mutmut_46 0 168 passed in 30.28s
+atlas.orchestration.team.x_research_team__mutmut_50 1 1 failed, 156 passed in 9.99s
+atlas.orchestration.team.x_research_team__mutmut_51 1 1 failed, 156 passed in 9.56s
+atlas.orchestration.team.x_research_team__mutmut_53 1 1 failed, 156 passed in 9.08s
+atlas.orchestration.team.x_research_team__mutmut_54 1 1 failed, 156 passed in 8.79s
+atlas.orchestration.team.x_research_team__mutmut_55 1 1 failed, 156 passed in 8.69s
+atlas.orchestration.team.x_research_team__mutmut_52 0 168 passed in 27.79s
+atlas.orchestration.team.x_research_team__mutmut_58 1 1 failed, 156 passed in 9.60s
+atlas.orchestration.team.x_research_team__mutmut_59 1 1 failed, 156 passed in 9.26s
+atlas.orchestration.team.x_research_team__mutmut_56 0 168 passed in 27.75s
+atlas.orchestration.team.x_research_team__mutmut_57 0 168 passed in 27.88s
+atlas.orchestration.team.x_research_team__mutmut_60 1 1 failed, 156 passed in 8.87s
+atlas.orchestration.team.x_research_team__mutmut_61 1 1 failed, 156 passed in 9.03s
+atlas.orchestration.team.x_research_team__mutmut_62 1 1 failed, 156 passed in 8.81s
+atlas.orchestration.team.x_research_team__mutmut_63 1 1 failed, 156 passed in 9.06s
+atlas.orchestration.team.x_research_team__mutmut_64 1 1 failed, 156 passed in 9.00s
+atlas.orchestration.team.x_research_team__mutmut_65 1 1 failed, 156 passed in 9.68s
+atlas.orchestration.team.x_research_team__mutmut_71 1 1 failed, 156 passed in 9.47s
+atlas.orchestration.team.x_research_team__mutmut_66 0 168 passed in 27.34s
+atlas.orchestration.team.x_research_team__mutmut_68 0 168 passed in 27.70s
+atlas.orchestration.team.x_research_team__mutmut_69 0 168 passed in 27.87s
+atlas.orchestration.team.x_research_team__mutmut_76 1 1 failed, 156 passed in 9.18s
+atlas.orchestration.team.x_research_team__mutmut_77 1 1 failed, 156 passed in 9.04s
+atlas.orchestration.team.x_research_team__mutmut_78 1 1 failed, 156 passed in 9.22s
+atlas.orchestration.team.x_research_team__mutmut_82 1 1 failed, 156 passed in 8.94s
+atlas.orchestration.team.x_research_team__mutmut_79 0 168 passed in 27.61s
+atlas.orchestration.team.x_research_team__mutmut_83 0 168 passed in 26.90s

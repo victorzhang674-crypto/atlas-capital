@@ -2,7 +2,8 @@
 items, transcript, questions, the red team's target, lessons recalled point in time), the turn
 checks with their repair turn, the input checks, the speaker and the prompt versions."""
 
-from datetime import UTC, datetime
+from collections.abc import Collection
+from datetime import UTC, date, datetime
 
 import pytest
 from agent_helpers import report
@@ -14,9 +15,11 @@ from atlas.agents.debate import BearDebater, BullDebater, RedTeam
 from atlas.agents.debate.debater import MEMORY_QUERY, PHASE_TEXT, REQUIRED_INPUTS, Debater
 from atlas.agents.debate.evidence import debate_evidence
 from atlas.agents.memory import AgentMemory, HashEmbedder
+from atlas.agents.memory.retrieval import MEMORY_KINDS, Memory, MemoryKind
 from atlas.agents.trace import TraceStore
 from atlas.core.config import AtlasConfig
 from atlas.core.errors import ConfigError
+from atlas.core.pit import AsOf
 from atlas.core.types import DebatePhase, DebateRole, DebateTurn
 from atlas.llm import FakeLLM, LLMGateway
 from atlas.llm.schemas import ProviderRequest
@@ -231,3 +234,81 @@ def test_a_red_team_attack_on_the_side_behind_gets_a_repair_turn(world: World) -
     assert not out.low_quality and out.output == on
     assert len(fake.calls) == 2
     assert "attack only the side that is ahead, the bear" in fake.calls[1].messages[-1].content
+
+
+class _SpyMemory(AgentMemory):
+    """An `AgentMemory` that records each `recall` call's arguments."""
+
+    def __init__(self, *args: object, **kwargs: object) -> None:
+        super().__init__(*args, **kwargs)  # type: ignore[arg-type]
+        self.calls: list[tuple[object, ...]] = []
+
+    def recall(
+        self,
+        agent: str,
+        query_text: str,
+        as_of: AsOf | date,
+        k: int | None = None,
+        symbol: str | None = None,
+        *,
+        kinds: Collection[MemoryKind] = MEMORY_KINDS,
+    ) -> list[Memory]:
+        self.calls.append((agent, query_text, k, symbol, tuple(kinds)))
+        return super().recall(agent, query_text, as_of, k, symbol, kinds=kinds)
+
+
+@pytest.mark.parametrize(
+    ("cls", "phase", "role"),
+    [
+        (BullDebater, DebatePhase.REBUTTAL, "bull"),
+        (BearDebater, DebatePhase.REBUTTAL, "bear"),
+        (RedTeam, DebatePhase.CRITIQUE, "red_team"),
+    ],
+)
+def test_each_debater_recalls_memory_k_of_its_own_lessons_on_the_symbol(
+    world: World, cls: type[Debater], phase: DebatePhase, role: str
+) -> None:
+    # Mutation (Task 13): the recall asks for the debater's own lessons (not its episodes),
+    # `agents.debate.memory_k` of them, about this symbol, with the role's query.
+    cfg = AtlasConfig.model_validate(
+        {
+            "agents": {
+                "memory": {"embedder": "hash", "min_similarity": 0.0},
+                "debate": {"memory_k": 2},
+            }
+        }
+    )
+    spy = _SpyMemory(HashEmbedder(), config=cfg)
+    speaker = DebateRole(role.upper())
+    fake = FakeLLM({cls.name: turn(speaker, claim("A point.", SUMMARY))})
+    visible = ("BULL1.1", "BEAR1.1")
+    debater(cls, fake, cfg).run(ctx(world, phase, memory=spy, visible=visible, target=None))
+    expected = (cls.name, MEMORY_QUERY.format(role=role, symbol=SYMBOL), 2, SYMBOL, ("lesson",))
+    assert spy.calls and set(spy.calls) == {expected}
+
+
+def test_questions_are_optional(world: World) -> None:
+    # Mutation (Task 13): a debater run without the "questions" input shows none.
+    fake = FakeLLM({"bull_debater": good_bull()})
+    full = ctx(world)
+    inputs = {k: v for k, v in full.inputs.items() if k != "questions"}
+    out = debater(BullDebater, fake).run(AgentContext(world.view(), inputs=inputs))
+    assert not out.low_quality
+    assert "Questions put to you" not in user_text(fake.calls[0])
+
+
+def test_an_opening_that_concedes_is_told_it_sees_no_other_turn(world: World) -> None:
+    # Mutation (Task 13): the turn check knows the phase: the repair turn of an opening that
+    # concedes names the opening rule.
+    bad = turn(BULL, claim("Cheap.", SUMMARY), concessions=["[C:BEAR1.1] Fair."])
+    fake = FakeLLM(
+        {("bull_debater", "round-1"): bad, ("bull_debater", "output_repair"): good_opening()}
+    )
+    out = debater(BullDebater, fake).run(ctx(world, DebatePhase.OPENING))
+    assert not out.low_quality and len(fake.calls) == 2
+    repair = fake.calls[1].messages[-1].content
+    assert "An opening statement sees no other turn" in repair
+
+
+def good_opening() -> DebateTurn:
+    return turn(BULL, claim("Margins recover.", SUMMARY, strength=0.6))
