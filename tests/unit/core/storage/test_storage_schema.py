@@ -81,6 +81,8 @@ def test_static_schema_may_omit_available_at() -> None:
         {"name": "episodes"},  # reserved for the native agent memory tables (Stage 27)
         {"name": "lessons"},  # reserved for the native agent memory tables (Stage 27)
         {"name": "debates"},  # reserved for the native debate transcripts table (Stage 35)
+        {"name": "theses"},  # reserved for the native thesis registry table (Stage 36)
+        {"name": "thesis_predictions"},  # reserved for the native thesis predictions (Stage 36)
         {"version": 0},
     ],
 )

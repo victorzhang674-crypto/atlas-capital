@@ -631,6 +631,20 @@ agents:
     key_points: 2  # a turn's strongest claims that are its key points (early stop: each side concedes every key point of the other); at most max_claims
     memory_k: 3  # lessons each debater recalls per turn (0 = none)
     day_inputs_cache_days: 4  # decision days whose regime and quant inputs the research team keeps in memory
+  director:  # the Research Director and the thesis registry (Stage 36, atlas.agents.director, atlas.agents.thesis)
+    memory_k: 3  # lessons and own past episodes the Director recalls (0 = none)
+    max_kill_criteria: 6  # most kill criteria in a thesis
+    min_evidence: 3  # fewest distinct report items a thesis cites
+    min_band: 0.01  # narrowest return band p90 - p10 (simple return over the horizon; 0.01 = 1 point)
+    max_band: 1.5  # widest return band p90 - p10
+    edge_band: 0.005  # direction must agree with the sign of p50 beyond this (FLAT: |p50| within it)
+    conviction_floor: 0.35  # conviction cap with a balanced debate; cap = floor + slope * |debate balance|
+    conviction_slope: 0.60  # added to the cap per unit of |debate balance| (floor + slope <= 1)
+    against_balance: 0.3  # a direction against a debate balance of at least this needs a divergence note
+    min_horizon_days: 5  # shortest thesis horizon, trading days
+    max_horizon_days: 126  # longest thesis horizon, trading days
+    rationale_max_chars: 1200  # longest rationale kept
+    review_sigmas: 2.0  # a move since entry beyond this many sigmas of the thesis' own distribution is due for review
 
 # Fund graph (Stage 28): LangGraph research fan-out, checkpoints in data/runs/<run_id>/.
 orchestration:

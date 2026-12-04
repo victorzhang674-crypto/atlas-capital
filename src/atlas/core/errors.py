@@ -77,3 +77,9 @@ class RiskLimitError(AtlasError):
 
 class ComplianceError(AtlasError):
     """An action violates a compliance rule (restricted list, locate, wash sale, ...)."""
+
+
+class ThesisError(AtlasError):
+    """An investment thesis, a kill criterion or a registry transition is invalid: a criterion
+    that does not parse (unknown predicate, wrong arity, bad number or date), a lifecycle
+    change out of a terminal state, or a publish that contradicts the stored thesis."""

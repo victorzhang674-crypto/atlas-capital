@@ -1514,6 +1514,53 @@ class DebateConfig(_Frozen):
         return self
 
 
+class DirectorConfig(_Frozen):
+    """The Research Director and the thesis registry (Stage 36).
+
+    `memory_k`: lessons (and own past episodes) the Director recalls (0: none).
+    Thesis checks: a thesis has 1 to `max_kill_criteria` kill criteria and cites at least
+    `min_evidence` distinct report items; its return band `p90 - p10` (simple return over the
+    horizon, 0.10 = 10 points) lies in [`min_band`, `max_band`]; its direction agrees with
+    the sign of `p50` beyond `edge_band` (FLAT: within it); its horizon is `min_horizon_days`
+    to `max_horizon_days` trading days. Conviction may not exceed `conviction_floor +
+    conviction_slope * |debate balance|` (so a balanced debate caps it at the floor), and a
+    direction against a debate balance of at least `against_balance` needs a divergence note;
+    a note lifts both limits. `rationale_max_chars`: the longest rationale kept.
+    `review_sigmas`: a move since entry beyond this many sigmas of the thesis' own return
+    distribution makes the thesis due for review.
+    """
+
+    memory_k: Annotated[int, BeforeValidator(reject_bool), Field(ge=0, le=20)] = 3
+    max_kill_criteria: Annotated[int, BeforeValidator(reject_bool), Field(ge=1, le=10)] = 6
+    min_evidence: Annotated[int, BeforeValidator(reject_bool), Field(ge=1, le=20)] = 3
+    min_band: Annotated[float, BeforeValidator(reject_bool), Field(gt=0, le=5)] = 0.01
+    max_band: Annotated[float, BeforeValidator(reject_bool), Field(gt=0, le=5)] = 1.5
+    edge_band: Annotated[float, BeforeValidator(reject_bool), Field(ge=0, le=0.1)] = 0.005
+    conviction_floor: Annotated[float, BeforeValidator(reject_bool), Field(ge=0, le=1)] = 0.35
+    conviction_slope: Annotated[float, BeforeValidator(reject_bool), Field(ge=0, le=1)] = 0.60
+    against_balance: Annotated[float, BeforeValidator(reject_bool), Field(gt=0, le=1)] = 0.3
+    min_horizon_days: Annotated[int, BeforeValidator(reject_bool), Field(ge=1, le=504)] = 5
+    max_horizon_days: Annotated[int, BeforeValidator(reject_bool), Field(ge=1, le=504)] = 126
+    rationale_max_chars: Annotated[int, BeforeValidator(reject_bool), Field(ge=100)] = 1200
+    review_sigmas: Annotated[float, BeforeValidator(reject_bool), Field(gt=0, le=10)] = 2.0
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if self.min_band >= self.max_band:
+            raise ValueError(f"need min_band ({self.min_band}) < max_band ({self.max_band})")
+        if self.conviction_floor + self.conviction_slope > 1 + 1e-12:
+            raise ValueError(
+                f"conviction_floor + conviction_slope must be <= 1, got "
+                f"{self.conviction_floor + self.conviction_slope}"
+            )
+        if self.min_horizon_days > self.max_horizon_days:
+            raise ValueError(
+                f"need min_horizon_days ({self.min_horizon_days}) <= "
+                f"max_horizon_days ({self.max_horizon_days})"
+            )
+        return self
+
+
 class AgentsConfig(_Frozen):
     """The agent framework (Stage 26).
 
@@ -1531,6 +1578,7 @@ class AgentsConfig(_Frozen):
     `macro`: the macro economist's tools and outlook checks (Stage 33).
     `quant`: the quant analyst's summary and crowding rule (Stage 34).
     `debate`: the bull / bear / red-team debate (Stage 35).
+    `director`: the Research Director and the thesis registry (Stage 36).
     """
 
     max_tool_rounds: Annotated[int, Field(ge=1)] = 4
@@ -1544,6 +1592,7 @@ class AgentsConfig(_Frozen):
     macro: MacroEconomistConfig = Field(default_factory=MacroEconomistConfig)
     quant: QuantAnalystConfig = Field(default_factory=QuantAnalystConfig)
     debate: DebateConfig = Field(default_factory=DebateConfig)
+    director: DirectorConfig = Field(default_factory=DirectorConfig)
 
 
 class OrchestrationConfig(_Frozen):

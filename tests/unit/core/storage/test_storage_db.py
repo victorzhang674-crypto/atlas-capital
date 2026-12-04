@@ -147,6 +147,8 @@ def test_views_are_not_persisted(lake: Lake, prices_frame: PricesFrame) -> None:
         ("lessons",),  # Stage 27
         ("llm_cache",),
         ("llm_usage",),
+        ("theses",),  # Stage 36
+        ("thesis_predictions",),  # Stage 36
     ]  # the native tables only
 
 

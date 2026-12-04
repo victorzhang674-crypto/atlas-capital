@@ -3,7 +3,8 @@
 The database file is `<lake root>/atlas.duckdb`. It stores only native tables (the
 append-only `audit_events` mirror, `llm_usage` (one row per billed LLM response), `llm_cache`,
 `agent_runs` (one row per agent run, Stage 26), the agent memory tables `episodes` and
-`lessons` (Stage 27) and `debates` (one row per debate transcript, Stage 35)). Curated
+`lessons` (Stage 27), `debates` (one row per debate transcript, Stage 35) and the thesis
+registry's `theses` (one row per version and change) and `thesis_predictions` (Stage 36)). Curated
 Parquet tables are exposed as views registered on this connection alone, never stored in the
 file, so moving the lake or opening the file read-only (the dashboard) never meets stale
 paths. The connection runs with `TimeZone = 'UTC'` and can touch no file outside the lake
@@ -242,6 +243,87 @@ _INSERT_DEBATES = (
     f"VALUES ({', '.join('?' for _ in DEBATES_COLUMNS)})"
 )
 
+THESES_TABLE = "theses"
+
+THESES_COLUMNS = (
+    "thesis_id",
+    "version",
+    "seq",
+    "ticker",
+    "as_of",
+    "status",
+    "event",
+    "event_day",
+    "entry_day",
+    "entry_price",
+    "review_due",
+    "review_reason",
+    "note",
+    "thesis_json",
+    "run_id",
+    "created_at",
+)
+"""Columns of `theses` (the thesis registry, Stage 36), in table order (see
+`Database.insert_theses`): one row per thesis version and per change of it."""
+
+_THESES_DDL = """
+CREATE TABLE IF NOT EXISTS theses (
+    thesis_id     VARCHAR NOT NULL,
+    version       INTEGER NOT NULL,
+    seq           INTEGER NOT NULL,
+    ticker        VARCHAR NOT NULL,
+    as_of         DATE NOT NULL,
+    status        VARCHAR NOT NULL,
+    event         VARCHAR NOT NULL,
+    event_day     DATE NOT NULL,
+    entry_day     DATE NOT NULL,
+    entry_price   DOUBLE NOT NULL,
+    review_due    DATE,
+    review_reason VARCHAR,
+    note          VARCHAR NOT NULL,
+    thesis_json   VARCHAR NOT NULL,
+    run_id        VARCHAR,
+    created_at    TIMESTAMPTZ NOT NULL,
+    PRIMARY KEY (thesis_id, version, seq)
+)
+"""
+
+_INSERT_THESES = (
+    f"INSERT INTO theses ({', '.join(THESES_COLUMNS)}) "
+    f"VALUES ({', '.join('?' for _ in THESES_COLUMNS)})"
+)
+
+THESIS_PREDICTIONS_TABLE = "thesis_predictions"
+
+THESIS_PREDICTIONS_COLUMNS = (
+    "prediction_id",
+    "thesis_id",
+    "version",
+    "ticker",
+    "made_at",
+    "prediction_json",
+    "created_at",
+)
+"""Columns of `thesis_predictions` (Stage 36), in table order: the `Prediction` each thesis
+version emitted, for Stage 53's scoring."""
+
+_THESIS_PREDICTIONS_DDL = """
+CREATE TABLE IF NOT EXISTS thesis_predictions (
+    prediction_id   VARCHAR PRIMARY KEY,
+    thesis_id       VARCHAR NOT NULL,
+    version         INTEGER NOT NULL,
+    ticker          VARCHAR NOT NULL,
+    made_at         TIMESTAMPTZ NOT NULL,
+    prediction_json VARCHAR NOT NULL,
+    created_at      TIMESTAMPTZ NOT NULL
+)
+"""
+
+_INSERT_THESIS_PREDICTIONS = (
+    f"INSERT INTO thesis_predictions ({', '.join(THESIS_PREDICTIONS_COLUMNS)}) "
+    f"VALUES ({', '.join('?' for _ in THESIS_PREDICTIONS_COLUMNS)})"
+)
+
 EPISODES_TABLE = "episodes"
 
 EPISODES_COLUMNS = (
@@ -326,8 +408,9 @@ class Database:
 
     def __init__(self, lake: Lake, *, read_only: bool = False) -> None:
         """Open (creating if needed, unless `read_only`) the lake's database file and create
-        `audit_events`, `llm_usage`, `llm_cache`, `agent_runs`, `episodes`, `lessons` and
-        `debates` if missing. `read_only` needs an existing file."""
+        `audit_events`, `llm_usage`, `llm_cache`, `agent_runs`, `episodes`, `lessons`,
+        `debates`, `theses` and `thesis_predictions` if missing. `read_only` needs an existing
+        file."""
         self._lake = lake
         self._path = lake.root / DB_FILENAME
         self._read_only = read_only
@@ -346,6 +429,8 @@ class Database:
                 self._con.execute(_EPISODES_DDL)
                 self._con.execute(_LESSONS_DDL)
                 self._con.execute(_DEBATES_DDL)
+                self._con.execute(_THESES_DDL)
+                self._con.execute(_THESIS_PREDICTIONS_DDL)
             self._confine_to_lake()
             self.refresh()
         except BaseException:
@@ -521,6 +606,28 @@ class Database:
         batch is one transaction; a repeated `debate_id` or a null in a required column raises
         `DataError` and stores nothing."""
         return self._append(DEBATES_TABLE, DEBATES_COLUMNS, _INSERT_DEBATES, rows)
+
+    def insert_theses(self, rows: Sequence[Mapping[str, object]]) -> int:
+        """Append rows to `theses` (the thesis registry, Stage 36) and return how many.
+
+        Each row maps exactly `THESES_COLUMNS` to values (see `atlas.agents.thesis.registry`:
+        `thesis_json` is the whole `InvestmentThesis` as of the row). The batch is one
+        transaction; a repeated (`thesis_id`, `version`, `seq`) or a null in a required column
+        raises `DataError` and stores nothing."""
+        return self._append(THESES_TABLE, THESES_COLUMNS, _INSERT_THESES, rows)
+
+    def insert_thesis_predictions(self, rows: Sequence[Mapping[str, object]]) -> int:
+        """Append rows to `thesis_predictions` (Stage 36) and return how many.
+
+        Each row maps exactly `THESIS_PREDICTIONS_COLUMNS` to values; `prediction_json` is the
+        whole `Prediction`. One transaction; a repeated `prediction_id` or a null in a
+        required column raises `DataError` and stores nothing."""
+        return self._append(
+            THESIS_PREDICTIONS_TABLE,
+            THESIS_PREDICTIONS_COLUMNS,
+            _INSERT_THESIS_PREDICTIONS,
+            rows,
+        )
 
     def insert_episodes(self, rows: Sequence[Mapping[str, object]]) -> int:
         """Append rows to `episodes` (agent memory, Stage 27) and return how many.
