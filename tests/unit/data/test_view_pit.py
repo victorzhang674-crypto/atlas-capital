@@ -449,6 +449,8 @@ METHODS: dict[str, Callable[[DataView], Any]] = {
     "universe": lambda v: v.universe(),
     "tradable": lambda v: v.tradable(),
     "instrument": lambda v: v.instrument("AAA"),
+    "sector": lambda v: v.sector("AAA"),
+    "sector_data_is_point_in_time": lambda v: v.sector_data_is_point_in_time,
     "quality_issues": lambda v: v.quality_issues(),
     "blocked": lambda v: v.blocked,
     "sessions": lambda v: v.sessions(30),
@@ -515,6 +517,8 @@ def test_future_rows_never_leak(world: World, method: str) -> None:
 
 STATIC = {
     "instrument": "instruments is static reference data (no knowledge time to inject)",
+    "sector": "the underlying instruments reference data is static",
+    "sector_data_is_point_in_time": "provenance of the reference table",
     "sessions": "the session grid moves with the as-of and the calendar, not with lake rows",
     "macro_catalog": "the macro series catalog is a static file (Stage 33)",
     "ciks": "an issuer's CIK never changes: a later fact carries the same one (the leak and "
@@ -650,6 +654,8 @@ LEAKS: dict[str, Callable[[pytest.MonkeyPatch], None]] = {
 NO_TIMESTAMPS = {
     "universe": "membership is dated by start/end dates, covered by the leak suite",
     "instrument": "static reference data, no knowledge time",
+    "sector": "static GICS; strict point-in-time requests fail explicitly",
+    "sector_data_is_point_in_time": "the classification provenance has no row timestamp",
     "members_on": "membership is dated by start/end dates, as universe (Stage 21)",
     "macro_catalog": "the static series catalog file, no knowledge time (Stage 33)",
 }
@@ -682,6 +688,7 @@ SINGLE = {
     "earnings_reactions": lambda v: v.earnings_reactions("BAD"),
     "social": lambda v: v.social("BAD"),
     "instrument": lambda v: v.instrument("bad"),
+    "sector": lambda v: v.sector("bad"),
     "mda": lambda v: v.mda("BAD"),  # Stage 29 follow-up 2
 }
 MULTI: dict[str, Callable[[DataView], Any]] = {
@@ -708,6 +715,7 @@ NOT_PER_SYMBOL = {
     "market_news": "market-wide, about no single symbol",
     "quality_issues": "the report itself names the blocked symbol",
     "blocked": "the blocked set itself",
+    "sector_data_is_point_in_time": "the provenance applies to the entire reference table",
     "sessions": "the session grid, about no symbol",
     "past_macro_events": "macro events, about no symbol (Stage 33)",
     "macro_catalog": "the series catalog, about no symbol (Stage 33)",
@@ -902,3 +910,25 @@ def test_members_on_an_earlier_day(world: World) -> None:  # Stage 21
     assert view.members_on(earlier.day) == sorted(set(earlier.universe()) - view.blocked)
     with pytest.raises(ValueError, match="after"):
         earlier.members_on(WORLD_LATER)
+
+
+def test_static_gics_cannot_be_requested_as_point_in_time(tmp_lake: Lake) -> None:
+    from atlas.core.types.instruments import AssetClass, Instrument
+    from atlas.data.reference import instruments_frame
+    from atlas.quant.factors.fundamental import panel_sectors
+
+    instruments = [
+        Instrument(
+            symbol="META",
+            asset_class=AssetClass.EQUITY,
+            name="Meta",
+            sector="Communication Services",
+        )
+    ]
+    tmp_lake.write_table("instruments", instruments_frame(instruments), mode="upsert")
+    historical = DataView(tmp_lake, date(2017, 6, 1))
+    sectors = panel_sectors(historical, ["META"])
+    assert sectors["META"] == "Communication Services"
+    assert sectors.attrs["sector_data_is_point_in_time"] is False
+    with pytest.raises(DataError, match="point-in-time GICS"):
+        historical.sector("META", require_point_in_time=True)

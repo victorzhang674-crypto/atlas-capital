@@ -175,3 +175,7 @@ Dated, in order. Branch `claude/stage-32-planning-audit-02f852` (worktree `.clau
 - Merged result `d48be5e`: `uv run pytest -q` → 6196 passed, 85 deselected, exit 0; `make check` → exit 0 ([artifacts/merged-pytest.txt](artifacts/merged-pytest.txt), [artifacts/merged-make-check.txt](artifacts/merged-make-check.txt)).
 - CI on `d48be5ec78f50aa867b27e465f9f8b118ed069a5` (by full SHA): 46343750871 (main) success, 46343659040 (branch) success ([artifacts/ci-runs-d48be5e.json](artifacts/ci-runs-d48be5e.json)).
 - Records commit follows (this entry); its push and CI are reported in the final reply.
+
+## 2026-12-03 — Audit follow-up on divergence citations and missing baselines
+
+- `src/atlas/agents/research/sentiment.py` now checks structured citation IDs against every divergence sentence. A directional `sentiment_level` is neutralized when the baseline is missing, even if repair fails. `test_no_baseline_cannot_leave_a_directional_sentiment_level` reproduced the leak.

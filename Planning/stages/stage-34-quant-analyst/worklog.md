@@ -149,3 +149,8 @@ Append entries in order. Record failures and dead ends as honestly as successes.
 - Pushed from the sandbox: `413783d..72f0954 main -> main` (normal push); `origin/main` = `origin/claude/stage-34-planning-audit-a021cd` = `72f0954c5eac…` (level).
 - CI by full SHA `72f0954c5eac03eeb41cf8e1655ceef9da8a304e`: run 47033565756 (`main`, push) → **success**; run 46918071462 (branch, push) → **success** ([artifacts/ci-runs-72f0954.json](artifacts/ci-runs-72f0954.json)).
 - Records: the merge bullets in `verification.md` and the PROGRESS.md handoff note (folder line: worklog parts 1–8, hand-offs 1–4); plan.md Task 10's last box ticked, status DONE. Next: the records commit `stage-34 (records): merge, merged-result checks and CI`, fast-forward `main` to it (Terminal panel; the owner allowed it there for this records commit), push both, CI of the records commit by full SHA.
+
+## 2026-12-03 — Audit follow-up on quantitative evidence
+
+- `src/atlas/agents/research/quant.py` checks sign, value and percentage units for recognised metric labels when the cited text states the number only under recognised labels. Unlabelled support and free-form paraphrases still go through the existing signed-value check.
+- `tests/unit/agents/research/test_quant.py` covers unrelated matching values, unit swaps, and the complete evidence set for the deterministic fallback. Four metric scenarios and the fallback-evidence check failed before the changes.

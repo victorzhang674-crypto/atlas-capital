@@ -182,3 +182,36 @@ def test_datetime_as_of_rejected(tmp_lake: Lake) -> None:
 
     with pytest.raises(TypeError, match="trading day"):
         RiskModelStore(tmp_lake, CFG).read_snapshot(datetime(2024, 1, 31))  # type: ignore[arg-type]
+
+
+def test_etf_settings_do_not_invalidate_factor_returns(tmp_lake: Lake, fitted) -> None:
+    hist, model, _ = fitted
+    payload = CFG.model_dump()
+    payload["quant"]["risk_model"]["factor_model"]["etf"]["ridge"] *= 2
+    changed = AtlasConfig.model_validate(payload)
+    original = RiskModelStore(tmp_lake, CFG)
+    original.write_factor_returns(hist)
+    original.write_snapshot(model)
+
+    other = RiskModelStore(tmp_lake, changed)
+    decision = after(model.as_of)
+    pd.testing.assert_frame_equal(
+        other.read_factor_returns(decision), original.read_factor_returns(decision)
+    )
+    pd.testing.assert_frame_equal(
+        other.read_diagnostics(decision), original.read_diagnostics(decision)
+    )
+    assert other.read_snapshot(decision) is None
+
+
+def test_reads_legacy_factor_returns_for_the_original_config(tmp_lake: Lake, fitted) -> None:
+    hist, model, _ = fitted
+    store = RiskModelStore(tmp_lake, CFG)
+    store.write_factor_returns(hist)
+    data = tmp_lake.read_table(FACTOR_RETURNS.name)
+    data["config_hash"] = risk_model_config_hash(CFG)
+    tmp_lake.write_table(FACTOR_RETURNS.name, data, mode="overwrite")
+
+    got = store.read_factor_returns(after(model.as_of))
+    assert got is not None
+    pd.testing.assert_frame_equal(got, hist.factor_returns, check_freq=False)

@@ -218,18 +218,29 @@ class NewsAnalyst(BaseAgent[NewsReport]):
         self, ctx: AgentContext, output: NewsReport, evidence: EvidenceLedger
     ) -> Sequence[str]:
         texts = {item.id: item.text for item in evidence.items}
-        described = [f"{c.description} [E:{c.evidence_id}]" for c in output.catalysts]
+        described = [
+            checks.with_citations(c.description, (c.evidence_id,)) for c in output.catalysts
+        ]
         return checks.grounding_problems(
             output.summary, output.risks, texts, {"catalysts": described}
         )
 
     def finalize(self, ctx: AgentContext, output: NewsReport) -> NewsReport:
-        """The guard's ceiling: with no company news the confidence is at most
-        `empty_news_confidence_cap`, whatever the model answered."""
+        """Enforce the confidence and news-flow limits when company news is absent."""
+        if not self._no_news(ctx):
+            return output
         cap = ctx.view.config.agents.news.empty_news_confidence_cap
-        if output.confidence > cap and self._no_news(ctx):
-            return output.model_copy(update={"confidence": cap})
-        return output
+        signals = tuple(
+            signal.model_copy(update={"direction": Direction.FLAT, "strength": 0.0})
+            if signal.name == "news_flow" and signal.direction is not Direction.FLAT
+            else signal
+            for signal in output.signals
+        )
+        if output.confidence <= cap and signals == output.signals:
+            return output
+        return output.model_copy(
+            update={"confidence": min(output.confidence, cap), "signals": signals}
+        )
 
 
 __all__ = [

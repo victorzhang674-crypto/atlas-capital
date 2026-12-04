@@ -106,7 +106,8 @@ def ingest_news(
     when the clock is after the stored copy. A replay whose clock is not after the stored copy
     skips that edit, logs `news.edit_skipped`, and counts it on `NewsIngestReport.edits_skipped`:
     a row known before the stored copy is never written. With no clock installed the edit still
-    raises, because it has no honest known-time. The original row stays.
+    raises, because it has no honest known-time. The original row stays. The first fetched
+    payload is dated no earlier than its vendor update timestamp, when present.
     """
     wanted = check_news_window(symbols, start, end)
     articles = provider.fetch_news(wanted, start, end)
@@ -134,11 +135,11 @@ def ingest_news(
 def _revisions(lake: Lake, incoming: pd.DataFrame) -> tuple[pd.DataFrame, int]:
     """The rows of `incoming` that are not already stored, and how many edits were skipped
     because their known-time would not be after the stored copy."""
-    if not lake.has_table(NEWS.name):
-        return incoming, 0
-    ids = list(dict.fromkeys(str(i) for i in incoming["article_id"]))
-    stored = lake.read_table(NEWS.name, filters=[("article_id", "in", ids)])
-    latest = _latest_stored(stored)
+    latest = {}
+    if lake.has_table(NEWS.name):
+        ids = list(dict.fromkeys(str(i) for i in incoming["article_id"]))
+        stored = lake.read_table(NEWS.name, filters=[("article_id", "in", ids)])
+        latest = _latest_stored(stored)
     out = incoming.copy()
     rows = out.to_dict(orient="records")
     stamps = [_ts(row["available_at"]) for row in rows]
@@ -149,6 +150,9 @@ def _revisions(lake: Lake, incoming: pd.DataFrame) -> tuple[pd.DataFrame, int]:
         key = (article_id, _ts(row["published_at"]))
         previous = latest.get(key)
         if previous is None:
+            # A vendor may return its latest text on the very first fetch.
+            if not pd.isna(row["updated_at"]):
+                stamps[position] = max(stamps[position], _ts(row["updated_at"]))
             keep.append(position)
             continue
         if previous[0] == str(row["content_hash"]) and previous[1] == tuple(row["symbols"]):

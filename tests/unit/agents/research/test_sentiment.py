@@ -1028,3 +1028,18 @@ def test_a_divergence_is_cited_by_its_evidence_ids(
     out = analyst(FakeLLM({STEP: report(score=0.2, div=div)})).run(ctx(sworld))
     assert out.trace.status == "ok" and out.problems == ()
     assert out.output.divergence == div and out.output.sentiment_score == 0.2
+
+
+def test_no_baseline_cannot_leave_a_directional_sentiment_level(sworld: SentimentWorld) -> None:
+    good = no_baseline_report()
+    signals = tuple(
+        s.model_copy(update={"direction": Direction.SHORT, "strength": 0.9})
+        if s.name == "sentiment_level"
+        else s
+        for s in good.signals
+    )
+    bad = no_baseline_report(sigs=signals)
+    result = analyst(FakeLLM({STEP: bad, REPAIR: bad})).run(ctx(sworld, QUIET))
+    assert result.low_quality
+    level = next(s for s in result.output.signals if s.name == "sentiment_level")
+    assert level.direction is Direction.FLAT and level.strength == 0.0

@@ -527,3 +527,18 @@ def test_news_reader_guard_raises_if_filter_bypassed(
     }
     with pytest.raises(LookAheadError):
         calls[path]()
+
+
+def test_first_seen_edited_payload_is_hidden_at_earlier_cutoff(tmp_path: Path) -> None:
+    lake = _lake(tmp_path)
+    published, revised = utc(2020, 3, 2, 15), utc(2020, 3, 2, 18)
+    frame = articles_frame(
+        [article(published_at=published, updated_at=revised, headline="Correction: Apple missed")]
+    )
+    ingest_news(lake, FakeNewsProvider("alpaca", frame), None, utc(2020, 3, 1), utc(2020, 3, 4))
+    news = News(lake)
+    for cutoff in (utc(2020, 3, 2, 16), revised):
+        assert news.pit("AAPL", AsOf(day=date(2020, 3, 2), cutoff=cutoff)) == []
+    assert [(e.text, e.as_of) for e in news.pit("AAPL", AT_0303)] == [
+        ("Correction: Apple missed", revised)
+    ]
