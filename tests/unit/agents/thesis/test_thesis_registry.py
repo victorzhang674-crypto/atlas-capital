@@ -328,3 +328,36 @@ def test_created_at_comes_from_the_clock(registry: ThesisRegistry) -> None:
     assert first.created_at == T0  # type: ignore[attr-defined]
     assert first.created_at.tzinfo is UTC or first.created_at.utcoffset() == timedelta(0)  # type: ignore[attr-defined]
     assert isinstance(first.created_at, datetime)  # type: ignore[attr-defined]
+
+
+def test_for_day_finds_the_version_published_that_day(registry: ThesisRegistry) -> None:
+    assert registry.for_day("AAPL", DAY) is None
+    first = publish(registry)
+    found = registry.for_day("AAPL", DAY)
+    assert found is not None and found.thesis == first.thesis  # type: ignore[attr-defined]
+    assert registry.for_day("AAPL", DAY + timedelta(days=1)) is None
+    assert registry.for_day("MSFT", DAY) is None
+
+
+def test_for_day_gives_the_latest_row_of_that_version(registry: ThesisRegistry) -> None:
+    first = publish(registry)
+    registry.transition(first.thesis.id, ThesisStatus.INVALIDATED, day=DAY, reason="hit")  # type: ignore[attr-defined]
+    found = registry.for_day("AAPL", DAY)
+    assert found is not None and found.status is ThesisStatus.INVALIDATED
+
+
+def test_a_published_row_keeps_the_directors_note(registry: ThesisRegistry) -> None:
+    rec = registry.publish(
+        make_thesis(),
+        entry_price=190.0,
+        entry_day=DAY,
+        review_due=None,
+        run_id=None,
+        note="Margins widen [E:rpt:fundamental:summary].",
+    )
+    assert rec.note == "Margins widen [E:rpt:fundamental:summary]."
+    assert registry.current("AAPL").note == rec.note  # type: ignore[union-attr]
+    again = registry.publish(
+        make_thesis(), entry_price=190.0, entry_day=DAY, review_due=None, run_id=None, note="x"
+    )
+    assert again.note == rec.note  # the same day writes nothing new

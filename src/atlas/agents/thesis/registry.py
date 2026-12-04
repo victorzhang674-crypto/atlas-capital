@@ -172,6 +172,13 @@ class ThesisRegistry:
             rows = self._read(ticker=ticker)
         return max(rows, key=lambda r: (r.thesis.as_of, r.version, r.seq), default=None)
 
+    def for_day(self, ticker: str, as_of: date) -> ThesisRecord | None:
+        """The latest row of the thesis version of `ticker` written for decision day `as_of`,
+        or `None`: what a resumed run finds when its thesis was already published."""
+        with self._lock:
+            rows = [r for r in self._read(ticker=ticker) if r.thesis.as_of == as_of]
+        return max(rows, key=lambda r: (r.version, r.seq), default=None)
+
     def get(self, thesis_id: str) -> ThesisRecord | None:
         """The latest row of thesis `thesis_id`, or `None` when it is unknown."""
         with self._lock:
@@ -216,10 +223,12 @@ class ThesisRegistry:
         entry_day: date,
         review_due: date | None,
         run_id: str | None,
+        note: str = "",
     ) -> ThesisRecord:
         """Store `thesis` (see the module docstring for versions and idempotence); return the
-        stored row. `ThesisError` for a thesis that is not ACTIVE, a kill criterion that does
-        not parse (or makes no sense for the direction), a bad entry price or an older day."""
+        stored row. `note` is the free text of the `published` row (the Director's rationale).
+        `ThesisError` for a thesis that is not ACTIVE, a kill criterion that does not parse (or
+        makes no sense for the direction), a bad entry price or an older day."""
         if thesis.status is not ThesisStatus.ACTIVE:
             raise ThesisError(f"only an ACTIVE thesis can be published, got {thesis.status}")
         if not math.isfinite(entry_price) or entry_price <= 0:
@@ -256,7 +265,7 @@ class ThesisRegistry:
                     entry_price=entry[1],
                     review_due=review_due,
                     review_reason=None,
-                    note="",
+                    note=note,
                     run_id=run_id,
                     created_at=self._clock.now(),
                 )

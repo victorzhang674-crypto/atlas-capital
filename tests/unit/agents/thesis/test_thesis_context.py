@@ -7,7 +7,13 @@ import pytest
 from fundamental_world import FundamentalWorld
 from news_world import NewsWorld
 
-from atlas.agents.thesis.context import event_types, kill_context, metric_catalog, metric_value
+from atlas.agents.thesis.context import (
+    event_types,
+    kill_context,
+    metric_catalog,
+    metric_value,
+    next_earnings,
+)
 from atlas.agents.thesis.kill_criteria import Status, evaluate, parse_criterion
 from atlas.core.errors import DataError
 from atlas.core.types import Direction
@@ -162,3 +168,20 @@ def test_sentiment_is_unknown_when_the_news_was_never_ingested(fworld: Fundament
     assert "sentiment_score" not in metric_catalog(view, "BBB")
     with pytest.raises(DataError):
         metric_value(view, "ZZZ", "sentiment_score")  # an unknown symbol still raises
+
+
+def test_the_next_earnings_date_is_the_first_scheduled_one(nworld: NewsWorld) -> None:
+    view = nworld.view("clean", AS_OF)
+    assert next_earnings(view, "AAA") == date(2024, 3, 7)  # scheduled, after the close
+    assert next_earnings(view, "P01") == date(2024, 3, 5)
+    # P02 has only last year's report (2023-03-09): the data layer's estimate counts
+    assert next_earnings(view, "P02") == date(2024, 3, 7)
+
+
+def test_the_next_earnings_date_is_unknown_without_events(fworld: FundamentalWorld) -> None:
+    # the Stage 29 world has no events table: unknown (None), not a failure
+    assert next_earnings(fworld.view("clean", AS_OF), "BBB") is None
+
+
+def test_later_schedules_never_show(nworld: NewsWorld) -> None:
+    assert next_earnings(nworld.view("dirty", AS_OF), "AAA") == date(2024, 3, 7)

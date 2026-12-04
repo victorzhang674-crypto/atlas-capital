@@ -134,7 +134,8 @@ def test_research_team_wires_the_real_agents(world: World) -> None:
     team = research_team(world.clean, LLMGateway(FakeLLM(), cfg), config=cfg)
     assert isinstance(team, ResearchTeam)
     assert tuple(team.analysts) == RESEARCH_ANALYSTS
-    assert team.director is stub_director
+    assert team.director is not stub_director  # the real Research Director (Stage 36)
+    assert team.director.__name__ == "director"
     # without a config the team runs on the defaults (mutation, Task 13)
     default = research_team(world.clean, LLMGateway(FakeLLM(), AtlasConfig()))
     assert tuple(default.analysts) == RESEARCH_ANALYSTS

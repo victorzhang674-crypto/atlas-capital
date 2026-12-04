@@ -59,8 +59,11 @@ STAGE_35 = {
 }
 
 
+STAGE_36 = {"director_slot"}
+
+
 def test_public_api_is_exported() -> None:
-    expected = STAGE_28 | PHASE_3_CHECKPOINT | STAGE_35
+    expected = STAGE_28 | PHASE_3_CHECKPOINT | STAGE_35 | STAGE_36
     assert set(orchestration.__all__) == expected
     assert len(orchestration.__all__) == len(set(orchestration.__all__))
     for name in expected:

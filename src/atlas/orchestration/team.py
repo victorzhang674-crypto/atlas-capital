@@ -1,5 +1,5 @@
-"""The real research team (Stage 35): the five Stage 29-34 analysts and the debate in the slots
-of the Stage 28 research graph (`ResearchTeam`); the director stays the stub until Stage 36.
+"""The real research team (Stages 35-36): the five Stage 29-34 analysts, the debate and the
+Research Director in the slots of the Stage 28 research graph (`ResearchTeam`).
 
 **Slots.** `analyst_slot(agent, view_for, ...)` turns an agent into an `AnalystFn`: for a task
 (symbol, decision day) it runs `agent.run(AgentContext(view_for(day), memory=..., inputs=...))`
@@ -7,8 +7,22 @@ and returns the report. The inputs are the symbol and, when the slot is given th
 the day's `RegimeState` (`inputs["regime"]`, read by the technical analyst) and `QuantInputs`
 (`inputs["quant"]`, read by the quant analyst). `debate_slot(protocol, view_for, ...)` runs the
 debate protocol on the reports (and the day's `MacroOutlook`, when given an outlook provider) and
-returns its transcript. Slots compose: the acceptance test builds a team whose analysts each
-read their own recorded fixture.
+returns its transcript. `director_slot(director, view_for, registry, ...)` runs the Research
+Director on the reports and the transcript and publishes its thesis (below). Slots compose: the
+acceptance test builds a team whose analysts each read their own recorded fixture.
+
+**The Director slot** (Stage 36, plan D7, D10). For a task it (1) returns the thesis already
+published for that symbol and day (a graph resumed after a kill writes nothing twice); (2) reviews
+the symbol's ACTIVE thesis by code, as the daily evaluation does: a kill criterion hit or an
+expired horizon finishes it (INVALIDATED / EXPIRED) and the Director starts afresh, otherwise it
+shows the Director the prior thesis and its review so that it revises; (3) runs the agent
+(`ResearchDirector`) with the day's macro outlook when `outlook` is given; (4) **refuses a draft
+that still fails its checks after the repair turn** (`ThesisError`: the graph drops the symbol,
+nothing is published: failing safe means no new risk; the agent itself returns such a draft as
+`low_quality` with its conviction capped); (5) publishes it in the registry (a revision keeps the
+thesis id and entry), emits the `Prediction` into the registry's prediction table, and (6) records
+one memory episode (the debate digest and the decision, timed at the decision cutoff), last, so a
+failed publish leaves no episode.
 
 **The day's inputs** (`DayInputs`, plan D9) are computed once per decision day for every symbol
 of the fan-out: the day's `DataView` (shared, so its read caches serve every symbol), regime
@@ -36,6 +50,12 @@ from typing import Any, Protocol
 from atlas.agents.context import AgentContext
 from atlas.agents.debate import DebateProtocol
 from atlas.agents.debate.store import DebateStore
+from atlas.agents.director import (
+    ResearchDirector,
+    build_thesis,
+    debate_digest,
+    publication_note,
+)
 from atlas.agents.memory.retrieval import AgentMemory
 from atlas.agents.prompting import PromptRegistry
 from atlas.agents.research import (
@@ -46,18 +66,34 @@ from atlas.agents.research import (
     SentimentAnalyst,
     TechnicalAnalyst,
 )
+from atlas.agents.thesis.context import kill_context, latest_close, next_earnings
+from atlas.agents.thesis.prediction import thesis_prediction
+from atlas.agents.thesis.registry import ThesisRecord, ThesisRegistry
+from atlas.agents.thesis.review import ReviewAction, ReviewReport, initial_review_due, review
 from atlas.agents.trace import TraceStore
 from atlas.core.audit import AuditLog
+from atlas.core.calendar import TradingCalendar
 from atlas.core.clock import Clock
 from atlas.core.config import AtlasConfig
-from atlas.core.errors import ConfigError, DataError
+from atlas.core.errors import ConfigError, DataError, ThesisError
 from atlas.core.logging import get_logger
 from atlas.core.storage import Lake
-from atlas.core.types import AnalystReport, DebateTranscript, MacroOutlook
+from atlas.core.types import (
+    AnalystReport,
+    DebateTranscript,
+    InvestmentThesis,
+    MacroOutlook,
+    ThesisStatus,
+)
 from atlas.data.view import DataView
 from atlas.llm.gateway import LLMGateway
-from atlas.orchestration.research_graph import AnalystFn, DebateFn, ResearchTask, ResearchTeam
-from atlas.orchestration.stubs import stub_director
+from atlas.orchestration.research_graph import (
+    AnalystFn,
+    DebateFn,
+    DirectorFn,
+    ResearchTask,
+    ResearchTeam,
+)
 from atlas.quant.agent_inputs import QuantInputs, load_quant_inputs
 from atlas.quant.regime.loader import regime_at
 from atlas.quant.regime.state import RegimeState
@@ -287,6 +323,126 @@ def debate_slot(
     return run
 
 
+def _prior_and_review(
+    registry: ThesisRegistry,
+    view: DataView,
+    symbol: str,
+    *,
+    config: AtlasConfig,
+    calendar: TradingCalendar,
+) -> tuple[ThesisRecord | None, ReviewReport | None]:
+    """The symbol's ACTIVE thesis and today's review of it, after applying the review's
+    verdict: a thesis that a kill criterion hit or whose horizon passed is finished
+    (INVALIDATED / EXPIRED) and the Director then starts a new one (no prior)."""
+    current = registry.current(symbol)
+    if current is None or current.status is not ThesisStatus.ACTIVE:
+        return None, None
+    if current.thesis.as_of > view.day:
+        raise ThesisError(
+            f"{symbol}: a thesis of {current.thesis.as_of} is newer than the day {view.day}"
+        )
+    context = kill_context(
+        view,
+        symbol,
+        direction=current.thesis.direction,
+        entry_price=current.entry_price,
+        entry_day=current.entry_day,
+    )
+    report = review(current, context, config=config.agents.director, calendar=calendar)
+    if report.action is ReviewAction.INVALIDATE:
+        registry.transition(
+            current.thesis.id, ThesisStatus.INVALIDATED, day=view.day, reason=report.detail
+        )
+        return None, None
+    if report.action is ReviewAction.EXPIRE:
+        registry.transition(
+            current.thesis.id, ThesisStatus.EXPIRED, day=view.day, reason=report.detail
+        )
+        return None, None
+    return current, report
+
+
+def director_slot(
+    director: ResearchDirector,
+    view_for: ViewFn,
+    registry: ThesisRegistry,
+    *,
+    outlook: OutlookFn | None = None,
+    memory: AgentMemory | None = None,
+    config: AtlasConfig | None = None,
+    calendar: TradingCalendar | None = None,
+) -> DirectorFn:
+    """The Research Director as the research graph's director (module docstring)."""
+    cfg = config if config is not None else AtlasConfig()
+    cal = calendar if calendar is not None else TradingCalendar(config=cfg.calendar)
+
+    def run(
+        task: ResearchTask, reports: Mapping[str, AnalystReport], debate: DebateTranscript
+    ) -> InvestmentThesis:
+        existing = registry.for_day(task.symbol, task.as_of)
+        if existing is not None:
+            _log.info("team.thesis_resumed", symbol=task.symbol, day=task.as_of.isoformat())
+            return existing.thesis
+        view = view_for(task.as_of)
+        prior, prior_review = _prior_and_review(
+            registry, view, task.symbol, config=cfg, calendar=cal
+        )
+        inputs: dict[str, Any] = {"symbol": task.symbol, "reports": reports, "debate": debate}
+        if outlook is not None:
+            inputs["outlook"] = outlook(view)
+        if prior is not None:
+            inputs["prior"], inputs["review"] = prior, prior_review
+        ctx = AgentContext(view, memory=memory, inputs=inputs)
+        result = director.run(ctx)
+        if result.low_quality:
+            problems = "; ".join((*result.problems, *result.citations.describe().splitlines()))
+            raise ThesisError(
+                f"{task.symbol}: the Director's draft still fails its checks after the repair "
+                f"turn, nothing published: {problems}"
+            )
+        draft = result.output
+        thesis = build_thesis(draft, symbol=task.symbol, as_of=task.as_of)
+        record = registry.publish(
+            thesis,
+            entry_price=latest_close(view, task.symbol),
+            entry_day=task.as_of,
+            review_due=initial_review_due(
+                task.as_of, thesis.horizon_days, next_earnings(view, task.symbol), cal
+            ),
+            run_id=ctx.run_id,
+            note=publication_note(draft),
+        )
+        registry.add_prediction(
+            record.thesis.id,
+            record.version,
+            thesis_prediction(
+                record.thesis,
+                view.as_of.cutoff,
+                version=record.version,
+                edge_band=cfg.agents.director.edge_band,
+            ),
+        )
+        if memory is not None:
+            memory.record_episode(
+                director.name,
+                debate_digest(debate),
+                {
+                    "direction": record.thesis.direction.value,
+                    "conviction": record.thesis.conviction,
+                    "horizon_days": record.thesis.horizon_days,
+                    "thesis_id": record.thesis.id,
+                    "version": record.version,
+                },
+                created_at=view.as_of.cutoff,
+                symbol=task.symbol,
+                run_id=ctx.run_id,
+            )
+        return record.thesis
+
+    run.__name__ = "director"
+    return run
+
+
 def research_team(
     lake: Lake,
     gateway: LLMGateway,
@@ -300,10 +456,12 @@ def research_team(
     macro: MacroOutlookCache | None = None,
     store: DebateStore | None = None,
     inputs: DayInputs | None = None,
+    registry: ThesisRegistry | None = None,
 ) -> ResearchTeam:
     """The real research team on `lake` (module docstring): the five analysts (roster
     `RESEARCH_ANALYSTS`), the debate (`DebateProtocol`, saving transcripts to `store` when
-    given, with the day's outlook from `macro` when given) and the stub director. The keyword
+    given, with the day's outlook from `macro` when given) and the Research Director (publishing
+    to `registry`, default a new in-memory `ThesisRegistry`). The keyword
     arguments `config`, `prompts`, `traces`, `audit` and `clock` go to every agent; `memory` is
     recalled by every agent; `inputs` (default `DayInputs.from_lake(lake, config)`) holds the
     day's views, regime and `QuantInputs`."""
@@ -335,10 +493,18 @@ def research_team(
             return cache.get(view, regime=state, memory=memory).output
 
     protocol = DebateProtocol(gateway, store=store, **common)
+    director = ResearchDirector(gateway, **common)
     return ResearchTeam(
         analysts=analysts,
         debate=debate_slot(protocol, day.views, outlook=outlook, memory=memory),
-        director=stub_director,
+        director=director_slot(
+            director,
+            day.views,
+            registry if registry is not None else ThesisRegistry(clock=clock),
+            outlook=outlook,
+            memory=memory,
+            config=cfg,
+        ),
     )
 
 
@@ -355,5 +521,6 @@ __all__ = [
     "ViewFn",
     "analyst_slot",
     "debate_slot",
+    "director_slot",
     "research_team",
 ]

@@ -48,6 +48,7 @@ from atlas.orchestration.team import (
     DayInputs,
     analyst_slot,
     debate_slot,
+    director_slot,
     research_team,
 )
 
@@ -80,6 +81,7 @@ __all__ = [
     "build_research_subgraph",
     "checkpoint_path",
     "debate_slot",
+    "director_slot",
     "failed_symbols",
     "guarded",
     "integrity_errors",

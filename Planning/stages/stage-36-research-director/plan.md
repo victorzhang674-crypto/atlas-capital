@@ -1,7 +1,7 @@
 # Stage 36 — Research Director & thesis registry · Plan
 
 - **Brief:** [brief.md](brief.md)
-- **Status:** IN PROGRESS (planned 2026-12-04; part 1: Tasks 0–6, [hand-off 1](handoffs/handoff-1.md))
+- **Status:** IN PROGRESS (planned 2026-12-04; part 1: Tasks 0–6, [hand-off 1](handoffs/handoff-1.md); part 2: Tasks 7–9, [hand-off 2](handoffs/handoff-2.md))
 - **Kick-off (owner's words):** "help me to plan, execute and audit stage 36". Planned, executed and audited in one go (inline TDD, no subagents), the owner's standing preference.
 - **Gate check:** Stage 35 is DONE ([verification.md](../stage-35-debate/verification.md) says ALL CRITERIA VERIFIED). `uv run pytest -q` on the clean worktree at `278d121`: **owed**, the worktree's venv was still installing when this plan was written; the result goes in `artifacts/gate-pytest.txt` and `worklog.md` before Task 1 starts.
 
@@ -100,8 +100,8 @@ None found against the roadmap (row 36, M, depends on 35, 27; completes M3) or s
 
 ### Task 9 — Director slot: publish, prediction, episode (D7, D10)
 - Files: modify `src/atlas/agents/director.py`, `src/atlas/orchestration/team.py`, `__init__` exports · tests `test_director_slot.py`, `tests/unit/orchestration/test_team_director.py`
-- [ ] Failing tests: the slot publishes version 1 then a revision as version 2 of the same id; the prediction row exists; exactly one episode, recorded last with `created_at` = the cutoff and the decision fields; a failing agent publishes nothing and records nothing; resumed graph (same task twice) writes once; wrong ticker / as-of refused by the graph check; graph run with FakeLLM agents → FAIL
-- [ ] Implement → PASS (whole `tests/unit/orchestration` and `tests/unit/agents`)
+- [x] Failing tests: the slot publishes version 1 then a revision as version 2 of the same id; the prediction row exists; exactly one episode, recorded last with `created_at` = the cutoff and the decision fields; a failing agent publishes nothing and records nothing; resumed graph (same task twice) writes once; wrong ticker / as-of refused by the graph check; graph run with FakeLLM agents → FAIL
+- [x] Implement → PASS (whole `tests/unit/orchestration` and `tests/unit/agents`)
 
 ### Task 10 — Rendering and report (D11)
 - Files: create `src/atlas/agents/thesis/render.py` · test `test_thesis_render.py`

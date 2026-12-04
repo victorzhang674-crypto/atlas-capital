@@ -17,8 +17,12 @@ time). `check_output` applies `director_problems` (one repair turn; problems lef
 thesis `low_quality`, conviction capped as in Stage 26).
 """
 
+import hashlib
 from collections.abc import Mapping, Sequence
+from datetime import date
 from typing import Any, ClassVar
+
+from ulid import ULID
 
 from atlas.agents.base import BaseAgent
 from atlas.agents.context import AgentContext
@@ -28,10 +32,22 @@ from atlas.agents.memory.retrieval import MemoryKind
 from atlas.agents.thesis.checks import director_problems
 from atlas.agents.thesis.context import kill_context, latest_close, metric_catalog
 from atlas.agents.thesis.draft import DirectorDraft
+from atlas.agents.thesis.kill_criteria import parse_criterion
 from atlas.agents.thesis.registry import ThesisRecord
 from atlas.agents.thesis.review import ReviewReport
 from atlas.core.errors import ConfigError
-from atlas.core.types import AnalystReport, DebateTranscript, Evidence, MacroOutlook, ThesisStatus
+from atlas.core.types import (
+    AnalystReport,
+    Claim,
+    DebatePhase,
+    DebateRole,
+    DebateTranscript,
+    Evidence,
+    IdPrefix,
+    InvestmentThesis,
+    MacroOutlook,
+    ThesisStatus,
+)
 
 MEMORY_QUERY = "investment thesis on {symbol}: direction, conviction, kill criteria, the debate"
 """What the Director asks its memory for."""
@@ -91,6 +107,83 @@ def describe_prior(record: ThesisRecord, review: ReviewReport | None) -> str:
         )
         lines.extend(f"  {r.criterion.text}: {r.status.value} ({r.reason})" for r in review.results)
     return "\n".join(lines)
+
+
+def thesis_id_for(symbol: str, as_of: date) -> str:
+    """The id a fresh thesis on `symbol` for `as_of` gets (the registry replaces it with the
+    running thesis' id on a revision): a digest, so a replay writes the same id."""
+    raw = hashlib.blake2b(f"thesis|{symbol}|{as_of}".encode(), digest_size=16).digest()
+    return f"{IdPrefix.THESIS}_{ULID.from_bytes(raw)}"
+
+
+def build_thesis(draft: DirectorDraft, *, symbol: str, as_of: date) -> InvestmentThesis:
+    """The ACTIVE `InvestmentThesis` of `draft`: the identity (`id`, `ticker`, `as_of`,
+    `status`) is the code's, never the model's, and the kill criteria are stored in their
+    canonical form (`price_below(150.0)` becomes `price_below(150)`)."""
+    return InvestmentThesis(
+        id=thesis_id_for(symbol, as_of),
+        ticker=symbol,
+        as_of=as_of,
+        direction=draft.direction,
+        exp_return=draft.exp_return,
+        horizon_days=draft.horizon_days,
+        conviction=draft.conviction,
+        catalysts=draft.catalysts,
+        kill_criteria=tuple(parse_criterion(text).text for text in draft.kill_criteria),
+        evidence=tuple(dict.fromkeys(draft.evidence)),
+    )
+
+
+def publication_note(draft: DirectorDraft) -> str:
+    """The free text stored with a published thesis (the contract has no rationale field): the
+    rationale, then the divergence note and the changes from the prior thesis when present."""
+    parts = [draft.rationale.strip()]
+    if draft.divergence_note.strip():
+        parts.append(f"Divergence from the debate: {draft.divergence_note.strip()}")
+    if draft.changes_from_prior.strip():
+        parts.append(f"Changes from the prior thesis: {draft.changes_from_prior.strip()}")
+    return "\n\n".join(parts)
+
+
+_CLIP = 160
+
+
+def _clip(text: str) -> str:
+    one = " ".join(text.split())
+    return one if len(one) <= _CLIP else one[: _CLIP - 1].rstrip() + "…"
+
+
+def _strongest(debate: DebateTranscript, role: DebateRole) -> Claim | None:
+    best: Claim | None = None
+    for entry in debate.entries:
+        if entry.turn.speaker is not role or entry.phase not in (
+            DebatePhase.OPENING,
+            DebatePhase.REBUTTAL,
+        ):
+            continue
+        for claim in entry.turn.claims:
+            if best is None or claim.strength > best.strength:
+                best = claim
+    return best
+
+
+def debate_digest(debate: DebateTranscript) -> str:
+    """The debate in a few sentences: the situation the Director's memory episode records
+    (balance and points, what the red team attacked, each side's strongest claim)."""
+    target = _RED_TARGET[debate.red_team_target.value if debate.red_team_target else None]
+    parts = [
+        f"Debate on {debate.ticker} {debate.as_of.isoformat()}: balance {debate.balance:+.2f} "
+        f"(bull {debate.bull_points} points, bear {debate.bear_points}); the red team attacked "
+        f"{target}."
+    ]
+    for role in (DebateRole.BULL, DebateRole.BEAR):
+        claim = _strongest(debate, role)
+        if claim is not None:
+            parts.append(f"{role.value.title()} strongest: {_clip(claim.text)}")
+    critique = next((e for e in debate.entries if e.phase is DebatePhase.CRITIQUE), None)
+    if critique is not None and critique.turn.claims:
+        parts.append(f"Red team: {_clip(critique.turn.claims[0].text)}")
+    return " ".join(parts)
 
 
 class ResearchDirector(BaseAgent[DirectorDraft]):
@@ -197,6 +290,10 @@ __all__ = [
     "RECALLED",
     "REQUIRED_INPUTS",
     "ResearchDirector",
+    "build_thesis",
+    "debate_digest",
     "debate_text",
     "describe_prior",
+    "publication_note",
+    "thesis_id_for",
 ]

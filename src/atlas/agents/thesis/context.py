@@ -87,6 +87,19 @@ def latest_close(view: DataView, symbol: str) -> float:
     return float(own["close"].iloc[-1])
 
 
+def next_earnings(view: DataView, symbol: str) -> date | None:
+    """The date of the next earnings report of `symbol` known at the view's cutoff (scheduled
+    or estimated, as `DataView.events` shows upcoming events), or `None` when none is known
+    or no events were ever ingested (a gap: the first review then falls at the horizon)."""
+    try:
+        upcoming = view.events([symbol])
+    except DataError:
+        return None
+    own = upcoming[(upcoming["symbol"] == symbol) & (upcoming["event_type"] == "earnings")]
+    days = [d for d in own["event_date"] if d >= view.day]
+    return min(days) if days else None
+
+
 def _after_entry(frame: pd.DataFrame, entry_day: date, entry_cutoff: pd.Timestamp) -> set[str]:
     timed = frame["event_time"].notna() & (frame["event_time"] > entry_cutoff)
     dated = frame["event_time"].isna() & frame["event_date"].map(lambda d: d > entry_day)
@@ -151,4 +164,5 @@ __all__ = [
     "latest_close",
     "metric_catalog",
     "metric_value",
+    "next_earnings",
 ]
