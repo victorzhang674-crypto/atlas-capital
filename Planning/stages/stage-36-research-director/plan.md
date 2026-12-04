@@ -56,7 +56,7 @@ None found against the roadmap (row 36, M, depends on 35, 27; completes M3) or s
 ## Tasks (execute in order; tick only after the task's tests have run and passed in this chat)
 
 ### Task 0 — Gate and records
-- [ ] Venv installed; `uv run pytest -q` green on the clean worktree (`artifacts/gate-pytest.txt`); `worklog.md` entry; `PROGRESS.md` Stage 36 `IN PROGRESS`
+- [x] Venv installed; `uv run pytest -q` green on the clean worktree (`artifacts/gate-pytest.txt`); `worklog.md` entry; `PROGRESS.md` Stage 36 `IN PROGRESS`
 
 ### Task 1 — Config `agents.director` and `ThesisError` (D9, D1)
 - Files: modify `src/atlas/core/config.py`, `config/fund.yaml`, `src/atlas/core/errors.py` · test `tests/unit/agents/thesis/test_director_config.py`
@@ -105,8 +105,8 @@ None found against the roadmap (row 36, M, depends on 35, 27; completes M3) or s
 
 ### Task 10 — Rendering and report (D11)
 - Files: create `src/atlas/agents/thesis/render.py` · test `test_thesis_render.py`
-- [ ] Failing tests: Rich table golden text; HTML golden (escaped content, no external resources, kill criteria with today's evaluation, evidence ids linked to their items); a thesis with no catalysts renders → FAIL
-- [ ] Implement → PASS
+- [x] Failing tests: Rich table golden text; HTML golden (escaped content, no external resources, kill criteria with today's evaluation, evidence ids linked to their items); a thesis with no catalysts renders → FAIL
+- [x] Implement → PASS
 
 ### Task 11 — Replay package and CLI (D11, D12)
 - Files: create `src/atlas/orchestration/replay.py`; modify `src/atlas/cli/research_cmd.py`, `docs/` · tests `tests/unit/orchestration/test_replay.py`, `tests/unit/cli/test_research_thesis_cmd.py`
