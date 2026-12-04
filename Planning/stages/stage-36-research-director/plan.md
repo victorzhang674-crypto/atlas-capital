@@ -90,8 +90,8 @@ None found against the roadmap (row 36, M, depends on 35, 27; completes M3) or s
 
 ### Task 7 — Draft contract, validator and `thesis_prediction` (D5, D8)
 - Files: create `draft.py`, `checks.py`, `prediction.py` · tests `test_director_checks.py`, `test_thesis_prediction.py`
-- [ ] Failing tests: every D5 rule accepts / refuses at its boundary; the divergence note lifts the conviction cap and the against-the-debate rule; vacuous stops refused; prediction confidence on hand-computed quantile sets (LONG, SHORT, FLAT, degenerate widths, tails clipped); id deterministic → FAIL
-- [ ] Implement → PASS
+- [x] Failing tests: every D5 rule accepts / refuses at its boundary; the divergence note lifts the conviction cap and the against-the-debate rule; vacuous stops refused; prediction confidence on hand-computed quantile sets (LONG, SHORT, FLAT, degenerate widths, tails clipped); id deterministic → FAIL
+- [x] Implement → PASS
 
 ### Task 8 — Director agent and prompt (D6)
 - Files: create `src/atlas/agents/director.py`, `src/atlas/agents/prompts/director.j2` · test `test_director.py`
