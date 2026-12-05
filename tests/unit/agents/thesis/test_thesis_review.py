@@ -14,6 +14,7 @@ from atlas.agents.thesis.review import (
     evaluate_daily,
     initial_review_due,
     review,
+    thesis_sigma,
 )
 from atlas.core.calendar import TradingCalendar
 from atlas.core.config import DirectorConfig
@@ -339,3 +340,38 @@ def test_the_daily_run_can_be_limited_to_one_ticker() -> None:
     )
     assert [r.ticker for r in reports] == ["AAPL"]
     assert [r.thesis.ticker for r in reg.active()] == ["MSFT", "NVDA"]  # the others are untouched
+
+
+# --- Stage 36 Task 14: mutation survivors (whole detail sentences, the strict 2-sigma edge) --
+
+
+def test_each_action_gives_its_whole_detail() -> None:
+    two_hits = run(
+        record(kill_criteria=("price_below(150)", "price_below(160)")), context(DAY_10, close=140.0)
+    )
+    assert two_hits.detail == "price_below(150); price_below(160)"
+    expired = run(record(), context(CAL.offset(DAY, 41)))
+    assert expired.detail == "41 sessions old, beyond its 40-session horizon"
+    due = run(
+        record(kill_criteria=("metric_below(gross_margin, 0.1)", "metric_above(roe, 0.3)")),
+        context(DAY_10, close=ENTRY * 1.2, events={"earnings"}),
+    )
+    assert due.detail == (
+        "earnings reported since 2024-05-01; moved +20.0% since entry (sigma 6.6%); "
+        "cannot check metric_below(gross_margin, 0.1), metric_above(roe, 0.3)"
+    )
+    assert run(record(), context(DAY_10, close=195.0)).detail == ""
+
+
+def test_a_move_of_exactly_the_threshold_is_not_beyond_it() -> None:
+    # review_sigmas chosen so that review_sigmas x sigma is exactly 0.125 in floating point,
+    # and 213.75 / 190 - 1 is exactly 0.125 too: the move equals the threshold, which is not
+    # "beyond" it.
+    rec = record(kill_criteria=("price_below(100)",))
+    config = DirectorConfig(review_sigmas=1.8846346552126478)
+    assert config.review_sigmas * thesis_sigma(-0.05, 0.12) == 0.125
+    out = review(rec, context(DAY_10, close=213.75), config=config, calendar=CAL)
+    assert out.move == 0.125
+    assert out.action is ReviewAction.NONE
+    above = review(rec, context(DAY_10, close=213.76), config=config, calendar=CAL)
+    assert above.action is ReviewAction.REVIEW

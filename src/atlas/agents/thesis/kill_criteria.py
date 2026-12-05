@@ -178,7 +178,7 @@ class EventOccurred(Criterion):
         return (self.event_type,)
 
     def describe(self) -> str:
-        return f"a {self.event_type} event has happened since the entry"
+        return f"an event of type {self.event_type} has happened since the entry"
 
 
 PREDICATES: Final = (
@@ -194,7 +194,9 @@ PREDICATES: Final = (
 
 
 def _fail(text: object, why: str) -> ThesisError:
-    shown = text if isinstance(text, str) and len(text) <= 80 else f"{str(text)[:77]}..."
+    shown = text if isinstance(text, str) else repr(text)
+    if len(shown) > 80:
+        shown = f"{shown[:77]}..."
     return ThesisError(f"kill criterion {shown!r}: {why}")
 
 

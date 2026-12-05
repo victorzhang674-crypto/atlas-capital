@@ -183,3 +183,88 @@ def test_a_bad_name_is_refused_with_the_whole_message(text: str, message: str) -
     with pytest.raises(ThesisError) as caught:
         parse_criterion(text)
     assert str(caught.value) == message
+
+
+_KNOWN = (
+    "price_below, price_above, drawdown_from_entry, metric_below, metric_above, date_passed, "
+    "event_occurred"
+)
+_NOT_A_CALL = "is not one call of the form name(argument, ...)"
+_DRAWDOWN = "the drawdown is a fraction strictly between 0 and 1 (0.15 = 15%)"
+
+
+@pytest.mark.parametrize(
+    ("text", "message"),
+    [
+        ("price_below(300) extra", f"'price_below(300) extra': {_NOT_A_CALL}"),
+        (
+            "price_under(300)",
+            f"'price_under(300)': unknown predicate 'price_under'; known: {_KNOWN}",
+        ),
+        ("price_below()", "'price_below()': expects 1 argument(s), got 0"),
+        ("price_below(1, 2)", "'price_below(1, 2)': expects 1 argument(s), got 2"),
+        ("metric_below(x)", "'metric_below(x)': expects 2 argument(s), got 1"),
+        ("event_occurred( )", "'event_occurred( )': expects 1 argument(s), got 0"),
+        ("price_below(1e3)", "'price_below(1e3)': price '1e3' is not a plain decimal number"),
+        (
+            "metric_above(x, 1000000000000)",
+            "'metric_above(x, 1000000000000)': threshold '1000000000000' is out of range",
+        ),
+        (
+            "price_below(-1000000000000)",
+            "'price_below(-1000000000000)': price '-1000000000000' is out of range",
+        ),
+        ("price_below(0)", "'price_below(0)': the price must be positive"),
+        ("drawdown_from_entry(1)", f"'drawdown_from_entry(1)': {_DRAWDOWN}"),
+        ("drawdown_from_entry(0)", f"'drawdown_from_entry(0)': {_DRAWDOWN}"),
+        ("date_passed(2024-8-1)", "'date_passed(2024-8-1)': date '2024-8-1' is not YYYY-MM-DD"),
+        (
+            "date_passed(2024-02-30)",
+            "'date_passed(2024-02-30)': date '2024-02-30' does not exist",
+        ),
+    ],
+)
+def test_each_refusal_gives_its_whole_message(text: str, message: str) -> None:
+    # Stage 36 Task 14 (mutation survivors): each refusal names the criterion and the reason.
+    with pytest.raises(ThesisError) as caught:
+        parse_criterion(text)
+    assert str(caught.value) == f"kill criterion {message}"
+
+
+def test_the_magnitude_limit_is_exclusive() -> None:
+    assert parse_criterion("price_below(999999999999.99)").text == "price_below(999999999999.99)"
+    with pytest.raises(ThesisError, match="out of range"):
+        parse_criterion("price_below(1000000000000)")
+
+
+def test_zero_is_written_0_whatever_its_spelling() -> None:
+    assert parse_criterion("metric_below(fcf_margin, 0)").text == "metric_below(fcf_margin, 0)"
+    assert parse_criterion("metric_below(fcf_margin, -0.00)").text == "metric_below(fcf_margin, 0)"
+    assert "below 0" in parse_criterion("metric_below(fcf_margin, 0.0)").describe()
+
+
+@pytest.mark.parametrize(
+    ("text", "shown"),
+    [
+        ("y" * 80, "y" * 80),  # up to 80 characters the criterion is shown whole
+        ("y" * 81, "y" * 77 + "..."),  # longer: its first 77 characters and an ellipsis
+        ("z" * 201, "z" * 77 + "..."),
+    ],
+)
+def test_a_long_criterion_is_shortened_in_the_message(text: str, shown: str) -> None:
+    with pytest.raises(ThesisError) as caught:
+        parse_criterion(text)
+    assert str(caught.value).startswith(f"kill criterion {shown!r}: ")
+
+
+@pytest.mark.parametrize(
+    ("value", "shown"),
+    [(300, "300"), (None, "None"), (b"price_below(1)", "b'price_below(1)'"), (["x" * 90], None)],
+)
+def test_a_non_string_is_named_by_its_repr(value: object, shown: str | None) -> None:
+    # Stage 36 Task 14 (finding A5): a value that is not text was shown as "300..." although
+    # nothing was cut; it is shown by its repr, shortened only when longer than 80 characters.
+    with pytest.raises(ThesisError) as caught:
+        parse_criterion(value)  # type: ignore[arg-type]
+    expected = shown if shown is not None else repr(value)[:77] + "..."
+    assert str(caught.value) == f"kill criterion {expected!r}: is not text"

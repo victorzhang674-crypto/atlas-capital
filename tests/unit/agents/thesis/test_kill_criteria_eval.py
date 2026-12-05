@@ -232,3 +232,108 @@ def test_the_context_refuses_a_bad_entry_price(entry: float) -> None:
 def test_the_context_refuses_an_evaluation_before_the_entry() -> None:
     with pytest.raises(ThesisError):
         ctx(day=date(2024, 4, 30))
+
+
+_EVENT_REASON = "an event of type earnings has happened since the entry"
+
+
+@pytest.mark.parametrize(
+    ("text", "context", "expected"),
+    [
+        (
+            "price_below(100)",
+            ctx(close=95.5),
+            ("hit", "last close 95.50", "the last close is below 100: True"),
+        ),
+        (
+            "price_above(100)",
+            ctx(close=95.5),
+            ("clear", "last close 95.50", "the last close is above 100: False"),
+        ),
+        (
+            "price_below(100)",
+            ctx(close=None),
+            ("unknown", "no close", "no close is known at the evaluation day"),
+        ),
+        (
+            "drawdown_from_entry(0.1)",
+            ctx(close=88.0),
+            (
+                "hit",
+                "last close 88.00, adverse move 12.0% from the entry 100.00",
+                "the price has moved 10% against the entry price: True",
+            ),
+        ),
+        (
+            "drawdown_from_entry(0.1)",
+            ctx(direction=Direction.SHORT, close=95.0),
+            (
+                "clear",
+                "last close 95.00, adverse move -5.0% from the entry 100.00",
+                "the price has moved 10% against the entry price: False",
+            ),
+        ),
+        (
+            "metric_below(gross_margin, 0.4)",
+            ctx(metrics={"gross_margin": 0.123456}),
+            ("hit", "gross_margin = 0.1235", "gross_margin is below 0.4: True"),
+        ),
+        (
+            "metric_above(gross_margin, 0.4)",
+            ctx(metrics={}),
+            (
+                "unknown",
+                "gross_margin unknown",
+                "the metric gross_margin is not known at the evaluation day",
+            ),
+        ),
+        (
+            "date_passed(2024-05-02)",
+            ctx(),
+            ("hit", "evaluation day 2024-05-20", "the date 2024-05-02 has passed: True"),
+        ),
+        (
+            "event_occurred(earnings)",
+            ctx(events={"fomc", "earnings"}),
+            ("hit", "events since the entry: earnings, fomc", f"{_EVENT_REASON}: True"),
+        ),
+        (
+            "event_occurred(earnings)",
+            ctx(events=set()),
+            ("clear", "events since the entry: none", f"{_EVENT_REASON}: False"),
+        ),
+        (
+            "event_occurred(earnings)",
+            ctx(events=None),
+            ("unknown", "events unavailable", "no event data at the evaluation day"),
+        ),
+    ],
+)
+def test_each_result_says_what_was_seen_and_why(
+    text: str, context: KillContext, expected: tuple[str, str, str]
+) -> None:
+    # Stage 36 Task 14 (mutation survivors): the observation and the reason reach the review
+    # report and the daily table, so their text is checked whole.
+    result = evaluate(parse_criterion(text), context)
+    assert (result.status.value, result.observed, result.reason) == expected
+
+
+def test_the_context_messages_name_the_bad_value() -> None:
+    with pytest.raises(ThesisError) as bad_price:
+        ctx(entry=0.0)
+    assert str(bad_price.value) == "entry price must be positive and finite, got 0.0"
+    with pytest.raises(ThesisError) as too_early:
+        ctx(day=date(2024, 4, 30))
+    assert str(too_early.value) == "evaluation day 2024-04-30 is before the entry day 2024-05-01"
+    assert ctx(entry=0.5).entry_price == 0.5  # any positive price, also below 1
+
+
+def test_a_drawdown_on_a_flat_thesis_points_to_the_price_criteria() -> None:
+    from atlas.agents.thesis.kill_criteria import check_for_direction
+
+    with pytest.raises(ThesisError) as caught:
+        check_for_direction(parse_criterion("drawdown_from_entry(0.1)"), Direction.FLAT)
+    assert str(caught.value) == (
+        "kill criterion 'drawdown_from_entry(0.1)': a FLAT thesis has no adverse move "
+        "(use price_below / price_above)"
+    )

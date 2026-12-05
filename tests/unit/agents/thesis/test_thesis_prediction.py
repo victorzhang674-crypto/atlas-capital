@@ -113,3 +113,9 @@ def test_prediction_id_is_deterministic_per_thesis_and_version() -> None:
     assert a.startswith("pred_")
     assert thesis_prediction(thesis, MADE, version=1, edge_band=0.005).id == a
     assert thesis_prediction(thesis, MADE, version=2, edge_band=0.005).id != a
+
+
+def test_the_upper_tail_uses_the_upper_segment_slope_when_the_median_is_not_zero() -> None:
+    # Stage 36 Task 14 (mutation survivor): with p50 = 0 a slope over p90 + p50 equals the
+    # right one over p90 - p50; DIST's p50 is 0.04. Upper slope 0.4 / 0.11.
+    assert implied_cdf(DIST, 0.17) == pytest.approx(0.90 + 0.02 * 0.4 / 0.11)

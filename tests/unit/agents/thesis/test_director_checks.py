@@ -338,3 +338,193 @@ def test_config_numbers_drive_the_limits() -> None:
     assert has(found, "median")  # p50 0.04 < 0.05
     assert has(found, "distinct")
     assert has(found, "at most 1")  # two criteria against a maximum of one
+
+
+# --- Stage 36 Task 14: mutation survivors (whole messages, tolerance edges, flags) --------
+
+_SHORT = {
+    "direction": Direction.SHORT,
+    "exp_return": ReturnDistribution(p10=-0.12, p50=-0.04, p90=0.05),
+    "conviction": 0.3,
+}
+_FLAT = {
+    "direction": Direction.FLAT,
+    "exp_return": ReturnDistribution(p10=-0.05, p50=0.0, p90=0.05),
+    "conviction": 0.3,
+}
+_NOT_A_CALL = "is not one call of the form name(argument, ...)"
+_STOP = "Add a hard stop: drawdown_from_entry or {} on the adverse side of a {} thesis."
+_VACUOUS = "Kill criterion price_{}(500) is already hit by the last close 170: put the level {} it."
+
+
+@pytest.mark.parametrize(
+    ("d", "ctx", "expected"),
+    [
+        (
+            draft(conviction=0.9, divergence_note="I just feel so."),
+            Ctx(balance=0.0),
+            [
+                "divergence_note must cite the evidence behind it with [E:<id>] tags.",
+                "conviction 0.90 is above 0.35, the most a debate balance of +0.00 supports: "
+                "lower it, or explain in divergence_note.",
+            ],
+        ),
+        (
+            draft(conviction=0.9, divergence_note="Buyback [E:rpt:fundamental:summary]."),
+            Ctx(balance=0.0),
+            [],
+        ),
+        (
+            draft(kill_criteria=("the story breaks",)),
+            Ctx(),
+            [f"kill criterion 'the story breaks': {_NOT_A_CALL}"],  # no hard-stop demand
+        ),
+        (
+            draft(kill_criteria=("the story breaks", "price_below(500)")),
+            Ctx(),
+            [
+                f"kill criterion 'the story breaks': {_NOT_A_CALL}",
+                _VACUOUS.format("below", "below"),
+            ],
+        ),
+        (
+            draft(kill_criteria=("price_below(150)", "price_below(150.0)", "price_below(500)")),
+            Ctx(),
+            [
+                "duplicate kill criterion price_below(150): list each once.",
+                _VACUOUS.format("below", "below"),
+            ],
+        ),
+        (
+            draft(kill_criteria=("drawdown_from_entry(0.1)", "price_above(100)")),
+            Ctx(),
+            [
+                "Kill criterion price_above(100) is already hit by the last close 170: "
+                "put the level above it."
+            ],
+        ),
+        (
+            draft(kill_criteria=("price_below(150)", "metric_below(roe, 0.1)")),
+            Ctx(),
+            [
+                "Kill criterion metric_below(roe, 0.1): metric 'roe' is not in the catalog "
+                "(pe_ratio, sentiment_score)."
+            ],
+        ),
+        (draft(kill_criteria=("price_above(190)",)), Ctx(), [_STOP.format("price_below", "LONG")]),
+        (
+            draft(kill_criteria=("price_below(150)",), **_SHORT),
+            Ctx(balance=0.0),
+            [_STOP.format("price_above", "SHORT")],
+        ),
+        (
+            draft(kill_criteria=("metric_below(pe_ratio, 5)",), **_FLAT),
+            Ctx(balance=0.0),
+            # Stage 36 Task 14 (finding A7): a FLAT thesis is refused a drawdown, so its
+            # repair message must not offer one.
+            ["Add a hard stop: price_below or price_above (a FLAT thesis has no drawdown)."],
+        ),
+        (
+            draft(conviction=0.3),
+            Ctx(balance=-0.5),
+            [
+                "The LONG thesis goes against the debate (balance -0.50, the bear side won): "
+                "justify it in divergence_note with citations."
+            ],
+        ),
+        (
+            draft(kill_criteria=("price_above(190)",), **_SHORT),
+            Ctx(balance=0.5),
+            [
+                "The SHORT thesis goes against the debate (balance +0.50, the bull side won): "
+                "justify it in divergence_note with citations."
+            ],
+        ),
+        (
+            draft(
+                kill_criteria=("price_above(190)",),
+                **{**_SHORT, "exp_return": ReturnDistribution(p10=-0.1, p50=0.0, p90=0.1)},
+            ),
+            Ctx(balance=0.0),
+            ["A SHORT thesis needs a median (p50) of at most -0.005, not +0.000."],
+        ),
+        (
+            draft(rationale="No tags here."),
+            Ctx(),
+            ["The rationale must cite its evidence with [E:<id>] tags."],
+        ),
+        (
+            draft(),
+            Ctx(prior=True),
+            ["changes_from_prior must say what changed from the prior thesis."],
+        ),
+        (
+            draft(changes_from_prior="x"),
+            Ctx(),
+            ["changes_from_prior must be empty: there is no prior thesis."],
+        ),
+    ],
+)
+def test_each_problem_is_one_whole_sentence(
+    d: DirectorDraft, ctx: Ctx, expected: list[str]
+) -> None:
+    assert problems(d, ctx) == expected
+
+
+def test_an_empty_catalog_is_named_empty() -> None:
+    found = director_problems(
+        draft(kill_criteria=("price_below(150)", "metric_below(roe, 0.1)")),
+        config=CFG,
+        balance=0.5,
+        last_close=CLOSE,
+        as_of=AS_OF,
+        metrics=(),
+        has_prior=False,
+    )
+    assert found == (
+        "Kill criterion metric_below(roe, 0.1): metric 'roe' is not in the catalog (empty).",
+    )
+
+
+_TOL = 1e-12
+
+
+@pytest.mark.parametrize(
+    ("d", "ctx"),
+    [
+        # each limit holds within its 1e-12 tolerance: a value exactly at the tolerance edge passes
+        (draft(exp_return=ReturnDistribution(p10=0.0, p50=0.005, p90=0.01 - _TOL)), Ctx()),
+        (draft(exp_return=ReturnDistribution(p10=0.0, p50=0.04, p90=1.5 + _TOL)), Ctx()),
+        (draft(exp_return=ReturnDistribution(p10=-0.05, p50=0.005 - _TOL, p90=0.12)), Ctx()),
+        (
+            draft(
+                kill_criteria=("price_above(190)",),
+                **{
+                    **_SHORT,
+                    "exp_return": ReturnDistribution(p10=-0.1, p50=-0.005 + _TOL, p90=0.1),
+                },
+            ),
+            Ctx(balance=0.0),
+        ),
+        (
+            draft(
+                kill_criteria=("price_below(150)", "price_above(190)"),
+                **{
+                    **_FLAT,
+                    "exp_return": ReturnDistribution(p10=-0.05, p50=0.005 + _TOL, p90=0.05),
+                },
+            ),
+            Ctx(balance=0.0),
+        ),
+        (draft(conviction=0.35 + _TOL), Ctx(balance=0.0)),
+    ],
+)
+def test_limits_hold_within_their_tolerance(d: DirectorDraft, ctx: Ctx) -> None:
+    assert problems(d, ctx) == []
+
+
+def test_a_balance_at_the_against_limit_within_tolerance_counts_as_against() -> None:
+    long_case = problems(draft(conviction=0.3), Ctx(balance=-CFG.against_balance + _TOL))
+    assert has(long_case, "goes against the debate")
+    short = draft(kill_criteria=("price_above(190)",), **_SHORT)
+    assert has(problems(short, Ctx(balance=CFG.against_balance - _TOL)), "goes against the debate")

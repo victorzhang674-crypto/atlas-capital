@@ -116,13 +116,16 @@ def _kill_problems(
                 f"catalog ({', '.join(sorted(metrics)) or 'empty'})."
             )
     if not failed and not any(_is_hard_stop(c, draft.direction) for c in parsed):
-        side = {"LONG": "price_below", "SHORT": "price_above"}.get(
-            draft.direction.value, "price_below or price_above"
-        )
-        problems.append(
-            f"Add a hard stop: drawdown_from_entry or {side} on the adverse side of a "
-            f"{draft.direction.value} thesis."
-        )
+        if draft.direction is Direction.FLAT:
+            # a FLAT thesis is refused a drawdown (`check_for_direction`): offer only prices
+            stop = "Add a hard stop: price_below or price_above (a FLAT thesis has no drawdown)."
+        else:
+            side = "price_below" if draft.direction is Direction.LONG else "price_above"
+            stop = (
+                f"Add a hard stop: drawdown_from_entry or {side} on the adverse side of a "
+                f"{draft.direction.value} thesis."
+            )
+        problems.append(stop)
     return problems
 
 
