@@ -1,0 +1,141 @@
+=== atlas.agents.thesis.kill_criteria.x__number_text__mutmut_9
+-    return format(value.normalize(), "f")
++    return format(value.normalize(), "F")
+=== atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_75
+-        (arg,) = _arguments(text, raw, 1)
++        (arg,) = _arguments(None, raw, 1)
+=== atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_8
+-    if len(text) > MAX_LENGTH:
++    if len(text) >= MAX_LENGTH:
+=== atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_10
+-        raise _fail(text, f"is longer than {MAX_LENGTH} characters")
++        raise _fail(text, None)
+=== atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_85
+-        fraction = _decimal(text, arg, what="drawdown")
++        fraction = _decimal(text, arg, what=None)
+=== atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_83
+-        fraction = _decimal(text, arg, what="drawdown")
++        fraction = _decimal(None, arg, what="drawdown")
+=== atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_89
+-        fraction = _decimal(text, arg, what="drawdown")
++        fraction = _decimal(text, arg, what="XXdrawdownXX")
+=== atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_90
+-        fraction = _decimal(text, arg, what="drawdown")
++        fraction = _decimal(text, arg, what="DRAWDOWN")
+=== atlas.agents.thesis.registry.xǁThesisRegistryǁ_read__mutmut_19
+-    for column, value in (("ticker", ticker), ("thesis_id", thesis_id)):
++    for column, value in (("TICKER", ticker), ("thesis_id", thesis_id)):
+=== atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_151
+-        (arg,) = _arguments(text, raw, 1)
++        (arg,) = _arguments(None, raw, 1)
+=== atlas.agents.thesis.registry.xǁThesisRegistryǁ_read__mutmut_21
+-    for column, value in (("ticker", ticker), ("thesis_id", thesis_id)):
++    for column, value in (("ticker", ticker), ("THESIS_ID", thesis_id)):
+=== atlas.agents.thesis.registry.xǁThesisRegistryǁ_read__mutmut_29
+-    where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
++    where = f"WHERE {'XX AND XX'.join(clauses)}" if clauses else ""
+=== atlas.agents.thesis.registry.xǁThesisRegistryǁ_read__mutmut_31
+-    where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
++    where = f"WHERE {' AND '.join(clauses)}" if clauses else "XXXX"
+=== atlas.agents.thesis.registry.xǁThesisRegistryǁ_read__mutmut_30
+-    where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
++    where = f"WHERE {' and '.join(clauses)}" if clauses else ""
+=== atlas.agents.thesis.registry.xǁThesisRegistryǁpublish__mutmut_1
+-    note: str = "",
++    note: str = "XXXX",
+=== atlas.agents.thesis.registry.xǁThesisRegistryǁpublish__mutmut_8
+-    if not math.isfinite(entry_price) or entry_price <= 0:
++    if not math.isfinite(entry_price) or entry_price <= 1:
+=== atlas.agents.thesis.registry.xǁThesisRegistryǁpublish__mutmut_20
+-            return max(same_day, key=lambda r: (r.version, r.seq))
++            return max(same_day, key=None)
+=== atlas.agents.thesis.registry.xǁThesisRegistryǁpublish__mutmut_22
+-            return max(same_day, key=lambda r: (r.version, r.seq))
++            return max(same_day, )
+=== atlas.agents.thesis.registry.xǁThesisRegistryǁpublish__mutmut_23
+-            return max(same_day, key=lambda r: (r.version, r.seq))
++            return max(same_day, key=lambda r: None)
+=== atlas.agents.thesis.registry.xǁThesisRegistryǁpublish__mutmut_34
+-            if thesis.as_of < latest.thesis.as_of:
++            if thesis.as_of <= latest.thesis.as_of:
+=== atlas.agents.thesis.registry.xǁThesisRegistryǁpublish__mutmut_49
+-            raise ThesisError(f"thesis id {kept.id} is already used")
++            raise ThesisError(None)
+=== atlas.agents.thesis.registry.xǁThesisRegistryǁ_next__mutmut_12
+-            run_id=latest.run_id,
++            run_id=None,
+=== atlas.agents.thesis.registry.xǁThesisRegistryǁtransition__mutmut_4
+-            raise ThesisError(f"a thesis can only move to {[s.value for s in FINISHED]}")
++            raise ThesisError(None)
+=== atlas.agents.thesis.review.x__age__mutmut_1
+-    if day <= entry_day:
++    if day < entry_day:
+=== atlas.agents.thesis.review.x_initial_review_due__mutmut_9
+-    if next_earnings is not None and as_of < next_earnings < end:
++    if next_earnings is not None and as_of < next_earnings <= end:
+=== atlas.agents.thesis.checks.x__kill_problems__mutmut_7
+-    failed = False
++    failed = None
+=== atlas.agents.thesis.prediction.x_implied_cdf__mutmut_39
+-        value = 1.0
++        value = 2.0
+=== atlas.agents.thesis.context.x_next_earnings__mutmut_2
+-        upcoming = view.events([symbol])
++        upcoming = view.events(None)
+=== atlas.agents.thesis.context.x_next_earnings__mutmut_4
+-    own = upcoming[(upcoming["symbol"] == symbol) & (upcoming["event_type"] == "earnings")]
++    own = upcoming[(upcoming["symbol"] == symbol) | (upcoming["event_type"] == "earnings")]
+=== atlas.agents.thesis.context.x_next_earnings__mutmut_16
+-    days = [d for d in own["event_date"] if d >= view.day]
++    days = [d for d in own["event_date"] if d > view.day]
+=== atlas.agents.thesis.context.x__after_entry__mutmut_7
+-    timed = frame["event_time"].notna() & (frame["event_time"] > entry_cutoff)
++    timed = frame["event_time"].notna() & (frame["event_time"] >= entry_cutoff)
+=== atlas.agents.thesis.context.x__after_entry__mutmut_15
+-    dated = frame["event_time"].isna() & frame["event_date"].map(lambda d: d > entry_day)
++    dated = frame["event_time"].isna() & frame["event_date"].map(lambda d: None)
+=== atlas.agents.thesis.context.x__after_entry__mutmut_16
+-    dated = frame["event_time"].isna() & frame["event_date"].map(lambda d: d > entry_day)
++    dated = frame["event_time"].isna() & frame["event_date"].map(lambda d: d >= entry_day)
+=== atlas.agents.thesis.context.x__after_entry__mutmut_20
+-    keep = (timed | dated.astype(bool)).astype(bool)
++    keep = (timed | dated.astype(None)).astype(bool)
+=== atlas.agents.thesis.context.x_event_types__mutmut_4
+-    entry_cutoff = pd.Timestamp(AsOf.for_session(entry_day, config=view.config.calendar).cutoff)
++    entry_cutoff = pd.Timestamp(AsOf.for_session(entry_day, config=None).cutoff)
+=== atlas.agents.thesis.context.x_event_types__mutmut_6
+-    entry_cutoff = pd.Timestamp(AsOf.for_session(entry_day, config=view.config.calendar).cutoff)
++    entry_cutoff = pd.Timestamp(AsOf.for_session(entry_day, ).cutoff)
+=== atlas.agents.thesis.context.x_event_types__mutmut_15
+-    types = _after_entry(view.past_events(symbol, _EVENTS_READ), entry_day, entry_cutoff)
++    types = _after_entry(view.past_events(symbol, None), entry_day, entry_cutoff)
+=== atlas.agents.thesis.context.x_event_types__mutmut_17
+-    types = _after_entry(view.past_events(symbol, _EVENTS_READ), entry_day, entry_cutoff)
++    types = _after_entry(view.past_events(symbol, ), entry_day, entry_cutoff)
+=== atlas.agents.thesis.context.x_event_types__mutmut_21
+-    days = (view.day - entry_day).days + 1
++    days = (view.day - entry_day).days + 2
+=== atlas.agents.thesis.context.x__entry_basis__mutmut_7
+-    before = factors[factors.index < pd.Timestamp(entry_day)]
++    before = factors[factors.index <= pd.Timestamp(entry_day)]
+=== atlas.agents.thesis.context.x__entry_basis__mutmut_9
+-        raise DataError(f"{symbol}: no session before {entry_day} in the last {window} sessions")
++        raise DataError(None)
+=== atlas.agents.thesis.context.x__entry_basis__mutmut_11
+-    return float(before.iloc[-1])
++    return float(before.iloc[+1])
+=== atlas.agents.thesis.context.x__entry_basis__mutmut_12
+-    return float(before.iloc[-1])
++    return float(before.iloc[-2])
+=== atlas.agents.thesis.context.x_kill_context__mutmut_48
+-        events_since=lambda since: event_types(view, symbol, since),
++        events_since=lambda since: None,
+=== atlas.agents.thesis.registry.x__records__mutmut_8
+-    return list(frame.astype(object).where(frame.notna(), None).to_dict(orient="records"))
++    return list(frame.astype(object).where(frame.notna(), None).to_dict(orient="RECORDS"))
+=== atlas.agents.thesis.registry.xǁThesisRegistryǁactive__mutmut_3
+-        rows = self._read(ticker=ticker) if ticker else self._read()
++        rows = self._read(ticker=ticker) if (ticker) or True else self._read()
+=== atlas.agents.thesis.registry.xǁThesisRegistryǁactive__mutmut_10
+-        if held is None or (row.thesis.as_of, row.version, row.seq) > (
++        if held is None or (row.thesis.as_of, row.version, row.seq) >= (

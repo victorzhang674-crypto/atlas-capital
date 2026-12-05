@@ -6,6 +6,7 @@ from decimal import Decimal
 import pytest
 
 from atlas.agents.thesis.kill_criteria import (
+    MAX_LENGTH,
     DateIsPast,
     DrawdownFromEntry,
     EventOccurred,
@@ -215,6 +216,13 @@ _DRAWDOWN = "the drawdown is a fraction strictly between 0 and 1 (0.15 = 15%)"
             "'price_below(-1000000000000)': price '-1000000000000' is out of range",
         ),
         ("price_below(0)", "'price_below(0)': the price must be positive"),
+        ("drawdown_from_entry()", "'drawdown_from_entry()': expects 1 argument(s), got 0"),
+        (
+            "drawdown_from_entry(x)",
+            "'drawdown_from_entry(x)': drawdown 'x' is not a plain decimal number",
+        ),
+        ("event_occurred(a, b)", "'event_occurred(a, b)': expects 1 argument(s), got 2"),
+        ("z" * 201, f"'{'z' * 77}...': is longer than 200 characters"),
         ("drawdown_from_entry(1)", f"'drawdown_from_entry(1)': {_DRAWDOWN}"),
         ("drawdown_from_entry(0)", f"'drawdown_from_entry(0)': {_DRAWDOWN}"),
         ("date_passed(2024-8-1)", "'date_passed(2024-8-1)': date '2024-8-1' is not YYYY-MM-DD"),
@@ -268,3 +276,10 @@ def test_a_non_string_is_named_by_its_repr(value: object, shown: str | None) -> 
         parse_criterion(value)  # type: ignore[arg-type]
     expected = shown if shown is not None else repr(value)[:77] + "..."
     assert str(caught.value) == f"kill criterion {expected!r}: is not text"
+
+
+def test_a_criterion_of_exactly_the_length_limit_is_parsed() -> None:
+    # Stage 36 Task 14 (final mutation run): MAX_LENGTH characters is still allowed.
+    text = "price_below(" + " " * (MAX_LENGTH - 14) + "1)"
+    assert len(text) == MAX_LENGTH
+    assert parse_criterion(text).text == "price_below(1)"

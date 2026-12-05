@@ -405,3 +405,53 @@ def test_rows_read_back_as_plain_python_values(registry: ThesisRegistry) -> None
     assert type(row.created_at) is datetime and row.created_at == T0
     assert type(row.day) is date and type(row.entry_day) is date
     assert row.review_due is None and row.review_reason is None and row.run_id is None
+
+
+def test_a_publish_without_a_note_stores_an_empty_note(registry: ThesisRegistry) -> None:
+    # Stage 36 Task 14 (final mutation run): the note defaults to empty, never a placeholder.
+    record = registry.publish(
+        make_thesis(), entry_price=190.0, entry_day=DAY, review_due=None, run_id=None
+    )
+    assert record.note == ""
+    assert registry.history(thesis_id(1))[0].note == ""
+
+
+def test_a_positive_entry_price_below_one_is_accepted(registry: ThesisRegistry) -> None:
+    # A penny stock is a valid entry: only zero, negative and non-finite prices are refused.
+    record = publish(registry, entry_price=0.5)
+    assert record.entry_price == 0.5  # type: ignore[attr-defined]
+
+
+def test_a_same_day_republish_returns_that_day_s_latest_row(registry: ThesisRegistry) -> None:
+    # A resumed run of a day whose thesis was already reviewed that day gets the latest row
+    # (highest version and change), not the first one.
+    publish(registry)
+    reviewed = registry.set_review(thesis_id(1), due=DAY, reason="earnings", day=DAY)
+    again = publish(registry, conviction=0.9)
+    assert again == reviewed
+    assert (again.seq, again.event) == (1, "review")  # type: ignore[attr-defined]
+    assert len(registry.history(thesis_id(1))) == 2
+
+
+def test_a_thesis_id_used_by_another_ticker_is_refused_by_name(registry: ThesisRegistry) -> None:
+    publish(registry)
+    with pytest.raises(ThesisError) as caught:
+        publish(registry, ticker="MSFT")
+    assert str(caught.value) == f"thesis id {thesis_id(1)} is already used"
+
+
+def test_a_change_keeps_the_publishing_run_id(registry: ThesisRegistry) -> None:
+    # Review and finish rows name the run that published the version they belong to.
+    publish(registry)
+    reviewed = registry.set_review(thesis_id(1), due=DAY, reason="x", day=DAY)
+    done = registry.close(thesis_id(1), "sold", day=date(2024, 6, 1))
+    assert reviewed.run_id == done.run_id == "run-1"
+
+
+def test_a_bad_transition_target_is_refused_with_the_whole_message(
+    registry: ThesisRegistry,
+) -> None:
+    publish(registry)
+    with pytest.raises(ThesisError) as caught:
+        registry.transition(thesis_id(1), ThesisStatus.ACTIVE, day=DAY, reason="x")
+    assert str(caught.value) == "a thesis can only move to ['INVALIDATED', 'CLOSED', 'EXPIRED']"

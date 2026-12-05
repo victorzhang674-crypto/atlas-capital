@@ -12,10 +12,11 @@ split factor of the entry bar (`DataView.split_factors`): after a 2:1 split a st
 not moved reads the same close as at entry. Dividends are not adjusted (a kill price is a
 price level).
 
-**Events** count when they happened after the entry decision: an event with a known time
-after the entry day's cutoff, or a date-only event dated after the entry day. Company events
-come from `DataView.past_events`, macro events (FOMC, CPI, ...) from
-`DataView.past_macro_events`; both show only what has happened before the view's cutoff.
+**Events** count when they happened after the entry decision: an event with a known time at
+or after the entry day's cutoff (so not known to the decision, `AsOf.knows`), or a date-only
+event dated after the entry day. Company events come from `DataView.past_events`, macro events
+(FOMC, CPI, ...) from `DataView.past_macro_events`; both show only what has happened before the
+view's cutoff.
 
 **Metrics** are the entries of `DataView.fundamentals(symbol)` (ratios as fractions) and
 `sentiment_score` (the lexicon sentiment, in [-1, 1]); a value that is NaN is unknown, and so is
@@ -101,7 +102,9 @@ def next_earnings(view: DataView, symbol: str) -> date | None:
 
 
 def _after_entry(frame: pd.DataFrame, entry_day: date, entry_cutoff: pd.Timestamp) -> set[str]:
-    timed = frame["event_time"].notna() & (frame["event_time"] > entry_cutoff)
+    # An instant is known at a cutoff only when it is strictly earlier (`AsOf.knows`): an event
+    # stamped at the entry cutoff itself was not known to the entry decision, so it counts.
+    timed = frame["event_time"].notna() & (frame["event_time"] >= entry_cutoff)
     dated = frame["event_time"].isna() & frame["event_date"].map(lambda d: d > entry_day)
     keep = (timed | dated.astype(bool)).astype(bool)
     return {str(t) for t in frame.loc[keep, "event_type"]}

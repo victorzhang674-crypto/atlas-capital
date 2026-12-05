@@ -66,7 +66,7 @@ One call per string, lower case, no nesting or operators (`atlas.agents.thesis.k
 | `drawdown_from_entry(pct)` | the adverse move since the entry close reaches `pct`, a fraction in (0, 1) (LONG: a fall, SHORT: a rise; a FLAT thesis has none) |
 | `metric_below(name, x)` / `metric_above(name, x)` | the point-in-time metric `name` (a `DataView.fundamentals` entry or `sentiment_score`) is below / above `x` |
 | `date_passed(d)` | the evaluation day is after the ISO date `d` |
-| `event_occurred(type)` | an event of `type` for the ticker (or a macro event) dated after the entry day has happened |
+| `event_occurred(type)` | an event of `type` for the ticker (or a macro event) has happened since the entry decision: a timed one at or after the entry day's cutoff, a date-only one dated after the entry day |
 
 Thresholds are strict (a close equal to `x` is not a hit). The parser (`parse_criterion`) returns a
 frozen criterion whose `text` is canonical; anything else is a `ThesisError`. Evaluation is
