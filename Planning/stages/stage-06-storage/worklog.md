@@ -134,3 +134,7 @@ Append entries in order. Record failures and dead ends as honestly as successes.
 - New `Lake.delete_rows(name, filters) -> int`: the `read_table` filters (at least one; unknown columns/operators → `ValueError` before any change); only files with a match are rewritten (atomically each), a file left empty is removed; a row whose filter result is null is kept; `generation` moves only when something was deleted. Tests `tests/unit/core/storage/test_storage_delete.py` (7): red, `AttributeError` (`artifacts/phase1-checkpoint-2026-11-02-tier3-red-delete-rows.txt`).
 - Brief's Verify `tests/unit/core/storage` → 146 passed; `make check` → exit 0 (ruff, format 207 files, mypy 88 files, 2143 passed, 14 deselected); `-m live` → 13 passed · raw: [stage-13 artifacts/phase1-checkpoint-2026-11-02-tier3-verify.txt](../stage-13-data-quality-dataview/artifacts/phase1-checkpoint-2026-11-02-tier3-verify.txt)
 - Code files changed: `src/atlas/core/storage/lake.py`. Tests: `tests/unit/core/storage/test_storage_delete.py`.
+
+## 2026-12-05 — Bug sweep
+
+- Lake filters now keep rows with unknown values out of `not in` matches. A synthetic Parquet regression exercises both reads and deletes. Before the fix, deleting notes outside the keep list also removed the two null notes.

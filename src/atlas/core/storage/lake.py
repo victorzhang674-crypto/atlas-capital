@@ -556,7 +556,9 @@ def _filter_expression(schema: TableSchema, filters: Sequence[Filter]) -> pc.Exp
                 )
                 term = field.isin(values)
                 if op == "not in":
-                    term = ~term
+                    # Arrow's is_in can return False for nulls; negating that
+                    # would treat unknown values as matches (including on delete).
+                    term = field.is_valid() & ~term
             else:
                 scalar = pa.scalar(_filter_value(schema, column, value), type=arrow_type)
                 term = {
