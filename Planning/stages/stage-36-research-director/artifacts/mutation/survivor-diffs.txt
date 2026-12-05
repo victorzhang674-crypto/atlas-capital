@@ -1,0 +1,216 @@
+======== atlas.agents.thesis.kill_criteria.x__name__mutmut_3
+--- src/atlas/agents/thesis/kill_criteria.py
++++ src/atlas/agents/thesis/kill_criteria.py
+@@ -1,4 +1,4 @@
+ def _name(text: str, arg: str, *, what: str) -> str:
+     if not _NAME.fullmatch(arg):
+-        raise _fail(text, f"{what} {arg!r} must be lower case letters, digits and underscores")
++        raise _fail(None, f"{what} {arg!r} must be lower case letters, digits and underscores")
+     return arg
+======== atlas.agents.thesis.kill_criteria.x__name__mutmut_4
+--- src/atlas/agents/thesis/kill_criteria.py
++++ src/atlas/agents/thesis/kill_criteria.py
+@@ -1,4 +1,4 @@
+ def _name(text: str, arg: str, *, what: str) -> str:
+     if not _NAME.fullmatch(arg):
+-        raise _fail(text, f"{what} {arg!r} must be lower case letters, digits and underscores")
++        raise _fail(text, None)
+     return arg
+======== atlas.agents.thesis.registry.x__plain__mutmut_2
+--- src/atlas/agents/thesis/registry.py
++++ src/atlas/agents/thesis/registry.py
+@@ -2,7 +2,7 @@
+     """A DuckDB/pandas value as a plain Python one (`None` for a missing value)."""
+     if value is None:
+         return None
+-    if hasattr(value, "to_pydatetime"):
++    if hasattr(None, "to_pydatetime"):
+         return None if value != value else value.to_pydatetime()  # NaT != NaT
+     if isinstance(value, float) and math.isnan(value):
+         return None
+======== atlas.agents.thesis.registry.x__plain__mutmut_6
+--- src/atlas/agents/thesis/registry.py
++++ src/atlas/agents/thesis/registry.py
+@@ -2,7 +2,7 @@
+     """A DuckDB/pandas value as a plain Python one (`None` for a missing value)."""
+     if value is None:
+         return None
+-    if hasattr(value, "to_pydatetime"):
++    if hasattr(value, "XXto_pydatetimeXX"):
+         return None if value != value else value.to_pydatetime()  # NaT != NaT
+     if isinstance(value, float) and math.isnan(value):
+         return None
+======== atlas.agents.thesis.registry.x__plain__mutmut_7
+--- src/atlas/agents/thesis/registry.py
++++ src/atlas/agents/thesis/registry.py
+@@ -2,7 +2,7 @@
+     """A DuckDB/pandas value as a plain Python one (`None` for a missing value)."""
+     if value is None:
+         return None
+-    if hasattr(value, "to_pydatetime"):
++    if hasattr(value, "TO_PYDATETIME"):
+         return None if value != value else value.to_pydatetime()  # NaT != NaT
+     if isinstance(value, float) and math.isnan(value):
+         return None
+======== atlas.agents.thesis.registry.x__plain__mutmut_8
+--- src/atlas/agents/thesis/registry.py
++++ src/atlas/agents/thesis/registry.py
+@@ -3,7 +3,7 @@
+     if value is None:
+         return None
+     if hasattr(value, "to_pydatetime"):
+-        return None if value != value else value.to_pydatetime()  # NaT != NaT
++        return None if (value != value) and False else value.to_pydatetime()  # NaT != NaT
+     if isinstance(value, float) and math.isnan(value):
+         return None
+     if hasattr(value, "date") and not isinstance(value, datetime):
+======== atlas.agents.thesis.registry.x__plain__mutmut_12
+--- src/atlas/agents/thesis/registry.py
++++ src/atlas/agents/thesis/registry.py
+@@ -4,7 +4,7 @@
+         return None
+     if hasattr(value, "to_pydatetime"):
+         return None if value != value else value.to_pydatetime()  # NaT != NaT
+-    if isinstance(value, float) and math.isnan(value):
++    if isinstance(value, float) and math.isnan(None):
+         return None
+     if hasattr(value, "date") and not isinstance(value, datetime):
+         return value.date()
+======== atlas.agents.thesis.registry.x__plain__mutmut_14
+--- src/atlas/agents/thesis/registry.py
++++ src/atlas/agents/thesis/registry.py
+@@ -6,6 +6,6 @@
+         return None if value != value else value.to_pydatetime()  # NaT != NaT
+     if isinstance(value, float) and math.isnan(value):
+         return None
+-    if hasattr(value, "date") and not isinstance(value, datetime):
++    if hasattr(None, "date") and not isinstance(value, datetime):
+         return value.date()
+     return value
+======== atlas.agents.thesis.registry.x__plain__mutmut_18
+--- src/atlas/agents/thesis/registry.py
++++ src/atlas/agents/thesis/registry.py
+@@ -6,6 +6,6 @@
+         return None if value != value else value.to_pydatetime()  # NaT != NaT
+     if isinstance(value, float) and math.isnan(value):
+         return None
+-    if hasattr(value, "date") and not isinstance(value, datetime):
++    if hasattr(value, "XXdateXX") and not isinstance(value, datetime):
+         return value.date()
+     return value
+======== atlas.agents.thesis.registry.x__plain__mutmut_19
+--- src/atlas/agents/thesis/registry.py
++++ src/atlas/agents/thesis/registry.py
+@@ -6,6 +6,6 @@
+         return None if value != value else value.to_pydatetime()  # NaT != NaT
+     if isinstance(value, float) and math.isnan(value):
+         return None
+-    if hasattr(value, "date") and not isinstance(value, datetime):
++    if hasattr(value, "DATE") and not isinstance(value, datetime):
+         return value.date()
+     return value
+======== atlas.agents.thesis.registry.x__plain__mutmut_20
+--- src/atlas/agents/thesis/registry.py
++++ src/atlas/agents/thesis/registry.py
+@@ -6,6 +6,6 @@
+         return None if value != value else value.to_pydatetime()  # NaT != NaT
+     if isinstance(value, float) and math.isnan(value):
+         return None
+-    if hasattr(value, "date") and not isinstance(value, datetime):
++    if hasattr(value, "date") and isinstance(value, datetime):
+         return value.date()
+     return value
+======== atlas.agents.thesis.registry.x__records__mutmut_5
+--- src/atlas/agents/thesis/registry.py
++++ src/atlas/agents/thesis/registry.py
+@@ -1,2 +1,2 @@
+ def _records(frame: Any) -> list[dict[Hashable, Any]]:
+-    return list(frame.astype(object).where(frame.notna(), None).to_dict(orient="records"))
++    return list(frame.astype(object).where(frame.notna(), ).to_dict(orient="records"))
+======== atlas.agents.thesis.registry.x__records__mutmut_8
+--- src/atlas/agents/thesis/registry.py
++++ src/atlas/agents/thesis/registry.py
+@@ -1,2 +1,2 @@
+ def _records(frame: Any) -> list[dict[Hashable, Any]]:
+-    return list(frame.astype(object).where(frame.notna(), None).to_dict(orient="records"))
++    return list(frame.astype(object).where(frame.notna(), None).to_dict(orient="RECORDS"))
+======== atlas.agents.thesis.registry.xǁThesisRegistryǁactive__mutmut_3
+--- src/atlas/agents/thesis/registry.py
++++ src/atlas/agents/thesis/registry.py
+@@ -2,7 +2,7 @@
+     """The current row of every ticker (or of `ticker` only) whose thesis is ACTIVE,
+         ordered by ticker."""
+     with self._lock:
+-        rows = self._read(ticker=ticker) if ticker else self._read()
++        rows = self._read(ticker=ticker) if (ticker) or True else self._read()
+     latest: dict[str, ThesisRecord] = {}
+     for row in rows:
+         held = latest.get(row.thesis.ticker)
+======== atlas.agents.thesis.registry.xǁThesisRegistryǁactive__mutmut_6
+--- src/atlas/agents/thesis/registry.py
++++ src/atlas/agents/thesis/registry.py
+@@ -5,7 +5,7 @@
+         rows = self._read(ticker=ticker) if ticker else self._read()
+     latest: dict[str, ThesisRecord] = {}
+     for row in rows:
+-        held = latest.get(row.thesis.ticker)
++        held = None
+         if held is None or (row.thesis.as_of, row.version, row.seq) > (
+             held.thesis.as_of,
+             held.version,
+======== atlas.agents.thesis.registry.xǁThesisRegistryǁactive__mutmut_7
+--- src/atlas/agents/thesis/registry.py
++++ src/atlas/agents/thesis/registry.py
+@@ -5,7 +5,7 @@
+         rows = self._read(ticker=ticker) if ticker else self._read()
+     latest: dict[str, ThesisRecord] = {}
+     for row in rows:
+-        held = latest.get(row.thesis.ticker)
++        held = latest.get(None)
+         if held is None or (row.thesis.as_of, row.version, row.seq) > (
+             held.thesis.as_of,
+             held.version,
+======== atlas.agents.thesis.registry.xǁThesisRegistryǁactive__mutmut_10
+--- src/atlas/agents/thesis/registry.py
++++ src/atlas/agents/thesis/registry.py
+@@ -6,7 +6,7 @@
+     latest: dict[str, ThesisRecord] = {}
+     for row in rows:
+         held = latest.get(row.thesis.ticker)
+-        if held is None or (row.thesis.as_of, row.version, row.seq) > (
++        if held is None or (row.thesis.as_of, row.version, row.seq) >= (
+             held.thesis.as_of,
+             held.version,
+             held.seq,
+======== atlas.agents.thesis.registry.xǁThesisRegistryǁclose__mutmut_1
+--- src/atlas/agents/thesis/registry.py
++++ src/atlas/agents/thesis/registry.py
+@@ -1,3 +1,3 @@
+ def close(self, thesis_id: str, reason: str, *, day: date) -> ThesisRecord:
+     """Close ACTIVE thesis `thesis_id` (its position is gone) on `day`."""
+-    return self.transition(thesis_id, ThesisStatus.CLOSED, day=day, reason=reason)
++    return self.transition(None, ThesisStatus.CLOSED, day=day, reason=reason)
+======== atlas.agents.thesis.review.x_evaluate_daily__mutmut_26
+--- src/atlas/agents/thesis/review.py
++++ src/atlas/agents/thesis/review.py
+@@ -17,7 +17,7 @@
+         if out.action is ReviewAction.INVALIDATE:
+             registry.transition(thesis_id, ThesisStatus.INVALIDATED, day=day, reason=out.detail)
+         elif out.action is ReviewAction.EXPIRE:
+-            registry.transition(thesis_id, ThesisStatus.EXPIRED, day=day, reason=out.detail)
++            registry.transition(thesis_id, ThesisStatus.EXPIRED, day=None, reason=out.detail)
+         elif out.action is ReviewAction.REVIEW:
+             reason = ",".join(out.reasons)
+             if record.review_reason != reason:
+======== atlas.agents.thesis.review.x_evaluate_daily__mutmut_27
+--- src/atlas/agents/thesis/review.py
++++ src/atlas/agents/thesis/review.py
+@@ -17,7 +17,7 @@
+         if out.action is ReviewAction.INVALIDATE:
+             registry.transition(thesis_id, ThesisStatus.INVALIDATED, day=day, reason=out.detail)
+         elif out.action is ReviewAction.EXPIRE:
+-            registry.transition(thesis_id, ThesisStatus.EXPIRED, day=day, reason=out.detail)
++            registry.transition(thesis_id, ThesisStatus.EXPIRED, day=day, reason=None)
+         elif out.action is ReviewAction.REVIEW:
+             reason = ",".join(out.reasons)
+             if record.review_reason != reason:

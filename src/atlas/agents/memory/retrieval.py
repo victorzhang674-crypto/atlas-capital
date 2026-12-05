@@ -173,11 +173,14 @@ class AgentMemory:
         created_at: datetime,
         symbol: str | None = None,
         run_id: str | None = None,
+        episode_id: str | None = None,
     ) -> Episode:
         """Remember that `agent` faced `situation_text` and decided `decision` (a JSON
-        object) at `created_at` (aware; the decision moment); return the stored episode."""
+        object) at `created_at` (aware; the decision moment); return the stored episode.
+        `episode_id` (an `epi_` id) names it, for a caller that must tell later whether it was
+        written (default: a new id); an id already stored is a `DataError`."""
         episode = Episode(
-            id=new_id(IdPrefix.EPISODE),
+            id=episode_id if episode_id is not None else new_id(IdPrefix.EPISODE),
             agent=agent,
             symbol=symbol,
             created_at=created_at,

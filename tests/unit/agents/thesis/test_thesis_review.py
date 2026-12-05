@@ -288,6 +288,9 @@ def test_the_daily_run_expires_old_theses() -> None:
     assert {r.action for r in reports} == {ReviewAction.EXPIRE}
     assert reg.active() == ()
     assert reg.get(thesis_id(1)).status is ThesisStatus.EXPIRED  # type: ignore[union-attr]
+    expired = reg.get(thesis_id(1))
+    assert expired is not None and expired.day == late  # the row is the day's decision
+    assert expired.note == "45 sessions old, beyond its 40-session horizon"
 
 
 def test_a_finished_thesis_is_not_evaluated_again() -> None:

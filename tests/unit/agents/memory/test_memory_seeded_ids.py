@@ -8,9 +8,12 @@ first from the LLM cache. The ids now come from `new_id`, like every other minte
 
 from datetime import UTC, date, datetime
 
+import pytest
+
 from atlas.agents.memory import AgentMemory, HashEmbedder, memory_block
 from atlas.core.clock import SimClock
 from atlas.core.config import AgentsConfig, AtlasConfig, MemoryConfig
+from atlas.core.errors import DataError
 from atlas.core.types.ids import IdPrefix, SeededIds, id_pattern, use_ids
 
 CONFIG = AtlasConfig(agents=AgentsConfig(memory=MemoryConfig(embedder="hash", min_similarity=0.1)))
@@ -63,3 +66,27 @@ def test_ids_keep_their_prefixes_and_shape() -> None:
 
 def test_without_a_seed_ids_stay_unique() -> None:
     assert _build()[:2] != _build()[:2]
+
+
+def test_a_caller_may_name_the_episode_id() -> None:
+    # Stage 36 audit A1: the Director names its episode after the thesis version, so a resumed
+    # run can tell whether the episode was written before a crash.
+    memory = AgentMemory(HashEmbedder(), config=CONFIG)
+    try:
+        chosen = "epi_01HZ0000000000000000000000"
+        episode = memory.record_episode(
+            "news", "AAA rallied", {"view": "bullish"}, created_at=WRITTEN, episode_id=chosen
+        )
+        assert episode.id == chosen
+        assert memory.store.episode(chosen) == episode
+        with pytest.raises(DataError):  # an id is written once
+            memory.record_episode(
+                "news", "AAA rallied", {"view": "bullish"}, created_at=WRITTEN, episode_id=chosen
+            )
+        assert len(list(memory.store.all_episodes())) == 1
+        with pytest.raises(ValueError):  # the id keeps its prefix and shape
+            memory.record_episode(
+                "news", "AAA", {"view": "bullish"}, created_at=WRITTEN, episode_id="les_01HZ0000"
+            )
+    finally:
+        memory.close()

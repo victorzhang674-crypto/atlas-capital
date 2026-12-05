@@ -22,7 +22,11 @@ from debate_world import BEAR, BULL, claim, entry, outlook, transcript, turn  # 
 from graph_world import report  # noqa: E402
 from thesis_helpers import T0, make_thesis  # noqa: E402
 
-from atlas.agents.director import ResearchDirector, thesis_id_for  # noqa: E402
+from atlas.agents.director import (  # noqa: E402
+    ResearchDirector,
+    episode_id_for,
+    thesis_id_for,
+)
 from atlas.agents.memory import AgentMemory, HashEmbedder  # noqa: E402
 from atlas.agents.thesis.context import latest_close  # noqa: E402
 from atlas.agents.thesis.draft import DirectorDraft  # noqa: E402
@@ -224,6 +228,66 @@ def test_a_resumed_task_writes_once(world: World) -> None:
     assert len(s.fake.calls) == 1  # the model is not asked again
     assert len(s.registry.history(first.id)) == 1
     assert len(s.registry.predictions()) == 1 and len(s.episodes()) == 1
+
+
+def test_the_episode_is_named_after_the_thesis_version(world: World) -> None:
+    s = Setup(world, output=draft(world))
+    thesis = s.slot(task(), reports(), debate())
+    (episode,) = s.episodes()
+    assert episode.id == episode_id_for(thesis.id, 1)
+    assert episode_id_for(thesis.id, 1) != episode_id_for(thesis.id, 2)
+    assert episode_id_for(thesis.id, 1) == episode_id_for(thesis.id, 1)
+    assert episode_id_for(thesis.id, 1).startswith("epi_")
+
+
+class _CrashOnce:
+    """Wraps a method so that its first call raises, as a process killed mid-run would."""
+
+    def __init__(self, method: Callable[..., Any]) -> None:
+        self.method, self.calls = method, 0
+
+    def __call__(self, *args: Any, **kwargs: Any) -> Any:
+        self.calls += 1
+        if self.calls == 1:
+            raise KeyboardInterrupt("killed")
+        return self.method(*args, **kwargs)
+
+
+def test_a_crash_before_the_episode_is_completed_on_resume(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Audit A1: publish and prediction done, killed before the episode. The resumed task must
+    # write the missing episode (once), with no second model call and no second version.
+    s = Setup(world, output=draft(world))
+    monkeypatch.setattr(s.memory, "record_episode", _CrashOnce(s.memory.record_episode))
+    with pytest.raises(KeyboardInterrupt):
+        s.slot(task(), reports(), debate())
+    published = s.registry.current("AAA")
+    assert published is not None and s.episodes() == []
+    again = s.slot(task(), reports(), debate())
+    assert again == published.thesis and len(s.fake.calls) == 1
+    (episode,) = s.episodes()
+    assert episode.id == episode_id_for(again.id, 1)
+    assert episode.created_at == world.view("clean", DAY).as_of.cutoff
+    assert dict(episode.decision)["version"] == 1
+    assert len(s.registry.history(again.id)) == 1 and len(s.registry.predictions()) == 1
+    s.slot(task(), reports(), debate())  # a third run writes nothing more
+    assert len(s.episodes()) == 1 and len(s.registry.predictions()) == 1
+
+
+def test_a_crash_before_the_prediction_is_completed_on_resume(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    s = Setup(world, output=draft(world))
+    monkeypatch.setattr(s.registry, "add_prediction", _CrashOnce(s.registry.add_prediction))
+    with pytest.raises(KeyboardInterrupt):
+        s.slot(task(), reports(), debate())
+    assert s.registry.predictions() == () and s.episodes() == []
+    again = s.slot(task(), reports(), debate())
+    (pred,) = s.registry.predictions(again.id)
+    assert pred.id == prediction_id_for(again.id, 1)
+    assert pred.made_at == world.view("clean", DAY).as_of.cutoff
+    assert len(s.episodes()) == 1 and len(s.fake.calls) == 1
 
 
 def test_a_draft_that_fails_its_checks_publishes_and_records_nothing(world: World) -> None:

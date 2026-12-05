@@ -361,3 +361,47 @@ def test_a_published_row_keeps_the_directors_note(registry: ThesisRegistry) -> N
         make_thesis(), entry_price=190.0, entry_day=DAY, review_due=None, run_id=None, note="x"
     )
     assert again.note == rec.note  # the same day writes nothing new
+
+
+def test_the_newest_thesis_of_a_ticker_wins_whatever_its_id(registry: ThesisRegistry) -> None:
+    # Stage 36 audit (mutation survivors): rows are read in thesis-id order, and ids are digests,
+    # not times. An old, finished thesis whose id sorts last must not hide the new ACTIVE one.
+    later = date(2024, 6, 3)
+    registry.publish(
+        make_thesis(id=thesis_id(9)), entry_price=190.0, entry_day=DAY, review_due=None, run_id=None
+    )
+    registry.transition(thesis_id(9), ThesisStatus.INVALIDATED, day=later, reason="hit")
+    new = registry.publish(
+        make_thesis(id=thesis_id(1), as_of=later),
+        entry_price=180.0,
+        entry_day=later,
+        review_due=None,
+        run_id=None,
+    )
+    assert registry.current("AAPL") == new
+    assert registry.active() == (new,)
+    assert registry.active("AAPL") == (new,)
+
+
+def test_close_changes_only_the_named_thesis(registry: ThesisRegistry) -> None:
+    publish(registry)
+    registry.publish(
+        make_thesis(id=thesis_id(2), ticker="MSFT"),
+        entry_price=400.0,
+        entry_day=DAY,
+        review_due=None,
+        run_id=None,
+    )
+    registry.close(thesis_id(2), "position sold", day=date(2024, 6, 1))
+    assert registry.get(thesis_id(1)).status is ThesisStatus.ACTIVE  # type: ignore[union-attr]
+    assert registry.get(thesis_id(2)).status is ThesisStatus.CLOSED  # type: ignore[union-attr]
+
+
+def test_rows_read_back_as_plain_python_values(registry: ThesisRegistry) -> None:
+    # Stage 36 audit (mutation survivors): DuckDB hands back pandas Timestamps and missing values;
+    # a record holds a plain `datetime`, `date`s and `None`, as the in-memory store does.
+    registry.publish(make_thesis(), entry_price=190.0, entry_day=DAY, review_due=None, run_id=None)
+    (row,) = registry.history(thesis_id(1))
+    assert type(row.created_at) is datetime and row.created_at == T0
+    assert type(row.day) is date and type(row.entry_day) is date
+    assert row.review_due is None and row.review_reason is None and row.run_id is None

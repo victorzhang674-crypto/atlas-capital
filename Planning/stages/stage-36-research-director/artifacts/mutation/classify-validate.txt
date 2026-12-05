@@ -1,0 +1,2 @@
+atlas.agents.thesis.kill_criteria.x__number_text__mutmut_1 1 1 failed, 85 passed in 14.60s
+atlas.agents.thesis.kill_criteria.x__name__mutmut_3 0 401 passed in 78.63s (0:01:18)

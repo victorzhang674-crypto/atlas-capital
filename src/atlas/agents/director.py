@@ -116,6 +116,13 @@ def thesis_id_for(symbol: str, as_of: date) -> str:
     return f"{IdPrefix.THESIS}_{ULID.from_bytes(raw)}"
 
 
+def episode_id_for(thesis_id: str, version: int) -> str:
+    """The id of the memory episode recorded for `version` of thesis `thesis_id`: a digest, so
+    a run resumed after a crash can tell whether the episode was written (audit A1)."""
+    raw = hashlib.blake2b(f"episode|{thesis_id}|{version}".encode(), digest_size=16).digest()
+    return f"{IdPrefix.EPISODE}_{ULID.from_bytes(raw)}"
+
+
 def build_thesis(draft: DirectorDraft, *, symbol: str, as_of: date) -> InvestmentThesis:
     """The ACTIVE `InvestmentThesis` of `draft`: the identity (`id`, `ticker`, `as_of`,
     `status`) is the code's, never the model's, and the kill criteria are stored in their
@@ -294,6 +301,7 @@ __all__ = [
     "debate_digest",
     "debate_text",
     "describe_prior",
+    "episode_id_for",
     "publication_note",
     "thesis_id_for",
 ]

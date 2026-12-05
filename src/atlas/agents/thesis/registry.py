@@ -29,6 +29,8 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from typing import Any
 
+import pandas as pd
+
 from atlas.agents.thesis.kill_criteria import check_for_direction, parse_criterion
 from atlas.core.clock import Clock, LiveClock
 from atlas.core.errors import ThesisError
@@ -93,16 +95,10 @@ def thesis_row(record: ThesisRecord) -> dict[str, Any]:
 
 
 def _plain(value: Any) -> Any:
-    """A DuckDB/pandas value as a plain Python one (`None` for a missing value)."""
-    if value is None:
-        return None
-    if hasattr(value, "to_pydatetime"):
-        return None if value != value else value.to_pydatetime()  # NaT != NaT
-    if isinstance(value, float) and math.isnan(value):
-        return None
-    if hasattr(value, "date") and not isinstance(value, datetime):
-        return value.date()
-    return value
+    """A value of a `_records` row as a plain Python one: the pandas `Timestamp` of a
+    TIMESTAMPTZ column becomes a `datetime`. `_records` has already turned missing values into
+    `None`, and DATE columns arrive as `date`s."""
+    return value.to_pydatetime() if isinstance(value, pd.Timestamp) else value
 
 
 def thesis_from_row(row: Mapping[Hashable, Any]) -> ThesisRecord:

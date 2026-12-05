@@ -3,6 +3,7 @@
 import math
 from datetime import date
 
+import pandas as pd
 import pytest
 from fundamental_world import FundamentalWorld
 from news_world import NewsWorld
@@ -41,6 +42,18 @@ def test_bars_after_the_cutoff_never_show(fworld: FundamentalWorld) -> None:
     a = kill_context(clean, "BBB", direction=Direction.LONG, entry_price=50.0, entry_day=AS_OF)
     b = kill_context(dirty, "BBB", direction=Direction.LONG, entry_price=50.0, entry_day=AS_OF)
     assert a.last_close() == b.last_close()
+
+
+def test_the_decision_day_s_own_bar_is_never_read(fworld: FundamentalWorld) -> None:
+    # Stage 36 audit (PIT): the dirty lake holds BBB's 2024-03-01 bar (known after that day's
+    # close); a kill criterion checked on 2024-03-01 at 08:00 reads the 2024-02-29 close.
+    later = fworld.view("dirty", date(2024, 3, 5)).prices(["BBB"], 5)
+    close = dict(zip(pd.to_datetime(later["date"]).dt.date, later["close"], strict=True))
+    assert AS_OF in close
+    view = fworld.view("dirty", AS_OF)
+    ctx = kill_context(view, "BBB", direction=Direction.LONG, entry_price=50.0, entry_day=AS_OF)
+    assert ctx.last_close() == pytest.approx(close[date(2024, 2, 29)])
+    assert ctx.last_close() != pytest.approx(close[AS_OF])
 
 
 def test_a_symbol_without_bars_has_no_close(fworld: FundamentalWorld) -> None:

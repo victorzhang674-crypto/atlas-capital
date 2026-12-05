@@ -54,6 +54,7 @@ from atlas.agents.director import (
     ResearchDirector,
     build_thesis,
     debate_digest,
+    episode_id_for,
     publication_note,
 )
 from atlas.agents.memory.retrieval import AgentMemory
@@ -77,6 +78,7 @@ from atlas.core.clock import Clock
 from atlas.core.config import AtlasConfig
 from atlas.core.errors import ConfigError, DataError, ThesisError
 from atlas.core.logging import get_logger
+from atlas.core.run_context import current_run_context
 from atlas.core.storage import Lake
 from atlas.core.types import (
     AnalystReport,
@@ -376,12 +378,56 @@ def director_slot(
     cfg = config if config is not None else AtlasConfig()
     cal = calendar if calendar is not None else TradingCalendar(config=cfg.calendar)
 
+    def complete(
+        record: ThesisRecord, view: DataView, debate: DebateTranscript, *, run_id: str | None
+    ) -> None:
+        """Emit the prediction of the published `record` and record its one memory episode,
+        each only when not stored yet: a run killed after publishing is completed on resume
+        (audit A1), never written twice."""
+        registry.add_prediction(  # idempotent: False when the prediction id is stored
+            record.thesis.id,
+            record.version,
+            thesis_prediction(
+                record.thesis,
+                view.as_of.cutoff,
+                version=record.version,
+                edge_band=cfg.agents.director.edge_band,
+            ),
+        )
+        if memory is None:
+            return
+        episode_id = episode_id_for(record.thesis.id, record.version)
+        if memory.store.episode(episode_id) is not None:
+            return
+        memory.record_episode(
+            director.name,
+            debate_digest(debate),
+            {
+                "direction": record.thesis.direction.value,
+                "conviction": record.thesis.conviction,
+                "horizon_days": record.thesis.horizon_days,
+                "thesis_id": record.thesis.id,
+                "version": record.version,
+            },
+            created_at=view.as_of.cutoff,
+            symbol=record.thesis.ticker,
+            run_id=run_id,
+            episode_id=episode_id,
+        )
+
     def run(
         task: ResearchTask, reports: Mapping[str, AnalystReport], debate: DebateTranscript
     ) -> InvestmentThesis:
         existing = registry.for_day(task.symbol, task.as_of)
         if existing is not None:
             _log.info("team.thesis_resumed", symbol=task.symbol, day=task.as_of.isoformat())
+            run = current_run_context()
+            complete(
+                existing,
+                view_for(task.as_of),
+                debate,
+                run_id=run.run_id if run is not None else None,
+            )
             return existing.thesis
         view = view_for(task.as_of)
         prior, prior_review = _prior_and_review(
@@ -412,31 +458,7 @@ def director_slot(
             run_id=ctx.run_id,
             note=publication_note(draft),
         )
-        registry.add_prediction(
-            record.thesis.id,
-            record.version,
-            thesis_prediction(
-                record.thesis,
-                view.as_of.cutoff,
-                version=record.version,
-                edge_band=cfg.agents.director.edge_band,
-            ),
-        )
-        if memory is not None:
-            memory.record_episode(
-                director.name,
-                debate_digest(debate),
-                {
-                    "direction": record.thesis.direction.value,
-                    "conviction": record.thesis.conviction,
-                    "horizon_days": record.thesis.horizon_days,
-                    "thesis_id": record.thesis.id,
-                    "version": record.version,
-                },
-                created_at=view.as_of.cutoff,
-                symbol=task.symbol,
-                run_id=ctx.run_id,
-            )
+        complete(record, view, debate, run_id=ctx.run_id)
         return record.thesis
 
     run.__name__ = "director"

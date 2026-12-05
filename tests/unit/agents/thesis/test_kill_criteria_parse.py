@@ -161,3 +161,25 @@ def test_drawdown_needs_a_direction_to_be_checked() -> None:
     with pytest.raises(ThesisError, match="FLAT"):
         check_for_direction(drawdown, Direction.FLAT)
     check_for_direction(parse_criterion("price_below(10)"), Direction.FLAT)
+
+
+@pytest.mark.parametrize(
+    ("text", "message"),
+    [
+        (
+            "metric_below(Roe, 0.1)",
+            "kill criterion 'metric_below(Roe, 0.1)': metric name 'Roe' must be lower case "
+            "letters, digits and underscores",
+        ),
+        (
+            "event_occurred(rating-cut)",
+            "kill criterion 'event_occurred(rating-cut)': event type 'rating-cut' must be lower "
+            "case letters, digits and underscores",
+        ),
+    ],
+)
+def test_a_bad_name_is_refused_with_the_whole_message(text: str, message: str) -> None:
+    # Stage 36 audit (mutation survivors): the message names the criterion and the argument.
+    with pytest.raises(ThesisError) as caught:
+        parse_criterion(text)
+    assert str(caught.value) == message
