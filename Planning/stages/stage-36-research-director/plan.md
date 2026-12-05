@@ -129,4 +129,4 @@ None found against the roadmap (row 36, M, depends on 35, 27; completes M3) or s
 - [x] Self-audit against brief, spec and Rule 8 (findings A1...), each defect fixed test-first; PIT audit of the kill-criteria context (no bar of the decision day, no event after the cutoff); idempotence audit (resume, double publish, double episode); re-run Task 14
 
 ### Task 16 — Records and git
-- [ ] `verification.md`, `PROGRESS.md` (checkbox, handoff, Decisions log, Backlog; M3 complete); commit `stage-36: Research Director & thesis registry`; merge into `main`; merged-result checks; push; CI (Rule 6A)
+- [x] `verification.md`, `PROGRESS.md` (checkbox, handoff, Decisions log, Backlog; M3 complete); commit `stage-36: Research Director & thesis registry`; merge into `main`; merged-result checks; push; CI (Rule 6A)
