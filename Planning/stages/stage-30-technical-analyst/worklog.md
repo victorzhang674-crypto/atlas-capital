@@ -75,3 +75,7 @@ Dated, in order. Branch `claude/stage-30-planning-audit-d30ece` (worktree `.clau
 - Fast-forward `main` a2e90f3 → cd7afbe in the owner's Terminal panel (`artifacts/merged-main-check.sh`), trees equal; merged `uv run pytest -q` 5708 passed, `make check` exit 0; `git branch --merged main` lists the branch · [artifacts/merged-main-check.txt](artifacts/merged-main-check.txt).
 - `git push origin main claude/stage-30-planning-audit-d30ece` from the sandbox (github.com allowed): `a2e90f3..cd7afbe main`, new branch on origin; `main`, `origin/main` and the branch all at cd7afbe. CI success: run 45839839608 (main), 45839839719 (branch) · [artifacts/ci-runs-cd7afbe.json](artifacts/ci-runs-cd7afbe.json).
 - This records commit is merged and pushed the same way; its CI result is in the final reply.
+
+## 2026-12-03 — Audit follow-up on shared repair diagnostics
+
+- `src/atlas/agents/research/checks.py` now expands a truncated repair excerpt if it hides an unsupported number and explicitly names that number. Existing excerpts that already display all unsupported numbers are preserved. `tests/unit/agents/research/test_research_checks.py` covers a figure beyond the excerpt boundary.

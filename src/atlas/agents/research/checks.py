@@ -50,6 +50,12 @@ def sentences(text: str) -> list[str]:
     return out
 
 
+def with_citations(text: str, ids: Sequence[str]) -> str:
+    """Apply a structured claim's citations to each of its sentences."""
+    tags = " ".join(f"[E:{item_id}]" for item_id in ids)
+    return "\n".join(f"{sentence} {tags}" for sentence in sentences(text))
+
+
 def uncited_numbers(text: str) -> list[str]:
     """The sentences of `text` that state a number (digits outside evidence tags and ISO
     dates) without an `[E:<id>]` tag."""
@@ -100,6 +106,10 @@ def ungrounded_numbers(text: str, evidence: Mapping[str, str]) -> list[str]:
     the places written; the year of an ISO date in the evidence counts as a number it holds (not
     its month or day). Sentences with no digit, no tag or only unknown tags are left to
     `uncited_numbers` and the citation check."""
+    return [sentence for sentence, _ in _ungrounded(text, evidence)]
+
+
+def _ungrounded(text: str, evidence: Mapping[str, str]) -> list[tuple[str, list[Decimal]]]:
     out = []
     for sentence in sentences(text):
         known = [t for t in dict.fromkeys(TAG_RE.findall(sentence)) if t in evidence]
@@ -107,9 +117,26 @@ def ungrounded_numbers(text: str, evidence: Mapping[str, str]) -> list[str]:
             continue
         stated = _numbers(_ISO_DATE.sub("", TAG_RE.sub("", sentence)))
         pool = [n for t in known for n in _numbers(_ISO_DATE.sub(_year, evidence[t]))]
-        if any(not _grounded(n, pool) for n in stated):
-            out.append(sentence)
+        missing = [n for n in stated if not _grounded(n, pool)]
+        if missing:
+            out.append((sentence, missing))
     return out
+
+
+def _quote_grounding(bad: Sequence[tuple[str, list[Decimal]]]) -> str:
+    """Expand examples when the short excerpt would hide an offending number."""
+    shown = []
+    for sentence, missing in bad[:MAX_LISTED]:
+        excerpt = sentence[:QUOTE_CHARS]
+        visible = set(_numbers(_ISO_DATE.sub("", TAG_RE.sub("", excerpt))))
+        hidden = [n for n in dict.fromkeys(missing) if n not in visible]
+        if hidden:
+            numbers = ", ".join(str(n) for n in hidden)
+            shown.append(f'"{sentence}" (not stated: {numbers})')
+        else:
+            shown.append(f'"{excerpt}"')
+    more = f" and {len(bad) - MAX_LISTED} more" if len(bad) > MAX_LISTED else ""
+    return "; ".join(shown) + more
 
 
 def grounding_problems(
@@ -121,18 +148,18 @@ def grounding_problems(
     """The `ungrounded_numbers` problem of a report (its `summary`, each of its `risks` and
     each text of `others`, a label such as `catalysts` to the texts under it) as the
     repair-turn text, or no problem."""
-    bad = ungrounded_numbers(summary, evidence)
+    bad = _ungrounded(summary, evidence)
     labelled = {"risks": risks, **(others or {})}
     for label, texts in labelled.items():
         for i, text in enumerate(texts):
-            bad += [f"{label}[{i}]: {s}" for s in ungrounded_numbers(text, evidence)]
+            bad += [(f"{label}[{i}]: {s}", numbers) for s, numbers in _ungrounded(text, evidence)]
     if not bad:
         return []
     return [
         "every number must be stated by an evidence item cited in the same sentence: put the "
         "[E:<id>] of the item that states each number in that sentence (several tags are fine), "
         "or drop the number. These sentences state a number that the evidence they cite does "
-        f"not hold: {quote(bad)}"
+        f"not hold: {_quote_grounding(bad)}"
     ]
 
 
@@ -184,4 +211,5 @@ __all__ = [
     "sentences",
     "uncited_numbers",
     "ungrounded_numbers",
+    "with_citations",
 ]

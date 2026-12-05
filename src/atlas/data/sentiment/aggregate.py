@@ -120,7 +120,14 @@ class Sentiment:
         if frame.empty or not self._lake.has_table(NEWS_SENTIMENT.name):
             return frame, scores
         ids = list(dict.fromkeys(str(i) for i in frame["article_id"]))
-        stored = self._lake.read_table(NEWS_SENTIMENT.name, filters=[("article_id", "in", ids)])
+        stored = self._lake.read_table(
+            NEWS_SENTIMENT.name,
+            filters=[
+                ("article_id", "in", ids),
+                (AVAILABLE_AT, ">=", start),
+                (AVAILABLE_AT, "<", end),
+            ],
+        )
         for row in stored.to_dict(orient="records"):
             scores[(str(row["article_id"]), pd.Timestamp(row[AVAILABLE_AT]))] = float(row["score"])
         return frame, scores

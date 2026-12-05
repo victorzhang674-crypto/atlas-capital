@@ -966,3 +966,15 @@ class DataView:
         if sym not in found:
             raise DataError(f"no instrument {sym!r} in the instruments table")
         return found[sym]
+
+    @property
+    def sector_data_is_point_in_time(self) -> bool:
+        """Whether sector rows have effective and knowledge dates at this cutoff."""
+        return False
+
+    def sector(self, symbol: str, *, require_point_in_time: bool = False) -> str | None:
+        """Return the reference GICS sector; refuse static reference data if requested."""
+        instrument = self.instrument(symbol)
+        if require_point_in_time and not self.sector_data_is_point_in_time:
+            raise DataError("point-in-time GICS classification is unavailable")
+        return instrument.sector

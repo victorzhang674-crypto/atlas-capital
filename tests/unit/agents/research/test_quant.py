@@ -873,3 +873,48 @@ def test_the_recorded_aapl_run_replays_offline(
         DAY,
         "quant_analyst",
     )
+
+
+@pytest.mark.parametrize(
+    "claim",
+    [
+        "Hedge ratio 0.50 [E:pair].",
+        "Percentile 25 [E:pair].",
+        "Percentile 0.25 [E:pair].",
+        "Expected residual return +25% [E:pair].",
+    ],
+)
+def test_exact_number_requires_a_matching_quant_metric_and_unit(claim: str) -> None:
+    evidence = {
+        "pair": "Hedge ratio 0.25; Hurst exponent 0.50; percentile 25%; "
+        "expected residual return +2%."
+    }
+    assert misstated_numbers(claim, evidence) == [claim]
+    assert misstated_numbers("Hedge ratio is 0.25 and percentile 25% [E:pair].", evidence) == []
+
+
+def test_fallback_returns_the_evidence_it_actually_cites(
+    qworld: QuantWorld, inputs: QuantInputs, good: AnalystReport
+) -> None:
+    from atlas.agents.evidence import check_citations
+
+    invalid = good.model_copy(update={"summary": "Unsupported figure 987.65.", "risks": ()})
+    result = agent(FakeLLM({STEP: invalid, REPAIR: invalid})).run(ctx(qworld, inputs))
+
+    assert result.low_quality
+    ids = tuple(item.id for item in result.evidence)
+    final_citations = check_citations(result.output, ids)
+    assert final_citations.ok
+    assert ids == final_citations.cited == result.trace.cited_ids
+
+
+def test_a_value_stated_only_for_an_unrelated_metric_cannot_support_a_claim() -> None:
+    claim = "Hedge ratio 0.50 [E:pair]."
+    assert misstated_numbers(claim, {"pair": "Hurst exponent 0.50."}) == [claim]
+    assert misstated_numbers(claim, {"pair": "The ratio of the two legs is 0.50."}) == []
+
+
+def test_label_check_preserves_a_number_supported_by_an_unlabelled_source() -> None:
+    claim = "Hedge ratio 0.50 [E:old] [E:new]."
+    evidence = {"old": "Earlier hedge ratio 0.25.", "new": "The ratio of the two legs is 0.50."}
+    assert misstated_numbers(claim, evidence) == []

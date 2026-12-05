@@ -59,6 +59,14 @@ so a 2019 backtest sees AIV, CELG, ETFC, …, not today's list), but not all of 
    list reviewed by hand against EDGAR SIC codes (Phase 2 checkpoint, 2026-11-13), **not from
    a data provider**, also as of now and not point in time. The other former members (no
    price bars) have no sector.
+   `DataView.sector_data_is_point_in_time` is false, and `panel_sectors` exposes the same
+   flag in the returned Series attributes. A consumer that cannot accept this bias can
+   call `DataView.sector(symbol, require_point_in_time=True)` to fail before using the
+   reference value. The fallback can misstate peer membership, fills, neutralised
+   exposures and factor-risk attribution. Atlas has no verified, complete free,
+   effective-dated GICS feed across the research universe. Public reclassification
+   notices only cover selected changes. [S&P GICS dataset](https://www.marketplace.spglobal.com/datasets/gics-%2890%29?kw=%2525257bkeyword%2525257d)
+   · [S&P and MSCI's selected 2018 reclassifications](https://press.spglobal.com/2018-01-11-S-P-Dow-Jones-Indices-And-MSCI-Announce-Select-List-Of-Companies-Changing-Due-To-Revisions-To-The-GICS-R-Structure-In-2018).
    `first_trade_date` / `last_trade_date` come from the prices in the lake **when the
    reference data was last refreshed**: null if prices were ingested later, and stale until
    the next `refresh_universe_reference`. `tradable()` reads `prices_daily` directly, so it
@@ -320,11 +328,13 @@ in `news`, keyed by `<provider>-<vendor id>`, and an agent cites it as `news:<ar
 1. **Only the headline and summary are stored.** Article bodies are never requested
    (`include_content=false`) and summaries are cut to 1000 characters, for copyright and size.
    An agent reasons from headlines and summaries, not full text. Yahoo items have no summary.
-2. **Availability is the publish time, and later edits leak.** An article is known from its
-   vendor publish time (`available_at = published_at`, strictly before the cutoff). The stored
-   headline and summary are the vendor's latest version at ingest time; when the vendor
-   updated an article after publishing it (`updated_at`), a backtest reads the edited text at
-   the original time. Benzinga's edits are mostly small, but a corrected headline can leak.
+2. **First-seen revisions and legacy timestamps.** New ingests date the first fetched
+   headline and summary no earlier than the vendor's `updated_at` time when supplied. A known
+   original remains visible until a later recorded correction becomes available. Legacy
+   tables can still contain a first-seen revision backdated to publication. For example,
+   the Stage 31 recorded lake includes one such row whose update follows the decision
+   cutoff. Recovering a first version requires an original archive. Existing rows and
+   recorded fixtures have not been rewritten.
 3. **Yahoo is recent only and found by search.** The fallback serves whatever Yahoo's search
    API still lists (about the last days to weeks), so a historical backfill without Alpaca keys
    holds almost no history. yfinance's `Ticker.get_news` endpoint answered HTTP 404 in

@@ -66,3 +66,7 @@ Dated, in order. Branch `claude/stage-31-planning-audit-b487ce` (worktree `.clau
 - **R1 (fixed)** the empty-news statement now has to be in "Material vs noise:" (new `checks.section_text`); before, "no news" anywhere in the summary passed. **R2 (fixed)** "newest published" / "latest published" were UTC dates (an evening New York article read as same-day news): now `market_date`. Both test-first (4 new tests, red then green). The recorded fixture's prompt is unchanged (newest AAPL article 07:14 New York), so the replay still hits the cache. R3–R7 recorded in the report.
 - Files: `src/atlas/agents/tools/news_tools.py`, `src/atlas/agents/research/news.py`, `src/atlas/agents/research/checks.py`, `docs/agents.md`, `tests/unit/agents/research/test_news.py`, `test_news_tools.py`, `test_research_checks.py`.
 - Re-run (raw in `artifacts/reaudit/`): brief Verify 61 passed; `uv run pytest -q` 5934 passed, 84 deselected; `make check` exit 0; `make test-integration` 48 passed, 15 skipped; coverage 100% of both new modules.
+
+## 2026-12-03 — Audit follow-up on catalyst citations and empty data
+
+- `src/atlas/agents/research/news.py` now checks each sentence of a catalyst against its structured evidence ID and neutralizes a directional `news_flow` when no company articles exist. Valid dated event catalysts remain available. Both regressions first failed in `tests/unit/agents/research/test_news.py`.

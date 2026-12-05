@@ -188,11 +188,15 @@ def contrarian_problems(report: SentimentReport, level: SentimentReading) -> lis
     return problems
 
 
-def _divergence_texts(report: SentimentReport) -> list[str]:
+def _divergence_texts(report: SentimentReport, *, each_sentence: bool = False) -> list[str]:
     """The divergence's explanation with its evidence ids as tags (they are its citations), so
     the number checks see what it rests on."""
     if report.divergence is None:
         return []
+    if each_sentence:
+        return [
+            checks.with_citations(report.divergence.explanation, report.divergence.evidence_ids)
+        ]
     tags = " ".join(f"[E:{i}]" for i in report.divergence.evidence_ids)
     return [f"{report.divergence.explanation} {tags}"]
 
@@ -335,7 +339,10 @@ class SentimentAnalyst(BaseAgent[SentimentReport]):
     ) -> Sequence[str]:
         texts = {item.id: item.text for item in evidence.items}
         return checks.grounding_problems(
-            output.summary, output.risks, texts, {"divergence": _divergence_texts(output)}
+            output.summary,
+            output.risks,
+            texts,
+            {"divergence": _divergence_texts(output, each_sentence=True)},
         )
 
     def finalize(self, ctx: AgentContext, output: SentimentReport) -> SentimentReport:
@@ -349,6 +356,12 @@ class SentimentAnalyst(BaseAgent[SentimentReport]):
             update["divergence"] = None
         score = output.sentiment_score
         if base is None:
+            update["signals"] = tuple(
+                signal.model_copy(update={"direction": Direction.FLAT, "strength": 0.0})
+                if signal.name == "sentiment_level" and signal.direction is not Direction.FLAT
+                else signal
+                for signal in output.signals
+            )
             if score is not None and not justified:
                 update["sentiment_score"] = None
             cap = settings.no_baseline_confidence_cap

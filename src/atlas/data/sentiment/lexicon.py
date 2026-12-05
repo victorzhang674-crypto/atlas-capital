@@ -31,7 +31,6 @@ import pandas as pd
 from atlas.core.config import AtlasConfig, SentimentConfig
 from atlas.core.errors import DataError
 from atlas.core.logging import get_logger
-from atlas.core.pit import AsOf, assert_no_lookahead, pit_filter
 from atlas.core.storage import (
     AVAILABLE_AT,
     DEFAULT_REGISTRY,
@@ -311,17 +310,6 @@ def _sentiment_version_2(frame: pd.DataFrame) -> pd.DataFrame:
 
 
 DEFAULT_REGISTRY.add_migration(NEWS_SENTIMENT.name, 1, _sentiment_version_2)
-
-
-def pit_scores(scores: pd.DataFrame, as_of: AsOf) -> pd.DataFrame:
-    """One row per `article_id` known at `as_of`: the latest `available_at` strictly before
-    the cutoff. Rows not yet known are left out."""
-    known = pit_filter(scores, as_of)
-    assert_no_lookahead(known, as_of)
-    if known.empty:
-        return known
-    ordered = known.sort_values(["available_at", "article_id"], kind="stable")
-    return ordered.drop_duplicates("article_id", keep="last").reset_index(drop=True)
 
 
 def ingest_news_sentiment(

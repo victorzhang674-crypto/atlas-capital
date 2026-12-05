@@ -97,6 +97,24 @@ _SIGNS = {"-": -1, "\u2212": -1, "+": 1}
 _WORD = re.compile(r"[A-Za-z0-9_]")
 
 
+# Bind the tool's unambiguous metric labels. Free-form paraphrases still go through the
+# signed-value check, because the report format has no structured metric references.
+_METRIC = re.compile(
+    r"(?<![\w-])(?P<label>percentile|hedge ratio|hurst exponent|cointegration p-value|"
+    r"return correlation|spread z-score|expected residual return|expected abnormal drift|"
+    r"factor share of variance|full-score return|quant_score)"
+    r"\s+(?:(?:is|of)\s+)?(?P<value>[+\u2212-]?\d+(?:\.\d+)?)(?P<unit>%?)",
+    re.IGNORECASE,
+)
+
+
+def _metrics(text: str) -> list[tuple[str, Decimal, str]]:
+    return [
+        (match["label"].casefold(), Decimal(match["value"].replace("\u2212", "-")), match["unit"])
+        for match in _METRIC.finditer(text)
+    ]
+
+
 def _year(match: re.Match[str]) -> str:
     return match.group()[:4]
 
@@ -139,7 +157,16 @@ def _unstated(
     if tagged_only and not known:
         return None
     pool = {n for t in known for n in _pool(evidence[t])}
-    return [n for n in stated if n not in pool]
+    missing = [n for n in stated if n not in pool]
+    claimed = _metrics(TAG_RE.sub(" ", sentence))
+    if not claimed:
+        return missing
+    metrics = {metric for tag in known for metric in _metrics(evidence[tag])}
+    unlabelled = {n for tag in known for n in _pool(_METRIC.sub(" ", evidence[tag]))}
+    for label, value, unit in claimed:
+        if value in pool and value not in unlabelled and (label, value, unit) not in metrics:
+            missing.append(value)
+    return missing
 
 
 def misstated_numbers(

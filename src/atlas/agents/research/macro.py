@@ -128,12 +128,14 @@ def stress_problems(
     return problems
 
 
-def _override_texts(outlook: MacroOutlook) -> list[str]:
+def _override_texts(outlook: MacroOutlook, *, each_sentence: bool = False) -> list[str]:
     """The override's explanation with its evidence ids as tags (they are its citations), so
     the number checks see what it rests on."""
     override = outlook.stress_override
     if override is None:
         return []
+    if each_sentence:
+        return [checks.with_citations(override.explanation, override.evidence_ids)]
     tags = " ".join(f"[E:{i}]" for i in override.evidence_ids)
     return [f"{override.explanation} {tags}"]
 
@@ -324,7 +326,7 @@ class MacroEconomist(BaseAgent[MacroOutlook]):
     ) -> Sequence[str]:
         texts = {item.id: item.text for item in evidence.items}
         others = {field: [getattr(output, field)] for field in NARRATIVES}
-        others["stress_override"] = _override_texts(output)
+        others["stress_override"] = _override_texts(output, each_sentence=True)
         return checks.grounding_problems("", output.risks, texts, others)
 
     def cap_low_quality(self, ctx: AgentContext, output: MacroOutlook, cap: float) -> MacroOutlook:
