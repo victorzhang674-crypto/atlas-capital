@@ -28,18 +28,31 @@ no new risk):
 2. direction agrees with `p50`: LONG needs `p50 >= edge_band`, SHORT `p50 <= -edge_band`, FLAT
    `|p50| <= edge_band`;
 3. conviction against the debate: `conviction <= conviction_floor + conviction_slope * |balance|`, and
-   a direction against the debate winner needs a citing `divergence_note` (which lifts both limits);
+   a direction against a debate balance of at least `against_balance` needs a citing `divergence_note`
+   (which lifts both limits);
 4. kill criteria: 1..`max_kill_criteria`, each parses, at least one hard stop (`price_*` or
    `drawdown_from_entry`), none vacuous (a LONG `price_below(x)` needs `x` below the last close, a
    `date_passed` date after the as-of, `metric_*` names in the catalog shown to the model), no duplicates;
 5. horizon within `min_horizon_days`..`max_horizon_days`; catalysts dated after the as-of;
 6. evidence: every cited id is a debate-evidence item (`rpt:...`), at least `min_evidence` distinct ones,
-   and the rationale cites.
+   and the rationale cites and is at most `rationale_max_chars` long.
+
+Settings (`agents.director` in `config/fund.yaml`, defaults): `memory_k` 3, `max_kill_criteria` 6,
+`min_evidence` 3, `min_band` 0.01, `max_band` 1.5, `edge_band` 0.005, `conviction_floor` 0.35,
+`conviction_slope` 0.60, `against_balance` 0.3, `min_horizon_days` 5, `max_horizon_days` 126,
+`rationale_max_chars` 1200, `review_sigmas` 2.0 (returns are fractions: 0.01 = 1 point).
 
 The Director reads the five reports and the debate (balance **and** the exchange: what was conceded,
 what the red team attacked, low-quality turns), the last close, the metric catalog, up to `memory_k`
 lessons and its own past episodes on the symbol (point in time), and, when a review is due, the ACTIVE
 thesis and its review report, so a re-run revises it.
+
+**In the graph.** `director_slot` (`atlas.orchestration.team`, the `director` of `research_team`) runs
+in this order: a resumed task returns the thesis already stored for the (ticker, day), with no LLM call;
+the ACTIVE thesis is reviewed by code (a kill hit or expiry finishes it, otherwise it and its review go
+to the Director); the agent runs; a draft that still fails its checks is refused; the thesis is
+published (a revision keeps the id and the entry), its prediction stored, and one memory episode
+recorded last, at the cutoff.
 
 ## Kill criteria (the DSL)
 
@@ -105,10 +118,11 @@ no lake), 2 bad arguments (a bad ticker or date, `--replay` for a pair with no b
 `atlas.orchestration.replay` replays a **recorded bundle**: `tests/fixtures/recorded/stage-36-research-
 <ticker>-<date>/` holds `bundle.json` (the fixture folder of each analyst and of the debate), the
 Director's own `lake/` slice and `llm_cache.jsonl`, `expected_thesis.json`, `run.json`. Every cache is
-`replay_only`: a call whose prompt changed is a `CacheMiss`, never a live call. The replay uses the
+`replay_only`: a call whose prompt changed is a `CacheMiss`, never a live call. `load_bundle` checks the
+bundle, `replay_team` builds the real team on it and `replay_view` gives the Director's view. The replay uses the
 repository's default settings (as the Stage 29-35 recordings did), not the profile's files.
 
-**Recorded run.** AAPL 2024-05-01: the Director live (DeepSeek deep tier, one call, USD 0.02) on the six
+**Recorded run.** AAPL 2024-05-01 (`tests/fixtures/recorded/stage-36-research-aapl-2024-05-01/`): the Director live (DeepSeek deep tier, one call, USD 0.02) on the six
 recorded upstream fixtures, LONG, p10 -9% / p50 +2% / p90 +13% over 20 sessions, conviction 0.45 against
 a debate balance of +0.78, three kill criteria, all known on the decision day and the next 20 sessions
 on the main lake. The Director's slice holds no news, so `sentiment_score` is not in its metric catalog.

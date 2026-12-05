@@ -120,7 +120,7 @@ None found against the roadmap (row 36, M, depends on 35, 27; completes M3) or s
 - [x] Replay tests offline (no key, no provider) for all three; `atlas research AAPL --date 2024-05-01 --replay` outputs a complete thesis → PASS
 
 ### Task 13 — Docs, exports, Backlog
-- [ ] `docs/` page (`docs/research-director.md`: DSL grammar, lifecycle, triggers, prediction mapping, CLI); package `__all__` and public-API tests; Backlog items closed / added (Stage 41 view mapping, Stage 53 settlement, Stage 54 calibration of `conviction`)
+- [x] `docs/` page (`docs/research-director.md`: DSL grammar, lifecycle, triggers, prediction mapping, CLI); package `__all__` and public-API tests; Backlog items closed / added (Stage 41 view mapping, Stage 53 settlement, Stage 54 calibration of `conviction`)
 
 ### Task 14 — Verification
 - [ ] `uv run pytest tests/unit/agents -q && uv run atlas research AAPL --date 2024-05-01 --replay` (brief), `uv run pytest -q`, `make check`, `make test-integration`; coverage of `agents/thesis` and `director.py`; mutation run on the DSL, registry, review and checks; secrets scan; artifacts saved

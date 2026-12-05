@@ -667,3 +667,15 @@ balance +0.18, the red team attacking the bear (which led after the exchange). I
 it with no lake data, no key and no provider call, show the citation discount on the real
 transcript, and run the whole research graph offline from the six fixtures
 (`tests/unit/orchestration/test_graph_recorded.py`).
+
+## The Research Director
+
+Stage 36. The `ResearchDirector` (`atlas.agents.director`, deep tier, no tools) reads the five
+reports and the debate (balance and exchange) and writes one `InvestmentThesis` per symbol: direction,
+the p10 / p50 / p90 return over the horizon, conviction, catalysts, kill criteria in a small DSL
+(`price_below(x)`, `drawdown_from_entry(pct)`, `date_passed(d)`, ...), cited evidence and a rationale.
+Code checks the draft (`director_problems`: one repair turn, then the draft is refused), stores it in
+the `ThesisRegistry`, turns it into a `Prediction` and evaluates its kill criteria every day after
+(`evaluate_daily`). In the research graph it runs as `director_slot` (`atlas.orchestration.team`). The
+whole design, the DSL, the lifecycle, the command line (`atlas research AAPL --date ...`) and the
+recorded replay are in [research-director.md](research-director.md).

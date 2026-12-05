@@ -1,4 +1,4 @@
-"""Orchestration: fund state, fund graph, daily cycle; the real research team (Stage 35)."""
+"""Orchestration: fund state, fund graph, daily cycle; research team (Stage 35) and replay (36)."""
 
 from atlas.orchestration.checkpoint import (
     CHECKPOINT_FILE,
@@ -15,6 +15,18 @@ from atlas.orchestration.errors import (
     failed_symbols,
     guarded,
     integrity_errors,
+)
+from atlas.orchestration.replay import (
+    Bundle,
+    ReplayError,
+    bundle_name,
+    cache_only_lake,
+    load_bundle,
+    replay_config,
+    replay_lake,
+    replay_lexicon,
+    replay_team,
+    replay_view,
 )
 from atlas.orchestration.research_graph import (
     GRAPH_METADATA_KEY,
@@ -63,12 +75,14 @@ __all__ = [
     "RESEARCH_ANALYSTS",
     "RESERVED_NODES",
     "AnalystFn",
+    "Bundle",
     "DayCache",
     "DayInputs",
     "DebateFn",
     "DirectorFn",
     "FundState",
     "NodeError",
+    "ReplayError",
     "ResearchGraph",
     "ResearchInput",
     "ResearchOutput",
@@ -79,6 +93,8 @@ __all__ = [
     "append_errors",
     "build_research_graph",
     "build_research_subgraph",
+    "bundle_name",
+    "cache_only_lake",
     "checkpoint_path",
     "debate_slot",
     "director_slot",
@@ -86,8 +102,14 @@ __all__ = [
     "guarded",
     "integrity_errors",
     "invoke_untraced",
+    "load_bundle",
     "merge_keyed",
     "merge_reports",
+    "replay_config",
+    "replay_lake",
+    "replay_lexicon",
+    "replay_team",
+    "replay_view",
     "research_team",
     "resume_graph",
     "run_graph",

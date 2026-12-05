@@ -59,7 +59,19 @@ STAGE_35 = {
 }
 
 
-STAGE_36 = {"director_slot"}
+STAGE_36 = {
+    "Bundle",
+    "ReplayError",
+    "bundle_name",
+    "cache_only_lake",
+    "director_slot",
+    "load_bundle",
+    "replay_config",
+    "replay_lake",
+    "replay_lexicon",
+    "replay_team",
+    "replay_view",
+}
 
 
 def test_public_api_is_exported() -> None:
