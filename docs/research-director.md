@@ -48,7 +48,9 @@ lessons and its own past episodes on the symbol (point in time), and, when a rev
 thesis and its review report, so a re-run revises it.
 
 **In the graph.** `director_slot` (`atlas.orchestration.team`, the `director` of `research_team`) runs
-in this order: a resumed task returns the thesis already stored for the (ticker, day), with no LLM call;
+in this order: a resumed task returns the thesis already stored for the (ticker, day), with no LLM call,
+after writing its prediction and episode if a crash had stopped the first run before them (the episode id
+is `episode_id_for(thesis id, version)`, so nothing is written twice);
 the ACTIVE thesis is reviewed by code (a kill hit or expiry finishes it, otherwise it and its review go
 to the Director); the agent runs; a draft that still fails its checks is refused; the thesis is
 published (a revision keeps the id and the entry), its prediction stored, and one memory episode
@@ -130,6 +132,5 @@ on the main lake. The Director's slice holds no news, so `sentiment_score` is no
 ## Limits
 
 - The CLI team has no `AgentMemory` and no macro outlook (neither is in a recorded bundle).
-- A crash between the registry publish and the memory episode loses that one episode on resume.
 - Sizing, the views for the optimiser (Stage 41), settlement and scoring of predictions (Stage 53) and
   calibration of `conviction` (Stage 54) are not here.

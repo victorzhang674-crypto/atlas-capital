@@ -7,7 +7,7 @@
 # EXTRA adds pytest arguments; TESTS overrides the test selection.
 W=${W:?set W to the worktree root}
 cd "${COPY:-$TMPDIR/s36/mutcopy}/mutants"
-export LOKY_MAX_CPU_COUNT=1 PYTHONPATH=$PWD/src:$TMPDIR/s36/mutlib W EXTRA
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 POLARS_MAX_THREADS=1 RAYON_NUM_THREADS=1 LOKY_MAX_CPU_COUNT=1 PYTHONPATH=$PWD/src:$TMPDIR/s36/mutlib W EXTRA
 export TESTS=${TESTS:-"tests/unit/agents/thesis tests/unit/orchestration/test_team_director.py tests/unit/cli/test_research_thesis_cmd.py"}
 : > "$2"
 one() {

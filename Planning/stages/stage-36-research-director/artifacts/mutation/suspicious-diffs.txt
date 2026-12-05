@@ -1,0 +1,943 @@
+======== atlas.agents.thesis.kill_criteria.x__number_text__mutmut_2
+-    if value == 0:
++    if value == 1:
+======== atlas.agents.thesis.kill_criteria.x__number_text__mutmut_3
+-        return "0"
++        return "XX0XX"
+======== atlas.agents.thesis.kill_criteria.x__number_text__mutmut_9
+-    return format(value.normalize(), "f")
++    return format(value.normalize(), "F")
+======== atlas.agents.thesis.kill_criteria.x__fail__mutmut_2
+-    shown = text if isinstance(text, str) and len(text) <= 80 else f"{str(text)[:77]}..."
++    shown = text if (isinstance(text, str) and len(text) <= 80) and False else f"{str(text)[:77]}..."
+======== atlas.agents.thesis.kill_criteria.x__fail__mutmut_3
+-    shown = text if isinstance(text, str) and len(text) <= 80 else f"{str(text)[:77]}..."
++    shown = text if (isinstance(text, str) and len(text) <= 80) or True else f"{str(text)[:77]}..."
+======== atlas.agents.thesis.kill_criteria.x__fail__mutmut_5
+-    shown = text if isinstance(text, str) and len(text) <= 80 else f"{str(text)[:77]}..."
++    shown = text if isinstance(text, str) and len(text) < 80 else f"{str(text)[:77]}..."
+======== atlas.agents.thesis.kill_criteria.x__fail__mutmut_6
+-    shown = text if isinstance(text, str) and len(text) <= 80 else f"{str(text)[:77]}..."
++    shown = text if isinstance(text, str) and len(text) <= 81 else f"{str(text)[:77]}..."
+======== atlas.agents.thesis.kill_criteria.x__fail__mutmut_7
+-    shown = text if isinstance(text, str) and len(text) <= 80 else f"{str(text)[:77]}..."
++    shown = text if isinstance(text, str) and len(text) <= 80 else f"{str(None)[:77]}..."
+======== atlas.agents.thesis.kill_criteria.x__fail__mutmut_8
+-    shown = text if isinstance(text, str) and len(text) <= 80 else f"{str(text)[:77]}..."
++    shown = text if isinstance(text, str) and len(text) <= 80 else f"{str(text)[:78]}..."
+======== atlas.agents.thesis.kill_criteria.x__arguments__mutmut_3
+-    parts = [part.strip() for part in raw.split(",")] if raw.strip() else []
++    parts = [part.strip() for part in raw.split(",")] if (raw.strip()) or True else []
+======== atlas.agents.thesis.kill_criteria.x__arguments__mutmut_7
+-        raise _fail(text, f"expects {count} argument(s), got {len(parts)}")
++        raise _fail(None, f"expects {count} argument(s), got {len(parts)}")
+======== atlas.agents.thesis.kill_criteria.x__arguments__mutmut_8
+-        raise _fail(text, f"expects {count} argument(s), got {len(parts)}")
++        raise _fail(text, None)
+======== atlas.agents.thesis.kill_criteria.x__decimal__mutmut_3
+-        raise _fail(text, f"{what} {arg!r} is not a plain decimal number")
++        raise _fail(None, f"{what} {arg!r} is not a plain decimal number")
+======== atlas.agents.thesis.kill_criteria.x__decimal__mutmut_4
+-        raise _fail(text, f"{what} {arg!r} is not a plain decimal number")
++        raise _fail(text, None)
+======== atlas.agents.thesis.kill_criteria.x__decimal__mutmut_10
+-    if abs(value) >= _MAX_MAGNITUDE:
++    if abs(value) > _MAX_MAGNITUDE:
+======== atlas.agents.thesis.kill_criteria.x__decimal__mutmut_11
+-        raise _fail(text, f"{what} {arg!r} is out of range")
++        raise _fail(None, f"{what} {arg!r} is out of range")
+======== atlas.agents.thesis.kill_criteria.x__decimal__mutmut_12
+-        raise _fail(text, f"{what} {arg!r} is out of range")
++        raise _fail(text, None)
+======== atlas.agents.thesis.kill_criteria.x__decimal__mutmut_13
+-        raise _fail(text, f"{what} {arg!r} is out of range")
++        raise _fail(f"{what} {arg!r} is out of range")
+======== atlas.agents.thesis.kill_criteria.x__decimal__mutmut_14
+-        raise _fail(text, f"{what} {arg!r} is out of range")
++        raise _fail(text, )
+======== atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_2
+-        raise _fail(text, "is not text")
++        raise _fail(None, "is not text")
+======== atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_3
+-        raise _fail(text, "is not text")
++        raise _fail(text, None)
+======== atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_6
+-        raise _fail(text, "is not text")
++        raise _fail(text, "XXis not textXX")
+======== atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_7
+-        raise _fail(text, "is not text")
++        raise _fail(text, "IS NOT TEXT")
+======== atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_8
+-    if len(text) > MAX_LENGTH:
++    if len(text) >= MAX_LENGTH:
+======== atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_9
+-        raise _fail(text, f"is longer than {MAX_LENGTH} characters")
++        raise _fail(None, f"is longer than {MAX_LENGTH} characters")
+======== atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_10
+-        raise _fail(text, f"is longer than {MAX_LENGTH} characters")
++        raise _fail(text, None)
+======== atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_17
+-        raise _fail(text, "is not one call of the form name(argument, ...)")
++        raise _fail(text, None)
+======== atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_20
+-        raise _fail(text, "is not one call of the form name(argument, ...)")
++        raise _fail(text, "XXis not one call of the form name(argument, ...)XX")
+======== atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_21
+-        raise _fail(text, "is not one call of the form name(argument, ...)")
++        raise _fail(text, "IS NOT ONE CALL OF THE FORM NAME(ARGUMENT, ...)")
+======== atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_28
+-        raise _fail(text, f"unknown predicate {name!r}; known: {', '.join(PREDICATES)}")
++        raise _fail(None, f"unknown predicate {name!r}; known: {', '.join(PREDICATES)}")
+======== atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_33
+-        raise _fail(text, f"unknown predicate {name!r}; known: {', '.join(PREDICATES)}")
++        raise _fail(text, f"unknown predicate {name!r}; known: {'XX, XX'.join(PREDICATES)}")
+======== atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_40
+-        (arg,) = _arguments(text, raw, 1)
++        (arg,) = _arguments(None, raw, 1)
+======== atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_48
+-        level = _decimal(text, arg, what="price")
++        level = _decimal(None, arg, what="price")
+======== atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_50
+-        level = _decimal(text, arg, what="price")
++        level = _decimal(text, arg, what=None)
+======== atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_54
+-        level = _decimal(text, arg, what="price")
++        level = _decimal(text, arg, what="XXpriceXX")
+======== atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_55
+-        level = _decimal(text, arg, what="price")
++        level = _decimal(text, arg, what="PRICE")
+======== atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_59
+-            raise _fail(text, "the price must be positive")
++            raise _fail(text, None)
+======== atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_62
+-            raise _fail(text, "the price must be positive")
++            raise _fail(text, "XXthe price must be positiveXX")
+======== atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_63
+-            raise _fail(text, "the price must be positive")
++            raise _fail(text, "THE PRICE MUST BE POSITIVE")
+======== atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_75
+-        (arg,) = _arguments(text, raw, 1)
++        (arg,) = _arguments(None, raw, 1)
+======== atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_83
+-        fraction = _decimal(text, arg, what="drawdown")
++        fraction = _decimal(None, arg, what="drawdown")
+======== atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_85
+-        fraction = _decimal(text, arg, what="drawdown")
++        fraction = _decimal(text, arg, what=None)
+======== atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_89
+-        fraction = _decimal(text, arg, what="drawdown")
++        fraction = _decimal(text, arg, what="XXdrawdownXX")
+======== atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_90
+-        fraction = _decimal(text, arg, what="drawdown")
++        fraction = _decimal(text, arg, what="DRAWDOWN")
+======== atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_96
+-            raise _fail(text, "the drawdown is a fraction strictly between 0 and 1 (0.15 = 15%)")
++            raise _fail(None, "the drawdown is a fraction strictly between 0 and 1 (0.15 = 15%)")
+======== atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_97
+-            raise _fail(text, "the drawdown is a fraction strictly between 0 and 1 (0.15 = 15%)")
++            raise _fail(text, None)
+======== atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_100
+-            raise _fail(text, "the drawdown is a fraction strictly between 0 and 1 (0.15 = 15%)")
++            raise _fail(text, "XXthe drawdown is a fraction strictly between 0 and 1 (0.15 = 15%)XX")
+======== atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_101
+-            raise _fail(text, "the drawdown is a fraction strictly between 0 and 1 (0.15 = 15%)")
++            raise _fail(text, "THE DRAWDOWN IS A FRACTION STRICTLY BETWEEN 0 AND 1 (0.15 = 15%)")
+======== atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_109
+-        metric_arg, level_arg = _arguments(text, raw, 2)
++        metric_arg, level_arg = _arguments(None, raw, 2)
+======== atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_117
+-        metric = _name(text, metric_arg, what="metric name")
++        metric = _name(None, metric_arg, what="metric name")
+======== atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_119
+-        metric = _name(text, metric_arg, what="metric name")
++        metric = _name(text, metric_arg, what=None)
+======== atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_123
+-        metric = _name(text, metric_arg, what="metric name")
++        metric = _name(text, metric_arg, what="XXmetric nameXX")
+======== atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_124
+-        metric = _name(text, metric_arg, what="metric name")
++        metric = _name(text, metric_arg, what="METRIC NAME")
+======== atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_126
+-        level = _decimal(text, level_arg, what="threshold")
++        level = _decimal(None, level_arg, what="threshold")
+======== atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_128
+-        level = _decimal(text, level_arg, what="threshold")
++        level = _decimal(text, level_arg, what=None)
+======== atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_132
+-        level = _decimal(text, level_arg, what="threshold")
++        level = _decimal(text, level_arg, what="XXthresholdXX")
+======== atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_133
+-        level = _decimal(text, level_arg, what="threshold")
++        level = _decimal(text, level_arg, what="THRESHOLD")
+======== atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_151
+-        (arg,) = _arguments(text, raw, 1)
++        (arg,) = _arguments(None, raw, 1)
+======== atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_160
+-            raise _fail(text, f"date {arg!r} is not YYYY-MM-DD")
++            raise _fail(None, f"date {arg!r} is not YYYY-MM-DD")
+======== atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_161
+-            raise _fail(text, f"date {arg!r} is not YYYY-MM-DD")
++            raise _fail(text, None)
+======== atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_166
+-            raise _fail(text, f"date {arg!r} does not exist") from None
++            raise _fail(None, f"date {arg!r} does not exist") from None
+======== atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_167
+-            raise _fail(text, f"date {arg!r} does not exist") from None
++            raise _fail(text, None) from None
+======== atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_171
+-    (arg,) = _arguments(text, raw, 1)
++    (arg,) = _arguments(None, raw, 1)
+======== atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_179
+-    return EventOccurred(_name(text, arg, what="event type"))
++    return EventOccurred(_name(None, arg, what="event type"))
+======== atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_181
+-    return EventOccurred(_name(text, arg, what="event type"))
++    return EventOccurred(_name(text, arg, what=None))
+======== atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_185
+-    return EventOccurred(_name(text, arg, what="event type"))
++    return EventOccurred(_name(text, arg, what="XXevent typeXX"))
+======== atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_186
+-    return EventOccurred(_name(text, arg, what="event type"))
++    return EventOccurred(_name(text, arg, what="EVENT TYPE"))
+======== atlas.agents.thesis.kill_criteria.x_check_for_direction__mutmut_4
+-            "(use price_below / price_above)"
++            "XX(use price_below / price_above)XX"
+======== atlas.agents.thesis.kill_criteria.x_check_for_direction__mutmut_5
+-            "(use price_below / price_above)"
++            "(USE PRICE_BELOW / PRICE_ABOVE)"
+======== atlas.agents.thesis.kill_criteria.xǁKillContextǁ__post_init____mutmut_5
+-    if not math.isfinite(self.entry_price) or self.entry_price <= 0:
++    if not math.isfinite(self.entry_price) or self.entry_price <= 1:
+======== atlas.agents.thesis.kill_criteria.xǁKillContextǁ__post_init____mutmut_6
+-        raise ThesisError(f"entry price must be positive and finite, got {self.entry_price}")
++        raise ThesisError(None)
+======== atlas.agents.thesis.kill_criteria.xǁKillContextǁ__post_init____mutmut_8
+-        raise ThesisError(f"evaluation day {self.day} is before the entry day {self.entry_day}")
++        raise ThesisError(None)
+======== atlas.agents.thesis.kill_criteria.x_evaluate__mutmut_17
+-            return result(Status.UNKNOWN, "no close", "no close is known at the evaluation day")
++            return result(Status.UNKNOWN, None, "no close is known at the evaluation day")
+======== atlas.agents.thesis.kill_criteria.x_evaluate__mutmut_22
+-            return result(Status.UNKNOWN, "no close", "no close is known at the evaluation day")
++            return result(Status.UNKNOWN, "XXno closeXX", "no close is known at the evaluation day")
+======== atlas.agents.thesis.kill_criteria.x_evaluate__mutmut_23
+-            return result(Status.UNKNOWN, "no close", "no close is known at the evaluation day")
++            return result(Status.UNKNOWN, "NO CLOSE", "no close is known at the evaluation day")
+======== atlas.agents.thesis.kill_criteria.x_evaluate__mutmut_24
+-            return result(Status.UNKNOWN, "no close", "no close is known at the evaluation day")
++            return result(Status.UNKNOWN, "no close", "XXno close is known at the evaluation dayXX")
+======== atlas.agents.thesis.kill_criteria.x_evaluate__mutmut_25
+-            return result(Status.UNKNOWN, "no close", "no close is known at the evaluation day")
++            return result(Status.UNKNOWN, "no close", "NO CLOSE IS KNOWN AT THE EVALUATION DAY")
+======== atlas.agents.thesis.kill_criteria.x_evaluate__mutmut_43
+-                Status.HIT if hit else Status.CLEAR, observed, criterion.describe() + f": {hit}"
++                Status.HIT if hit else Status.CLEAR, None, criterion.describe() + f": {hit}"
+======== atlas.agents.thesis.kill_criteria.x_evaluate__mutmut_44
+-                Status.HIT if hit else Status.CLEAR, observed, criterion.describe() + f": {hit}"
++                Status.HIT if hit else Status.CLEAR, observed, None
+======== atlas.agents.thesis.kill_criteria.x_evaluate__mutmut_59
+-        hit = adverse >= float(criterion.fraction) - _REACH_TOLERANCE
++        hit = adverse > float(criterion.fraction) - _REACH_TOLERANCE
+======== atlas.agents.thesis.kill_criteria.x_evaluate__mutmut_63
+-            f"{observed}, adverse move {adverse:.1%} from the entry {context.entry_price:.2f}",
++            None,
+======== atlas.agents.thesis.kill_criteria.x_evaluate__mutmut_76
+-                f"{criterion.metric} unknown",
++                None,
+======== atlas.agents.thesis.kill_criteria.x_evaluate__mutmut_89
+-            f"{criterion.metric} = {value:.4g}",
++            None,
+======== atlas.agents.thesis.kill_criteria.x_evaluate__mutmut_90
+-            criterion.describe() + f": {hit}",
++            None,
+======== atlas.agents.thesis.kill_criteria.x_evaluate__mutmut_100
+-            f"evaluation day {context.day.isoformat()}",
++            None,
+======== atlas.agents.thesis.kill_criteria.x_evaluate__mutmut_101
+-            criterion.describe() + f": {hit}",
++            None,
+======== atlas.agents.thesis.kill_criteria.x_evaluate__mutmut_112
+-        return result(Status.UNKNOWN, "events unavailable", "no event data at the evaluation day")
++        return result(Status.UNKNOWN, None, "no event data at the evaluation day")
+======== atlas.agents.thesis.kill_criteria.x_evaluate__mutmut_113
+-        return result(Status.UNKNOWN, "events unavailable", "no event data at the evaluation day")
++        return result(Status.UNKNOWN, "events unavailable", None)
+======== atlas.agents.thesis.kill_criteria.x_evaluate__mutmut_117
+-        return result(Status.UNKNOWN, "events unavailable", "no event data at the evaluation day")
++        return result(Status.UNKNOWN, "XXevents unavailableXX", "no event data at the evaluation day")
+======== atlas.agents.thesis.kill_criteria.x_evaluate__mutmut_118
+-        return result(Status.UNKNOWN, "events unavailable", "no event data at the evaluation day")
++        return result(Status.UNKNOWN, "EVENTS UNAVAILABLE", "no event data at the evaluation day")
+======== atlas.agents.thesis.kill_criteria.x_evaluate__mutmut_119
+-        return result(Status.UNKNOWN, "events unavailable", "no event data at the evaluation day")
++        return result(Status.UNKNOWN, "events unavailable", "XXno event data at the evaluation dayXX")
+======== atlas.agents.thesis.kill_criteria.x_evaluate__mutmut_120
+-        return result(Status.UNKNOWN, "events unavailable", "no event data at the evaluation day")
++        return result(Status.UNKNOWN, "events unavailable", "NO EVENT DATA AT THE EVALUATION DAY")
+======== atlas.agents.thesis.kill_criteria.x_evaluate__mutmut_123
+-    seen = ", ".join(sorted(types)) or "none"
++    seen = None
+======== atlas.agents.thesis.kill_criteria.x_evaluate__mutmut_124
+-    seen = ", ".join(sorted(types)) or "none"
++    seen = ", ".join(sorted(types)) and "none"
+======== atlas.agents.thesis.kill_criteria.x_evaluate__mutmut_126
+-    seen = ", ".join(sorted(types)) or "none"
++    seen = "XX, XX".join(sorted(types)) or "none"
+======== atlas.agents.thesis.kill_criteria.x_evaluate__mutmut_128
+-    seen = ", ".join(sorted(types)) or "none"
++    seen = ", ".join(sorted(types)) or "XXnoneXX"
+======== atlas.agents.thesis.kill_criteria.x_evaluate__mutmut_129
+-    seen = ", ".join(sorted(types)) or "none"
++    seen = ", ".join(sorted(types)) or "NONE"
+======== atlas.agents.thesis.kill_criteria.x_evaluate__mutmut_131
+-        f"events since the entry: {seen}",
++        None,
+======== atlas.agents.thesis.kill_criteria.x_evaluate__mutmut_132
+-        criterion.describe() + f": {hit}",
++        None,
+======== atlas.agents.thesis.registry.xǁThesisRegistryǁ__init____mutmut_1
+-    self._database = database
++    self._database = None
+======== atlas.agents.thesis.registry.xǁThesisRegistryǁ_read__mutmut_19
+-    for column, value in (("ticker", ticker), ("thesis_id", thesis_id)):
++    for column, value in (("TICKER", ticker), ("thesis_id", thesis_id)):
+======== atlas.agents.thesis.registry.xǁThesisRegistryǁ_read__mutmut_21
+-    for column, value in (("ticker", ticker), ("thesis_id", thesis_id)):
++    for column, value in (("ticker", ticker), ("THESIS_ID", thesis_id)):
+======== atlas.agents.thesis.registry.xǁThesisRegistryǁ_read__mutmut_29
+-    where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
++    where = f"WHERE {'XX AND XX'.join(clauses)}" if clauses else ""
+======== atlas.agents.thesis.registry.xǁThesisRegistryǁ_read__mutmut_30
+-    where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
++    where = f"WHERE {' and '.join(clauses)}" if clauses else ""
+======== atlas.agents.thesis.registry.xǁThesisRegistryǁ_read__mutmut_31
+-    where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
++    where = f"WHERE {' AND '.join(clauses)}" if clauses else "XXXX"
+======== atlas.agents.thesis.registry.xǁThesisRegistryǁpublish__mutmut_1
+-    note: str = "",
++    note: str = "XXXX",
+======== atlas.agents.thesis.registry.xǁThesisRegistryǁpublish__mutmut_8
+-    if not math.isfinite(entry_price) or entry_price <= 0:
++    if not math.isfinite(entry_price) or entry_price <= 1:
+======== atlas.agents.thesis.registry.xǁThesisRegistryǁpublish__mutmut_20
+-            return max(same_day, key=lambda r: (r.version, r.seq))
++            return max(same_day, key=None)
+======== atlas.agents.thesis.registry.xǁThesisRegistryǁpublish__mutmut_22
+-            return max(same_day, key=lambda r: (r.version, r.seq))
++            return max(same_day, )
+======== atlas.agents.thesis.registry.xǁThesisRegistryǁpublish__mutmut_23
+-            return max(same_day, key=lambda r: (r.version, r.seq))
++            return max(same_day, key=lambda r: None)
+======== atlas.agents.thesis.registry.xǁThesisRegistryǁpublish__mutmut_34
+-            if thesis.as_of < latest.thesis.as_of:
++            if thesis.as_of <= latest.thesis.as_of:
+======== atlas.agents.thesis.registry.xǁThesisRegistryǁpublish__mutmut_49
+-            raise ThesisError(f"thesis id {kept.id} is already used")
++            raise ThesisError(None)
+======== atlas.agents.thesis.registry.xǁThesisRegistryǁ_next__mutmut_12
+-            run_id=latest.run_id,
++            run_id=None,
+======== atlas.agents.thesis.registry.xǁThesisRegistryǁtransition__mutmut_4
+-            raise ThesisError(f"a thesis can only move to {[s.value for s in FINISHED]}")
++            raise ThesisError(None)
+======== atlas.agents.thesis.registry.xǁThesisRegistryǁadd_prediction__mutmut_9
+-        created = self._clock.now()
++        created = None
+======== atlas.agents.thesis.registry.xǁThesisRegistryǁadd_prediction__mutmut_11
+-                [
+-                    {
+-                        "prediction_id": prediction.id,
+-                        "thesis_id": thesis_id,
+-                        "version": version,
+-                        "ticker": prediction.target,
+-                        "made_at": prediction.made_at,
+-                        "prediction_json": prediction.model_dump_json(),
+-                        "created_at": created,
+-                    }
+-                ]
++                None
+======== atlas.agents.thesis.registry.xǁThesisRegistryǁadd_prediction__mutmut_12
+-                        "prediction_id": prediction.id,
++                        "XXprediction_idXX": prediction.id,
+======== atlas.agents.thesis.registry.xǁThesisRegistryǁadd_prediction__mutmut_13
+-                        "prediction_id": prediction.id,
++                        "PREDICTION_ID": prediction.id,
+======== atlas.agents.thesis.registry.xǁThesisRegistryǁadd_prediction__mutmut_14
+-                        "thesis_id": thesis_id,
++                        "XXthesis_idXX": thesis_id,
+======== atlas.agents.thesis.registry.xǁThesisRegistryǁadd_prediction__mutmut_15
+-                        "thesis_id": thesis_id,
++                        "THESIS_ID": thesis_id,
+======== atlas.agents.thesis.registry.xǁThesisRegistryǁadd_prediction__mutmut_16
+-                        "version": version,
++                        "XXversionXX": version,
+======== atlas.agents.thesis.registry.xǁThesisRegistryǁadd_prediction__mutmut_17
+-                        "version": version,
++                        "VERSION": version,
+======== atlas.agents.thesis.registry.xǁThesisRegistryǁadd_prediction__mutmut_18
+-                        "ticker": prediction.target,
++                        "XXtickerXX": prediction.target,
+======== atlas.agents.thesis.registry.xǁThesisRegistryǁadd_prediction__mutmut_19
+-                        "ticker": prediction.target,
++                        "TICKER": prediction.target,
+======== atlas.agents.thesis.registry.xǁThesisRegistryǁadd_prediction__mutmut_20
+-                        "made_at": prediction.made_at,
++                        "XXmade_atXX": prediction.made_at,
+======== atlas.agents.thesis.registry.xǁThesisRegistryǁadd_prediction__mutmut_21
+-                        "made_at": prediction.made_at,
++                        "MADE_AT": prediction.made_at,
+======== atlas.agents.thesis.registry.xǁThesisRegistryǁadd_prediction__mutmut_22
+-                        "prediction_json": prediction.model_dump_json(),
++                        "XXprediction_jsonXX": prediction.model_dump_json(),
+======== atlas.agents.thesis.registry.xǁThesisRegistryǁadd_prediction__mutmut_23
+-                        "prediction_json": prediction.model_dump_json(),
++                        "PREDICTION_JSON": prediction.model_dump_json(),
+======== atlas.agents.thesis.registry.xǁThesisRegistryǁadd_prediction__mutmut_24
+-                        "created_at": created,
++                        "XXcreated_atXX": created,
+======== atlas.agents.thesis.registry.xǁThesisRegistryǁadd_prediction__mutmut_25
+-                        "created_at": created,
++                        "CREATED_AT": created,
+======== atlas.agents.thesis.registry.xǁThesisRegistryǁ_stored_predictions__mutmut_3
+-    frame = self._database.query(
+-        f"SELECT * FROM {THESIS_PREDICTIONS_TABLE} ORDER BY created_at, prediction_id"
+-    )
++    frame = None
+======== atlas.agents.thesis.registry.xǁThesisRegistryǁ_stored_predictions__mutmut_4
+-        f"SELECT * FROM {THESIS_PREDICTIONS_TABLE} ORDER BY created_at, prediction_id"
++        None
+======== atlas.agents.thesis.registry.xǁThesisRegistryǁ_stored_predictions__mutmut_5
+-            str(r["thesis_id"]),
++            str(None),
+======== atlas.agents.thesis.registry.xǁThesisRegistryǁ_stored_predictions__mutmut_6
+-            str(r["thesis_id"]),
++            str(r["XXthesis_idXX"]),
+======== atlas.agents.thesis.registry.xǁThesisRegistryǁ_stored_predictions__mutmut_7
+-            str(r["thesis_id"]),
++            str(r["THESIS_ID"]),
+======== atlas.agents.thesis.registry.xǁThesisRegistryǁ_stored_predictions__mutmut_8
+-            int(r["version"]),
++            int(None),
+======== atlas.agents.thesis.registry.xǁThesisRegistryǁ_stored_predictions__mutmut_9
+-            int(r["version"]),
++            int(r["XXversionXX"]),
+======== atlas.agents.thesis.registry.xǁThesisRegistryǁ_stored_predictions__mutmut_10
+-            int(r["version"]),
++            int(r["VERSION"]),
+======== atlas.agents.thesis.registry.xǁThesisRegistryǁ_stored_predictions__mutmut_11
+-            Prediction.model_validate_json(r["prediction_json"]),
++            Prediction.model_validate_json(None),
+======== atlas.agents.thesis.registry.xǁThesisRegistryǁ_stored_predictions__mutmut_12
+-            Prediction.model_validate_json(r["prediction_json"]),
++            Prediction.model_validate_json(r["XXprediction_jsonXX"]),
+======== atlas.agents.thesis.registry.xǁThesisRegistryǁ_stored_predictions__mutmut_13
+-            Prediction.model_validate_json(r["prediction_json"]),
++            Prediction.model_validate_json(r["PREDICTION_JSON"]),
+======== atlas.agents.thesis.registry.xǁThesisRegistryǁ_stored_predictions__mutmut_14
+-        for r in _records(frame)
++        for r in _records(None)
+======== atlas.agents.thesis.review.x__age__mutmut_1
+-    if day <= entry_day:
++    if day < entry_day:
+======== atlas.agents.thesis.review.x_review__mutmut_60
+-        return report(ReviewAction.INVALIDATE, ("kill_criterion",), "; ".join(hits))
++        return report(ReviewAction.INVALIDATE, ("kill_criterion",), "XX; XX".join(hits))
+======== atlas.agents.thesis.review.x_review__mutmut_62
+-        detail = f"{age} sessions old, beyond its {thesis.horizon_days}-session horizon"
++        detail = None
+======== atlas.agents.thesis.review.x_review__mutmut_65
+-        return report(ReviewAction.EXPIRE, ("expired",), detail)
++        return report(ReviewAction.EXPIRE, ("expired",), None)
+======== atlas.agents.thesis.review.x_review__mutmut_87
+-    if move is not None and abs(move) > config.review_sigmas * sigma:
++    if move is not None and abs(move) >= config.review_sigmas * sigma:
+======== atlas.agents.thesis.review.x_review__mutmut_102
+-        details.append("cannot check " + ", ".join(unknown))
++        details.append("XXcannot check XX" + ", ".join(unknown))
+======== atlas.agents.thesis.review.x_review__mutmut_103
+-        details.append("cannot check " + ", ".join(unknown))
++        details.append("CANNOT CHECK " + ", ".join(unknown))
+======== atlas.agents.thesis.review.x_review__mutmut_105
+-        details.append("cannot check " + ", ".join(unknown))
++        details.append("cannot check " + "XX, XX".join(unknown))
+======== atlas.agents.thesis.review.x_review__mutmut_108
+-        return report(ReviewAction.REVIEW, tuple(reasons), "; ".join(details))
++        return report(ReviewAction.REVIEW, tuple(reasons), None)
+======== atlas.agents.thesis.review.x_review__mutmut_114
+-        return report(ReviewAction.REVIEW, tuple(reasons), "; ".join(details))
++        return report(ReviewAction.REVIEW, tuple(reasons), "XX; XX".join(details))
+======== atlas.agents.thesis.review.x_review__mutmut_117
+-    return report(ReviewAction.NONE, (), "")
++    return report(ReviewAction.NONE, (), None)
+======== atlas.agents.thesis.review.x_initial_review_due__mutmut_9
+-    if next_earnings is not None and as_of < next_earnings < end:
++    if next_earnings is not None and as_of < next_earnings <= end:
+======== atlas.agents.thesis.checks.x__vacuous__mutmut_4
+-            "put the level below it"
++            "XXput the level below itXX"
+======== atlas.agents.thesis.checks.x__vacuous__mutmut_5
+-            "put the level below it"
++            "PUT THE LEVEL BELOW IT"
+======== atlas.agents.thesis.checks.x__vacuous__mutmut_9
+-            "put the level above it"
++            "XXput the level above itXX"
+======== atlas.agents.thesis.checks.x__vacuous__mutmut_10
+-            "put the level above it"
++            "PUT THE LEVEL ABOVE IT"
+======== atlas.agents.thesis.checks.x__kill_problems__mutmut_7
+-    failed = False
++    failed = None
+======== atlas.agents.thesis.checks.x__kill_problems__mutmut_17
+-            failed = True
++            failed = None
+======== atlas.agents.thesis.checks.x__kill_problems__mutmut_18
+-            failed = True
++            failed = False
+======== atlas.agents.thesis.checks.x__kill_problems__mutmut_19
+-            continue
++            break
+======== atlas.agents.thesis.checks.x__kill_problems__mutmut_23
+-            continue
++            break
+======== atlas.agents.thesis.checks.x__kill_problems__mutmut_36
+-                f"catalog ({', '.join(sorted(metrics)) or 'empty'})."
++                f"catalog ({', '.join(sorted(metrics)) and 'empty'})."
+======== atlas.agents.thesis.checks.x__kill_problems__mutmut_38
+-                f"catalog ({', '.join(sorted(metrics)) or 'empty'})."
++                f"catalog ({'XX, XX'.join(sorted(metrics)) or 'empty'})."
+======== atlas.agents.thesis.checks.x__kill_problems__mutmut_40
+-                f"catalog ({', '.join(sorted(metrics)) or 'empty'})."
++                f"catalog ({', '.join(sorted(metrics)) or 'XXemptyXX'})."
+======== atlas.agents.thesis.checks.x__kill_problems__mutmut_41
+-                f"catalog ({', '.join(sorted(metrics)) or 'empty'})."
++                f"catalog ({', '.join(sorted(metrics)) or 'EMPTY'})."
+======== atlas.agents.thesis.checks.x__kill_problems__mutmut_50
+-        side = {"LONG": "price_below", "SHORT": "price_above"}.get(
+-            draft.direction.value, "price_below or price_above"
+-        )
++        side = None
+======== atlas.agents.thesis.checks.x__kill_problems__mutmut_51
+-            draft.direction.value, "price_below or price_above"
++            None, "price_below or price_above"
+======== atlas.agents.thesis.checks.x__kill_problems__mutmut_52
+-            draft.direction.value, "price_below or price_above"
++            draft.direction.value, None
+======== atlas.agents.thesis.checks.x__kill_problems__mutmut_53
+-            draft.direction.value, "price_below or price_above"
++            "price_below or price_above"
+======== atlas.agents.thesis.checks.x__kill_problems__mutmut_54
+-            draft.direction.value, "price_below or price_above"
+-        )
++            draft.direction.value, )
+======== atlas.agents.thesis.checks.x__kill_problems__mutmut_55
+-        side = {"LONG": "price_below", "SHORT": "price_above"}.get(
++        side = {"XXLONGXX": "price_below", "SHORT": "price_above"}.get(
+======== atlas.agents.thesis.checks.x__kill_problems__mutmut_56
+-        side = {"LONG": "price_below", "SHORT": "price_above"}.get(
++        side = {"long": "price_below", "SHORT": "price_above"}.get(
+======== atlas.agents.thesis.checks.x__kill_problems__mutmut_57
+-        side = {"LONG": "price_below", "SHORT": "price_above"}.get(
++        side = {"LONG": "XXprice_belowXX", "SHORT": "price_above"}.get(
+======== atlas.agents.thesis.checks.x__kill_problems__mutmut_58
+-        side = {"LONG": "price_below", "SHORT": "price_above"}.get(
++        side = {"LONG": "PRICE_BELOW", "SHORT": "price_above"}.get(
+======== atlas.agents.thesis.checks.x__kill_problems__mutmut_59
+-        side = {"LONG": "price_below", "SHORT": "price_above"}.get(
++        side = {"LONG": "price_below", "XXSHORTXX": "price_above"}.get(
+======== atlas.agents.thesis.checks.x__kill_problems__mutmut_60
+-        side = {"LONG": "price_below", "SHORT": "price_above"}.get(
++        side = {"LONG": "price_below", "short": "price_above"}.get(
+======== atlas.agents.thesis.checks.x__kill_problems__mutmut_61
+-        side = {"LONG": "price_below", "SHORT": "price_above"}.get(
++        side = {"LONG": "price_below", "SHORT": "XXprice_aboveXX"}.get(
+======== atlas.agents.thesis.checks.x__kill_problems__mutmut_62
+-        side = {"LONG": "price_below", "SHORT": "price_above"}.get(
++        side = {"LONG": "price_below", "SHORT": "PRICE_ABOVE"}.get(
+======== atlas.agents.thesis.checks.x__kill_problems__mutmut_63
+-            draft.direction.value, "price_below or price_above"
++            draft.direction.value, "XXprice_below or price_aboveXX"
+======== atlas.agents.thesis.checks.x__kill_problems__mutmut_64
+-            draft.direction.value, "price_below or price_above"
++            draft.direction.value, "PRICE_BELOW OR PRICE_ABOVE"
+======== atlas.agents.thesis.checks.x_director_problems__mutmut_6
+-    if width < config.min_band - 1e-12 or width > config.max_band + 1e-12:
++    if width <= config.min_band - 1e-12 or width > config.max_band + 1e-12:
+======== atlas.agents.thesis.checks.x_director_problems__mutmut_9
+-    if width < config.min_band - 1e-12 or width > config.max_band + 1e-12:
++    if width < config.min_band - 1e-12 or width >= config.max_band + 1e-12:
+======== atlas.agents.thesis.checks.x_director_problems__mutmut_18
+-    if direction is Direction.LONG and median < edge - 1e-12:
++    if direction is Direction.LONG and median <= edge - 1e-12:
+======== atlas.agents.thesis.checks.x_director_problems__mutmut_24
+-    elif direction is Direction.SHORT and median > -edge + 1e-12:
++    elif direction is Direction.SHORT and median >= -edge + 1e-12:
+======== atlas.agents.thesis.checks.x_director_problems__mutmut_29
+-            f"A SHORT thesis needs a median (p50) of at most {-edge:+.3f}, not {median:+.3f}."
++            f"A SHORT thesis needs a median (p50) of at most {+edge:+.3f}, not {median:+.3f}."
+======== atlas.agents.thesis.checks.x_director_problems__mutmut_33
+-    elif direction is Direction.FLAT and abs(median) > edge + 1e-12:
++    elif direction is Direction.FLAT and abs(median) >= edge + 1e-12:
+======== atlas.agents.thesis.checks.x_director_problems__mutmut_39
+-    note_lifts = bool(note) and _cites(note)
++    note_lifts = bool(note) or _cites(note)
+======== atlas.agents.thesis.checks.x_director_problems__mutmut_43
+-    if note and not _cites(note):
++    if note and _cites(note):
+======== atlas.agents.thesis.checks.x_director_problems__mutmut_46
+-        problems.append("divergence_note must cite the evidence behind it with [E:<id>] tags.")
++        problems.append("XXdivergence_note must cite the evidence behind it with [E:<id>] tags.XX")
+======== atlas.agents.thesis.checks.x_director_problems__mutmut_47
+-        problems.append("divergence_note must cite the evidence behind it with [E:<id>] tags.")
++        problems.append("divergence_note must cite the evidence behind it with [e:<id>] tags.")
+======== atlas.agents.thesis.checks.x_director_problems__mutmut_48
+-        problems.append("divergence_note must cite the evidence behind it with [E:<id>] tags.")
++        problems.append("DIVERGENCE_NOTE MUST CITE THE EVIDENCE BEHIND IT WITH [E:<ID>] TAGS.")
+======== atlas.agents.thesis.checks.x_director_problems__mutmut_54
+-    if draft.conviction > cap + 1e-12 and not note_lifts:
++    if draft.conviction >= cap + 1e-12 and not note_lifts:
+======== atlas.agents.thesis.checks.x_director_problems__mutmut_63
+-    against = (direction is Direction.LONG and balance <= -config.against_balance + 1e-12) or (
++    against = (direction is Direction.LONG and balance < -config.against_balance + 1e-12) or (
+======== atlas.agents.thesis.checks.x_director_problems__mutmut_69
+-        direction is Direction.SHORT and balance >= config.against_balance - 1e-12
++        direction is Direction.SHORT and balance > config.against_balance - 1e-12
+======== atlas.agents.thesis.checks.x_director_problems__mutmut_74
+-        winner = "bear" if direction is Direction.LONG else "bull"
++        winner = None
+======== atlas.agents.thesis.checks.x_director_problems__mutmut_75
+-        winner = "bear" if direction is Direction.LONG else "bull"
++        winner = "bear" if (direction is Direction.LONG) and False else "bull"
+======== atlas.agents.thesis.checks.x_director_problems__mutmut_76
+-        winner = "bear" if direction is Direction.LONG else "bull"
++        winner = "bear" if (direction is Direction.LONG) or True else "bull"
+======== atlas.agents.thesis.checks.x_director_problems__mutmut_77
+-        winner = "bear" if direction is Direction.LONG else "bull"
++        winner = "XXbearXX" if direction is Direction.LONG else "bull"
+======== atlas.agents.thesis.checks.x_director_problems__mutmut_78
+-        winner = "bear" if direction is Direction.LONG else "bull"
++        winner = "BEAR" if direction is Direction.LONG else "bull"
+======== atlas.agents.thesis.checks.x_director_problems__mutmut_79
+-        winner = "bear" if direction is Direction.LONG else "bull"
++        winner = "bear" if direction is not Direction.LONG else "bull"
+======== atlas.agents.thesis.checks.x_director_problems__mutmut_80
+-        winner = "bear" if direction is Direction.LONG else "bull"
++        winner = "bear" if direction is Direction.LONG else "XXbullXX"
+======== atlas.agents.thesis.checks.x_director_problems__mutmut_81
+-        winner = "bear" if direction is Direction.LONG else "bull"
++        winner = "bear" if direction is Direction.LONG else "BULL"
+======== atlas.agents.thesis.checks.x_director_problems__mutmut_111
+-        problems.append("The rationale must cite its evidence with [E:<id>] tags.")
++        problems.append("XXThe rationale must cite its evidence with [E:<id>] tags.XX")
+======== atlas.agents.thesis.checks.x_director_problems__mutmut_112
+-        problems.append("The rationale must cite its evidence with [E:<id>] tags.")
++        problems.append("the rationale must cite its evidence with [e:<id>] tags.")
+======== atlas.agents.thesis.checks.x_director_problems__mutmut_117
+-        problems.append("changes_from_prior must say what changed from the prior thesis.")
++        problems.append("XXchanges_from_prior must say what changed from the prior thesis.XX")
+======== atlas.agents.thesis.checks.x_director_problems__mutmut_122
+-        problems.append("changes_from_prior must be empty: there is no prior thesis.")
++        problems.append("XXchanges_from_prior must be empty: there is no prior thesis.XX")
+======== atlas.agents.thesis.prediction.x_implied_cdf__mutmut_37
+-        value = _UPPER + (x - p90) * (_UPPER - _MID) / (p90 - p50)
++        value = _UPPER + (x - p90) * (_UPPER - _MID) / (p90 + p50)
+======== atlas.agents.thesis.prediction.x_implied_cdf__mutmut_39
+-        value = 1.0
++        value = 2.0
+======== atlas.agents.thesis.context.x__finite__mutmut_1
+-    return value if math.isfinite(value) else None
++    return value if (math.isfinite(value)) and False else None
+======== atlas.agents.thesis.context.x__finite__mutmut_2
+-    return value if math.isfinite(value) else None
++    return value if (math.isfinite(value)) or True else None
+======== atlas.agents.thesis.context.x_metric_value__mutmut_1
+-    if name == SENTIMENT_METRIC:
++    if name != SENTIMENT_METRIC:
+======== atlas.agents.thesis.context.x_metric_value__mutmut_5
+-            view.instrument(symbol)  # a blocked or unknown symbol still raises
++            view.instrument(None)  # a blocked or unknown symbol still raises
+======== atlas.agents.thesis.context.x_metric_value__mutmut_6
+-    series = view.fundamentals(symbol)
++    series = None
+======== atlas.agents.thesis.context.x_metric_value__mutmut_7
+-    series = view.fundamentals(symbol)
++    series = view.fundamentals(None)
+======== atlas.agents.thesis.context.x_metric_value__mutmut_8
+-    if name not in series.index:
++    if name in series.index:
+======== atlas.agents.thesis.context.x_metric_value__mutmut_9
+-    return _finite(float(series[name]))
++    return _finite(None)
+======== atlas.agents.thesis.context.x_metric_value__mutmut_10
+-    return _finite(float(series[name]))
++    return _finite(float(None))
+======== atlas.agents.thesis.context.x_metric_catalog__mutmut_2
+-        str(name)
++        str(None)
+======== atlas.agents.thesis.context.x_metric_catalog__mutmut_8
+-    if metric_value(view, symbol, SENTIMENT_METRIC) is not None:
++    if metric_value(view, symbol, None) is not None:
+======== atlas.agents.thesis.context.x_metric_catalog__mutmut_12
+-    if metric_value(view, symbol, SENTIMENT_METRIC) is not None:
++    if metric_value(view, symbol, SENTIMENT_METRIC) is None:
+======== atlas.agents.thesis.context.x_latest_close__mutmut_10
+-        raise DataError(f"{symbol}: no close known on {view.day.isoformat()}")
++        raise DataError(None)
+======== atlas.agents.thesis.context.x_latest_close__mutmut_14
+-    return float(own["close"].iloc[-1])
++    return float(own["close"].iloc[+1])
+======== atlas.agents.thesis.context.x_latest_close__mutmut_15
+-    return float(own["close"].iloc[-1])
++    return float(own["close"].iloc[-2])
+======== atlas.agents.thesis.context.x_next_earnings__mutmut_2
+-        upcoming = view.events([symbol])
++        upcoming = view.events(None)
+======== atlas.agents.thesis.context.x_next_earnings__mutmut_4
+-    own = upcoming[(upcoming["symbol"] == symbol) & (upcoming["event_type"] == "earnings")]
++    own = upcoming[(upcoming["symbol"] == symbol) | (upcoming["event_type"] == "earnings")]
+======== atlas.agents.thesis.context.x_next_earnings__mutmut_7
+-    own = upcoming[(upcoming["symbol"] == symbol) & (upcoming["event_type"] == "earnings")]
++    own = upcoming[(upcoming["symbol"] != symbol) & (upcoming["event_type"] == "earnings")]
+======== atlas.agents.thesis.context.x_next_earnings__mutmut_10
+-    own = upcoming[(upcoming["symbol"] == symbol) & (upcoming["event_type"] == "earnings")]
++    own = upcoming[(upcoming["symbol"] == symbol) & (upcoming["event_type"] != "earnings")]
+======== atlas.agents.thesis.context.x_next_earnings__mutmut_11
+-    own = upcoming[(upcoming["symbol"] == symbol) & (upcoming["event_type"] == "earnings")]
++    own = upcoming[(upcoming["symbol"] == symbol) & (upcoming["event_type"] == "XXearningsXX")]
+======== atlas.agents.thesis.context.x_next_earnings__mutmut_12
+-    own = upcoming[(upcoming["symbol"] == symbol) & (upcoming["event_type"] == "earnings")]
++    own = upcoming[(upcoming["symbol"] == symbol) & (upcoming["event_type"] == "EARNINGS")]
+======== atlas.agents.thesis.context.x_next_earnings__mutmut_13
+-    days = [d for d in own["event_date"] if d >= view.day]
++    days = None
+======== atlas.agents.thesis.context.x_next_earnings__mutmut_16
+-    days = [d for d in own["event_date"] if d >= view.day]
++    days = [d for d in own["event_date"] if d > view.day]
+======== atlas.agents.thesis.context.x_next_earnings__mutmut_17
+-    return min(days) if days else None
++    return min(days) if (days) and False else None
+======== atlas.agents.thesis.context.x_next_earnings__mutmut_18
+-    return min(days) if days else None
++    return min(days) if (days) or True else None
+======== atlas.agents.thesis.context.x__after_entry__mutmut_7
+-    timed = frame["event_time"].notna() & (frame["event_time"] > entry_cutoff)
++    timed = frame["event_time"].notna() & (frame["event_time"] >= entry_cutoff)
+======== atlas.agents.thesis.context.x__after_entry__mutmut_15
+-    dated = frame["event_time"].isna() & frame["event_date"].map(lambda d: d > entry_day)
++    dated = frame["event_time"].isna() & frame["event_date"].map(lambda d: None)
+======== atlas.agents.thesis.context.x__after_entry__mutmut_16
+-    dated = frame["event_time"].isna() & frame["event_date"].map(lambda d: d > entry_day)
++    dated = frame["event_time"].isna() & frame["event_date"].map(lambda d: d >= entry_day)
+======== atlas.agents.thesis.context.x__after_entry__mutmut_20
+-    keep = (timed | dated.astype(bool)).astype(bool)
++    keep = (timed | dated.astype(None)).astype(bool)
+======== atlas.agents.thesis.context.x_event_types__mutmut_4
+-    entry_cutoff = pd.Timestamp(AsOf.for_session(entry_day, config=view.config.calendar).cutoff)
++    entry_cutoff = pd.Timestamp(AsOf.for_session(entry_day, config=None).cutoff)
+======== atlas.agents.thesis.context.x_event_types__mutmut_6
+-    entry_cutoff = pd.Timestamp(AsOf.for_session(entry_day, config=view.config.calendar).cutoff)
++    entry_cutoff = pd.Timestamp(AsOf.for_session(entry_day, ).cutoff)
+======== atlas.agents.thesis.context.x_event_types__mutmut_15
+-    types = _after_entry(view.past_events(symbol, _EVENTS_READ), entry_day, entry_cutoff)
++    types = _after_entry(view.past_events(symbol, None), entry_day, entry_cutoff)
+======== atlas.agents.thesis.context.x_event_types__mutmut_17
+-    types = _after_entry(view.past_events(symbol, _EVENTS_READ), entry_day, entry_cutoff)
++    types = _after_entry(view.past_events(symbol, ), entry_day, entry_cutoff)
+======== atlas.agents.thesis.context.x_event_types__mutmut_19
+-    days = (view.day - entry_day).days + 1
++    days = (view.day - entry_day).days - 1
+======== atlas.agents.thesis.context.x_event_types__mutmut_21
+-    days = (view.day - entry_day).days + 1
++    days = (view.day - entry_day).days + 2
+======== atlas.agents.thesis.context.x__entry_basis__mutmut_1
+-    factors = view.split_factors([symbol], window)[symbol]
++    factors = None
+======== atlas.agents.thesis.context.x__entry_basis__mutmut_2
+-    factors = view.split_factors([symbol], window)[symbol]
++    factors = view.split_factors(None, window)[symbol]
+======== atlas.agents.thesis.context.x__entry_basis__mutmut_3
+-    factors = view.split_factors([symbol], window)[symbol]
++    factors = view.split_factors([symbol], None)[symbol]
+======== atlas.agents.thesis.context.x__entry_basis__mutmut_4
+-    factors = view.split_factors([symbol], window)[symbol]
++    factors = view.split_factors(window)[symbol]
+======== atlas.agents.thesis.context.x__entry_basis__mutmut_5
+-    factors = view.split_factors([symbol], window)[symbol]
++    factors = view.split_factors([symbol], )[symbol]
+======== atlas.agents.thesis.context.x__entry_basis__mutmut_6
+-    before = factors[factors.index < pd.Timestamp(entry_day)]
++    before = None
+======== atlas.agents.thesis.context.x__entry_basis__mutmut_7
+-    before = factors[factors.index < pd.Timestamp(entry_day)]
++    before = factors[factors.index <= pd.Timestamp(entry_day)]
+======== atlas.agents.thesis.context.x__entry_basis__mutmut_8
+-    before = factors[factors.index < pd.Timestamp(entry_day)]
++    before = factors[factors.index < pd.Timestamp(None)]
+======== atlas.agents.thesis.context.x__entry_basis__mutmut_9
+-        raise DataError(f"{symbol}: no session before {entry_day} in the last {window} sessions")
++        raise DataError(None)
+======== atlas.agents.thesis.context.x__entry_basis__mutmut_10
+-    return float(before.iloc[-1])
++    return float(None)
+======== atlas.agents.thesis.context.x__entry_basis__mutmut_11
+-    return float(before.iloc[-1])
++    return float(before.iloc[+1])
+======== atlas.agents.thesis.context.x__entry_basis__mutmut_12
+-    return float(before.iloc[-1])
++    return float(before.iloc[-2])
+======== atlas.agents.thesis.context.x_kill_context__mutmut_1
+-    window = (view.day - entry_day).days + _WINDOW_SLACK
++    window = None
+======== atlas.agents.thesis.context.x_kill_context__mutmut_2
+-    window = (view.day - entry_day).days + _WINDOW_SLACK
++    window = (view.day - entry_day).days - _WINDOW_SLACK
+======== atlas.agents.thesis.context.x_kill_context__mutmut_3
+-    window = (view.day - entry_day).days + _WINDOW_SLACK
++    window = (view.day + entry_day).days + _WINDOW_SLACK
+======== atlas.agents.thesis.context.x_kill_context__mutmut_4
+-        bars = view.prices([symbol], window)
++        bars = None
+======== atlas.agents.thesis.context.x_kill_context__mutmut_5
+-        bars = view.prices([symbol], window)
++        bars = view.prices(None, window)
+======== atlas.agents.thesis.context.x_kill_context__mutmut_6
+-        bars = view.prices([symbol], window)
++        bars = view.prices([symbol], None)
+======== atlas.agents.thesis.context.x_kill_context__mutmut_7
+-        bars = view.prices([symbol], window)
++        bars = view.prices(window)
+======== atlas.agents.thesis.context.x_kill_context__mutmut_8
+-        bars = view.prices([symbol], window)
++        bars = view.prices([symbol], )
+======== atlas.agents.thesis.context.x_kill_context__mutmut_9
+-        own = bars[bars["symbol"] == symbol]
++        own = None
+======== atlas.agents.thesis.context.x_kill_context__mutmut_10
+-        own = bars[bars["symbol"] == symbol]
++        own = bars[bars["XXsymbolXX"] == symbol]
+======== atlas.agents.thesis.context.x_kill_context__mutmut_11
+-        own = bars[bars["symbol"] == symbol]
++        own = bars[bars["SYMBOL"] == symbol]
+======== atlas.agents.thesis.context.x_kill_context__mutmut_12
+-        own = bars[bars["symbol"] == symbol]
++        own = bars[bars["symbol"] != symbol]
+======== atlas.agents.thesis.context.x_kill_context__mutmut_13
+-        return float(own["close"].iloc[-1]) / _entry_basis(view, symbol, entry_day, window)
++        return float(own["close"].iloc[-1]) * _entry_basis(view, symbol, entry_day, window)
+======== atlas.agents.thesis.context.x_kill_context__mutmut_14
+-        return float(own["close"].iloc[-1]) / _entry_basis(view, symbol, entry_day, window)
++        return float(None) / _entry_basis(view, symbol, entry_day, window)
+======== atlas.agents.thesis.context.x_kill_context__mutmut_15
+-        return float(own["close"].iloc[-1]) / _entry_basis(view, symbol, entry_day, window)
++        return float(own["XXcloseXX"].iloc[-1]) / _entry_basis(view, symbol, entry_day, window)
+======== atlas.agents.thesis.context.x_kill_context__mutmut_16
+-        return float(own["close"].iloc[-1]) / _entry_basis(view, symbol, entry_day, window)
++        return float(own["CLOSE"].iloc[-1]) / _entry_basis(view, symbol, entry_day, window)
+======== atlas.agents.thesis.context.x_kill_context__mutmut_17
+-        return float(own["close"].iloc[-1]) / _entry_basis(view, symbol, entry_day, window)
++        return float(own["close"].iloc[+1]) / _entry_basis(view, symbol, entry_day, window)
+======== atlas.agents.thesis.context.x_kill_context__mutmut_18
+-        return float(own["close"].iloc[-1]) / _entry_basis(view, symbol, entry_day, window)
++        return float(own["close"].iloc[-2]) / _entry_basis(view, symbol, entry_day, window)
+======== atlas.agents.thesis.context.x_kill_context__mutmut_19
+-        return float(own["close"].iloc[-1]) / _entry_basis(view, symbol, entry_day, window)
++        return float(own["close"].iloc[-1]) / _entry_basis(None, symbol, entry_day, window)
+======== atlas.agents.thesis.context.x_kill_context__mutmut_20
+-        return float(own["close"].iloc[-1]) / _entry_basis(view, symbol, entry_day, window)
++        return float(own["close"].iloc[-1]) / _entry_basis(view, None, entry_day, window)
+======== atlas.agents.thesis.context.x_kill_context__mutmut_21
+-        return float(own["close"].iloc[-1]) / _entry_basis(view, symbol, entry_day, window)
++        return float(own["close"].iloc[-1]) / _entry_basis(view, symbol, None, window)
+======== atlas.agents.thesis.context.x_kill_context__mutmut_22
+-        return float(own["close"].iloc[-1]) / _entry_basis(view, symbol, entry_day, window)
++        return float(own["close"].iloc[-1]) / _entry_basis(view, symbol, entry_day, None)
+======== atlas.agents.thesis.context.x_kill_context__mutmut_23
+-        return float(own["close"].iloc[-1]) / _entry_basis(view, symbol, entry_day, window)
++        return float(own["close"].iloc[-1]) / _entry_basis(symbol, entry_day, window)
+======== atlas.agents.thesis.context.x_kill_context__mutmut_24
+-        return float(own["close"].iloc[-1]) / _entry_basis(view, symbol, entry_day, window)
++        return float(own["close"].iloc[-1]) / _entry_basis(view, entry_day, window)
+======== atlas.agents.thesis.context.x_kill_context__mutmut_25
+-        return float(own["close"].iloc[-1]) / _entry_basis(view, symbol, entry_day, window)
++        return float(own["close"].iloc[-1]) / _entry_basis(view, symbol, window)
+======== atlas.agents.thesis.context.x_kill_context__mutmut_26
+-        return float(own["close"].iloc[-1]) / _entry_basis(view, symbol, entry_day, window)
++        return float(own["close"].iloc[-1]) / _entry_basis(view, symbol, entry_day, )
+======== atlas.agents.thesis.context.x_kill_context__mutmut_27
+-        day=view.day,
++        day=None,
+======== atlas.agents.thesis.context.x_kill_context__mutmut_28
+-        direction=direction,
++        direction=None,
+======== atlas.agents.thesis.context.x_kill_context__mutmut_29
+-        entry_price=entry_price,
++        entry_price=None,
+======== atlas.agents.thesis.context.x_kill_context__mutmut_30
+-        entry_day=entry_day,
++        entry_day=None,
+======== atlas.agents.thesis.context.x_kill_context__mutmut_31
+-        last_close=last_close,
++        last_close=None,
+======== atlas.agents.thesis.context.x_kill_context__mutmut_32
+-        metric=lambda name: metric_value(view, symbol, name),
++        metric=None,
+======== atlas.agents.thesis.context.x_kill_context__mutmut_33
+-        events_since=lambda since: event_types(view, symbol, since),
++        events_since=None,
+======== atlas.agents.thesis.context.x_kill_context__mutmut_34
+-        day=view.day,
+======== atlas.agents.thesis.context.x_kill_context__mutmut_35
+-        direction=direction,
+======== atlas.agents.thesis.context.x_kill_context__mutmut_36
+-        entry_price=entry_price,
+======== atlas.agents.thesis.context.x_kill_context__mutmut_37
+-        entry_day=entry_day,
+======== atlas.agents.thesis.context.x_kill_context__mutmut_38
+-        last_close=last_close,
+======== atlas.agents.thesis.context.x_kill_context__mutmut_39
+-        metric=lambda name: metric_value(view, symbol, name),
+======== atlas.agents.thesis.context.x_kill_context__mutmut_40
+-        events_since=lambda since: event_types(view, symbol, since),
+-    )
++        )
+======== atlas.agents.thesis.context.x_kill_context__mutmut_41
+-        metric=lambda name: metric_value(view, symbol, name),
++        metric=lambda name: None,
+======== atlas.agents.thesis.context.x_kill_context__mutmut_42
+-        metric=lambda name: metric_value(view, symbol, name),
++        metric=lambda name: metric_value(None, symbol, name),
+======== atlas.agents.thesis.context.x_kill_context__mutmut_43
+-        metric=lambda name: metric_value(view, symbol, name),
++        metric=lambda name: metric_value(view, None, name),
+======== atlas.agents.thesis.context.x_kill_context__mutmut_44
+-        metric=lambda name: metric_value(view, symbol, name),
++        metric=lambda name: metric_value(view, symbol, None),
+======== atlas.agents.thesis.context.x_kill_context__mutmut_45
+-        metric=lambda name: metric_value(view, symbol, name),
++        metric=lambda name: metric_value(symbol, name),
+======== atlas.agents.thesis.context.x_kill_context__mutmut_46
+-        metric=lambda name: metric_value(view, symbol, name),
++        metric=lambda name: metric_value(view, name),
+======== atlas.agents.thesis.context.x_kill_context__mutmut_47
+-        metric=lambda name: metric_value(view, symbol, name),
++        metric=lambda name: metric_value(view, symbol, ),
+======== atlas.agents.thesis.context.x_kill_context__mutmut_48
+-        events_since=lambda since: event_types(view, symbol, since),
++        events_since=lambda since: None,
+======== atlas.agents.thesis.context.x_kill_context__mutmut_49
+-        events_since=lambda since: event_types(view, symbol, since),
++        events_since=lambda since: event_types(None, symbol, since),
+======== atlas.agents.thesis.context.x_kill_context__mutmut_50
+-        events_since=lambda since: event_types(view, symbol, since),
++        events_since=lambda since: event_types(view, None, since),
+======== atlas.agents.thesis.context.x_kill_context__mutmut_51
+-        events_since=lambda since: event_types(view, symbol, since),
++        events_since=lambda since: event_types(view, symbol, None),
+======== atlas.agents.thesis.context.x_kill_context__mutmut_52
+-        events_since=lambda since: event_types(view, symbol, since),
++        events_since=lambda since: event_types(symbol, since),
+======== atlas.agents.thesis.context.x_kill_context__mutmut_53
+-        events_since=lambda since: event_types(view, symbol, since),
++        events_since=lambda since: event_types(view, since),
+======== atlas.agents.thesis.context.x_kill_context__mutmut_54
+-        events_since=lambda since: event_types(view, symbol, since),
++        events_since=lambda since: event_types(view, symbol, ),
