@@ -1,18 +1,24 @@
-# Stage NN — <title> · Verification evidence
+# Stage 36 — Research Director & thesis registry · Verification evidence
 
-Fill this in **only** with output from commands actually run in this stage's final chat (Project.md Rule 1). Save full raw outputs under `artifacts/` and quote the key lines here.
+Every command below was run by the AI in the stage's final chat (part 6, 2026-12-05), on the commits named, with `DEEPSEEK_API_KEY`, `ANTHROPIC_API_KEY` and `OPENAI_API_KEY` unset (`artifacts/task14.sh`). Raw output is under `artifacts/`; each file's first line names the commit it ran on.
 
-#### Verification evidence — Stage NN — YYYY-MM-DD
+#### Verification evidence — Stage 36 — 2026-12-05
 - Commands run (this chat):
-  - `uv run pytest -q` → <N passed, 0 failed, M deselected (live/llm)> · raw: artifacts/pytest.txt
-  - `uv run ruff check .` → <All checks passed>
-  - `uv run ruff format --check .` → <N files already formatted>
-  - `uv run mypy src/atlas` → <Success: no issues found>
-  - `<brief's Verify command>` → <key output line> · raw: artifacts/<file>
-- Acceptance criteria (one line per criterion in brief.md):
-  - [ ] <criterion 1> — evidence: <test name / output / file>
-  - [ ] <criterion 2> — evidence: …
-- Waivers: none | <criterion — owner waiver quote — date>
+  - Gate (part 1): `uv run pytest -q` on `278d121` (Stage 35 DONE) → 6836 passed, 87 deselected, exit 0 · raw: [artifacts/gate-pytest.txt](artifacts/gate-pytest.txt)
+  - `uv run pytest tests/unit/agents -q && uv run atlas research AAPL --date 2024-05-01 --replay` (the brief's Verify, `3c96ec9`) → 2094 passed, 9 deselected; the replay prints the complete AAPL thesis (LONG, p10 −9.0% · p50 +2.0% · p90 +13.0% over 20 sessions, conviction 0.45, two dated catalysts, three kill criteria each evaluated `clear`, review action NONE, evidence); EXIT 0 · raw: [artifacts/verify-brief.txt](artifacts/verify-brief.txt)
+  - `uv run pytest -q` (`3c96ec9`) → 7365 passed, 87 deselected (live/llm/integration), exit 0 · raw: [artifacts/pytest.txt](artifacts/pytest.txt)
+  - `make check` (`f3beeaa`: `3c96ec9` + the docs example reformatted) → exit 0: `ruff check .` → All checks passed! · `ruff format --check .` → 648 files already formatted · `mypy src/atlas` → Success: no issues found in 225 source files · pytest 7362 passed + 3 timing passed · raw: [artifacts/make-check.txt](artifacts/make-check.txt) (the first run on `3c96ec9` failed the format check on that example: [make-check-3c96ec9-fmt-fail.txt](artifacts/make-check-3c96ec9-fmt-fail.txt))
+  - `make test-integration` (`3c96ec9`) → 48 passed, 15 skipped, exit 0 · raw: [artifacts/make-test-integration.txt](artifacts/make-test-integration.txt)
+  - Coverage (`3c96ec9`; `tests/unit/agents/thesis`, `tests/unit/orchestration`, the CLI test) → 763 passed; **100%** of `agents/thesis/*` (10 files), `agents/director.py`, `orchestration/team.py`, `orchestration/replay.py` · raw: [artifacts/coverage.txt](artifacts/coverage.txt)
+  - Mutation (mutmut 3.8.1, final code) → **1,473 / 1,492 detected (98.7%)**, 19 equivalent, each with its reason · [artifacts/mutation/mutation-summary.md](artifacts/mutation/mutation-summary.md), [final/equivalent.tsv](artifacts/mutation/final/equivalent.tsv)
+  - Secrets scan → 5 `.env` values of the main checkout (never printed) in 2,841 files under `Planning/ tests/ src/ docs/ config/`: 0 files; tracked `.env` / `.duckdb` / `data/` paths: 0; auth patterns in the AAPL bundle: 0 · raw: [artifacts/secrets-scan.txt](artifacts/secrets-scan.txt)
+  - Live recordings (part 3, pre-registered criterion D13, nothing re-rolled): AAPL, JPM, XOM 2024-05-01 each met (a) one Director call, not low quality, (b) every kill criterion known (never `unknown`) on the decision day and 20 sessions after on the main lake, (c) `director_problems` empty, (d) USD 0.1207 in total < `llm.budgets.daily_usd` 1.0 · raw: [artifacts/live-run-aapl.txt](artifacts/live-run-aapl.txt), [walk-aapl.json](artifacts/walk-aapl.json), [team-jpm.txt](artifacts/team-jpm.txt), [team-xom.txt](artifacts/team-xom.txt)
+- Acceptance criteria (brief):
+  - [x] **`atlas research AAPL --date 2024-05-01 --replay` works offline** — evidence: the brief's Verify above (keys unset, exit 0); `test_director_recorded.py::test_the_brief_command_replays_the_recorded_thesis` (no key, a lake path that does not exist and is never created, exit 0) and `::test_the_graph_replays_the_recorded_run_offline` (cost 0, cache hits = calls); `test_research_thesis_cmd.py::test_the_replay_prints_and_writes_the_thesis_offline`, `::test_a_replay_that_misses_the_cache_exits_1_and_publishes_nothing`
+  - [x] **… and outputs a complete thesis** — evidence: the printed thesis in `verify-brief.txt` (direction, p10/p50/p90 over the horizon, conviction, dated catalysts, kill criteria, evidence, rationale); the written `thesis.json` equals the recorded `expected_thesis.json` (`test_the_brief_command_replays_the_recorded_thesis`) and obeys the brief (`test_the_recorded_thesis_obeys_the_brief`: p10 ≤ p50 ≤ p90, kill criteria that parse, evidence cited); `thesis.html` written
+  - [x] **Kill criteria are evaluated by code** — evidence: the deterministic DSL `atlas.agents.thesis.kill_criteria` (`parse_criterion`, `evaluate`; no `eval`), its 20 evaluation tests (`test_kill_criteria_eval.py`) and the parse tests; the replay prints each criterion's code evaluation (`price_below(163.44): clear …`) and `thesis.json` carries them (`{"clear"}` asserted); the daily review / registry triggers (`test_thesis_review.py`, `atlas research … --evaluate`: `test_evaluate_invalidates_a_thesis_whose_kill_criterion_is_hit`, `test_evaluate_leaves_a_healthy_thesis_active`); the 21-session walk-forward on the main lake for all three live theses (0 `unknown`)
+  - [x] In-scope items of the brief (not separate criteria, checked too): the Director's inputs (five reports + outlook, transcript + balance, lessons, the prior thesis and its review) — `test_director.py`; registry versions, transitions and triggers (kill hit, earnings passed, move > `review_sigmas` σ, age > horizon) — `test_thesis_registry.py`, `test_thesis_review.py`; `Prediction` per thesis version — `test_thesis_prediction.py`, `test_team_director.py`; one memory episode after publishing, resumable (A1) — `test_team_director.py`; CLI Rich table + HTML under `runs/<run_id>/research/` — `test_research_thesis_cmd.py`, `test_thesis_render.py`; the optional TradingAgents comparison: not done, reason recorded (plan D14, Backlog)
+- Audit findings (all fixed test-first, `worklog.md`): A1 resumable director slot (deterministic episode id, the resumed slot completes the prediction and the episode); A2 registry test gaps; A3 dead code in `registry._plain`; A4 explicit PIT test (the decision day's own bar is never read); A5–A7 messages (`_fail` ellipsis, "a earnings", a FLAT draft told to add a drawdown stop); A8 an event at the exact entry cutoff now counts as after the entry; A9 a test import that only worked under `python -m pytest`
+- Waivers: none
 
-**Result:** NOT YET VERIFIED
-<!-- Change to "ALL CRITERIA VERIFIED" only when every box above is ticked with evidence. -->
+**Result:** ALL CRITERIA VERIFIED

@@ -123,10 +123,10 @@ None found against the roadmap (row 36, M, depends on 35, 27; completes M3) or s
 - [x] `docs/` page (`docs/research-director.md`: DSL grammar, lifecycle, triggers, prediction mapping, CLI); package `__all__` and public-API tests; Backlog items closed / added (Stage 41 view mapping, Stage 53 settlement, Stage 54 calibration of `conviction`)
 
 ### Task 14 — Verification
-- [ ] `uv run pytest tests/unit/agents -q && uv run atlas research AAPL --date 2024-05-01 --replay` (brief), `uv run pytest -q`, `make check`, `make test-integration`; coverage of `agents/thesis` and `director.py`; mutation run on the DSL, registry, review and checks; secrets scan; artifacts saved
+- [x] `uv run pytest tests/unit/agents -q && uv run atlas research AAPL --date 2024-05-01 --replay` (brief), `uv run pytest -q`, `make check`, `make test-integration`; coverage of `agents/thesis` and `director.py`; mutation run on the DSL, registry, review and checks; secrets scan; artifacts saved
 
 ### Task 15 — Audit
-- [ ] Self-audit against brief, spec and Rule 8 (findings A1...), each defect fixed test-first; PIT audit of the kill-criteria context (no bar of the decision day, no event after the cutoff); idempotence audit (resume, double publish, double episode); re-run Task 14
+- [x] Self-audit against brief, spec and Rule 8 (findings A1...), each defect fixed test-first; PIT audit of the kill-criteria context (no bar of the decision day, no event after the cutoff); idempotence audit (resume, double publish, double episode); re-run Task 14
 
 ### Task 16 — Records and git
 - [ ] `verification.md`, `PROGRESS.md` (checkbox, handoff, Decisions log, Backlog; M3 complete); commit `stage-36: Research Director & thesis registry`; merge into `main`; merged-result checks; push; CI (Rule 6A)
