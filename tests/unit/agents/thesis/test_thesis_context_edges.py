@@ -164,3 +164,13 @@ def test_no_session_before_the_entry_is_a_data_error_naming_the_window() -> None
     with pytest.raises(DataError) as caught:
         ctx.last_close()
     assert str(caught.value) == "AAA: no session before 2024-05-01 in the last 17 sessions"
+
+
+class NoEvents(StandIn):
+    def events(self, symbols: list[str] | None = None) -> pd.DataFrame:
+        raise DataError("events were never ingested")
+
+
+def test_the_next_earnings_is_unknown_when_the_events_cannot_be_read() -> None:
+    # A gap (no events ingested) is no failure: the first review then falls at the horizon.
+    assert next_earnings(view(NoEvents()), "AAA") is None

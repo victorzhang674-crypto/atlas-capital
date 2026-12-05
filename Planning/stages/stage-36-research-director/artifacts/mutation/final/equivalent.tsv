@@ -1,0 +1,20 @@
+mutant	change	why equivalent
+kill_criteria.x__number_text__mutmut_9	format "f" -> "F"	upper case differs only for NaN / infinity, which _NUMBER refuses before any Decimal is made
+registry.xǁThesisRegistryǁ_read__mutmut_19	column "ticker" -> "TICKER"	DuckDB identifiers are case-insensitive
+registry.xǁThesisRegistryǁ_read__mutmut_21	column "thesis_id" -> "THESIS_ID"	DuckDB identifiers are case-insensitive
+registry.xǁThesisRegistryǁ_read__mutmut_30	" AND " -> " and "	SQL keywords are case-insensitive
+registry.xǁThesisRegistryǁ_read__mutmut_29	" AND " -> "XX AND XX"	the join applies only with two clauses; no caller passes both ticker and thesis_id (unreachable)
+registry.xǁThesisRegistryǁ_read__mutmut_31	"" -> "XXXX" with no clause	DuckDB reads XXXX as a table alias: same query
+registry.xǁThesisRegistryǁpublish__mutmut_34	as_of < latest -> <=	an equal as_of was already returned by the same-day branch above (unreachable)
+registry.x__records__mutmut_8	orient "records" -> "RECORDS"	pandas lower-cases orient
+registry.xǁThesisRegistryǁactive__mutmut_3	`if ticker` -> `if ticker or True`	_read(ticker=None) is _read()
+registry.xǁThesisRegistryǁactive__mutmut_10	> -> >=	no two rows share (as_of, version, seq) for one ticker
+review.x__age__mutmut_1	day <= entry_day -> <	a day equal to the entry day gives an empty session range: age 0 either way
+review.x_initial_review_due__mutmut_9	next_earnings < end -> <=	earnings on the horizon end returns the same date as the horizon
+checks.x__kill_problems__mutmut_7	failed = False -> None	both falsy; only truth is tested
+prediction.x_implied_cdf__mutmut_39	value = 1.0 -> 2.0	clipped to 1.0 below
+context.x_next_earnings__mutmut_2	events([symbol]) -> events(None)	all symbols are read, then filtered to the symbol: same dates (more rows read)
+context.x_event_types__mutmut_15	past_events(symbol, 64) -> (symbol, None)	read cap only: same types unless more than 64 company events fall inside one thesis' life
+context.x_event_types__mutmut_17	past_events(symbol, 64) -> (symbol)	as above (the default n is None)
+context.x_event_types__mutmut_21	macro window days + 1 -> + 2	one more calendar day of macro events is read, and _after_entry drops everything before the entry
+context.x__after_entry__mutmut_20	dated.astype(bool) -> astype(None)	the outer .astype(bool) restores the boolean mask

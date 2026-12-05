@@ -32,6 +32,7 @@ from atlas.core.types import (
     ReturnDistribution,
     Signal,
 )
+from atlas.data.view import DataView
 from atlas.llm import FakeLLM, LLMGateway
 from atlas.llm.schemas import ProviderRequest
 
@@ -371,3 +372,43 @@ def test_the_draft_has_no_identity(fworld: FundamentalWorld) -> None:
     assert not hasattr(out.output, "ticker") and not hasattr(out.output, "id")
     fields = set(DirectorDraft.model_fields)
     assert {"id", "ticker", "as_of", "status"}.isdisjoint(fields)
+
+
+def test_a_prior_thesis_must_be_an_active_one_on_the_symbol(fworld: FundamentalWorld) -> None:
+    # Stage 36 Task 14 (coverage): a prior thesis on another ticker, or one already finished,
+    # is refused before any model call.
+    record, report = prior_and_review(fworld)
+    fake = FakeLLM({"research_director": good_draft(fworld)})
+    director = agent(fake)
+    message = f"{director.name}: prior must be an ACTIVE thesis on {SYMBOL}"
+    other = record.__class__(**{**record.__dict__, "thesis": make_thesis(ticker="AAA")})
+    with pytest.raises(ConfigError) as caught:
+        director.run(run_ctx(fworld, prior=other, review=report))
+    assert str(caught.value) == message
+    registry = ThesisRegistry(clock=StepClock(T0))
+    registry.publish(
+        record.thesis, entry_price=100.0, entry_day=record.entry_day, review_due=None, run_id=None
+    )
+    closed = registry.close(record.thesis.id, "sold", day=date(2024, 2, 20))
+    with pytest.raises(ConfigError) as caught:
+        director.run(run_ctx(fworld, prior=closed, review=report))
+    assert str(caught.value) == message
+    assert fake.calls == []
+
+
+def test_a_prior_thesis_without_a_known_close_is_refused(
+    fworld: FundamentalWorld, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # The prompt states the last close in the prior thesis' share basis; with no bar known the
+    # Director cannot be asked (fail safe: no new thesis, no call).
+    record, report = prior_and_review(fworld)
+    fake = FakeLLM({"research_director": good_draft(fworld)})
+    real = DataView.prices
+    monkeypatch.setattr(
+        DataView, "prices", lambda self, symbols, lookback: real(self, symbols, lookback).iloc[0:0]
+    )
+    director = agent(fake)
+    with pytest.raises(ConfigError) as caught:
+        director.run(run_ctx(fworld, prior=record, review=report))
+    assert str(caught.value) == f"{director.name}: no close known for {SYMBOL} on {DAY}"
+    assert fake.calls == []

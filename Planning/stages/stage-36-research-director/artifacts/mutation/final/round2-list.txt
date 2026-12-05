@@ -1,0 +1,16 @@
+atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_75
+atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_8
+atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_10
+atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_85
+atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_83
+atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_89
+atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_90
+atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_151
+atlas.agents.thesis.registry.xǁThesisRegistryǁpublish__mutmut_1
+atlas.agents.thesis.registry.xǁThesisRegistryǁpublish__mutmut_8
+atlas.agents.thesis.registry.xǁThesisRegistryǁpublish__mutmut_20
+atlas.agents.thesis.registry.xǁThesisRegistryǁpublish__mutmut_22
+atlas.agents.thesis.registry.xǁThesisRegistryǁpublish__mutmut_23
+atlas.agents.thesis.registry.xǁThesisRegistryǁpublish__mutmut_49
+atlas.agents.thesis.registry.xǁThesisRegistryǁ_next__mutmut_12
+atlas.agents.thesis.registry.xǁThesisRegistryǁtransition__mutmut_4

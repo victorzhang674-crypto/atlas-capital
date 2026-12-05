@@ -1,0 +1,16 @@
+atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_10 1 1 failed, 262 passed in 51.80s
+atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_85 1 1 failed, 260 passed in 51.80s
+atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_75 1 1 failed, 259 passed in 51.88s
+atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_8 1 1 failed, 276 passed in 51.97s
+atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_90 1 1 failed, 260 passed in 54.33s
+atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_83 1 1 failed, 260 passed in 54.46s
+atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_89 1 1 failed, 260 passed in 54.59s
+atlas.agents.thesis.kill_criteria.x_parse_criterion__mutmut_151 1 1 failed, 297 passed in 59.15s
+atlas.agents.thesis.registry.xǁThesisRegistryǁpublish__mutmut_20 1 1 failed, 297 passed in 56.68s
+atlas.agents.thesis.registry.xǁThesisRegistryǁpublish__mutmut_1 1 1 failed, 297 passed in 56.83s
+atlas.agents.thesis.registry.xǁThesisRegistryǁpublish__mutmut_8 1 1 failed, 297 passed in 56.76s
+atlas.agents.thesis.registry.xǁThesisRegistryǁpublish__mutmut_22 1 1 failed, 297 passed in 58.02s
+atlas.agents.thesis.registry.xǁThesisRegistryǁpublish__mutmut_49 1 1 failed, 297 passed in 55.74s
+atlas.agents.thesis.registry.xǁThesisRegistryǁ_next__mutmut_12 1 1 failed, 297 passed in 55.88s
+atlas.agents.thesis.registry.xǁThesisRegistryǁpublish__mutmut_23 1 1 failed, 297 passed in 55.91s
+atlas.agents.thesis.registry.xǁThesisRegistryǁtransition__mutmut_4 1 1 failed, 297 passed in 55.03s

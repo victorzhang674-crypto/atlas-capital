@@ -1,6 +1,7 @@
 """Stage 36 Task 11: the replay package (plan D12): a recorded bundle is found, checked and
 replayed offline (no key, no provider, no main lake) into the real research team."""
 
+import dataclasses
 import json
 from datetime import date
 from pathlib import Path
@@ -27,6 +28,7 @@ from atlas.orchestration.replay import (
     FIXTURES,
     ReplayError,
     load_bundle,
+    replay_lexicon,
     replay_team,
 )
 from atlas.orchestration.team import ANALYST_CLASSES
@@ -156,3 +158,11 @@ def test_the_scratch_folder_must_be_new(fixtures: Path, tmp_path: Path) -> None:
 
 def test_the_default_fixtures_folder_is_the_repositorys() -> None:
     assert (FIXTURES / DEBATE).is_dir()
+
+
+def test_a_bundle_without_a_lexicon_excerpt_has_no_lexicon(fixtures: Path, tmp_path: Path) -> None:
+    # Stage 36 Task 14 (coverage): a bundle recorded without a sentiment lexicon excerpt
+    # replays without a lexicon; nothing is written.
+    bundle = dataclasses.replace(load_bundle(fixtures, SYMBOL, AS_OF), lexicon_sample=None)
+    assert replay_lexicon(bundle, tmp_path) is None
+    assert list(tmp_path.iterdir()) == []

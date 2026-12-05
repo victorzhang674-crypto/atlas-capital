@@ -9,7 +9,7 @@ with the neighbouring segment's slope and bounded to [0, 1]; the confidence is t
 from datetime import UTC, datetime
 
 import pytest
-from tests.unit.agents.thesis.thesis_helpers import make_thesis
+from thesis_helpers import make_thesis
 
 from atlas.agents.thesis.prediction import (
     CONFIDENCE_MAX,

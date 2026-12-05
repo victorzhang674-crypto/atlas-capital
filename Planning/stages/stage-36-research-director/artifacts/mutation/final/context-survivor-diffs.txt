@@ -1,0 +1,15 @@
+=== atlas.agents.thesis.context.x_next_earnings__mutmut_2
+-        upcoming = view.events([symbol])
++        upcoming = view.events(None)
+=== atlas.agents.thesis.context.x__after_entry__mutmut_20
+-    keep = (timed | dated.astype(bool)).astype(bool)
++    keep = (timed | dated.astype(None)).astype(bool)
+=== atlas.agents.thesis.context.x_event_types__mutmut_15
+-    types = _after_entry(view.past_events(symbol, _EVENTS_READ), entry_day, entry_cutoff)
++    types = _after_entry(view.past_events(symbol, None), entry_day, entry_cutoff)
+=== atlas.agents.thesis.context.x_event_types__mutmut_17
+-    types = _after_entry(view.past_events(symbol, _EVENTS_READ), entry_day, entry_cutoff)
++    types = _after_entry(view.past_events(symbol, ), entry_day, entry_cutoff)
+=== atlas.agents.thesis.context.x_event_types__mutmut_21
+-    days = (view.day - entry_day).days + 1
++    days = (view.day - entry_day).days + 2

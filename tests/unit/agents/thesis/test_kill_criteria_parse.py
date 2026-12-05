@@ -7,6 +7,7 @@ import pytest
 
 from atlas.agents.thesis.kill_criteria import (
     MAX_LENGTH,
+    Criterion,
     DateIsPast,
     DrawdownFromEntry,
     EventOccurred,
@@ -283,3 +284,14 @@ def test_a_criterion_of_exactly_the_length_limit_is_parsed() -> None:
     text = "price_below(" + " " * (MAX_LENGTH - 14) + "1)"
     assert len(text) == MAX_LENGTH
     assert parse_criterion(text).text == "price_below(1)"
+
+
+def test_the_base_criterion_is_only_a_frame_for_the_predicates() -> None:
+    # Every predicate gives its own arguments and description; the base class has neither.
+    class Bare(Criterion):
+        name = "bare"
+
+    with pytest.raises(NotImplementedError):
+        _ = Bare().text
+    with pytest.raises(NotImplementedError):
+        Bare().describe()
