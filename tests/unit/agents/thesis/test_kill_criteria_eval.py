@@ -337,3 +337,12 @@ def test_a_drawdown_on_a_flat_thesis_points_to_the_price_criteria() -> None:
         "kill criterion 'drawdown_from_entry(0.1)': a FLAT thesis has no adverse move "
         "(use price_below / price_above)"
     )
+
+
+def test_a_drawdown_short_by_exactly_the_tolerance_still_reaches_it() -> None:
+    # Stage 36 Task 14 (mutation survivor): 1 - 0.900000001 / 1 is exactly 0.1 - 1e-9 in
+    # floating point, the edge of the reach tolerance, which counts as reached (>=).
+    assert -(0.900000001 / 1.0 - 1) == 0.1 - 1e-9
+    context = ctx(close=0.900000001, entry=1.0)
+    assert status("drawdown_from_entry(0.1)", context) is Status.HIT
+    assert status("drawdown_from_entry(0.1)", ctx(close=0.90000001, entry=1.0)) is Status.CLEAR
