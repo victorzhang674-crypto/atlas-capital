@@ -1,0 +1,21 @@
+HEAD 3c96ec926f633f47b9d338873c827373f7d2303c dirty-files 4 Sat Dec  5 12:37:32 EST 2026
+$ make check
+uv run ruff check .
+All checks passed!
+uv run ruff format --check .
+unformatted: File would be reformatted
+  --> docs/research-director.md:10:62
+   |
+9  | team = research_team(lake, build_gateway(cfg, lake=lake), config=cfg, registry=ThesisRegistry(db))
+   - state = build_research_graph(team, max_concurrency=4).invoke({"as_of": day, "research_queue": ["AAPL"]})
+   - state["theses"]["AAPL"]   # the InvestmentThesis, also in the registry
+10 + state = build_research_graph(team, max_concurrency=4).invoke(
+11 +     {"as_of": day, "research_queue": ["AAPL"]}
+12 + )
+13 + state["theses"]["AAPL"]  # the InvestmentThesis, also in the registry
+14 | ```
+   |
+
+1 file would be reformatted, 647 files already formatted
+make: *** [fmt-check] Error 1
+EXIT 2

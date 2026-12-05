@@ -1,0 +1,99 @@
+HEAD 3c96ec926f633f47b9d338873c827373f7d2303c dirty-files 1 Sat Dec  5 12:07:43 EST 2026
+$ uv run pytest tests/unit/agents -q && uv run atlas research AAPL --date 2024-05-01 --replay
+........................................................................ [  3%]
+........................................................................ [  6%]
+........................................................................ [ 10%]
+........................................................................ [ 13%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 24%]
+........................................................................ [ 27%]
+........................................................................ [ 30%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 41%]
+........................................................................ [ 44%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+........................................................................ [ 65%]
+........................................................................ [ 68%]
+........................................................................ [ 72%]
+........................................................................ [ 75%]
+........................................................................ [ 79%]
+........................................................................ [ 82%]
+........................................................................ [ 85%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+......                                                                   [100%]
+2094 passed, 9 deselected in 382.69s (0:06:22)
+nanobind: leaked 27 instances!
+nanobind: leaked 6 types!
+ - leaked type "_duckdb._sqltypes.DuckDBPyType"
+ - leaked type "FunctionNullHandling"
+ - leaked type "PythonExceptionHandling"
+ - leaked type "PythonUDFType"
+ - leaked type "_duckdb.DuckDBPyConnection"
+ - leaked type "ExplainType"
+nanobind: leaked 84 functions!
+ - leaked function "query_appender"
+ - leaked function "df"
+ - leaked function "__getattr__"
+ - leaked function "disable_profiling"
+ - leaked function "_own_sources"
+ - leaked function "create_function"
+ - leaked function "_name_scope"
+ - leaked function "get_table_names"
+ - leaked function "sqltype"
+ - leaked function "fetchmany"
+ - ... skipped remainder
+nanobind: this is likely caused by a reference counting issue in the binding code.
+See https://nanobind.readthedocs.io/en/latest/refleaks.html2026-12-05T17:14:26.958197Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] as_of=2024-05-01 day=2024-05-01 mode=dev run_id=01M93K64JNK9BATB7Z9RWTP1N3 stage=research.thesis symbols=['NTAP']
+                                    AAPL LONG thesis, 2024-05-01                                    
+Ticker         AAPL (th_6SYYYP80208SFQ99BB7NKP6XBG)                                                 
+Status         ACTIVE, version 1, entered 2024-05-01                                                
+Direction      LONG                                                                                 
+Return         p10 -9.0% · p50 +2.0% · p90 +13.0% over 20 sessions                                  
+Conviction     0.45                                                                                 
+Horizon        20 sessions                                                                          
+Entry price    170.33                                                                               
+Catalysts      AAPL earnings estimated for 2024-05-02 after the market close (2024-05-02)           
+               Apple May 7 digital launch event, possible catalyst after a 12% decline in 2024      
+               (2024-05-07)                                                                         
+Rationale      Long AAPL on exceptional quality and cash generation: 99th-percentile quality        
+               composite, FCF margin 27.7%, and P/E 26.1 below sector median 33.6                   
+               [E:rpt:fundamental_analyst:summary]. Quant composite z-score +1.83 (rank 28/494,     
+               94.5th percentile) with crowding flag OFF and momentum exposure on the short side, so
+               a momentum unwind is not the main risk [E:rpt:quant_analyst:summary]. The debate     
+               settled that the bear's earnings scare is the tail, not the base rate: 7 of 8 past   
+               reactions were positive with mean absolute 3-session move of only 2.1%, against a    
+               -5.9% single worst case [E:rpt:news_analyst:summary]. The bear conceded this         
+               tail-vs-base-rate distinction, and the red team showed the trend short is late       
+               (ret_5d +2.06%, MACD positive, UP market regime) [E:rpt:technical_analyst:summary].  
+               Position modest, with a stop below the 52-week low at 163.44 and a date kill if      
+               upside fails to materialise by end of May.                                           
+Kill criteria  price_below(163.44): clear — the last close is below 163.44: False                   
+               drawdown_from_entry(0.06): clear — the price has moved 6% against the entry price:   
+               False                                                                                
+               date_passed(2024-05-31): clear — the date 2024-05-31 has passed: False               
+Review         action NONE on 2024-05-01                                                            
+               age 0 sessions · move since entry +0.0%                                              
+Evidence       rpt:fundamental_analyst:summary — fundamental_analyst on AAPL, confidence 0.72:      
+               Business quality: Apple's TTM margins to 2023-12-30 are gross 45.0%, operating 30.8%,
+               net 26.2% and free cash flo…                                                         
+               rpt:quant_analyst:summary — quant_analyst on AAPL, confidence 0.5: Alpha scores: The 
+               multi-factor composite is strongly positive at z-score +1.83, rank 28 of 494 scored  
+               names (percentile…                                                                   
+               rpt:news_analyst:summary — news_analyst on AAPL, confidence 0.55: Material vs noise: 
+               The material items are the Bernstein upgrade to Outperform with a $195 target (source
+               news:alpaca-384…                                                                     
+               rpt:technical_analyst:summary — technical_analyst on AAPL, confidence 0.5: Trend:    
+               AAPL is in a corrective downtrend: the last close 170.33 sits +0.42% above SMA20     
+               169.62 but -1.45% below SMA5…                                                        
+
+Run 01M93K64JNK9BATB7Z9RWTP1N3 (replay). Wrote data/runs/01M93K64JNK9BATB7Z9RWTP1N3/research/AAPL-2024-05-01
+EXIT 0

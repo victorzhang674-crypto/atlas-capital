@@ -7,8 +7,10 @@ turns it into a `Prediction` and, every day after, decides whether it still stan
 
 ```python
 team = research_team(lake, build_gateway(cfg, lake=lake), config=cfg, registry=ThesisRegistry(db))
-state = build_research_graph(team, max_concurrency=4).invoke({"as_of": day, "research_queue": ["AAPL"]})
-state["theses"]["AAPL"]   # the InvestmentThesis, also in the registry
+state = build_research_graph(team, max_concurrency=4).invoke(
+    {"as_of": day, "research_queue": ["AAPL"]}
+)
+state["theses"]["AAPL"]  # the InvestmentThesis, also in the registry
 ```
 
 ## What the model writes, and what code decides
