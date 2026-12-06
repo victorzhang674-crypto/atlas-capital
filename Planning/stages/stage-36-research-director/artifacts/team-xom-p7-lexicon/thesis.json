@@ -1,0 +1,41 @@
+{
+  "thesis": {
+    "id": "th_4THP4H1881B59G5BXY52J3GXMA",
+    "ticker": "XOM",
+    "as_of": "2024-05-01",
+    "direction": "LONG",
+    "exp_return": {
+      "p10": -0.12,
+      "p50": 0.03,
+      "p90": 0.16
+    },
+    "horizon_days": 60,
+    "conviction": 0.5,
+    "catalysts": [
+      {
+        "description": "Pioneer merger expected to close in Q2 2024; completion should consolidate Permian scale and could act as a positive catalyst.",
+        "expected_date": "2024-06-30"
+      },
+      {
+        "description": "Guyana Block S8 award decision by the Energy Ministry; a favorable award would add reserve optionality.",
+        "expected_date": null
+      }
+    ],
+    "kill_criteria": [
+      "drawdown_from_entry(0.1)",
+      "price_below(113.69)",
+      "date_passed(2024-07-31)"
+    ],
+    "evidence": [
+      "rpt:technical_analyst:summary",
+      "rpt:technical_analyst:sig:trend",
+      "rpt:news_analyst:summary",
+      "rpt:news_analyst:catalysts:5",
+      "rpt:news_analyst:catalysts:4",
+      "rpt:fundamental_analyst:summary"
+    ],
+    "status": "ACTIVE"
+  },
+  "entry_price": 118.2699966430664,
+  "rationale": "The debate favored the bull: the bear conceded the balance sheet is strong, the primary uptrend intact, cash generation sound [E:rpt:fundamental_analyst:summary] [E:rpt:technical_analyst:summary]. The red team showed the quant short is low-confidence Energy-beta, and the receivables flag is a single unresolved item, not a crisis [E:rpt:quant_analyst:risk:2] [E:rpt:fundamental_analyst:summary]. The trade is a staged LONG: close 118.27 above SMA50 113.69 and SMA200 106.82, ret_63d +13.85% [E:rpt:technical_analyst:summary]. Catalysts: Pioneer close Q2 2024, Guyana Block S8 decision; post-print target raises to $120-$142 show sell-side buying the volume story [E:rpt:news_analyst:summary] [E:rpt:news_analyst:catalysts:5] [E:rpt:news_analyst:catalysts:4]. Fundamental decline is commodity-price driven, balance sheet enables build-out [E:rpt:fundamental_analyst:summary]. Stop 10%, horizon 60d; break SMA50 or no catalyst by end-July kills."
+}

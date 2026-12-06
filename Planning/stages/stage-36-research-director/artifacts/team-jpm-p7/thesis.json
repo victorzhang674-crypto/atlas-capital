@@ -1,0 +1,36 @@
+{
+  "thesis": {
+    "id": "th_7M3M0MCV8M3032X73RSC2H811V",
+    "ticker": "JPM",
+    "as_of": "2024-05-01",
+    "direction": "SHORT",
+    "exp_return": {
+      "p10": -0.1,
+      "p50": -0.01,
+      "p90": 0.05
+    },
+    "horizon_days": 42,
+    "conviction": 0.4,
+    "catalysts": [
+      {
+        "description": "Next quarterly earnings report, expected outside the 30-day window after the last print on 2024-04-12; further sell-side price-target revisions may land before then.",
+        "expected_date": null
+      }
+    ],
+    "kill_criteria": [
+      "price_above(199.68)",
+      "date_passed(2024-07-15)",
+      "metric_above(net_income_ttm, 50000000000)"
+    ],
+    "evidence": [
+      "rpt:quant_analyst:summary",
+      "rpt:news_analyst:summary",
+      "rpt:fundamental_analyst:risk:1",
+      "rpt:fundamental_analyst:risk:4",
+      "rpt:technical_analyst:risk:3"
+    ],
+    "status": "ACTIVE"
+  },
+  "entry_price": 191.74000549316406,
+  "rationale": "The bear/red-team side is more consistent with the reported data. Quant alpha is negative: multi-factor z -0.67 and PEAD -0.83 with expected drift -5.00%/yr, leaving quant_score SHORT [E:rpt:quant_analyst:summary]. News flow is SHORT after JPM's own forecast cuts, UBS/MS/Piper/BMO target cuts, dealmaker departures and Dimon's stagflation warning [E:rpt:news_analyst:summary]. The growth headline is trailing: quarterly net income fell from $14.47B to $9.307B, so 22.9% TTM revenue growth may not persist [E:rpt:fundamental_analyst:risk:1]. P/B at 98th own-history percentile limits multiple expansion [E:rpt:fundamental_analyst:risk:4]. The bull conceded deceleration, limited expansion, unevaluated receivables/FCF and WAIT_FOR_PULLBACK timing; the 199.68-199.77 ceiling caps a rally [E:rpt:technical_analyst:risk:3]. The case supports a modest short with a hard stop above 199.68."
+}

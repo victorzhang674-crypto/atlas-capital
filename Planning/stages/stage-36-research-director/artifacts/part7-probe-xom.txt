@@ -1,0 +1,111 @@
+{'symbol': 'XOM', 'reason': 'data/reference/lm_lexicon.csv: lexicon not found; run download_lm_lexicon first', 'event': 'sentiment.baseline_unavailable', 'level': 'warning', 'logger': 'atlas.agents.tools.sentiment_tools', 'timestamp': '2026-12-06T05:56:11.159220Z'}
+{'symbol': 'XOM', 'reason': 'data/reference/lm_lexicon.csv: lexicon not found; run download_lm_lexicon first', 'event': 'sentiment.baseline_unavailable', 'level': 'warning', 'logger': 'atlas.agents.tools.sentiment_tools', 'timestamp': '2026-12-06T05:56:11.226139Z'}
+{'symbol': 'XOM', 'reason': 'data/reference/lm_lexicon.csv: lexicon not found; run download_lm_lexicon first', 'event': 'sentiment.baseline_unavailable', 'level': 'warning', 'logger': 'atlas.agents.tools.sentiment_tools', 'timestamp': '2026-12-06T05:56:11.285560Z'}
+{'agent': 'sentiment_analyst', 'agent_run_id': '01M94YS4BX2SR1QBNMTXDJ5F8J', 'unknown': [], 'uncited': [], 'problems': ['there is no numeric baseline today (no article in its window): say so plainly in "Level vs trend:" (for example "There are no news articles about this stock in the last 14 days, so there is no baseline")'], 'event': 'agent.low_quality', 'level': 'warning', 'logger': 'atlas.agents.base', 'timestamp': '2026-12-06T05:56:11.336474Z'}
+{'day': '2024-05-01', 'symbols': ['NTAP'], 'event': 'factors.share_count_replaced', 'level': 'warning', 'logger': 'atlas.quant.factors.fundamental', 'timestamp': '2026-12-06T05:56:28.060184Z'}
+{
+  "symbol": "XOM",
+  "loaded_entries": 21,
+  "seconds": 24.2,
+  "errors": [],
+  "agents": [
+    {
+      "agent": "sentiment_analyst",
+      "status": "low_quality",
+      "llm_calls": 2,
+      "cache_hits": 2,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "news_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 2,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "fundamental_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 1,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "technical_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 1,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "quant_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 2,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 2,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 2,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 1,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 2,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "red_team",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 2,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 2,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 1,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "research_director",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 1,
+      "cost_usd": 0.0
+    }
+  ],
+  "llm_calls": 21,
+  "cache_hits": 21,
+  "cost_usd": 0.0,
+  "thesis_published": true,
+  "thesis_equals_part3": true,
+  "entry_price": 118.2699966430664,
+  "entry_price_part3": 118.2699966430664
+}

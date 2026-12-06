@@ -1,0 +1,1 @@
+{"symbol": "JPM", "source": "Planning/stages/stage-36-research-director/artifacts/team-jpm-p7-lexicon", "entries": {"news_analyst": 2, "sentiment_analyst": 2, "fundamental_analyst": 2, "quant_analyst": 1, "technical_analyst": 1, "debate": 8, "director": 1}}

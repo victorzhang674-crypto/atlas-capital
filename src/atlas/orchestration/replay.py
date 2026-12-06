@@ -62,6 +62,8 @@ FIXTURES: Final = REPO_ROOT / "tests" / "fixtures" / "recorded"
 BUNDLE_FILE: Final = "bundle.json"
 BUNDLE_PREFIX: Final = "stage-36-research-"
 DEBATE_KEY: Final = "debate"
+LEXICON_FILE: Final = "lm_lexicon_sample.csv"
+"""The lexicon `replay_team` builds from the bundle's excerpt, in its scratch folder."""
 
 
 class ReplayError(AtlasError):
@@ -167,7 +169,7 @@ def replay_lexicon(bundle: Bundle, folder: Path) -> Lexicon | None:
     licensed dictionary is never committed); `None` without an excerpt."""
     if bundle.lexicon_sample is None:
         return None
-    path = folder / "lm_lexicon_sample.csv"
+    path = folder / LEXICON_FILE
     build_lm_lexicon(pd.read_csv(bundle.lexicon_sample)).to_csv(path, index=False)
     return load_lexicon(path)
 
@@ -225,6 +227,7 @@ def replay_team(
     )
     director_lake = replay_lake(work / "director", bundle.directory)
     director_config = replay_config(director_lake.root)
+    director_extra: dict[str, Any] = {"lexicon": lexicon} if lexicon else {}
     director = ResearchDirector(
         build_gateway(director_config, lake=director_lake),
         config=director_config,
@@ -238,7 +241,7 @@ def replay_team(
         ),
         director=director_slot(
             director,
-            lambda day: DataView(director_lake, day, director_config),
+            lambda day: DataView(director_lake, day, director_config, **director_extra),
             registry if registry is not None else ThesisRegistry(clock=clock),
             memory=memory,
             config=director_config,
@@ -248,9 +251,13 @@ def replay_team(
 
 def replay_view(work: Path, day: date) -> DataView:
     """A view at `day` of the Director's scratch lake that `replay_team(..., work)` made: the
-    market data the Director and the kill criteria read in the replay."""
+    market data the Director and the kill criteria read in the replay, with the bundle's
+    lexicon excerpt when it has one (scoring news always loads a lexicon; the stored scores
+    then override it), as the Director's own view had."""
     lake = Lake(work / "director" / "lake")
-    return DataView(lake, day, replay_config(lake.root))
+    sample = work / LEXICON_FILE
+    extra: dict[str, Any] = {"lexicon": load_lexicon(sample)} if sample.is_file() else {}
+    return DataView(lake, day, replay_config(lake.root), **extra)
 
 
 def _scratch(work: Path) -> Path:

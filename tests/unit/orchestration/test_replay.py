@@ -3,6 +3,7 @@ replayed offline (no key, no provider, no main lake) into the real research team
 
 import dataclasses
 import json
+import shutil
 from datetime import date
 from pathlib import Path
 
@@ -166,3 +167,26 @@ def test_a_bundle_without_a_lexicon_excerpt_has_no_lexicon(fixtures: Path, tmp_p
     bundle = dataclasses.replace(load_bundle(fixtures, SYMBOL, AS_OF), lexicon_sample=None)
     assert replay_lexicon(bundle, tmp_path) is None
     assert list(tmp_path.iterdir()) == []
+
+
+def test_the_directors_replay_view_reads_sentiment_with_the_bundles_lexicon(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Stage 36 part 7: the Director's metric catalog lists `sentiment_score` when its view can
+    # score the stock's news, and a `sentiment_score` kill criterion is evaluated on
+    # `replay_view`; scoring always loads a lexicon (stored scores then override it), so the
+    # replay must give the Director's views the bundle's excerpt, not the repo-relative
+    # dictionary path (absent in CI and in a worktree).
+    from atlas.agents.thesis.context import SENTIMENT_METRIC, metric_value
+    from atlas.orchestration.replay import replay_view
+
+    fixtures = make_fixtures(tmp_path / "f")
+    director_lake = fixtures / NAME / "lake"
+    shutil.rmtree(director_lake)
+    shutil.copytree(SOURCES["sentiment_analyst"] / "lake", director_lake)
+    monkeypatch.chdir(tmp_path)  # no data/reference/lm_lexicon.csv here
+    work = tmp_path / "work"
+    replay_team(load_bundle(fixtures, SYMBOL, AS_OF), work)
+    view = replay_view(work, AS_OF)
+    score = metric_value(view, SYMBOL, SENTIMENT_METRIC)
+    assert score is not None and -1.0 <= score <= 1.0  # `metric_catalog` lists it then

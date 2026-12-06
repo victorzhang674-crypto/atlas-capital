@@ -1,0 +1,128 @@
+{'day': '2024-05-01', 'symbols': ['NTAP'], 'event': 'factors.share_count_replaced', 'level': 'warning', 'logger': 'atlas.quant.factors.fundamental', 'timestamp': '2026-12-06T06:08:39.265332Z'}
+2024-05-01 [('price_below(179.2)', 'clear'), ('date_passed(2024-08-31)', 'clear'), ('metric_below(net_income_ttm, 45000000000)', 'clear')]
+2024-05-02 [('price_below(179.2)', 'clear'), ('date_passed(2024-08-31)', 'clear'), ('metric_below(net_income_ttm, 45000000000)', 'clear')]
+2024-05-03 [('price_below(179.2)', 'clear'), ('date_passed(2024-08-31)', 'clear'), ('metric_below(net_income_ttm, 45000000000)', 'clear')]
+2024-05-06 [('price_below(179.2)', 'clear'), ('date_passed(2024-08-31)', 'clear'), ('metric_below(net_income_ttm, 45000000000)', 'clear')]
+2024-05-07 [('price_below(179.2)', 'clear'), ('date_passed(2024-08-31)', 'clear'), ('metric_below(net_income_ttm, 45000000000)', 'clear')]
+2024-05-08 [('price_below(179.2)', 'clear'), ('date_passed(2024-08-31)', 'clear'), ('metric_below(net_income_ttm, 45000000000)', 'clear')]
+2024-05-09 [('price_below(179.2)', 'clear'), ('date_passed(2024-08-31)', 'clear'), ('metric_below(net_income_ttm, 45000000000)', 'clear')]
+2024-05-10 [('price_below(179.2)', 'clear'), ('date_passed(2024-08-31)', 'clear'), ('metric_below(net_income_ttm, 45000000000)', 'clear')]
+2024-05-13 [('price_below(179.2)', 'clear'), ('date_passed(2024-08-31)', 'clear'), ('metric_below(net_income_ttm, 45000000000)', 'clear')]
+2024-05-14 [('price_below(179.2)', 'clear'), ('date_passed(2024-08-31)', 'clear'), ('metric_below(net_income_ttm, 45000000000)', 'clear')]
+2024-05-15 [('price_below(179.2)', 'clear'), ('date_passed(2024-08-31)', 'clear'), ('metric_below(net_income_ttm, 45000000000)', 'clear')]
+2024-05-16 [('price_below(179.2)', 'clear'), ('date_passed(2024-08-31)', 'clear'), ('metric_below(net_income_ttm, 45000000000)', 'clear')]
+2024-05-17 [('price_below(179.2)', 'clear'), ('date_passed(2024-08-31)', 'clear'), ('metric_below(net_income_ttm, 45000000000)', 'clear')]
+2024-05-20 [('price_below(179.2)', 'clear'), ('date_passed(2024-08-31)', 'clear'), ('metric_below(net_income_ttm, 45000000000)', 'clear')]
+2024-05-21 [('price_below(179.2)', 'clear'), ('date_passed(2024-08-31)', 'clear'), ('metric_below(net_income_ttm, 45000000000)', 'clear')]
+2024-05-22 [('price_below(179.2)', 'clear'), ('date_passed(2024-08-31)', 'clear'), ('metric_below(net_income_ttm, 45000000000)', 'clear')]
+2024-05-23 [('price_below(179.2)', 'clear'), ('date_passed(2024-08-31)', 'clear'), ('metric_below(net_income_ttm, 45000000000)', 'clear')]
+2024-05-24 [('price_below(179.2)', 'clear'), ('date_passed(2024-08-31)', 'clear'), ('metric_below(net_income_ttm, 45000000000)', 'clear')]
+2024-05-28 [('price_below(179.2)', 'clear'), ('date_passed(2024-08-31)', 'clear'), ('metric_below(net_income_ttm, 45000000000)', 'clear')]
+2024-05-29 [('price_below(179.2)', 'clear'), ('date_passed(2024-08-31)', 'clear'), ('metric_below(net_income_ttm, 45000000000)', 'clear')]
+2024-05-30 [('price_below(179.2)', 'clear'), ('date_passed(2024-08-31)', 'clear'), ('metric_below(net_income_ttm, 45000000000)', 'clear')]
+{
+  "symbol": "JPM",
+  "as_of": "2024-05-01",
+  "seconds": 117.3,
+  "errors": [],
+  "integrity_errors": 0,
+  "agents": [
+    {
+      "agent": "sentiment_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cost_usd": 0.002195208
+    },
+    {
+      "agent": "news_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cost_usd": 0.00214779
+    },
+    {
+      "agent": "fundamental_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cost_usd": 0.0028763699999999996
+    },
+    {
+      "agent": "quant_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cost_usd": 0.000807384
+    },
+    {
+      "agent": "technical_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cost_usd": 0.001057758
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cost_usd": 0.0018594899999999999
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 2,
+      "cost_usd": 0.002474814
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cost_usd": 0.00223164
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cost_usd": 0.00224094
+    },
+    {
+      "agent": "red_team",
+      "status": "ok",
+      "llm_calls": 1,
+      "cost_usd": 0.0025271399999999998
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cost_usd": 0.00273204
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cost_usd": 0.0027269399999999997
+    },
+    {
+      "agent": "research_director",
+      "status": "ok",
+      "llm_calls": 1,
+      "cost_usd": 0.01979538
+    }
+  ],
+  "cost_usd": 0.045672894,
+  "criteria": {
+    "a_llm_calls": 1,
+    "a_status": "ok",
+    "a_ok": true,
+    "c_problems": [],
+    "c_ok": true,
+    "cost_usd": 0.01979538,
+    "prompt_version": 1,
+    "tokens": {
+      "input_tokens": 15853,
+      "cached_input_tokens": 1920,
+      "cache_write_tokens": 0,
+      "output_tokens": 4692,
+      "reasoning_tokens": 3996
+    }
+  },
+  "debate_balance": 0.3333333333333333
+}
+{'days': 21, 'unknown': 0, 'b_ok': True}

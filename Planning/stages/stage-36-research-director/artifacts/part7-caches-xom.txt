@@ -1,0 +1,1 @@
+{"symbol": "XOM", "source": "Planning/stages/stage-36-research-director/artifacts/team-xom-p7-lexicon", "entries": {"sentiment_analyst": 2, "news_analyst": 2, "fundamental_analyst": 2, "quant_analyst": 2, "technical_analyst": 1, "debate": 8, "director": 2}}

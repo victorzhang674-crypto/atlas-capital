@@ -1,0 +1,5 @@
+{'agent': 'research_director', 'step': 'round-1', 'key': 'e1a8e54c82a4dfc4d0b8f4f24cbaf53a09563fd2c2dafa1bfe6deff0673c78e7', 'event': 'llm.cache_miss', 'level': 'warning', 'logger': 'atlas.llm.gateway', 'timestamp': '2026-12-06T06:14:03.945732Z'}
+{'node': 'director', 'symbol': 'JPM', 'kind': 'CacheMiss', 'integrity': True, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-06T06:14:03.945921Z'}
+=== MISS e1a8e54c82a4 ('You are the Research Director of Atlas Capital, a '); 1 recorded of that agent
+  delete: recorded ...'cash_and_equivalents, debt_to_equity, depreciation_amortization_ttm, eps_diluted_ttm, net_income_ttm, operating_cash_flow_ttm, revenue_ttm, roa, roe, sbc_ttm, sentiment_score, shares_outstanding, shares_weighted_avera'
+          slice    ...'cash_and_equivalents, debt_to_equity, depreciation_amortization_ttm, eps_diluted_ttm, net_income_ttm, operating_cash_flow_ttm, revenue_ttm, roa, roe, sbc_ttm, shares_outstanding, shares_weighted_avera'

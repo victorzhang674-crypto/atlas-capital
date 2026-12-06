@@ -1,0 +1,68 @@
+{'day': '2024-05-01', 'symbols': ['NTAP'], 'event': 'factors.share_count_replaced', 'level': 'warning', 'logger': 'atlas.quant.factors.fundamental', 'timestamp': '2026-12-06T06:06:07.193577Z'}
+{
+  "symbol": "XOM",
+  "sector": "Energy",
+  "peers": 23,
+  "members": 503,
+  "blocked": [],
+  "fundamental": {
+    "fundamentals_facts": 72296,
+    "corporate_actions": 657,
+    "index_membership": 24,
+    "instruments": 23,
+    "prices_daily": 38626,
+    "filing_text": 6
+  },
+  "technical": {
+    "corporate_actions": 4022,
+    "index_membership": 511,
+    "instruments": 503,
+    "prices_daily": 320863
+  },
+  "news": {
+    "news": 1111,
+    "events": 967,
+    "macro_events": 322,
+    "earnings_reactions": 836,
+    "prices_daily": 1008,
+    "corporate_actions": 130,
+    "instruments": 24,
+    "index_membership": 24
+  },
+  "sentiment": {
+    "news": 241,
+    "prices_daily": 666,
+    "corporate_actions": 10,
+    "instruments": 2,
+    "index_membership": 1,
+    "news_sentiment": 241
+  },
+  "quant": {
+    "corporate_actions": 10,
+    "earnings_reactions": 46,
+    "index_membership": 1,
+    "instruments": 2,
+    "prices_daily": 666
+  },
+  "director": {
+    "corporate_actions": 42,
+    "earnings_reactions": 46,
+    "events": 46,
+    "macro_events": 322,
+    "fundamentals_facts": 962,
+    "index_membership": 1,
+    "instruments": 2,
+    "prices_daily": 2682
+  },
+  "seconds": 24.9,
+  "mb": {
+    "quant": 0.57,
+    "debate": 0.0,
+    "fundamental": 2.47,
+    "lake": 0.19,
+    "news": 0.5,
+    "sentiment": 0.14,
+    "technical": 10.05
+  },
+  "mb_total": 13.92
+}

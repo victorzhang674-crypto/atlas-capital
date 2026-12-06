@@ -24,7 +24,9 @@ time) and keeps the pieces it is given. `load_quant_inputs(lake, view, ...)` rea
 model and the factor returns from the Stage 19 store (`RiskModelStore`, point in time by the
 decision as-of) and the Stage 16 factor cache, then builds: it is for deterministic callers
 (the fund graph, the CLI, the recorded fixture), never for agent code, which reads only through
-`DataView`. `save` / `QuantInputs.read` write and read the bundle as parquet and JSON.
+`DataView`. `save` / `QuantInputs.read` write and read the bundle as parquet and JSON; the
+mappings the quant tool prints in order (`weights`, `missing`, the risk model's `dropped`) are
+stored as `[key, value]` pairs, so a replay from saved inputs gives the prompt of the day's build.
 
 PEAD is read per name by the analyst's tool (`atlas.quant.alpha.latest_reaction`), so it is not
 part of the bundle.
@@ -64,6 +66,19 @@ _FILES = {
     "pairs": "pairs.parquet",
 }
 META = "meta.json"
+
+
+def _pairs(mapping: Mapping[str, Any]) -> list[list[Any]]:
+    """`mapping` as `[key, value]` pairs: JSON with sorted keys keeps a list's order, so the
+    order the quant tool prints (`weights`, `missing`, `dropped`) survives `save` / `read`."""
+    return [[key, value] for key, value in mapping.items()]
+
+
+def _mapping(stored: Any) -> dict[str, Any]:
+    """A mapping `save` wrote: `[key, value]` pairs in order, or (fixtures saved before Stage 36
+    part 7) a JSON object, whose keys are then in sorted order."""
+    items = stored.items() if isinstance(stored, dict) else stored
+    return {str(key): value for key, value in items}
 
 
 def _read(path: Path) -> pd.DataFrame:
@@ -146,7 +161,7 @@ class QuantInputs:
             )
             risk = {
                 "as_of": rm.as_of.isoformat(),
-                "dropped": dict(rm.dropped),
+                "dropped": _pairs(rm.dropped),
                 "adjustments": list(rm.adjustments),
                 "n_days": rm.n_days,
                 "etfs": list(rm.etfs),
@@ -157,11 +172,11 @@ class QuantInputs:
             self.pairs.to_parquet(folder / _FILES["pairs"])
         meta = {
             "as_of": self.as_of.isoformat(),
-            "weights": dict(self.weights),
+            "weights": _pairs(self.weights),
             "weight_source": self.weight_source,
             "horizon": self.horizon,
             "universe": self.universe,
-            "missing": dict(self.missing),
+            "missing": _pairs(self.missing),
             "risk_model": risk,
             "factor_returns": self.factor_returns is not None,
             "pairs": self.pairs is not None,
@@ -185,7 +200,7 @@ class QuantInputs:
                 x=x.to_numpy(dtype="float64"),
                 f=f.to_numpy(dtype="float64"),
                 d=d.to_numpy(dtype="float64"),
-                dropped=dict(rm["dropped"]),
+                dropped=_mapping(rm["dropped"]),
                 adjustments=tuple(rm["adjustments"]),
                 n_days=int(rm["n_days"]),
                 etfs=tuple(rm["etfs"]),
@@ -199,14 +214,14 @@ class QuantInputs:
             multifactor=_read(folder / _FILES["multifactor"]),
             components=_read(folder / _FILES["components"]),
             coverage=_read(folder / _FILES["coverage"])["coverage"],
-            weights={str(k): float(v) for k, v in meta["weights"].items()},
+            weights={k: float(v) for k, v in _mapping(meta["weights"]).items()},
             weight_source=str(meta["weight_source"]),
             horizon=int(meta["horizon"]),
             universe=str(meta["universe"]),
             risk_model=risk_model,
             factor_returns=factor_returns,
             pairs=pairs,
-            missing=dict(meta["missing"]),
+            missing=_mapping(meta["missing"]),
         )
 
 

@@ -99,6 +99,43 @@ def test_save_and_read_round_trip(built: QuantInputs, tmp_path: Path) -> None:
     assert back.missing == {}
 
 
+def test_round_trip_keeps_the_order_of_the_mappings(built: QuantInputs, tmp_path: Path) -> None:
+    # Stage 36 part 7: the quant tool writes the weights (and the missing pieces) into the
+    # prompt in mapping order, so a replay from saved inputs must see the order the day's
+    # build had, not sorted keys (else the recorded request differs from the production one).
+    assert list(built.weights) == ["momentum", "reversal", "low_vol"]  # not sorted
+    assert built.risk_model is not None
+    dropped = {"ZZZ": "cap", "AAA": "history", DROPPED: DROPPED_REASON}
+    rm = replace(built.risk_model, dropped=dropped)
+    missing = {"pairs": "z", "factor_returns": "y"}
+    odd = replace(built, risk_model=rm, missing=missing)
+    odd.save(tmp_path / "o")
+    back = QuantInputs.read(tmp_path / "o")
+    assert list(back.weights) == list(built.weights)
+    assert list(back.missing) == list(missing)
+    assert back.risk_model is not None and list(back.risk_model.dropped) == list(dropped)
+
+
+def test_read_accepts_the_object_form_of_earlier_fixtures(
+    built: QuantInputs, tmp_path: Path
+) -> None:
+    # fixtures saved before Stage 36 part 7 (the AAPL one) hold JSON objects, keys sorted
+    import json
+
+    built.save(tmp_path / "q")
+    meta_path = tmp_path / "q" / "meta.json"
+    meta = json.loads(meta_path.read_text())
+    meta["weights"] = dict(sorted(dict(meta["weights"]).items()))
+    meta["missing"] = dict(meta["missing"])
+    meta["risk_model"]["dropped"] = dict(meta["risk_model"]["dropped"])
+    meta_path.write_text(json.dumps(meta, indent=2, sort_keys=True) + "\n")
+    back = QuantInputs.read(tmp_path / "q")
+    assert list(back.weights) == sorted(built.weights)
+    assert back.weights == built.weights and back.missing == built.missing
+    assert back.risk_model is not None and built.risk_model is not None
+    assert dict(back.risk_model.dropped) == dict(built.risk_model.dropped)
+
+
 def test_round_trip_without_the_optional_pieces(built: QuantInputs, tmp_path: Path) -> None:
     bare = replace(
         built,

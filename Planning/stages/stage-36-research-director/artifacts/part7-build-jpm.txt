@@ -1,0 +1,68 @@
+{'day': '2024-05-01', 'symbols': ['NTAP'], 'event': 'factors.share_count_replaced', 'level': 'warning', 'logger': 'atlas.quant.factors.fundamental', 'timestamp': '2026-12-06T06:07:11.515169Z'}
+{
+  "symbol": "JPM",
+  "sector": "Financials",
+  "peers": 71,
+  "members": 503,
+  "blocked": [],
+  "fundamental": {
+    "fundamentals_facts": 232413,
+    "corporate_actions": 1942,
+    "index_membership": 71,
+    "instruments": 71,
+    "prices_daily": 129055,
+    "filing_text": 5
+  },
+  "technical": {
+    "corporate_actions": 4022,
+    "index_membership": 511,
+    "instruments": 503,
+    "prices_daily": 320863
+  },
+  "news": {
+    "news": 1805,
+    "events": 2934,
+    "macro_events": 322,
+    "earnings_reactions": 2877,
+    "prices_daily": 3024,
+    "corporate_actions": 349,
+    "instruments": 72,
+    "index_membership": 71
+  },
+  "sentiment": {
+    "news": 330,
+    "prices_daily": 666,
+    "corporate_actions": 11,
+    "instruments": 2,
+    "index_membership": 1,
+    "news_sentiment": 330
+  },
+  "quant": {
+    "corporate_actions": 11,
+    "earnings_reactions": 38,
+    "index_membership": 1,
+    "instruments": 2,
+    "prices_daily": 666
+  },
+  "director": {
+    "corporate_actions": 43,
+    "earnings_reactions": 38,
+    "events": 38,
+    "macro_events": 322,
+    "fundamentals_facts": 946,
+    "index_membership": 1,
+    "instruments": 2,
+    "prices_daily": 2682
+  },
+  "seconds": 25.0,
+  "mb": {
+    "quant": 0.57,
+    "debate": 0.0,
+    "fundamental": 8.06,
+    "lake": 0.19,
+    "news": 1.04,
+    "sentiment": 0.16,
+    "technical": 10.05
+  },
+  "mb_total": 20.07
+}

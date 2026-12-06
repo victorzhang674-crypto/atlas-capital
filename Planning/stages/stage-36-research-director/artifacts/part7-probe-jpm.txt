@@ -1,0 +1,65 @@
+{'symbol': 'JPM', 'reason': 'data/reference/lm_lexicon.csv: lexicon not found; run download_lm_lexicon first', 'event': 'sentiment.baseline_unavailable', 'level': 'warning', 'logger': 'atlas.agents.tools.sentiment_tools', 'timestamp': '2026-12-06T05:55:42.001046Z'}
+{'symbol': 'JPM', 'reason': 'data/reference/lm_lexicon.csv: lexicon not found; run download_lm_lexicon first', 'event': 'sentiment.baseline_unavailable', 'level': 'warning', 'logger': 'atlas.agents.tools.sentiment_tools', 'timestamp': '2026-12-06T05:55:42.060023Z'}
+{'agent': 'news_analyst', 'agent_run_id': '01M94YR7VH68685YY1PYBNGMDT', 'unknown': [], 'uncited': [], 'problems': ['every number must be stated by an evidence item cited in the same sentence: put the [E:<id>] of the item that states each number in that sentence (several tags are fine), or drop the number. These sentences state a number that the evidence they cite does not hold: "Risk events: The Q1 reaction was negative, with a 3-session abnormal return of -4.7% [E:rx:JPM:2024-04-12], and the mean"; "risks[0]: The Q1 print produced a -4.7% 3-session abnormal return, so further estimate cuts could hit again [E:rx:JPM:20"'], 'event': 'agent.low_quality', 'level': 'warning', 'logger': 'atlas.agents.base', 'timestamp': '2026-12-06T05:55:43.016049Z'}
+{'agent': 'fundamental_analyst', 'step': 'output_repair', 'key': '4bf3aad01b16b750ff15259fef4d6aebaa1b641dc1a23d5f718ac3d52a7fe903', 'event': 'llm.cache_miss', 'level': 'warning', 'logger': 'atlas.llm.gateway', 'timestamp': '2026-12-06T05:55:48.439517Z'}
+{'node': 'fundamental_analyst', 'symbol': 'JPM', 'kind': 'CacheMiss', 'integrity': True, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-06T05:55:48.439707Z'}
+{'day': '2024-05-01', 'symbols': ['NTAP'], 'event': 'factors.share_count_replaced', 'level': 'warning', 'logger': 'atlas.quant.factors.fundamental', 'timestamp': '2026-12-06T05:56:00.684296Z'}
+{
+  "symbol": "JPM",
+  "loaded_entries": 18,
+  "seconds": 26.0,
+  "errors": [
+    {
+      "node": "fundamental_analyst",
+      "symbol": "JPM",
+      "as_of": "2024-05-01",
+      "kind": "CacheMiss",
+      "message": "replay_only: no recorded answer for key 4bf3aad01b16b750ff15259fef4d6aebaa1b641dc1a23d5f718ac3d52a7fe903 (agent='fundamental_analyst', step='output_repair'); the prompt or the data changed, or the call was never recorded (record it with llm.cache.mode read_write or record)",
+      "integrity": true
+    }
+  ],
+  "agents": [
+    {
+      "agent": "sentiment_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 1,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "news_analyst",
+      "status": "low_quality",
+      "llm_calls": 2,
+      "cache_hits": 2,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "fundamental_analyst",
+      "status": "failed",
+      "llm_calls": 1,
+      "cache_hits": 1,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "technical_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 2,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "quant_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 1,
+      "cost_usd": 0.0
+    }
+  ],
+  "llm_calls": 7,
+  "cache_hits": 7,
+  "cost_usd": 0.0,
+  "thesis_published": false,
+  "thesis_equals_part3": false,
+  "entry_price": null,
+  "entry_price_part3": 191.74000549316406
+}
