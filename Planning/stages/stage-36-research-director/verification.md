@@ -22,3 +22,22 @@ Every command below was run by the AI in the stage's final chat (part 6, 2026-12
 - Waivers: none
 
 **Result:** ALL CRITERIA VERIFIED
+
+#### Verification evidence — Stage 36 follow-up (parts 7–8): JPM and XOM replay bundles (brief Task 5) — 2026-12-06
+Run by the AI in the part-8 chat, keys unset (`artifacts/part8-verify.sh`), on `5600dd8` plus the uncommitted part-8 changes listed in `worklog.md` (each file's first line names HEAD and the dirty-file count).
+- Commands run (this chat):
+  - Bundles from the corrected live runs, no LLM call, no cache edited: `record_bundles.py build|compare|caches|replay JPM|XOM` → compare: the five analysts' first requests byte-identical on the main lake and on the bundle, JPM 5/5, XOM 5/5; replay offline (no key, no lake): **JPM 17/17 and XOM 19/19 calls hit, cost 0, `thesis_equals_live: true`, no lake created** · raw: [part7-build-jpm.txt](artifacts/part7-build-jpm.txt), [part7-build-xom.txt](artifacts/part7-build-xom.txt), [part7-compare-jpm.txt](artifacts/part7-compare-jpm.txt), [part7-compare-xom.txt](artifacts/part7-compare-xom.txt), [part7-caches-jpm.txt](artifacts/part7-caches-jpm.txt), [part7-caches-xom.txt](artifacts/part7-caches-xom.txt), [part7-replay-jpm.txt](artifacts/part7-replay-jpm.txt), [part7-replay-xom.txt](artifacts/part7-replay-xom.txt)
+  - `atlas research JPM|XOM --date 2024-05-01 --replay` (no key, lake path pointing nowhere) → exit 0 each; JPM LONG 0.40, XOM LONG 0.50; every kill criterion `clear` on the decision day; no lake created · raw: [part7-replay-cli-jpm.txt](artifacts/part7-replay-cli-jpm.txt), [part7-replay-cli-xom.txt](artifacts/part7-replay-cli-xom.txt)
+  - Brief's Verify `uv run pytest tests/unit/agents -q && uv run atlas research AAPL --date 2024-05-01 --replay` → 2117 passed, 9 deselected; AAPL thesis printed offline; exit 0 · raw: [part8-verify-brief.txt](artifacts/part8-verify-brief.txt)
+  - `uv run pytest -q` (serial) → **7402 passed, 87 deselected, exit 0** · raw: [part8-pytest.txt](artifacts/part8-pytest.txt). Earlier runs before the database-thread fix failed 4 graph tests with `can't start new thread` ([part7-pytest.txt](artifacts/part7-pytest.txt)); cause and fix in `worklog.md` part 8.
+  - `make check` → exit 0: `ruff check .` → All checks passed! · `ruff format --check .` → 652 files already formatted · `mypy src/atlas` → Success: no issues found in 225 source files · pytest 7399 passed + timing 3 passed · raw: [part8-make-check.txt](artifacts/part8-make-check.txt)
+  - `make test-integration` → 48 passed, 15 skipped, exit 0 · raw: [part8-make-test-integration.txt](artifacts/part8-make-test-integration.txt)
+  - Coverage (`tests/unit/agents/thesis`, `tests/unit/orchestration`, the CLI test) → 774 passed; 100% of all 12 Stage 36 modules (`agents/thesis/*`, `agents/director.py`, `orchestration/team.py`, `orchestration/replay.py`) · raw: [part8-coverage.txt](artifacts/part8-coverage.txt)
+  - Secrets scan → 5 `.env` values in 3,283 files: 0 files; tracked `.env` / `.duckdb` / `data/`: 0; auth patterns in the three Stage 36 bundles (404 files): 0 · raw: [part8-secrets-scan.txt](artifacts/part8-secrets-scan.txt)
+- Brief Task 5 ("Live recorded run for 3 tickers (fixtures)"):
+  - [x] Three committed bundles that replay offline — evidence: `tests/fixtures/recorded/stage-36-research-{aapl,jpm,xom}-2024-05-01/`; `test_director_recorded.py` (AAPL), `test_director_recorded_team.py` (JPM, XOM: bundle self-contained, pre-registered criterion met, thesis obeys the brief, graph replay equals every recorded report, transcript and thesis with all calls hit at cost 0, CLI replay) — 14 passed.
+  - [x] Each recording met the pre-registered criterion D13 — evidence: `run.json` of each bundle (`test_the_recorded_run_meets_the_pre_registered_criterion`), worklog part 7 (corrected runs, pre-registered before they ran).
+- Defects found and fixed test-first in parts 7–8: `QuantInputs.save` mapping order; the Director's replay view lacking the bundle lexicon; open databases of temporary lakes (`close_databases`, the CLI's scratch folder, the test fixture).
+- Waivers: none
+
+**Result (follow-up):** ALL CRITERIA VERIFIED

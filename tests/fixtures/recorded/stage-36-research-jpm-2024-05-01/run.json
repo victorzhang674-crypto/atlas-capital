@@ -1,0 +1,131 @@
+{
+  "symbol": "JPM",
+  "as_of": "2024-05-01",
+  "recorded_on": "2026-12-06",
+  "recorded_by": "Planning/stages/stage-36-research-director/artifacts/team-jpm-p7-lexicon",
+  "provider": "openai_compatible",
+  "model": "deepseek-v4-pro",
+  "settings": {
+    "memory_k": 3,
+    "max_kill_criteria": 6,
+    "min_evidence": 3,
+    "min_band": 0.01,
+    "max_band": 1.5,
+    "edge_band": 0.005,
+    "conviction_floor": 0.35,
+    "conviction_slope": 0.6,
+    "against_balance": 0.3,
+    "min_horizon_days": 5,
+    "max_horizon_days": 126,
+    "rationale_max_chars": 1200,
+    "review_sigmas": 2.0
+  },
+  "debate_balance": 0.3333333333333333,
+  "seconds": 117.3,
+  "team": {
+    "agents": [
+      {
+        "agent": "sentiment_analyst",
+        "status": "ok",
+        "llm_calls": 2,
+        "cost_usd": 0.002195208
+      },
+      {
+        "agent": "news_analyst",
+        "status": "ok",
+        "llm_calls": 2,
+        "cost_usd": 0.00214779
+      },
+      {
+        "agent": "fundamental_analyst",
+        "status": "ok",
+        "llm_calls": 2,
+        "cost_usd": 0.0028763699999999996
+      },
+      {
+        "agent": "quant_analyst",
+        "status": "ok",
+        "llm_calls": 1,
+        "cost_usd": 0.000807384
+      },
+      {
+        "agent": "technical_analyst",
+        "status": "ok",
+        "llm_calls": 1,
+        "cost_usd": 0.001057758
+      },
+      {
+        "agent": "bull_debater",
+        "status": "ok",
+        "llm_calls": 1,
+        "cost_usd": 0.0018594899999999999
+      },
+      {
+        "agent": "bear_debater",
+        "status": "ok",
+        "llm_calls": 2,
+        "cost_usd": 0.002474814
+      },
+      {
+        "agent": "bull_debater",
+        "status": "ok",
+        "llm_calls": 1,
+        "cost_usd": 0.00223164
+      },
+      {
+        "agent": "bear_debater",
+        "status": "ok",
+        "llm_calls": 1,
+        "cost_usd": 0.00224094
+      },
+      {
+        "agent": "red_team",
+        "status": "ok",
+        "llm_calls": 1,
+        "cost_usd": 0.0025271399999999998
+      },
+      {
+        "agent": "bull_debater",
+        "status": "ok",
+        "llm_calls": 1,
+        "cost_usd": 0.00273204
+      },
+      {
+        "agent": "bear_debater",
+        "status": "ok",
+        "llm_calls": 1,
+        "cost_usd": 0.0027269399999999997
+      },
+      {
+        "agent": "research_director",
+        "status": "ok",
+        "llm_calls": 1,
+        "cost_usd": 0.01979538
+      }
+    ],
+    "cost_usd": 0.045672894,
+    "integrity_errors": 0
+  },
+  "criteria": {
+    "a_llm_calls": 1,
+    "a_status": "ok",
+    "a_ok": true,
+    "c_problems": [],
+    "c_ok": true,
+    "cost_usd": 0.01979538,
+    "prompt_version": 1,
+    "tokens": {
+      "input_tokens": 15853,
+      "cached_input_tokens": 1920,
+      "cache_write_tokens": 0,
+      "output_tokens": 4692,
+      "reasoning_tokens": 3996
+    },
+    "b_days": 21,
+    "b_unknown": 0,
+    "b_ok": true,
+    "b_source": "record_director.py team: the walk on the main lake, 2024-05-01 and the next 20 sessions"
+  },
+  "entry_price": 191.74000549316406,
+  "review_due": "2024-08-01"
+}

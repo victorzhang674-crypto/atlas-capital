@@ -897,3 +897,16 @@ def get_database(lake: Lake) -> Database:
             database = Database(lake)
             _OPEN[key] = database
         return database
+
+
+def close_databases(under: Path) -> int:
+    """Close every process-wide `Database` (`get_database`) whose file is inside the folder
+    `under`, and return how many were closed. Call it before removing a folder of temporary
+    lakes: each open DuckDB database holds its connection and its worker threads (about 50)
+    until the process ends."""
+    root = under.resolve()
+    with _OPEN_LOCK:
+        inside = [database for key, database in _OPEN.items() if key.is_relative_to(root)]
+    for database in inside:
+        database.close()
+    return len(inside)

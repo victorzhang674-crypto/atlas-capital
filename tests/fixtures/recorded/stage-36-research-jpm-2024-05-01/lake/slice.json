@@ -1,0 +1,69 @@
+{
+  "as_of": "2024-05-01",
+  "cutoff": "2024-05-01T12:00:00+00:00",
+  "news_sentiment": "the stored scores of exactly the sliced articles",
+  "since": {
+    "corporate_actions": "2019-01-01",
+    "earnings_reactions": "2019-01-01",
+    "events": "2019-01-01",
+    "fundamentals_facts": "2019-01-01",
+    "index_membership": "2019-01-01",
+    "instruments": "2019-01-01",
+    "macro_events": "2019-01-01",
+    "news": "2023-11-01",
+    "news_sentiment": "2023-11-01",
+    "prices_daily": "2019-01-01"
+  },
+  "symbols": {
+    "corporate_actions": [
+      "JPM",
+      "SPY"
+    ],
+    "earnings_reactions": [
+      "JPM",
+      "SPY"
+    ],
+    "events": [
+      "JPM",
+      "SPY"
+    ],
+    "fundamentals_facts": [
+      "JPM",
+      "SPY"
+    ],
+    "index_membership": [
+      "JPM",
+      "SPY"
+    ],
+    "instruments": [
+      "JPM",
+      "SPY"
+    ],
+    "macro_events": [
+      "JPM",
+      "SPY"
+    ],
+    "news": [
+      "JPM"
+    ],
+    "news_sentiment": [
+      "JPM"
+    ],
+    "prices_daily": [
+      "JPM",
+      "SPY"
+    ]
+  },
+  "tables": {
+    "corporate_actions": 43,
+    "earnings_reactions": 38,
+    "events": 38,
+    "fundamentals_facts": 946,
+    "index_membership": 1,
+    "instruments": 2,
+    "macro_events": 322,
+    "news": 330,
+    "news_sentiment": 330,
+    "prices_daily": 2682
+  }
+}

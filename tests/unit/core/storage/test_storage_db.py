@@ -9,7 +9,7 @@ import pytest
 from storage_helpers import PricesFrame, make_prices_schema
 
 from atlas.core.pit import AsOf, pit_filter
-from atlas.core.storage import Database, Lake, TableSchema, get_database
+from atlas.core.storage import Database, Lake, TableSchema, close_databases, get_database
 from atlas.core.storage.db import DB_FILENAME
 
 
@@ -164,6 +164,19 @@ def test_get_database_is_one_per_process(lake: Lake) -> None:
         assert second is not first
     finally:
         second.close()
+
+
+def test_close_databases_closes_the_process_wide_ones_under_a_folder(tmp_path: Path) -> None:
+    inside = [get_database(Lake(tmp_path / "work" / name)) for name in ("a", "b")]
+    outside = get_database(Lake(tmp_path / "elsewhere"))
+    try:
+        assert close_databases(tmp_path / "work") == 2
+        assert all(database.closed for database in inside)
+        assert not outside.closed
+        assert get_database(Lake(tmp_path / "work" / "a")) is not inside[0]  # reopened anew
+        assert close_databases(tmp_path / "nothing-here") == 0
+    finally:
+        close_databases(tmp_path)
 
 
 def test_closed_database_refuses_queries(lake: Lake) -> None:

@@ -1,0 +1,98 @@
+{
+  "ticker": "XOM",
+  "as_of": "2024-05-01",
+  "analyst": "news_analyst",
+  "summary": "Material vs noise: The Q1 print is the material item: adj EPS $2.06 missed the $2.20 estimate while revenue of $83.083B beat $78.352B [E:news:alpaca-38454829], and net profit fell on refining margins and gas prices [E:news:alpaca-38459221]; the peer read-across is confirmed by energy stocks falling after the subdued Exxon and Chevron reports, with XLE's worst session since Jan [E:news:alpaca-38464570]. Also material: the Guyana reserve statement of 11B barrels unchanged and the pending Energy Ministry decision on Block S8 [E:news:alpaca-38524621], the two-week shutdowns of two Guyana projects for pipeline connection [E:news:alpaca-38523438], the reported Turkey LNG talks for 2.5M tonnes annually at $1.1B [E:news:alpaca-38485789], and the Pioneer merger still expected to close in Q2 2024 [E:news:alpaca-38483957]. Noise: the options-activity piece [E:news:alpaca-38498218], the Cramer crypto comment [E:news:alpaca-38312296], the plastic-waste feature [E:news:alpaca-38430116] and the pre-earnings previews [E:news:alpaca-38452020].\nCatalysts: Post-print target raises cluster on 2024-04-30 from TD Cowen to $135 [E:news:alpaca-38525114], Wells Fargo to $142 [E:news:alpaca-38524723] and HSBC to $120 [E:news:alpaca-38525956], following Piper Sandler's $145 on 2024-04-18 [E:news:alpaca-38314478]. The Pioneer merger completion in Q2 2024 [E:news:alpaca-38483957] and the Guyana Block S8 award decision [E:news:alpaca-38524621] are the dated and undated corporate catalysts.\nRisk events: The Q1 miss on EPS with profit down on refining margins and gas prices [E:news:alpaca-38454829] [E:news:alpaca-38459221] leaves the earnings trajectory as the main risk, and the sector tape is weak with energy stocks faltering [E:news:alpaca-38471231]. Guyana operational interruptions from the two-week shutdowns [E:news:alpaca-38523438] and the unresolved Block S8 decision [E:news:alpaca-38524621] are binary-ish outcomes.\nNarrative shifts: The story moved from a pre-earnings preview of lower Q1 earnings [E:news:alpaca-38452020] to a confirmed miss on EPS but a revenue beat [E:news:alpaca-38454829], and the stock slid on the print [E:news:alpaca-38459221]. The tone then reversed toward analysts raising targets [E:news:alpaca-38525114] [E:news:alpaca-38524723] and toward growth optionality in Guyana and LNG [E:news:alpaca-38524621] [E:news:alpaca-38485789].\nWhat the market may be missing: Hypothesis: the market is treating the Q1 EPS miss as a margin story [E:news:alpaca-38454829] while underweighting the volume and portfolio news, the unchanged 11B barrels in Guyana [E:news:alpaca-38524621], the reported Turkey LNG deal of 2.5M tonnes annually [E:news:alpaca-38485789] and the on-track Pioneer close in Q2 2024 [E:news:alpaca-38483957]; the cluster of raised targets on 2024-04-30 [E:news:alpaca-38525114] [E:news:alpaca-38524723] [E:news:alpaca-38525956] supports that gap. Nothing else stands out beyond this.\nEvent calendar: No earnings or ex-dividend event is known within the 30 calendar days from 2024-05-01 [E:evt:XOM:2024-05-01:none], so the next print is outside the window; the last 8 reactions averaged a 2.8% absolute 3-session abnormal return, with 3 of 8 positive and the largest at -6.2% [E:rxs:XOM:2024-05-01:summary], and the 2024-04-26 print produced a -2.2% 3-session abnormal return [E:rx:XOM:2024-04-26].",
+  "signals": [
+    {
+      "name": "news_flow",
+      "direction": "FLAT",
+      "strength": 0.35,
+      "evidence_ids": [
+        "news:alpaca-38454829",
+        "news:alpaca-38459221",
+        "news:alpaca-38464570",
+        "news:alpaca-38525114",
+        "news:alpaca-38524723",
+        "news:alpaca-38525956",
+        "news:alpaca-38524621",
+        "news:alpaca-38485789"
+      ]
+    },
+    {
+      "name": "catalysts",
+      "direction": "LONG",
+      "strength": 0.4,
+      "evidence_ids": [
+        "news:alpaca-38525114",
+        "news:alpaca-38524723",
+        "news:alpaca-38525956",
+        "news:alpaca-38314478",
+        "news:alpaca-38483957",
+        "news:alpaca-38524621"
+      ]
+    },
+    {
+      "name": "event_risk",
+      "direction": "FLAT",
+      "strength": 0.3,
+      "evidence_ids": [
+        "evt:XOM:2024-05-01:none",
+        "rxs:XOM:2024-05-01:summary",
+        "rx:XOM:2024-04-26"
+      ]
+    }
+  ],
+  "risks": [
+    "Q1 adj EPS of $2.06 missed the $2.20 estimate and net profit fell on refining margins and gas prices [E:news:alpaca-38454829] [E:news:alpaca-38459221].",
+    "Energy stocks fell after the subdued Exxon and Chevron reports, with XLE posting its worst session since Jan [E:news:alpaca-38464570].",
+    "The Guyana Block S8 award decision is an unresolved binary outcome [E:news:alpaca-38524621].",
+    "Two-week shutdowns of two Guyana projects could interrupt production [E:news:alpaca-38523438].",
+    "Past earnings reactions have been large, with a mean absolute 3-session abnormal return of 2.8% and a worst of -6.2% [E:rxs:XOM:2024-05-01:summary]."
+  ],
+  "confidence": 0.55,
+  "catalysts": [
+    {
+      "date": null,
+      "description": "TD Cowen maintains Buy and raises its price target to $135.",
+      "evidence_id": "news:alpaca-38525114",
+      "expected_impact": "POSITIVE"
+    },
+    {
+      "date": null,
+      "description": "Wells Fargo maintains Overweight and raises its price target to $142.",
+      "evidence_id": "news:alpaca-38524723",
+      "expected_impact": "POSITIVE"
+    },
+    {
+      "date": null,
+      "description": "HSBC maintains Hold and raises its price target to $120.",
+      "evidence_id": "news:alpaca-38525956",
+      "expected_impact": "POSITIVE"
+    },
+    {
+      "date": null,
+      "description": "Exxon says its 11B barrels of recoverable oil and gas reserves in Guyana remains the same while awaiting the Energy Ministry decision over the award of Block S8.",
+      "evidence_id": "news:alpaca-38524621",
+      "expected_impact": "MIXED"
+    },
+    {
+      "date": null,
+      "description": "Exxon and Pioneer continue to expect the merger to be completed in Q2 2024.",
+      "evidence_id": "news:alpaca-38483957",
+      "expected_impact": "POSITIVE"
+    },
+    {
+      "date": null,
+      "description": "Exxon is reportedly in talks with Turkey for an LNG deal of 2.5M tonnes annually costing $1.1B.",
+      "evidence_id": "news:alpaca-38485789",
+      "expected_impact": "POSITIVE"
+    },
+    {
+      "date": null,
+      "description": "Exxon will shut down two Guyana offshore oil projects for two weeks each to connect a natural gas pipeline.",
+      "evidence_id": "news:alpaca-38523438",
+      "expected_impact": "NEGATIVE"
+    }
+  ]
+}

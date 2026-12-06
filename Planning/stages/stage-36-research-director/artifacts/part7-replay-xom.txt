@@ -1,18 +1,7 @@
-{'agent': 'fundamental_analyst', 'agent_run_id': '01M94ZS3CW6D0JBKAP33160D1Z', 'unknown': [], 'uncited': [], 'problems': ['every number must be stated by an evidence item cited in the same sentence: put the [E:<id>] of the item that states each number in that sentence (several tags are fine), or drop the number. These sentences state a number that the evidence they cite does not hold: "The only offset is a three-year revenue CAGR of +22.7% a year, which reflects the 2022 commodity spike rather than curre"'], 'event': 'agent.low_quality', 'level': 'warning', 'logger': 'atlas.agents.base', 'timestamp': '2026-12-06T06:13:39.803381Z'}
-{'agent': 'research_director', 'step': 'round-1', 'key': 'b5c01a474eb075ad1ad6e1af2d7182d113dc1087a3a7c3103dc43538d0c73a69', 'event': 'llm.cache_miss', 'level': 'warning', 'logger': 'atlas.llm.gateway', 'timestamp': '2026-12-06T06:13:42.633391Z'}
-{'node': 'director', 'symbol': 'XOM', 'kind': 'CacheMiss', 'integrity': True, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-06T06:13:42.633519Z'}
+{'agent': 'fundamental_analyst', 'agent_run_id': '01M952BFTYT13HM06P146JNRKS', 'unknown': [], 'uncited': [], 'problems': ['every number must be stated by an evidence item cited in the same sentence: put the [E:<id>] of the item that states each number in that sentence (several tags are fine), or drop the number. These sentences state a number that the evidence they cite does not hold: "The only offset is a three-year revenue CAGR of +22.7% a year, which reflects the 2022 commodity spike rather than curre"'], 'event': 'agent.low_quality', 'level': 'warning', 'logger': 'atlas.agents.base', 'timestamp': '2026-12-06T06:58:39.748180Z'}
 {
   "symbol": "XOM",
-  "errors": [
-    {
-      "node": "director",
-      "symbol": "XOM",
-      "as_of": "2024-05-01",
-      "kind": "CacheMiss",
-      "message": "replay_only: no recorded answer for key b5c01a474eb075ad1ad6e1af2d7182d113dc1087a3a7c3103dc43538d0c73a69 (agent='research_director', step='round-1'); the prompt or the data changed, or the call was never recorded (record it with llm.cache.mode read_write or record)",
-      "integrity": true
-    }
-  ],
+  "errors": [],
   "agents": [
     {
       "agent": "quant_analyst",
@@ -100,16 +89,15 @@
     },
     {
       "agent": "research_director",
-      "status": "failed",
-      "llm_calls": 0,
-      "cache_hits": 0,
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 2,
       "cost_usd": 0.0
     }
   ],
-  "llm_calls": 17,
-  "cache_hits": 17,
+  "llm_calls": 19,
+  "cache_hits": 19,
   "cost_usd": 0.0,
-  "thesis_equals_live": false,
+  "thesis_equals_live": true,
   "no_lake_created": true
 }
-XOM: the bundle does not replay the live run

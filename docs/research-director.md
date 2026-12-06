@@ -104,7 +104,7 @@ one memory episode (the debate summary and the decision), last, so a failed run 
 
 ```bash
 atlas research AAPL --date 2024-05-01            # live: the lake and a key are needed
-atlas research AAPL --date 2024-05-01 --replay   # the recorded bundle: no key, no lake
+atlas research AAPL --date 2024-05-01 --replay   # a recorded bundle (AAPL, JPM, XOM): no key, no lake
 atlas research thesis AAPL --date 2024-05-01 --evaluate   # kill criteria and review for the day
 ```
 
@@ -126,10 +126,34 @@ Director's own `lake/` slice and `llm_cache.jsonl`, `expected_thesis.json`, `run
 bundle, `replay_team` builds the real team on it and `replay_view` gives the Director's view. The replay uses the
 repository's default settings (as the Stage 29-35 recordings did), not the profile's files.
 
-**Recorded run.** AAPL 2024-05-01 (`tests/fixtures/recorded/stage-36-research-aapl-2024-05-01/`): the Director live (DeepSeek deep tier, one call, USD 0.02) on the six
-recorded upstream fixtures, LONG, p10 -9% / p50 +2% / p90 +13% over 20 sessions, conviction 0.45 against
-a debate balance of +0.78, three kill criteria, all known on the decision day and the next 20 sessions
-on the main lake. The Director's slice holds no news, so `sentiment_score` is not in its metric catalog.
+The sentiment lexicon comes from the bundle too (`bundle.json`'s `lexicon_sample`, a committed excerpt
+of the dictionary, built into `LEXICON_FILE` in the scratch folder): `replay_team` gives it to the
+sentiment analyst and to the Director's view, and so does `replay_view`, because scoring news always
+loads a lexicon (stored scores then override it). Without it, `sentiment_score` would be unknown in CI or
+a worktree, where `data/reference/lm_lexicon.csv` does not exist.
+
+**Recorded runs.** Three bundles, all as of 2024-05-01 (`tests/fixtures/recorded/stage-36-research-<ticker>-2024-05-01/`):
+
+- **AAPL** (`stage-36-research-aapl-2024-05-01/`): the Director live (DeepSeek deep tier, one call, USD 0.02) on the six recorded upstream
+  fixtures of Stages 29-35, LONG, p10 -9% / p50 +2% / p90 +13% over 20 sessions, conviction 0.45 against
+  a debate balance of +0.78, three kill criteria, all known on the decision day and the next 20 sessions
+  on the main lake. Its Director slice holds no news, so `sentiment_score` is not in its metric catalog.
+- **JPM** (financials, `stage-36-research-jpm-2024-05-01/`) and **XOM** (energy,
+  `stage-36-research-xom-2024-05-01/`): the whole team recorded live in one run each (Stage 36
+  part 7, `record_bundles.py live`), on the main lake with the sentiment dictionary. The bundles are
+  self-contained: `bundle.json` names an analyst folder per analyst and a debate folder inside the bundle,
+  each with that analyst's lake slice (the recipe of its Stage 29-34 recorder), the day's regime and
+  `QuantInputs`, and its share of the team's cache (entries copied unchanged), next to the Director's own
+  slice (with the stock's news and stored scores) and cache. Each analyst's first request on the bundle
+  equals the one on the main lake (`record_bundles.py compare`). JPM: LONG, p10 -7% / p50 +3% / p90 +10%
+  over 63 sessions, conviction 0.40, balance +0.33, 17 calls, team USD 0.046. XOM: LONG, p10 -12% / p50
+  +3% / p90 +16% over 60 sessions, conviction 0.50, balance +1.00, 19 calls (one Director repair turn),
+  team USD 0.047; its `price_below(113.69)` is hit from 2024-05-24.
+
+`atlas research JPM --date 2024-05-01 --replay` and the XOM command work like AAPL's. The command
+copies a bundle's lakes into a temporary folder and, before removing it, closes their process-wide
+databases (`close_databases`): each open DuckDB database keeps about 50 native threads.
+`tests/unit/agents/thesis/test_director_recorded_team.py` replays both through the graph and the CLI.
 
 ## Limits
 

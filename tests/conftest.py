@@ -7,9 +7,24 @@ from pathlib import Path
 import pytest
 
 from atlas.core.clock import SimClock, use_clock
-from atlas.core.storage import DEFAULT_REGISTRY, Lake
+from atlas.core.storage import DEFAULT_REGISTRY, Lake, close_databases
 from atlas.llm import FakeLLM
 from tiny_universe import TinyUniverse, build_tiny_universe
+
+
+@pytest.fixture(autouse=True)
+def _close_tmp_path_databases(request: pytest.FixtureRequest) -> Iterator[None]:
+    """Close, when a test ends, every process-wide `Database` (`get_database`) whose file is in
+    that test's `tmp_path`. Nothing can use them afterwards, and each open DuckDB database holds
+    about 50 native threads: a serial run that keeps them open hits the per-process thread limit
+    (Stage 36 part 8). Databases elsewhere (session or module lakes) are left alone."""
+    if "tmp_path" not in request.fixturenames:
+        yield
+        return
+    # requested before the test, so `tmp_path` is torn down after this fixture
+    root = Path(request.getfixturevalue("tmp_path"))
+    yield
+    close_databases(root)
 
 
 @pytest.fixture(scope="session")

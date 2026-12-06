@@ -1,0 +1,44 @@
+{
+  "ticker": "XOM",
+  "as_of": "2024-05-01",
+  "analyst": "quant_analyst",
+  "summary": "Alpha scores: The multi-factor composite is negative at z-score -0.61, rank 373 of 494 scored names (percentile 24.7%), with expected residual return -1.35% a year at confidence 0.50; the only weighted components are quality (pull -0.23) and reversal (pull -0.22), both dragging the composite down [E:qalpha:XOM:2024-05-01:multifactor]. PEAD agrees: the latest earnings reaction window ended 2024-04-30 with CAR -2.22%, score -1.00 and expected abnormal drift -6.00% a year at confidence 0.44 [E:qalpha:XOM:2024-05-01:pead]. Both alpha models point the same way, short, though neither is high-confidence.\nFactor exposures: The largest exposures are market +1.00, sector Energy +1.00, momentum -1.13, beta -1.63 and quality -0.78 [E:qrisk:XOM:2024-05-01]. Annualised volatility is total 25.4%, factor 21.7% and specific 13.2%, with factor share of variance 72.9%; the largest factor variance contributions are Energy +54.8%, market +11.1% and momentum +5.0% [E:qrisk:XOM:2024-05-01]. Risk is therefore overwhelmingly factor-driven, dominated by the Energy sector bet.\nCrowding: The momentum factor's return volatility is 5.6% a year over the last 21 sessions against 4.7% over the last 252 sessions, ratio 1.19, so no spike [E:qcrowd:XOM:2024-05-01]. XOM's momentum exposure -1.13 ranks at percentile 29.1% of the 488 stocks in the risk model, not in the top group, and the crowding flag is OFF [E:qcrowd:XOM:2024-05-01]. The momentum trade is not crowded here, so an unwind is not the main risk.\nPair relationships: XOM is in none of the 18 pairs selected at the 2024-05-01 decision [E:qpair:XOM:2024-05-01:none]. There is no statistical-arbitrage hedge or spread state to lean on, so any position is a standalone directional bet.\nBottom line: The deterministic summary gives quant_score -0.71, a SHORT with strength 0.71, built from multifactor -1.35% at confidence 0.50 and PEAD -6.00% at confidence 0.44 divided by the full-score return 5.00% a year [E:qsum:XOM:2024-05-01]. factor_risk_notes is FLAT with strength 0.73 (factor share of variance 72.9%) and crowding_flag is FLAT with strength 0.00 (flag OFF) [E:qsum:XOM:2024-05-01]. The maths lean short on alpha but flag that most of the risk is factor, not idiosyncratic.",
+  "signals": [
+    {
+      "name": "quant_score",
+      "direction": "SHORT",
+      "strength": 0.71,
+      "evidence_ids": [
+        "qsum:XOM:2024-05-01",
+        "qalpha:XOM:2024-05-01:multifactor",
+        "qalpha:XOM:2024-05-01:pead"
+      ]
+    },
+    {
+      "name": "factor_risk_notes",
+      "direction": "FLAT",
+      "strength": 0.73,
+      "evidence_ids": [
+        "qsum:XOM:2024-05-01",
+        "qrisk:XOM:2024-05-01"
+      ]
+    },
+    {
+      "name": "crowding_flag",
+      "direction": "FLAT",
+      "strength": 0.0,
+      "evidence_ids": [
+        "qsum:XOM:2024-05-01",
+        "qcrowd:XOM:2024-05-01"
+      ]
+    }
+  ],
+  "risks": [
+    "The short leans on a composite at confidence 0.50 and a PEAD score at confidence 0.44, so both alpha models are only moderately confident [E:qalpha:XOM:2024-05-01:multifactor] [E:qalpha:XOM:2024-05-01:pead].",
+    "With factor share of variance 72.9% and Energy contributing +54.8% of variance, a reversal in the Energy factor would dominate the outcome regardless of the alpha call [E:qrisk:XOM:2024-05-01].",
+    "The momentum exposure of -1.13 could reverse against the position even though the crowding flag is OFF [E:qcrowd:XOM:2024-05-01].",
+    "No pair hedge exists for XOM, so there is no spread relationship to offset a wrong directional call [E:qpair:XOM:2024-05-01:none].",
+    "The risk model data date is 2024-04-30, 1 session before the decision, so exposures may be slightly stale [E:qrisk:XOM:2024-05-01]."
+  ],
+  "confidence": 0.55
+}

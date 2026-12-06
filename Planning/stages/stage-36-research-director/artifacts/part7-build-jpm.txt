@@ -1,4 +1,4 @@
-{'day': '2024-05-01', 'symbols': ['NTAP'], 'event': 'factors.share_count_replaced', 'level': 'warning', 'logger': 'atlas.quant.factors.fundamental', 'timestamp': '2026-12-06T06:07:11.515169Z'}
+{'day': '2024-05-01', 'symbols': ['NTAP'], 'event': 'factors.share_count_replaced', 'level': 'warning', 'logger': 'atlas.quant.factors.fundamental', 'timestamp': '2026-12-06T06:56:35.697239Z'}
 {
   "symbol": "JPM",
   "sector": "Financials",
@@ -52,17 +52,19 @@
     "fundamentals_facts": 946,
     "index_membership": 1,
     "instruments": 2,
-    "prices_daily": 2682
+    "prices_daily": 2682,
+    "news": 330,
+    "news_sentiment": 330
   },
-  "seconds": 25.0,
+  "seconds": 25.4,
   "mb": {
     "quant": 0.57,
     "debate": 0.0,
     "fundamental": 8.06,
-    "lake": 0.19,
+    "lake": 0.3,
     "news": 1.04,
     "sentiment": 0.16,
     "technical": 10.05
   },
-  "mb_total": 20.07
+  "mb_total": 20.19
 }

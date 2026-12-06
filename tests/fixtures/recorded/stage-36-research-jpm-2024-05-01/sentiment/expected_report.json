@@ -1,0 +1,45 @@
+{
+  "ticker": "JPM",
+  "as_of": "2024-05-01",
+  "analyst": "sentiment_analyst",
+  "summary": "Level vs trend: News sentiment sits at +0.10 from 16 articles over the last 14 days [E:sent:JPM:2024-05-01:level], a mild positive that has slipped from +0.12 five sessions ago (-0.03) but is up +0.10 from -0.01 twenty sessions ago [E:sent:JPM:2024-05-01:trend]. The series shows a choppy recovery from the January-February lows (-0.34 on 2023-12-28, -0.32 on 2024-02-05) toward the +0.10 to +0.12 zone of late April [E:sent:JPM:2024-05-01:series].\nDivergence from price: The mood is mildly positive while the stock is flat-to-soft, returning -0.2% over 5 sessions (SPY -0.7%) and -3.0% over 20 sessions (SPY -3.2%) as sentiment rose +0.10 [E:sent:JPM:2024-05-01:price]. Over 89 sessions the stock's +16.5% (SPY +7.5%) roughly confirms the +0.13 sentiment improvement, so the recent gap is short-term rather than a regime break [E:sent:JPM:2024-05-01:price].\nExtremes and contrarian risk: At percentile 74 of its last 90 sessions (mean -0.03, standard deviation 0.18) the reading is not extreme [E:sent:JPM:2024-05-01:level], well below the 90-session high of +0.43 (2024-02-12) and far above the low of -0.38 (2024-01-10) [E:sent:JPM:2024-05-01:trend]. There is no crowded-long contrarian setup here, and short-side crowding cannot be measured because short interest is unavailable [E:si:JPM:2024-05-01:unavailable].\nSource quality: 16 articles in the last 14 days carry the baseline, but the heaviest-weighted ones are low-signal flow pieces (whale alerts, options trends, CNBC final trades) scored +0.00 [E:lexs:JPM:2024-05-01], and social posts are turned off so the crowd's mood is known only through the news [E:soc:JPM:2024-05-01:coverage]. The only substantive items are a $5M Bronx community branch launch scored +1.00 and Dimon's stagflation/geopolitical warning scored -0.50 [E:lexs:JPM:2024-05-01][E:news:alpaca-38466708][E:news:alpaca-38384989].\nScore vs baseline: I largely agree with the +0.10 baseline [E:sent:JPM:2024-05-01:level]: the flow headlines are genuinely neutral, the branch investment is a modest positive [E:news:alpaca-38466708], and Dimon's 'most dangerous since WWII' and stagflation remarks are a real negative the lexicon only partly captures [E:news:alpaca-38384989]. Net, the tone is mildly positive but thin, so I stay close to the baseline.",
+  "signals": [
+    {
+      "name": "sentiment_level",
+      "direction": "LONG",
+      "strength": 0.3,
+      "evidence_ids": [
+        "sent:JPM:2024-05-01:level",
+        "lexs:JPM:2024-05-01"
+      ]
+    },
+    {
+      "name": "sentiment_trend",
+      "direction": "FLAT",
+      "strength": 0.25,
+      "evidence_ids": [
+        "sent:JPM:2024-05-01:trend",
+        "sent:JPM:2024-05-01:series"
+      ]
+    },
+    {
+      "name": "contrarian",
+      "direction": "FLAT",
+      "strength": 0.2,
+      "evidence_ids": [
+        "sent:JPM:2024-05-01:level",
+        "si:JPM:2024-05-01:unavailable"
+      ]
+    }
+  ],
+  "risks": [
+    "Dimon's stagflation and geopolitical warnings could turn the tone negative if echoed by peers [E:news:alpaca-38384989].",
+    "The baseline rests mostly on low-signal flow headlines scored +0.00, so a single real story could swing it [E:lexs:JPM:2024-05-01].",
+    "Social posts are off and short interest is unavailable, so crowding on either side is unmeasured [E:soc:JPM:2024-05-01:coverage][E:si:JPM:2024-05-01:unavailable].",
+    "Sentiment has already faded -0.03 in five sessions while the stock fell -0.2%, a pattern that could extend [E:sent:JPM:2024-05-01:trend][E:sent:JPM:2024-05-01:price]."
+  ],
+  "confidence": 0.45,
+  "sentiment_score": 0.08,
+  "baseline_score": 0.09595943758228362,
+  "divergence": null
+}

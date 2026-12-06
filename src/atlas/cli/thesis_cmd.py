@@ -24,6 +24,8 @@ bad ticker or date, a pair without a recorded bundle, `--replay` with `--evaluat
 import json
 import re
 import tempfile
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -41,7 +43,7 @@ from atlas.core.config import AtlasConfig
 from atlas.core.errors import AtlasError, ConfigError
 from atlas.core.logging import configure_logging, reset_logging
 from atlas.core.run_context import run_context
-from atlas.core.storage import Lake, get_database
+from atlas.core.storage import Lake, close_databases, get_database
 from atlas.core.types import Evidence
 from atlas.data.view import DataView
 from atlas.llm import build_gateway
@@ -60,6 +62,17 @@ _TICKER = re.compile(r"[A-Z][A-Z0-9.\-]{0,9}")
 THESIS_JSON = "thesis.json"
 THESIS_HTML = "thesis.html"
 LOG_FILE = "research.log"
+
+
+@contextmanager
+def _scratch() -> Iterator[Path]:
+    """A temporary folder for a replay's lakes, removed on exit after their process-wide
+    databases are closed (an open DuckDB database keeps its connection and worker threads)."""
+    with tempfile.TemporaryDirectory(prefix="atlas-replay-") as folder:
+        try:
+            yield Path(folder)
+        finally:
+            close_databases(Path(folder))
 
 
 def parse_ticker(text: str) -> str:
@@ -188,8 +201,8 @@ def run_thesis(
             )
             target.mkdir(parents=True, exist_ok=True)
             configure_logging(level="INFO", log_file=target / LOG_FILE, console_level="WARNING")
-            with tempfile.TemporaryDirectory(prefix="atlas-replay-") as scratch:
-                work = Path(scratch) / "replay"
+            with _scratch() as scratch:
+                work = scratch / "replay"
                 if bundle is not None:
                     team = replay_team(bundle, work, registry=registry)
                     view = replay_view(work, day)

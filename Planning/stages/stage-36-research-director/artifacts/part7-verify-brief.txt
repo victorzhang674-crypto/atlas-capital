@@ -1,0 +1,85 @@
+HEAD 5600dd8b0fcff063c0b63fe90d15bf5158c0e750 dirty-files 13 Sun Dec  6 01:59:59 EST 2026
+$ uv run pytest tests/unit/agents -q && uv run atlas research AAPL --date 2024-05-01 --replay
+........................................................................ [  3%]
+........................................................................ [  6%]
+........................................................................ [ 10%]
+........................................................................ [ 13%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 27%]
+........................................................................ [ 30%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 44%]
+........................................................................ [ 47%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 61%]
+........................................................................ [ 64%]
+........................................................................ [ 68%]
+........................................................................ [ 71%]
+........................................................................ [ 74%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 85%]
+........................................................................ [ 88%]
+........................................................................ [ 91%]
+................F....................................................... [ 95%]
+........................................................................ [ 98%]
+.............................                                            [100%]
+=================================== FAILURES ===================================
+______________ test_the_research_director_page_explains_the_stage ______________
+
+repo_root = PosixPath('/Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/sad-wright-6184de')
+
+    def test_the_research_director_page_explains_the_stage(repo_root: Path) -> None:
+        text = (repo_root / "docs" / "research-director.md").read_text()
+        for needle in (
+            "ResearchDirector",
+            "InvestmentThesis",
+            "price_below",
+            "drawdown_from_entry",
+            "date_passed",
+            "event_occurred",
+            "metric_below",
+            "ThesisRegistry",
+            "thesis_prediction",
+            "evaluate_daily",
+            "director_slot",
+            "atlas research AAPL --date 2024-05-01 --replay",
+            "stage-36-research-aapl-2024-05-01",
+            "--evaluate",
+        ):
+>           assert needle in text, needle
+E           AssertionError: stage-36-research-aapl-2024-05-01
+E           assert 'stage-36-research-aapl-2024-05-01' in '# The Research Director and the thesis registry\n\nStage 36 (spec §2 "Research Director", §5 step 7, §7 `InvestmentTh...ge 41), settlement and scoring of predictions (Stage 53) and\n  calibration of `conviction` (Stage 54) are not here.\n'
+
+tests/unit/agents/thesis/test_thesis_package.py:95: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/agents/thesis/test_thesis_package.py::test_the_research_director_page_explains_the_stage
+1 failed, 2116 passed, 9 deselected in 180.12s (0:03:00)
+nanobind: leaked 27 instances!
+nanobind: leaked 6 types!
+ - leaked type "_duckdb._sqltypes.DuckDBPyType"
+ - leaked type "FunctionNullHandling"
+ - leaked type "PythonExceptionHandling"
+ - leaked type "PythonUDFType"
+ - leaked type "_duckdb.DuckDBPyConnection"
+ - leaked type "ExplainType"
+nanobind: leaked 84 functions!
+ - leaked function "register_filesystem"
+ - leaked function "get_table_names"
+ - leaked function "executemany"
+ - leaked function ""
+ - leaked function "row_type"
+ - leaked function "__init__"
+ - leaked function ""
+ - leaked function "remove_function"
+ - leaked function "extract_statements"
+ - leaked function "__hash__"
+ - ... skipped remainder
+nanobind: this is likely caused by a reference counting issue in the binding code.
+See https://nanobind.readthedocs.io/en/latest/refleaks.htmlEXIT 1

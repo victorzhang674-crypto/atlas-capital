@@ -1,0 +1,65 @@
+{
+  "ticker": "JPM",
+  "as_of": "2024-05-01",
+  "analyst": "fundamental_analyst",
+  "summary": "Business quality: JPM earns a TTM net margin of 31.3% versus 29.3% a year earlier [E:fsum:JPM:2023-12-31:margins], with ROE of 15.1% (percentile 59) and ROA of 1.3% (percentile 36) [E:frank:JPM:2024-05-01:quality]; the composite quality rank is only percentile 22 of 71 Financials peers, dragged by accruals at percentile 12 [E:frank:JPM:2024-05-01:quality]. Cash conversion is weak on a TTM basis: operating cash flow of USD 12.97B against net income of USD 49.55B [E:fsum:JPM:2023-12-31:operating_cash_flow][E:fsum:JPM:2023-12-31:net_income], though the accruals check is CLEAR at 0.9% of assets [E:rflag:JPM:2024-05-01:accruals].\nGrowth trajectory: TTM revenue grew 22.9% and diluted EPS 34.2% [E:fsum:JPM:2023-12-31:growth], with revenue growth at percentile 95 and the growth composite at percentile 84 of peers [E:frank:JPM:2024-05-01:growth]. The three-year revenue CAGR is a more modest 9.6% a year [E:fsum:JPM:2023-12-31:growth], and quarterly net income fell from USD 14.47B in the 2023-06-30 quarter to USD 9.31B in the 2023-12-31 quarter [E:fsum:JPM:2023-12-31:net_income], so the pace is decelerating.\nValuation: P/E is 11.1, at percentile 72 of its own 19-quarter history (median 9.7) but well below the Financials median of 15.5 [E:val:JPM:2024-05-01:pe]; P/B of 1.7 sits at percentile 98 of its own history and near its high, though below the sector median of 1.9 [E:val:JPM:2024-05-01:pb]. P/S of 3.5 is at percentile 72 of history and above the sector median of 2.6 [E:val:JPM:2024-05-01:ps], while the value composite is a middling percentile 58 [E:frank:JPM:2024-05-01:value]. EV/EBITDA and FCF yield are not meaningful, so the valuation picture rests on earnings and book multiples [E:val:JPM:2024-05-01:ev_ebitda][E:val:JPM:2024-05-01:fcf_yield].\nBalance-sheet risk: Total debt rose to USD 436.5B from USD 339.9B a year earlier against equity of USD 327.9B [E:fsum:JPM:2023-12-31:total_debt][E:fsum:JPM:2023-12-31:stockholders_equity], giving debt/equity of 1.33 at percentile 80 and a leverage composite at percentile 85 (most leveraged) [E:frank:JPM:2024-05-01:leverage]. Cash of USD 29.07B is small relative to a USD 3.875T balance sheet [E:fsum:JPM:2023-12-31:cash_and_equivalents][E:fsum:JPM:2023-12-31:total_assets], but dilution is CLEAR with shares down 2.1% year on year [E:rflag:JPM:2024-05-01:dilution] and going concern is CLEAR [E:rflag:JPM:2024-05-01:going_concern].\nRed flags: Accruals, dilution and going-concern checks are CLEAR [E:rflag:JPM:2024-05-01:accruals][E:rflag:JPM:2024-05-01:dilution][E:rflag:JPM:2024-05-01:going_concern], but receivables and the negative-FCF-with-rising-debt checks are NOT EVALUATED because inputs are missing [E:rflag:JPM:2024-05-01:receivables][E:rflag:JPM:2024-05-01:fcf_debt]. The weak accruals percentile of 12 [E:frank:JPM:2024-05-01:quality] and volatile quarterly operating cash flow, from -USD 111.2B in the 2023-03-31 quarter to USD 60.23B in the 2023-12-31 quarter [E:fsum:JPM:2023-12-31:operating_cash_flow], mean cash quality is not fully verified.\nWhat would change my mind: A reacceleration of quarterly net income back toward the USD 14.47B 2023-06-30 quarter level [E:fsum:JPM:2023-12-31:net_income] with stronger TTM operating cash flow [E:fsum:JPM:2023-12-31:operating_cash_flow] would lift the quality view; a P/B move further above its own high of 1.7 [E:val:JPM:2024-05-01:pb] or evidence of credit deterioration behind the rising debt [E:fsum:JPM:2023-12-31:total_debt] would turn me negative.",
+  "signals": [
+    {
+      "name": "quality",
+      "direction": "FLAT",
+      "strength": 0.35,
+      "evidence_ids": [
+        "fsum:JPM:2023-12-31:margins",
+        "fsum:JPM:2023-12-31:operating_cash_flow",
+        "fsum:JPM:2023-12-31:net_income",
+        "frank:JPM:2024-05-01:quality",
+        "rflag:JPM:2024-05-01:accruals"
+      ]
+    },
+    {
+      "name": "valuation",
+      "direction": "FLAT",
+      "strength": 0.3,
+      "evidence_ids": [
+        "val:JPM:2024-05-01:pe",
+        "val:JPM:2024-05-01:pb",
+        "val:JPM:2024-05-01:ps",
+        "frank:JPM:2024-05-01:value",
+        "val:JPM:2024-05-01:ev_ebitda",
+        "val:JPM:2024-05-01:fcf_yield"
+      ]
+    },
+    {
+      "name": "growth",
+      "direction": "LONG",
+      "strength": 0.7,
+      "evidence_ids": [
+        "fsum:JPM:2023-12-31:growth",
+        "frank:JPM:2024-05-01:growth",
+        "fsum:JPM:2023-12-31:net_income"
+      ]
+    },
+    {
+      "name": "balance_sheet",
+      "direction": "SHORT",
+      "strength": 0.45,
+      "evidence_ids": [
+        "fsum:JPM:2023-12-31:total_debt",
+        "fsum:JPM:2023-12-31:stockholders_equity",
+        "fsum:JPM:2023-12-31:cash_and_equivalents",
+        "frank:JPM:2024-05-01:leverage",
+        "rflag:JPM:2024-05-01:dilution",
+        "rflag:JPM:2024-05-01:receivables",
+        "rflag:JPM:2024-05-01:fcf_debt"
+      ]
+    }
+  ],
+  "risks": [
+    "Quarterly net income already fell to USD 9.31B in the 2023-12-31 quarter from USD 14.47B in the 2023-06-30 quarter, so the 22.9% TTM revenue growth may not persist [E:fsum:JPM:2023-12-31:net_income][E:fsum:JPM:2023-12-31:growth].",
+    "Total debt of USD 436.5B against equity of USD 327.9B leaves little cushion if credit costs rise [E:fsum:JPM:2023-12-31:total_debt][E:fsum:JPM:2023-12-31:stockholders_equity].",
+    "P/B at percentile 98 of its own history leaves little room for multiple expansion [E:val:JPM:2024-05-01:pb].",
+    "Receivables and FCF-versus-debt red flags are NOT EVALUATED, so hidden deterioration cannot be ruled out [E:rflag:JPM:2024-05-01:receivables][E:rflag:JPM:2024-05-01:fcf_debt].",
+    "Operating cash flow is highly volatile quarter to quarter, from -USD 111.2B to USD 60.23B, weakening the earnings-quality read [E:fsum:JPM:2023-12-31:operating_cash_flow]."
+  ],
+  "confidence": 0.55
+}

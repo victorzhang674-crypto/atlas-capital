@@ -1,0 +1,63 @@
+{
+  "ticker": "XOM",
+  "as_of": "2024-05-01",
+  "analyst": "technical_analyst",
+  "summary": "Trend: The primary uptrend is intact but stalling at the short end: the last close 118.27 sits -1.51% below the SMA20 120.09 while holding +4.03% above the SMA50 113.69 and +10.72% above the SMA200 106.82, with SMA50 6.43% above SMA200 [E:pxs:XOM:2024-04-30:ma]. Longer returns confirm the uptrend, with ret_63d +13.85% (own 90) and ret_126d +14.13% (own 97) [E:tsnap:XOM:2024-04-30:momentum].\nMomentum: Short-term momentum has cooled, ret_5d -2.28% (own 22) and ret_1d -1.15% (own 20), and the MACD histogram is negative at -0.65 (own 8) below a MACD of 1.48 against a signal of 2.13 [E:tsnap:XOM:2024-04-30:momentum][E:tsnap:XOM:2024-04-30:trend]. RSI_14 at 51.5 (own 51) is neutral, so momentum neither confirms nor strongly contradicts the longer trend [E:tsnap:XOM:2024-04-30:momentum].\nVolatility regime: Realised volatility is low against the stock's own history, vol_21d 16.88% (own 16) and vol_63d 16.59% (own 4), with beta_252d 0.318 (own 1) and ATR(14) 1.91% of the last close [E:tsnap:XOM:2024-04-30:volatility][E:pxs:XOM:2024-04-30:stops]. The market regime is NORMAL volatility with an UP trend (SPY 1.077 vs its 200-session average, breadth 73%) and a risk scalar of 1.00 [E:regime:2024-05-01:market].\nLevels: Support is close at the 20-session low 116.22 (-1.73%) and the SMA50 113.69 (-3.88%); resistance is the SMA20 120.09 (+1.54%) and then the 52-week high 123.75 (+4.63%) [E:pxs:XOM:2024-04-30:levels]. The close is at 81.0% of the 52-week range, -4.43% from the high and +24.64% from the low, with bb_pctb_20 at 0.127 (own 14) [E:pxs:XOM:2024-04-30:range][E:tsnap:XOM:2024-04-30:levels].\nTiming and entry: The stock is pulling back within an uptrend and sits in the lower Bollinger band, so a staged long is reasonable now with a stop below the 20-session low; a deeper pullback toward the SMA50 113.69 would be the better add level [E:pxs:XOM:2024-04-30:levels][E:tsnap:XOM:2024-04-30:levels]. Volume is elevated (volume_z_21d +1.02 sd, own 86), which argues for patience rather than chasing [E:tsnap:XOM:2024-04-30:participation].\nInvalidation: A close below the 20-session low 116.22 (-1.73%) would break the near-term structure, and a break of the SMA50 113.69 (-3.88%) would put the medium-term uptrend in question [E:pxs:XOM:2024-04-30:levels].",
+  "signals": [
+    {
+      "name": "trend",
+      "direction": "LONG",
+      "strength": 0.6,
+      "evidence_ids": [
+        "pxs:XOM:2024-04-30:ma",
+        "tsnap:XOM:2024-04-30:trend",
+        "tsnap:XOM:2024-04-30:momentum",
+        "pxs:XOM:2024-04-30:stops"
+      ],
+      "timing": "NOW",
+      "suggested_stop_pct": 0.04
+    },
+    {
+      "name": "momentum",
+      "direction": "FLAT",
+      "strength": 0.35,
+      "evidence_ids": [
+        "tsnap:XOM:2024-04-30:momentum",
+        "tsnap:XOM:2024-04-30:trend"
+      ],
+      "timing": "AVOID",
+      "suggested_stop_pct": null
+    },
+    {
+      "name": "volatility",
+      "direction": "LONG",
+      "strength": 0.6,
+      "evidence_ids": [
+        "tsnap:XOM:2024-04-30:volatility",
+        "regime:2024-05-01:market",
+        "pxs:XOM:2024-04-30:stops"
+      ],
+      "timing": "NOW",
+      "suggested_stop_pct": 0.04
+    },
+    {
+      "name": "levels",
+      "direction": "LONG",
+      "strength": 0.5,
+      "evidence_ids": [
+        "pxs:XOM:2024-04-30:levels",
+        "tsnap:XOM:2024-04-30:levels",
+        "pxs:XOM:2024-04-30:range"
+      ],
+      "timing": "WAIT_FOR_PULLBACK",
+      "suggested_stop_pct": 0.04
+    }
+  ],
+  "risks": [
+    "A close below the 20-session low 116.22 (-1.73%) would break near-term structure and could extend toward the SMA50 113.69 (-3.88%) [E:pxs:XOM:2024-04-30:levels].",
+    "The negative MACD histogram at -0.65 (own 8) shows short-term momentum is still deteriorating and could keep the price below the SMA20 120.09 (+1.54%) [E:tsnap:XOM:2024-04-30:trend][E:pxs:XOM:2024-04-30:levels].",
+    "Elevated volume (volume_z_21d +1.02 sd, own 86) on down days suggests distribution near the 52-week high 123.75 (+4.63%) [E:tsnap:XOM:2024-04-30:participation][E:pxs:XOM:2024-04-30:levels].",
+    "The low beta_252d 0.318 (own 1) means the stock may lag if the UP market regime (breadth 73%) keeps leading with high-beta names [E:tsnap:XOM:2024-04-30:volatility][E:regime:2024-05-01:market]."
+  ],
+  "confidence": 0.6
+}

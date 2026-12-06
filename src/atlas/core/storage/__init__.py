@@ -5,7 +5,7 @@ payloads, `curated/<table>/` for validated Parquet tables (plus `curated/_meta.j
 `cache/`, `runs/` and the DuckDB file `atlas.duckdb`.
 """
 
-from atlas.core.storage.db import Database, get_database
+from atlas.core.storage.db import Database, close_databases, get_database
 from atlas.core.storage.lake import Filter, Lake, WriteMode, WriteResult
 from atlas.core.storage.schema import (
     AVAILABLE_AT,
@@ -33,6 +33,7 @@ __all__ = [
     "TableSchema",
     "WriteMode",
     "WriteResult",
+    "close_databases",
     "get_database",
     "validate_frame",
 ]

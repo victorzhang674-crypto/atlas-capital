@@ -1,4 +1,4 @@
-{'day': '2024-05-01', 'symbols': ['NTAP'], 'event': 'factors.share_count_replaced', 'level': 'warning', 'logger': 'atlas.quant.factors.fundamental', 'timestamp': '2026-12-06T06:06:07.193577Z'}
+{'day': '2024-05-01', 'symbols': ['NTAP'], 'event': 'factors.share_count_replaced', 'level': 'warning', 'logger': 'atlas.quant.factors.fundamental', 'timestamp': '2026-12-06T06:57:43.606806Z'}
 {
   "symbol": "XOM",
   "sector": "Energy",
@@ -52,17 +52,19 @@
     "fundamentals_facts": 962,
     "index_membership": 1,
     "instruments": 2,
-    "prices_daily": 2682
+    "prices_daily": 2682,
+    "news": 241,
+    "news_sentiment": 241
   },
-  "seconds": 24.9,
+  "seconds": 25.4,
   "mb": {
     "quant": 0.57,
     "debate": 0.0,
     "fundamental": 2.47,
-    "lake": 0.19,
+    "lake": 0.29,
     "news": 0.5,
     "sentiment": 0.14,
     "technical": 10.05
   },
-  "mb_total": 13.92
+  "mb_total": 14.01
 }

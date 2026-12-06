@@ -1,0 +1,127 @@
+HEAD 5600dd8b0fcff063c0b63fe90d15bf5158c0e750 dirty-files 33 Sun Dec  6 02:51:06 EST 2026
+$ uv run pytest tests/unit/agents/thesis tests/unit/orchestration tests/unit/cli/test_research_thesis_cmd.py -q -n 4 --cov=src/atlas/agents --cov=src/atlas/orchestration --cov-report=term-missing
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  9%]
+........................................................................ [ 18%]
+........................................................................ [ 27%]
+........................................................................ [ 37%]
+........................................................................ [ 46%]
+........................................................................ [ 55%]
+........................................................................ [ 65%]
+........................................................................ [ 74%]
+........................................................................ [ 83%]
+........................................................................ [ 93%]
+......................................................                   [100%]nanobind: leaked 27 instances!
+nanobind: leaked 6 types!
+ - leaked type "_duckdb._sqltypes.DuckDBPyType"
+ - leaked type "FunctionNullHandling"
+ - leaked type "PythonExceptionHandling"
+ - leaked type "PythonUDFType"
+ - leaked type "_duckdb.DuckDBPyConnection"
+ - leaked type "ExplainType"
+nanobind: leaked 84 functions!
+ - leaked function "fetchmany"
+ - leaked function "df"
+ - leaked function "create_function"
+ - leaked function "__eq__"
+ - leaked function "__new__"
+ - leaked function "map_type"
+ - leaked function "union_type"
+ - leaked function "_statement_count"
+ - leaked function ""
+ - leaked function "append"
+ - ... skipped remainder
+nanobind: this is likely caused by a reference counting issue in the binding code.
+See https://nanobind.readthedocs.io/en/latest/refleaks.htmlnanobind: leaked 27 instances!
+nanobind: leaked 6 types!
+ - leaked type "_duckdb._sqltypes.DuckDBPyType"
+ - leaked type "FunctionNullHandling"
+ - leaked type "PythonExceptionHandling"
+ - leaked type "PythonUDFType"
+ - leaked type "_duckdb.DuckDBPyConnection"
+ - leaked type "ExplainType"
+nanobind: leaked 84 functions!
+ - leaked function "_register_source"
+ - leaked function "fetchdf"
+ - leaked function "fetchall"
+ - leaked function "union_type"
+ - leaked function "duplicate"
+ - leaked function "commit"
+ - leaked function "list_filesystems"
+ - leaked function "fetch_df_chunk"
+ - leaked function "map_type"
+ - leaked function "_create_view"
+ - ... skipped remainder
+nanobind: this is likely caused by a reference counting issue in the binding code.
+See https://nanobind.readthedocs.io/en/latest/refleaks.html
+================================ tests coverage ================================
+______________ coverage: platform darwin, python 3.12.13-final-0 _______________
+
+Name                                             Stmts   Miss  Cover   Missing
+------------------------------------------------------------------------------
+src/atlas/agents/__init__.py                         7      0   100%
+src/atlas/agents/base.py                           199     30    85%   116, 121, 168, 171, 192, 198, 202, 209, 253, 337, 361-362, 368, 382-409, 465
+src/atlas/agents/context.py                         32      1    97%   37
+src/atlas/agents/debate/__init__.py                 11      0   100%
+src/atlas/agents/debate/bear.py                      7      0   100%
+src/atlas/agents/debate/bull.py                      7      0   100%
+src/atlas/agents/debate/debater.py                  46      5    89%   59, 61, 63-64, 112
+src/atlas/agents/debate/evidence.py                113      5    96%   61, 89, 167, 172, 179
+src/atlas/agents/debate/protocol.py                105      3    97%   75, 159-160
+src/atlas/agents/debate/red_team.py                  7      0   100%
+src/atlas/agents/debate/render.py                   42     18    57%   42, 47-75
+src/atlas/agents/debate/scoring.py                 119     14    88%   62, 70, 97-98, 104, 155, 164, 200, 284-289, 294, 306-307
+src/atlas/agents/debate/store.py                    48     12    75%   30-31, 49-52, 79, 93-99
+src/atlas/agents/debate/turns.py                    40     10    75%   34, 36, 40, 42, 45-48, 51, 53, 57, 63
+src/atlas/agents/director.py                       130      0   100%
+src/atlas/agents/evidence.py                       129     21    84%   42, 97-98, 112, 119, 122, 147, 150, 164-173, 180, 196, 209-210, 217
+src/atlas/agents/memory/__init__.py                  6      0   100%
+src/atlas/agents/memory/embedder.py                 93     32    66%   87, 103, 121-124, 137, 143-145, 157-159, 164, 169, 174, 177-185, 189-194, 199-201
+src/atlas/agents/memory/index.py                   134     37    72%   39, 79, 87-89, 106-119, 121, 129, 134, 139, 144, 148, 150, 156, 164, 167, 194, 198, 234, 238-240, 244-249
+src/atlas/agents/memory/render.py                   36      3    92%   55-56, 67
+src/atlas/agents/memory/retrieval.py               249     54    78%   77, 145, 150, 155, 159-160, 202-203, 238-250, 261, 269, 296, 303-305, 326, 328, 331, 334, 336, 359-360, 362, 368, 396, 421, 431, 434, 455, 492-493, 496, 498, 502-516
+src/atlas/agents/memory/store.py                   192     79    59%   35, 38-39, 44-45, 72, 83, 85, 102, 104, 113, 128-129, 144, 159-162, 166-169, 185, 193, 195-196, 199, 212-227, 241-245, 252, 261-263, 277, 280-287, 292-293, 295, 297-302, 309-314, 321, 326-330, 337, 341-348
+src/atlas/agents/prompting.py                      113     14    88%   56, 124, 129-134, 143, 149, 166, 182-183, 196-197, 199
+src/atlas/agents/prompts/__init__.py                 0      0   100%
+src/atlas/agents/prompts/_partials/__init__.py       0      0   100%
+src/atlas/agents/research/__init__.py                7      0   100%
+src/atlas/agents/research/checks.py                107     15    86%   45, 95-96, 109, 183-193
+src/atlas/agents/research/fundamental.py            70      7    90%   89, 104, 106, 108, 111, 119, 127
+src/atlas/agents/research/macro.py                 261    173    34%   87, 93, 97-98, 107-128, 134-140, 145, 150, 167-169, 175, 183-189, 193-194, 198, 201, 205, 208, 213-216, 221, 224-226, 238-265, 268-291, 296-312, 315-317, 327-330, 335-345, 351-362, 398-404, 409, 412-413, 416-417, 421-422, 425-435, 446-466, 470-475
+src/atlas/agents/research/news.py                  120     26    78%   71, 88, 99, 130, 156, 158, 160, 163, 179, 184, 191, 196-215, 232-241
+src/atlas/agents/research/quant.py                 190     27    86%   168, 214, 221, 233, 238, 246-249, 254, 261-266, 300, 313-316, 340, 342, 344, 347, 363, 385, 388, 391
+src/atlas/agents/research/sentiment.py             185     53    71%   99-108, 124, 131-137, 139, 145, 164-165, 171, 177, 183, 228, 264-267, 274, 276, 278, 281, 289, 299, 309, 315-335, 356, 359-369, 371, 375-376
+src/atlas/agents/research/technical.py              87     11    87%   70, 75, 80, 85, 117, 138, 140, 142, 145, 153, 161
+src/atlas/agents/thesis/__init__.py                  9      0   100%
+src/atlas/agents/thesis/checks.py                  106      0   100%
+src/atlas/agents/thesis/context.py                  73      0   100%
+src/atlas/agents/thesis/draft.py                    14      0   100%
+src/atlas/agents/thesis/kill_criteria.py           223      0   100%
+src/atlas/agents/thesis/prediction.py               37      0   100%
+src/atlas/agents/thesis/registry.py                156      0   100%
+src/atlas/agents/thesis/render.py                  103      0   100%
+src/atlas/agents/thesis/review.py                   88      0   100%
+src/atlas/agents/tools/__init__.py                   3      0   100%
+src/atlas/agents/tools/dataview_tools.py            66     26    61%   68, 72, 76-77, 82, 86-102, 106-123
+src/atlas/agents/tools/fundamental_tools.py        533     60    89%   86, 91, 154, 195-211, 219, 230-235, 270, 282, 298-301, 359, 386, 393, 504, 616, 623-625, 629, 714, 756, 785, 811, 820, 827, 899, 910, 929, 946-952, 957, 1002-1011, 1013-1017, 1031, 1034, 1042, 1078, 1093-1094, 1105-1106, 1109-1110, 1116
+src/atlas/agents/tools/macro_tools.py              316    222    30%   105, 112-120, 126, 131, 138, 142, 147-149, 153, 158, 172-173, 182-183, 187-203, 209-214, 218, 222-223, 227-239, 243-248, 256-259, 276-295, 299-316, 324-332, 339-342, 346, 353-371, 381-385, 389-399, 403-406, 410-416, 420-431, 442-468, 475-477, 481-493, 501-517, 530-547, 551, 558, 617-621
+src/atlas/agents/tools/news_tools.py               176     22    88%   91, 134-136, 174-175, 177, 197, 208, 241, 257-272, 354, 385-386
+src/atlas/agents/tools/quant_tools.py              338     60    82%   79, 88, 131, 133, 170, 182, 214-227, 243, 247, 259, 285-286, 305, 308-310, 318, 359, 384, 386-387, 389, 391, 404, 412, 422, 468, 476-498, 508-509, 514-518, 549, 600-601, 672, 676, 680, 684
+src/atlas/agents/tools/registry.py                  99     30    70%   57, 59, 61, 89-93, 107, 121, 127-128, 146-163, 167-169
+src/atlas/agents/tools/sentiment_tools.py          255     38    85%   94, 141-143, 174, 198, 248-249, 255-259, 268, 305, 327, 330, 337, 348, 353-358, 396, 443-458, 497-498
+src/atlas/agents/tools/technical_tools.py          251     24    90%   141, 191, 207, 262, 284, 286, 311, 332-333, 376-377, 381, 406, 441, 444, 493, 499, 538, 544-545, 560-561, 567, 574
+src/atlas/agents/trace.py                           80     18    78%   81-86, 91-96, 111-112, 122-125
+src/atlas/orchestration/__init__.py                  8      0   100%
+src/atlas/orchestration/checkpoint.py               57      0   100%
+src/atlas/orchestration/errors.py                   48      0   100%
+src/atlas/orchestration/replay.py                  130      0   100%
+src/atlas/orchestration/research_graph.py          166      0   100%
+src/atlas/orchestration/state.py                    90      0   100%
+src/atlas/orchestration/stubs.py                    41      0   100%
+src/atlas/orchestration/team.py                    214      0   100%
+------------------------------------------------------------------------------
+TOTAL                                             6572   1150    83%
+774 passed in 80.50s (0:01:20)
+EXIT 0

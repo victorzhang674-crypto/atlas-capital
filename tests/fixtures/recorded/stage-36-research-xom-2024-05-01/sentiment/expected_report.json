@@ -1,0 +1,55 @@
+{
+  "ticker": "XOM",
+  "as_of": "2024-05-01",
+  "analyst": "sentiment_analyst",
+  "summary": "Level vs trend: The news mood is mildly negative at -0.24 [E:sent:XOM:2024-05-01:level] and deteriorating, down -0.17 over 5 sessions and -0.26 over 20 sessions from +0.03 on 2024-04-03 [E:sent:XOM:2024-05-01:trend]. The series shows a choppy, mostly negative path since late March, with the latest reading the weakest since mid-April [E:sent:XOM:2024-05-01:series].\nDivergence from price: Price moves with the mood over the short run, -2.3% over 5 sessions versus SPY -0.7% while sentiment fell -0.17 [E:sent:XOM:2024-05-01:price], but over 89 sessions the stock is +17.9% against SPY +7.5% while sentiment barely changed (-0.05) [E:sent:XOM:2024-05-01:price], so the longer-run price strength is not confirmed by the news tone.\nExtremes and contrarian risk: At percentile 27 of its last 90 sessions (mean -0.15, standard deviation 0.16) the reading is not extreme [E:sent:XOM:2024-05-01:level], so there is no crowded-long contrarian setup; the 90-session range of +0.36 to -0.68 shows plenty of room before an extreme [E:sent:XOM:2024-05-01:trend].\nSource quality: 23 articles in the last 14 days carry the baseline [E:sent:XOM:2024-05-01:level], and the heaviest-weighted ones are analyst rating/price-target notes and Guyana pipeline-shutdown items [E:lexs:XOM:2024-05-01]; social posts are off [E:soc:XOM:2024-05-01:coverage] and short interest is unavailable [E:si:XOM:2024-05-01:unavailable], so the crowd side is unmeasured.\nScore vs baseline: I agree with the baseline's mildly negative tone but read it as slightly less negative, because the most negative lexicon items are routine two-week Guyana shutdowns and a Permian services contract [E:lexs:XOM:2024-05-01][E:news:alpaca-38546624][E:news:alpaca-38523438][E:news:alpaca-38485139], while the zero-scored items are mostly constructive analyst target raises (TD Cowen to $135, Wells Fargo to $142) and merger/LNG progress [E:lexs:XOM:2024-05-01][E:news:alpaca-38525114][E:news:alpaca-38524723][E:news:alpaca-38485789][E:news:alpaca-38483957].",
+  "signals": [
+    {
+      "name": "sentiment_level",
+      "direction": "SHORT",
+      "strength": 0.35,
+      "evidence_ids": [
+        "sent:XOM:2024-05-01:level",
+        "lexs:XOM:2024-05-01"
+      ]
+    },
+    {
+      "name": "sentiment_trend",
+      "direction": "SHORT",
+      "strength": 0.5,
+      "evidence_ids": [
+        "sent:XOM:2024-05-01:trend",
+        "sent:XOM:2024-05-01:series"
+      ]
+    },
+    {
+      "name": "contrarian",
+      "direction": "FLAT",
+      "strength": 0.2,
+      "evidence_ids": [
+        "sent:XOM:2024-05-01:level",
+        "sent:XOM:2024-05-01:trend"
+      ]
+    }
+  ],
+  "risks": [
+    "Analyst target raises (TD Cowen $135, Wells Fargo $142) could pull the tone back up quickly [E:news:alpaca-38525114][E:news:alpaca-38524723].",
+    "The Guyana shutdowns could extend or hit production guidance, deepening the negative tone [E:news:alpaca-38546624].",
+    "With social posts off and short interest unavailable, a crowded positioning signal could be missed [E:soc:XOM:2024-05-01:coverage][E:si:XOM:2024-05-01:unavailable].",
+    "The 90-session history is short and the reading sits mid-range at percentile 27, so the trend can reverse without an extreme [E:sent:XOM:2024-05-01:level]."
+  ],
+  "confidence": 0.55,
+  "sentiment_score": -0.12,
+  "baseline_score": -0.2350981499788514,
+  "divergence": {
+    "explanation": "The lexicon scores the Guyana shutdown headlines at -1.00 [E:lexs:XOM:2024-05-01] although they describe routine two-week outages for a pipeline connection [E:news:alpaca-38546624][E:news:alpaca-38523438], and it scores the analyst target raises and merger/LNG news at 0.00 [E:lexs:XOM:2024-05-01] though they are constructive [E:news:alpaca-38525114][E:news:alpaca-38524723][E:news:alpaca-38485789].",
+    "evidence_ids": [
+      "news:alpaca-38546624",
+      "news:alpaca-38523438",
+      "news:alpaca-38525114",
+      "news:alpaca-38524723",
+      "news:alpaca-38485789",
+      "lexs:XOM:2024-05-01"
+    ]
+  }
+}

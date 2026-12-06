@@ -1,0 +1,411 @@
+HEAD 5600dd8b0fcff063c0b63fe90d15bf5158c0e750 dirty-files 18 Sun Dec  6 02:04:24 EST 2026
+$ uv run pytest -q
+........................................................................ [  0%]
+........................................................................ [  1%]
+........................................................................ [  2%]
+........................................................................ [  3%]
+........................................................................ [  4%]
+........................................................................ [  5%]
+........................................................................ [  6%]
+........................................................................ [  7%]
+........................................................................ [  8%]
+........................................................................ [  9%]
+........................................................................ [ 10%]
+........................................................................ [ 11%]
+........................................................................ [ 12%]
+........................................................................ [ 13%]
+........................................................................ [ 14%]
+........................................................................ [ 15%]
+........................................................................ [ 16%]
+........................................................................ [ 17%]
+........................................................................ [ 18%]
+........................................................................ [ 19%]
+........................................................................ [ 20%]
+........................................................................ [ 21%]
+........................................................................ [ 22%]
+........................................................................ [ 23%]
+........................................................................ [ 24%]
+........................................................................ [ 25%]
+........................................................................ [ 26%]
+........................................................................ [ 27%]
+........................................................................ [ 28%]
+........................................................................ [ 29%]
+........................................................................ [ 30%]
+........................................................................ [ 31%]
+........................................................................ [ 32%]
+........................................................................ [ 33%]
+........................................................................ [ 34%]
+........................................................................ [ 35%]
+........................................................................ [ 36%]
+........................................................................ [ 36%]
+........................................................................ [ 37%]
+........................................................................ [ 38%]
+........................................................................ [ 39%]
+........................................................................ [ 40%]
+........................................................................ [ 41%]
+........................................................................ [ 42%]
+........................................................................ [ 43%]
+........................................................................ [ 44%]
+........................................................................ [ 45%]
+........................................................................ [ 46%]
+........................................................................ [ 47%]
+........................................................................ [ 48%]
+........................................................................ [ 49%]
+........................................................................ [ 50%]
+........................................................................ [ 51%]
+........................................................................ [ 52%]
+........................................................................ [ 53%]
+........................................................................ [ 54%]
+........................................................................ [ 55%]
+........................................................................ [ 56%]
+........................................................................ [ 57%]
+........................................................................ [ 58%]
+........................................................................ [ 59%]
+........................................................................ [ 60%]
+........................................................................ [ 61%]
+........................................................................ [ 62%]
+........................................................................ [ 63%]
+........................................................................ [ 64%]
+........................................................................ [ 65%]
+........................................................................ [ 66%]
+........................................................................ [ 67%]
+........................................................................ [ 68%]
+........................................................................ [ 69%]
+........................................................................ [ 70%]
+........................................................................ [ 71%]
+........................................................................ [ 72%]
+........................................................F...........F... [ 72%]
+....................FF.................................................. [ 73%]
+........................................................................ [ 74%]
+........................................................................ [ 75%]
+........................................................................ [ 76%]
+........................................................................ [ 77%]
+........................................................................ [ 78%]
+........................................................................ [ 79%]
+......
+compute_features: 41 features x 500 symbols x 2000 sessions in 2.34 s (limit 20 s)
+.................................................................. [ 80%]
+........................................................................ [ 81%]
+........................................................................ [ 82%]
+........................................................................ [ 83%]
+........................................................................ [ 84%]
+........................................................................ [ 85%]
+........................................................................ [ 86%]
+........................................................................ [ 87%]
+........................................................................ [ 88%]
+........................................................................ [ 89%]
+........................................................................ [ 90%]
+........................................................................ [ 91%]
+........................................................................ [ 92%]
+........................................................................ [ 93%]
+........................................................................ [ 94%]
+........................................................................ [ 95%]
+........................................................................ [ 96%]
+........................................................................ [ 97%]
+........................................................................ [ 98%]
+........................................................................ [ 99%]
+.......................................................                  [100%]
+=================================== FAILURES ===================================
+_____________ test_day_cache_computes_once_per_day_across_threads ______________
+
+    def test_day_cache_computes_once_per_day_across_threads() -> None:
+        compute = Counter()
+        cache = DayCache(compute, size=4, name="regime")
+        days = [DAY, date(2024, 3, 4)]
+        results: list[object] = []
+        lock = threading.Lock()
+    
+        def worker(day: date) -> None:
+            value = cache.get(day)
+            with lock:
+                results.append(value)
+    
+        threads = [threading.Thread(target=worker, args=(days[i % 2],)) for i in range(16)]
+        for t in threads:
+>           t.start()
+
+tests/unit/orchestration/test_team.py:246: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Thread(Thread-248 (worker), initial)>
+
+    def start(self):
+        """Start the thread's activity.
+    
+        It must be called at most once per thread object. It arranges for the
+        object's run() method to be invoked in a separate thread of control.
+    
+        This method will raise a RuntimeError if called more than once on the
+        same thread object.
+    
+        """
+        if not self._initialized:
+            raise RuntimeError("thread.__init__() not called")
+    
+        if self._started.is_set():
+            raise RuntimeError("threads can only be started once")
+    
+        with _active_limbo_lock:
+            _limbo[self] = self
+        try:
+>           _start_new_thread(self._bootstrap, ())
+E           RuntimeError: can't start new thread
+
+/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/threading.py:994: RuntimeError
+_ test_a_graph_of_slots_shares_the_days_inputs_and_drops_only_a_failing_symbol _
+
+world = World(clean=<atlas.core.storage.lake.Lake object at 0x127a4f1d0>, dirty=<atlas.core.storage.lake.Lake object at 0x1315...atalog object at 0x13113dd90>, views={('clean', datetime.date(2024, 3, 1)): DataView(as_of=2024-03-01T13:00:00+00:00)})
+
+    def test_a_graph_of_slots_shares_the_days_inputs_and_drops_only_a_failing_symbol(
+        world: World,
+    ) -> None:
+        cfg = config()
+        regime = DayCache(Counter(), size=4, name="regime")
+        quant = DayCache(Counter(), size=4, name="quant")
+        agents = {
+            "fundamental_analyst": FakeAgent("fundamental_analyst"),
+            "technical_analyst": FakeAgent("technical_analyst"),
+            "quant_analyst": FakeAgent("quant_analyst", fail=("CCC",)),
+        }
+        view_for = views(world)
+        slots = {
+            "fundamental_analyst": analyst_slot(agents["fundamental_analyst"], view_for),
+            "technical_analyst": analyst_slot(agents["technical_analyst"], view_for, regime=regime),
+            "quant_analyst": analyst_slot(agents["quant_analyst"], view_for, quant=quant),
+        }
+        protocol = DebateProtocol(LLMGateway(debaters(), cfg), config=cfg, traces=TraceStore())
+        team = ResearchTeam(
+            analysts=slots, debate=debate_slot(protocol, view_for), director=stub_director
+        )
+>       state = build_research_graph(team, max_concurrency=4).invoke(
+            {"as_of": DAY, "research_queue": ["AAA", "BBB", "CCC"]}
+        )
+
+tests/unit/orchestration/test_team.py:435: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/atlas/orchestration/research_graph.py:303: in invoke
+    return invoke_untraced(self.compile(), inputs, self.config())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/atlas/orchestration/research_graph.py:261: in invoke_untraced
+    return cast(FundState, app.invoke(inputs, config, **kwargs))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/langgraph/pregel/main.py:4025: in invoke
+    for chunk in self.stream(
+.venv/lib/python3.12/site-packages/langgraph/pregel/main.py:3084: in stream
+    for _ in runner.tick(
+.venv/lib/python3.12/site-packages/langgraph/pregel/_runner.py:266: in tick
+    fut = self.submit()(  # type: ignore[misc]
+.venv/lib/python3.12/site-packages/langgraph/pregel/_executor.py:79: in submit
+    task = self.executor.submit(ctx.run, fn, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/langchain_core/runnables/config.py:626: in submit
+    return super().submit(
+/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/concurrent/futures/thread.py:180: in submit
+    self._adjust_thread_count()
+/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/concurrent/futures/thread.py:203: in _adjust_thread_count
+    t.start()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Thread(ThreadPoolExecutor-465_0, initial)>
+
+    def start(self):
+        """Start the thread's activity.
+    
+        It must be called at most once per thread object. It arranges for the
+        object's run() method to be invoked in a separate thread of control.
+    
+        This method will raise a RuntimeError if called more than once on the
+        same thread object.
+    
+        """
+        if not self._initialized:
+            raise RuntimeError("thread.__init__() not called")
+    
+        if self._started.is_set():
+            raise RuntimeError("threads can only be started once")
+    
+        with _active_limbo_lock:
+            _limbo[self] = self
+        try:
+>           _start_new_thread(self._bootstrap, ())
+E           RuntimeError: can't start new thread
+
+/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/threading.py:994: RuntimeError
+_______________ test_a_graph_of_slots_publishes_for_each_symbol ________________
+
+world = World(clean=<atlas.core.storage.lake.Lake object at 0x138c49f10>, dirty=<atlas.core.storage.lake.Lake object at 0x12e9...iew(as_of=2024-03-01T13:00:00+00:00), ('clean', datetime.date(2024, 3, 4)): DataView(as_of=2024-03-04T13:00:00+00:00)})
+
+    def test_a_graph_of_slots_publishes_for_each_symbol(world: World) -> None:
+        flat = draft(
+            world,
+            direction=Direction.FLAT,
+            exp_return=ReturnDistribution(p10=-0.04, p50=0.0, p90=0.04),
+            conviction=0.3,
+            kill_criteria=("price_below(1)", "price_above(1000000)"),
+        )
+        s = Setup(world, output=flat)
+        team = ResearchTeam(
+            analysts={name: (lambda t, n=name: report(t.symbol, n, day=t.as_of)) for name in ANALYSTS},
+            debate=stub_debate,
+            director=s.slot,
+        )
+>       state = build_research_graph(team, max_concurrency=2).invoke(
+            {"as_of": DAY, "research_queue": ["AAA", "BBB"]}
+        )
+
+tests/unit/orchestration/test_team_director.py:396: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/atlas/orchestration/research_graph.py:303: in invoke
+    return invoke_untraced(self.compile(), inputs, self.config())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/atlas/orchestration/research_graph.py:261: in invoke_untraced
+    return cast(FundState, app.invoke(inputs, config, **kwargs))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/langgraph/pregel/main.py:4025: in invoke
+    for chunk in self.stream(
+.venv/lib/python3.12/site-packages/langgraph/pregel/main.py:3084: in stream
+    for _ in runner.tick(
+.venv/lib/python3.12/site-packages/langgraph/pregel/_runner.py:266: in tick
+    fut = self.submit()(  # type: ignore[misc]
+.venv/lib/python3.12/site-packages/langgraph/pregel/_executor.py:79: in submit
+    task = self.executor.submit(ctx.run, fn, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/langchain_core/runnables/config.py:626: in submit
+    return super().submit(
+/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/concurrent/futures/thread.py:180: in submit
+    self._adjust_thread_count()
+/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/concurrent/futures/thread.py:203: in _adjust_thread_count
+    t.start()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Thread(ThreadPoolExecutor-466_0, initial)>
+
+    def start(self):
+        """Start the thread's activity.
+    
+        It must be called at most once per thread object. It arranges for the
+        object's run() method to be invoked in a separate thread of control.
+    
+        This method will raise a RuntimeError if called more than once on the
+        same thread object.
+    
+        """
+        if not self._initialized:
+            raise RuntimeError("thread.__init__() not called")
+    
+        if self._started.is_set():
+            raise RuntimeError("threads can only be started once")
+    
+        with _active_limbo_lock:
+            _limbo[self] = self
+        try:
+>           _start_new_thread(self._bootstrap, ())
+E           RuntimeError: can't start new thread
+
+/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/threading.py:994: RuntimeError
+________________ test_a_failing_director_drops_only_its_symbol _________________
+
+world = World(clean=<atlas.core.storage.lake.Lake object at 0x138c49f10>, dirty=<atlas.core.storage.lake.Lake object at 0x12e9...iew(as_of=2024-03-01T13:00:00+00:00), ('clean', datetime.date(2024, 3, 4)): DataView(as_of=2024-03-04T13:00:00+00:00)})
+
+    def test_a_failing_director_drops_only_its_symbol(world: World) -> None:
+        s = Setup(world, output=draft(world, conviction=0.99))
+        team = ResearchTeam(
+            analysts={name: (lambda t, n=name: report(t.symbol, n, day=t.as_of)) for name in ANALYSTS},
+            debate=stub_debate,
+            director=s.slot,
+        )
+>       state = build_research_graph(team, max_concurrency=2).invoke(
+            {"as_of": DAY, "research_queue": ["AAA"]}
+        )
+
+tests/unit/orchestration/test_team_director.py:414: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/atlas/orchestration/research_graph.py:303: in invoke
+    return invoke_untraced(self.compile(), inputs, self.config())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/atlas/orchestration/research_graph.py:261: in invoke_untraced
+    return cast(FundState, app.invoke(inputs, config, **kwargs))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/langgraph/pregel/main.py:4025: in invoke
+    for chunk in self.stream(
+.venv/lib/python3.12/site-packages/langgraph/pregel/main.py:3084: in stream
+    for _ in runner.tick(
+.venv/lib/python3.12/site-packages/langgraph/pregel/_runner.py:210: in tick
+    run_with_retry(
+.venv/lib/python3.12/site-packages/langgraph/pregel/_retry.py:637: in run_with_retry
+    return task.proc.invoke(task.input, config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/langgraph/_internal/_runnable.py:794: in invoke
+    input = context.run(step.invoke, input, config, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/langgraph/pregel/main.py:4025: in invoke
+    for chunk in self.stream(
+.venv/lib/python3.12/site-packages/langgraph/pregel/main.py:3084: in stream
+    for _ in runner.tick(
+.venv/lib/python3.12/site-packages/langgraph/pregel/_runner.py:266: in tick
+    fut = self.submit()(  # type: ignore[misc]
+.venv/lib/python3.12/site-packages/langgraph/pregel/_executor.py:79: in submit
+    task = self.executor.submit(ctx.run, fn, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/langchain_core/runnables/config.py:626: in submit
+    return super().submit(
+/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/concurrent/futures/thread.py:180: in submit
+    self._adjust_thread_count()
+/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/concurrent/futures/thread.py:203: in _adjust_thread_count
+    t.start()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Thread(ThreadPoolExecutor-468_0, initial)>
+
+    def start(self):
+        """Start the thread's activity.
+    
+        It must be called at most once per thread object. It arranges for the
+        object's run() method to be invoked in a separate thread of control.
+    
+        This method will raise a RuntimeError if called more than once on the
+        same thread object.
+    
+        """
+        if not self._initialized:
+            raise RuntimeError("thread.__init__() not called")
+    
+        if self._started.is_set():
+            raise RuntimeError("threads can only be started once")
+    
+        with _active_limbo_lock:
+            _limbo[self] = self
+        try:
+>           _start_new_thread(self._bootstrap, ())
+E           RuntimeError: can't start new thread
+E           During task with name 'research' and id 'b5928c70-0b10-ccd4-d9a9-3743fb342418'
+
+/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/threading.py:994: RuntimeError
+=========================== short test summary info ============================
+FAILED tests/unit/orchestration/test_team.py::test_day_cache_computes_once_per_day_across_threads
+FAILED tests/unit/orchestration/test_team.py::test_a_graph_of_slots_shares_the_days_inputs_and_drops_only_a_failing_symbol
+FAILED tests/unit/orchestration/test_team_director.py::test_a_graph_of_slots_publishes_for_each_symbol
+FAILED tests/unit/orchestration/test_team_director.py::test_a_failing_director_drops_only_its_symbol
+4 failed, 7395 passed, 87 deselected in 566.10s (0:09:26)
+nanobind: leaked 27 instances!
+nanobind: leaked 6 types!
+ - leaked type "_duckdb._sqltypes.DuckDBPyType"
+ - leaked type "FunctionNullHandling"
+ - leaked type "PythonExceptionHandling"
+ - leaked type "PythonUDFType"
+ - leaked type "_duckdb.DuckDBPyConnection"
+ - leaked type "ExplainType"
+nanobind: leaked 84 functions!
+ - leaked function "get_table_names"
+ - leaked function "struct_type"
+ - leaked function "install_extension"
+ - leaked function "register"
+ - leaked function "__getattr__"
+ - leaked function "fetch_df"
+ - leaked function "array_type"
+ - leaked function "list_filesystems"
+ - leaked function "type"
+ - leaked function "register_filesystem"
+ - ... skipped remainder
+nanobind: this is likely caused by a reference counting issue in the binding code.
+See https://nanobind.readthedocs.io/en/latest/refleaks.htmlEXIT 1

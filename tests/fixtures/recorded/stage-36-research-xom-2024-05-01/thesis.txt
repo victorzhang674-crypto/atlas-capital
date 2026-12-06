@@ -1,0 +1,33 @@
+                                    XOM LONG thesis, 2024-05-01                                     
+Ticker         XOM (th_4THP4H1881B59G5BXY52J3GXMA)                                                  
+Status         ACTIVE, version 1, entered 2024-05-01                                                
+Direction      LONG                                                                                 
+Return         p10 -12.0% · p50 +3.0% · p90 +16.0% over 60 sessions                                 
+Conviction     0.50                                                                                 
+Horizon        60 sessions                                                                          
+Entry price    118.27                                                                               
+Catalysts      Pioneer merger expected to close in Q2 2024; completion should consolidate Permian   
+               scale and could act as a positive catalyst. (2024-06-30)                             
+               Guyana Block S8 award decision by the Energy Ministry; a favorable award would add   
+               reserve optionality.                                                                 
+Rationale      The debate favored the bull: the bear conceded the balance sheet is strong, the      
+               primary uptrend intact, cash generation sound [E:rpt:fundamental_analyst:summary]    
+               [E:rpt:technical_analyst:summary]. The red team showed the quant short is            
+               low-confidence Energy-beta, and the receivables flag is a single unresolved item, not
+               a crisis [E:rpt:quant_analyst:risk:2] [E:rpt:fundamental_analyst:summary]. The trade 
+               is a staged LONG: close 118.27 above SMA50 113.69 and SMA200 106.82, ret_63d +13.85% 
+               [E:rpt:technical_analyst:summary]. Catalysts: Pioneer close Q2 2024, Guyana Block S8 
+               decision; post-print target raises to $120-$142 show sell-side buying the volume     
+               story [E:rpt:news_analyst:summary] [E:rpt:news_analyst:catalysts:5]                  
+               [E:rpt:news_analyst:catalysts:4]. Fundamental decline is commodity-price driven,     
+               balance sheet enables build-out [E:rpt:fundamental_analyst:summary]. Stop 10%,       
+               horizon 60d; break SMA50 or no catalyst by end-July kills.                           
+Kill criteria  drawdown_from_entry(0.1): not evaluated                                              
+               price_below(113.69): not evaluated                                                   
+               date_passed(2024-07-31): not evaluated                                               
+Evidence       rpt:technical_analyst:summary — item not available                                   
+               rpt:technical_analyst:sig:trend — item not available                                 
+               rpt:news_analyst:summary — item not available                                        
+               rpt:news_analyst:catalysts:5 — item not available                                    
+               rpt:news_analyst:catalysts:4 — item not available                                    
+               rpt:fundamental_analyst:summary — item not available                                 

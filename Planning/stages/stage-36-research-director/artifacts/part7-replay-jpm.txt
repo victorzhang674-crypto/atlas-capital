@@ -1,17 +1,6 @@
-{'agent': 'research_director', 'step': 'round-1', 'key': 'e1a8e54c82a4dfc4d0b8f4f24cbaf53a09563fd2c2dafa1bfe6deff0673c78e7', 'event': 'llm.cache_miss', 'level': 'warning', 'logger': 'atlas.llm.gateway', 'timestamp': '2026-12-06T06:13:32.223714Z'}
-{'node': 'director', 'symbol': 'JPM', 'kind': 'CacheMiss', 'integrity': True, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-06T06:13:32.223896Z'}
 {
   "symbol": "JPM",
-  "errors": [
-    {
-      "node": "director",
-      "symbol": "JPM",
-      "as_of": "2024-05-01",
-      "kind": "CacheMiss",
-      "message": "replay_only: no recorded answer for key e1a8e54c82a4dfc4d0b8f4f24cbaf53a09563fd2c2dafa1bfe6deff0673c78e7 (agent='research_director', step='round-1'); the prompt or the data changed, or the call was never recorded (record it with llm.cache.mode read_write or record)",
-      "integrity": true
-    }
-  ],
+  "errors": [],
   "agents": [
     {
       "agent": "quant_analyst",
@@ -99,16 +88,15 @@
     },
     {
       "agent": "research_director",
-      "status": "failed",
-      "llm_calls": 0,
-      "cache_hits": 0,
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 1,
       "cost_usd": 0.0
     }
   ],
-  "llm_calls": 16,
-  "cache_hits": 16,
+  "llm_calls": 17,
+  "cache_hits": 17,
   "cost_usd": 0.0,
-  "thesis_equals_live": false,
+  "thesis_equals_live": true,
   "no_lake_created": true
 }
-JPM: the bundle does not replay the live run

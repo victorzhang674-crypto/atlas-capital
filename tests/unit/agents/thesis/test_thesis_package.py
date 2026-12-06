@@ -90,6 +90,8 @@ def test_the_research_director_page_explains_the_stage(repo_root: Path) -> None:
         "director_slot",
         "atlas research AAPL --date 2024-05-01 --replay",
         "stage-36-research-aapl-2024-05-01",
+        "stage-36-research-jpm-2024-05-01",
+        "stage-36-research-xom-2024-05-01",
         "--evaluate",
     ):
         assert needle in text, needle

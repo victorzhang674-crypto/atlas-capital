@@ -1,0 +1,13 @@
+{
+  "symbol": "JPM",
+  "as_of": "2024-05-01",
+  "upstream": {
+    "fundamental_analyst": "stage-36-research-jpm-2024-05-01/fundamental",
+    "technical_analyst": "stage-36-research-jpm-2024-05-01/technical",
+    "news_analyst": "stage-36-research-jpm-2024-05-01/news",
+    "sentiment_analyst": "stage-36-research-jpm-2024-05-01/sentiment",
+    "quant_analyst": "stage-36-research-jpm-2024-05-01/quant",
+    "debate": "stage-36-research-jpm-2024-05-01/debate"
+  },
+  "lexicon_sample": "../sentiment/lm_master_sample.csv"
+}

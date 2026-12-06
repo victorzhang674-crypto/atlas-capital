@@ -1,0 +1,50 @@
+{
+  "as_of": "2024-05-01",
+  "cutoff": "2024-05-01T12:00:00+00:00",
+  "since": {
+    "corporate_actions": "2023-01-01",
+    "earnings_reactions": "2022-01-01",
+    "events": "2022-01-01",
+    "index_membership": null,
+    "instruments": null,
+    "macro_events": "2022-01-01",
+    "news": "2024-04-01",
+    "prices_daily": "2024-03-01"
+  },
+  "symbols": [
+    "APA",
+    "BKR",
+    "COP",
+    "CTRA",
+    "CVX",
+    "DVN",
+    "EOG",
+    "EQT",
+    "FANG",
+    "HAL",
+    "HES",
+    "KMI",
+    "MPC",
+    "MRO",
+    "OKE",
+    "OXY",
+    "PSX",
+    "PXD",
+    "SLB",
+    "SPY",
+    "TRGP",
+    "VLO",
+    "WMB",
+    "XOM"
+  ],
+  "tables": {
+    "corporate_actions": 130,
+    "earnings_reactions": 836,
+    "events": 967,
+    "index_membership": 24,
+    "instruments": 24,
+    "macro_events": 322,
+    "news": 1111,
+    "prices_daily": 1008
+  }
+}

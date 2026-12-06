@@ -1,0 +1,69 @@
+{
+  "as_of": "2024-05-01",
+  "cutoff": "2024-05-01T12:00:00+00:00",
+  "news_sentiment": "the stored scores of exactly the sliced articles",
+  "since": {
+    "corporate_actions": "2019-01-01",
+    "earnings_reactions": "2019-01-01",
+    "events": "2019-01-01",
+    "fundamentals_facts": "2019-01-01",
+    "index_membership": "2019-01-01",
+    "instruments": "2019-01-01",
+    "macro_events": "2019-01-01",
+    "news": "2023-11-01",
+    "news_sentiment": "2023-11-01",
+    "prices_daily": "2019-01-01"
+  },
+  "symbols": {
+    "corporate_actions": [
+      "XOM",
+      "SPY"
+    ],
+    "earnings_reactions": [
+      "XOM",
+      "SPY"
+    ],
+    "events": [
+      "XOM",
+      "SPY"
+    ],
+    "fundamentals_facts": [
+      "XOM",
+      "SPY"
+    ],
+    "index_membership": [
+      "XOM",
+      "SPY"
+    ],
+    "instruments": [
+      "XOM",
+      "SPY"
+    ],
+    "macro_events": [
+      "XOM",
+      "SPY"
+    ],
+    "news": [
+      "XOM"
+    ],
+    "news_sentiment": [
+      "XOM"
+    ],
+    "prices_daily": [
+      "XOM",
+      "SPY"
+    ]
+  },
+  "tables": {
+    "corporate_actions": 42,
+    "earnings_reactions": 46,
+    "events": 46,
+    "fundamentals_facts": 962,
+    "index_membership": 1,
+    "instruments": 2,
+    "macro_events": 322,
+    "news": 241,
+    "news_sentiment": 241,
+    "prices_daily": 2682
+  }
+}

@@ -18,6 +18,7 @@ from atlas.agents.thesis.registry import ThesisRegistry
 from atlas.agents.trace import TraceStore
 from atlas.cli.app import app
 from atlas.core.config import AtlasConfig
+from atlas.core.storage import db as db_module
 from atlas.core.types import Direction, InvestmentThesis
 from atlas.orchestration import build_research_graph
 from atlas.orchestration.replay import FIXTURES, bundle_name, load_bundle, replay_team
@@ -96,3 +97,6 @@ def test_the_brief_command_replays_the_recorded_thesis(tmp_path: Path) -> None:
     assert {c["status"] for c in body["review"]["criteria"]} == {"clear"}
     assert (out / "thesis.html").read_text(encoding="utf-8").startswith("<!DOCTYPE html>")
     assert not (tmp_path / "no-lake").exists()
+    # the replay's lakes lived in a scratch folder the command removed: their process-wide
+    # databases (about 50 native threads each) were closed first, none is left open
+    assert all(key.exists() for key in db_module._OPEN)

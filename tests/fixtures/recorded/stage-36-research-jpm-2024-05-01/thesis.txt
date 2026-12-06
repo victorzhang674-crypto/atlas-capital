@@ -1,0 +1,39 @@
+                                    JPM LONG thesis, 2024-05-01                                     
+Ticker         JPM (th_7M3M0MCV8M3032X73RSC2H811V)                                                  
+Status         ACTIVE, version 1, entered 2024-05-01                                                
+Direction      LONG                                                                                 
+Return         p10 -7.0% · p50 +3.0% · p90 +10.0% over 63 sessions                                  
+Conviction     0.40                                                                                 
+Horizon        63 sessions                                                                          
+Entry price    191.74                                                                               
+Catalysts      Next quarterly earnings report, expected to clarify whether the post-Q1 estimate     
+               reset marks a durable peak or a one-quarter normalization                            
+               Breakout above the 20-session high / 52-week high resistance at 199.68-199.77 would  
+               confirm continuation of the long-term uptrend                                        
+Rationale      The fund goes LONG on the convergence of an intact long-term uptrend, strong TTM     
+               growth, and a sell-side reset that is not a downgrade cycle:                         
+               [E:rpt:fundamental_analyst:sig:growth] TTM revenue +22.9%, diluted EPS +34.2%,       
+               revenue growth at percentile 95; [E:rpt:technical_analyst:sig:trend] close above     
+               SMA20/50/200 with SMA50 16.6% above SMA200;                                          
+               [E:rpt:news_analyst:summary][E:rpt:news_analyst:catalysts:2][E:rpt:news_analyst:catal
+               ysts:3][E:rpt:news_analyst:catalysts:4] price-target cuts kept Buy/Overweight ratings
+               at UBS, Morgan Stanley and Piper Sandler. The red team undermined the bear's         
+               strongest claims: [E:rpt:quant_analyst:risk:1][E:rpt:quant_analyst:risk:2] the quant 
+               SHORT is low-confidence with a decaying PEAD window;                                 
+               [E:rpt:fundamental_analyst:risk:4] no credit deterioration is shown behind the rising
+               debt. The debate conceded that P/B is high in its own history and the quality rank is
+               weak, so we size moderately and use a hard stop below the 20-session low.            
+Kill criteria  price_below(179.2): not evaluated                                                    
+               date_passed(2024-08-31): not evaluated                                               
+               metric_below(net_income_ttm, 45000000000): not evaluated                             
+Evidence       rpt:fundamental_analyst:summary — item not available                                 
+               rpt:fundamental_analyst:sig:growth — item not available                              
+               rpt:technical_analyst:summary — item not available                                   
+               rpt:technical_analyst:sig:trend — item not available                                 
+               rpt:news_analyst:summary — item not available                                        
+               rpt:news_analyst:catalysts:2 — item not available                                    
+               rpt:news_analyst:catalysts:3 — item not available                                    
+               rpt:news_analyst:catalysts:4 — item not available                                    
+               rpt:quant_analyst:risk:1 — item not available                                        
+               rpt:quant_analyst:risk:2 — item not available                                        
+               rpt:fundamental_analyst:risk:4 — item not available                                  
