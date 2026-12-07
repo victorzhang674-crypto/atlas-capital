@@ -1,18 +1,26 @@
 # Stage 37 — Screening & research prioritisation funnel · Verification evidence
 
-Fill this in **only** with output from commands actually run in this stage's final chat (Project.md Rule 1). Save full raw outputs under `artifacts/` and quote the key lines here.
+Filled only with output from commands run in this stage's final chat (part 3, Project.md Rule 1). Raw outputs are under [artifacts/](artifacts/); each file starts with its command and ends with an `exit N` line of its own ([run_verification.sh](artifacts/run_verification.sh)).
 
-#### Verification evidence — Stage NN — YYYY-MM-DD
-- Commands run (this chat):
-  - `uv run pytest -q` → <N passed, 0 failed, M deselected (live/llm)> · raw: artifacts/pytest.txt
-  - `uv run ruff check .` → <All checks passed>
-  - `uv run ruff format --check .` → <N files already formatted>
-  - `uv run mypy src/atlas` → <Success: no issues found>
-  - `<brief's Verify command>` → <key output line> · raw: artifacts/<file>
-- Acceptance criteria (one line per criterion in brief.md):
-  - [ ] <criterion 1> — evidence: <test name / output / file>
-  - [ ] <criterion 2> — evidence: …
-- Waivers: none | <criterion — owner waiver quote — date>
+#### Verification evidence — Stage 37 — 2026-12-07
+- Commit verified: **`fa7f8b6`** (all code and tests of the stage, the audit fixes and the mutation tests included; only `Planning/` records change after it).
+- Commands run (this chat, part 3):
+  - `uv run pytest tests/unit/portfolio/test_screening.py -q` (brief's Verify) → **571 passed**, exit 0 · raw: [artifacts/brief-verify.txt](artifacts/brief-verify.txt)
+  - `uv run pytest -q` → **8152 passed, 87 deselected** (live/llm), 0 failed, exit 0 (10 min 34 s, serial) · raw: [artifacts/pytest.txt](artifacts/pytest.txt)
+  - `make check` → exit 0: `uv run ruff check .` → All checks passed! · `uv run ruff format --check .` → 662 files already formatted · `uv run mypy src/atlas` → Success: no issues found in 226 source files · `make test` → 8149 passed, then 3 timing passed · raw: [artifacts/make-check.txt](artifacts/make-check.txt)
+  - `make test-integration` → **48 passed, 15 skipped**, exit 0 · raw: [artifacts/make-test-integration.txt](artifacts/make-test-integration.txt)
+  - Coverage (`pytest tests/unit/portfolio tests/unit/data/news tests/unit/agents/thesis/test_thesis_registry.py --cov=src/atlas/portfolio --cov=src/atlas/data/news`) → 968 passed; `src/atlas/portfolio/screening.py` **99%** (missed: lines 119 and 239, two guards unreachable within the config bounds, see the mutation summary), `src/atlas/data/news/pit.py` (`news_volume`) **100%**, total 99% · raw: [artifacts/coverage.txt](artifacts/coverage.txt)
+  - Mutation, mutmut 3.8.1 on `src/atlas/portfolio/screening.py` (on `d379d60`; `fa7f8b6` changes tests only) → **859 mutants, 823 detected (95.8%), 36 equivalent**, each with its reason; no production defect found by it · [artifacts/mutation/mutation-summary.md](artifacts/mutation/mutation-summary.md)
+  - Secrets scan (the 5 values of the main checkout's `.env` in `git diff 8948c66`, untracked files, this folder) → **0 hits**, exit 0; `.gitignore` covers `.env`, `data/`, `.context-guard/` · raw: [artifacts/secrets-scan.txt](artifacts/secrets-scan.txt)
+  - Real-lake check (part 2, main lake read only): 25 names a day on five days (2021–2024), 5 mandatory, 0 deferred, ~12.5 s a day · [artifacts/real-lake-screen.txt](artifacts/real-lake-screen.txt)
+- Acceptance criteria (brief):
+  - [x] **Mandatory items are always included** (within the day's budget, collision C1: when the mandatory names alone cost more than the budget, the highest-priority ones are queued and the rest go to `deferred`, never dropped) — evidence: `test_mandatory_names_are_always_queued_and_the_budget_is_never_exceeded` (500 seeded draws of candidates, weights, costs, budgets and `max_names`: every mandatory name is queued whenever `capacity` allows, else exactly the lowest-priority ones are deferred), `test_over_budget_mandatory_names_are_deferred_lowest_priority_first`, `test_nothing_optional_is_queued_while_a_mandatory_name_is_deferred`, `test_mandatory_items_are_not_capped_by_max_names` (contract), the contract refusals (an optional name with a deferred one; a deferred name ranked above a queued mandatory one, audit A5), end to end `test_the_screen_finds_each_source_on_the_world` and `test_a_tight_budget_defers_mandatory_names_and_says_so`, `test_a_source_without_data_is_skipped_and_the_mandatory_names_are_kept`, `test_an_unavailable_universe_is_recorded_and_the_holdings_are_still_screened`
+  - [x] **The budget is never exceeded** — evidence: the same 500 draws (`len(items) x cost <= budget` on every draw, budgets 0 and below one name included), `test_capacity_is_the_most_names_the_budget_pays_for`, `test_capacity_refuses_a_cost_that_is_not_positive_and_finite`, the `ResearchQueue` contract itself (`test_the_budget_rule_has_a_float_tolerance_only`, the "over the budget" refusal: a queue that costs more cannot be built), `test_the_day_budget_never_exceeds_the_llm_caps_even_without_a_ledger` (audit A4) and `test_the_day_budget_is_lowered_by_the_day_and_run_spend`
+  - [x] **Tests cover the rotation fairness** — evidence: `test_every_holding_is_researched_at_least_every_cycle` (250-session simulations, H ∈ {1, 5, 19, 20, 21, 40, 100, 37, 12} holdings, C ∈ {1, 5, 7, 20}, random triggers and a stream of high-priority optional names: the longest gap between researches of every holding ≤ C), `test_rotation_quota` (q, k for each H, C), `test_the_rotation_spreads_the_load_instead_of_bunching_it`, `test_a_holding_added_later_is_researched_at_once_and_then_every_cycle`, `test_a_budget_too_small_for_the_rotation_defers_names_and_says_so`, the rotation unit tests (stalest first, never researched first, overdue always, ties by symbol, never a holding researched today); the proof in the `screening.py` docstring and `docs/screening.md`
+- Audit (self-audit, Task 13, findings A1–A10 in [worklog.md](worklog.md) part 3): defects A1 (a non-held name researched today queued again), A2 (unreadable universe only logged), A3 (unknown screening universe accepted at load), A4 (day budget above the LLM caps without a ledger), A5 (contract gaps), A7 (part-2 defect: `portfolio` missing from the config sections allow-list) fixed test-first; A6 a test gap; A8 intended, A9 to the Backlog, A10 point-in-time and determinism checked with their tests.
+- Not verified here: the ledger cost mode on a real fund-day ledger (the main lake has no `llm_usage` table; tested on hand-built memory and DuckDB ledgers; Backlog → 55).
+- Waivers: none
 
-**Result:** NOT YET VERIFIED
-<!-- Change to "ALL CRITERIA VERIFIED" only when every box above is ticked with evidence. -->
+**Result:** ALL CRITERIA VERIFIED
+
+The merge into `main`, the merged-result checks, the push and CI are recorded in [worklog.md](worklog.md) and the `PROGRESS.md` handoff note.

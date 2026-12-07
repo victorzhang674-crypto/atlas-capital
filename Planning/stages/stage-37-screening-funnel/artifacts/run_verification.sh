@@ -16,8 +16,10 @@ run() {  # run <file> <command...>
   echo "$name exit $rc"
 }
 
+echo "commit $(git rev-parse HEAD)"
 run brief-verify$sfx.txt uv run pytest tests/unit/portfolio/test_screening.py -q
 run pytest$sfx.txt uv run pytest -q
 run make-check$sfx.txt make check
 run make-test-integration$sfx.txt make test-integration
+run coverage$sfx.txt uv run pytest tests/unit/portfolio tests/unit/data/news tests/unit/agents/thesis/test_thesis_registry.py --cov=src/atlas/portfolio --cov=src/atlas/data/news --cov-report=term-missing -q
 echo all-done

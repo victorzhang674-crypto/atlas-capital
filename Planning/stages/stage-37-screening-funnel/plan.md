@@ -1,7 +1,7 @@
 # Stage 37 — Screening & research prioritisation funnel · Plan
 
 - **Brief:** [brief.md](brief.md)
-- **Status:** IN PROGRESS (planned 2026-12-07; part 1: plan, gate, unverified drafts, [hand-off 1](handoffs/handoff-1.md))
+- **Status:** DONE 2026-12-07 (part 1: plan, gate, drafts, [hand-off 1](handoffs/handoff-1.md); part 2: Tasks 1–11, [hand-off 2](handoffs/handoff-2.md); part 3: Tasks 12–14 records, [hand-off 3](handoffs/handoff-3.md) for the merge, push and CI)
 - **Kick-off (owner's words):** "please help me to plan, execute and audit stage 37". Planned, executed and audited in one go (inline TDD, no subagents), the owner's standing preference.
 - **Gate check:** Stage 36 is DONE ([verification.md](../stage-36-research-director/verification.md) says ALL CRITERIA VERIFIED, twice: stage and follow-up). `uv run pytest -q` on the clean worktree at `8948c66` (= `main`): **7402 passed, 87 deselected, exit 0** (11 min 42 s, serial) (`artifacts/gate-pytest.txt`).
 
@@ -101,10 +101,10 @@ Roadmap row 37 (M, depends on 22, 36), spec §3.4 ("a cheap quant screen picks a
 - [x] `docs/screening.md` (sources, priority, selection, rotation proof, cost estimate, budget rule C1); Backlog: Stage 55 wiring (run `evaluate_daily` before the screen, pass the book), Stage 56 pin `cost.mode: fixed` in backtests
 
 ### Task 12 — Verification
-- [ ] `uv run pytest tests/unit/portfolio/test_screening.py -q` (brief), `uv run pytest -q`, `make check`, `make test-integration`; coverage of `portfolio/screening.py` and the new news code; mutation run on `screening.py`; secrets scan; artifacts saved
+- [x] `uv run pytest tests/unit/portfolio/test_screening.py -q` (brief), `uv run pytest -q`, `make check`, `make test-integration`; coverage of `portfolio/screening.py` and the new news code; mutation run on `screening.py`; secrets scan; artifacts saved
 
 ### Task 13 — Audit
-- [ ] Self-audit against brief, spec and Rule 8 (findings A1...), each defect fixed test-first: PIT audit of every source (no bar, event, article or registry row after the cutoff); budget/mandatory invariants; determinism; mutation survivors read; re-run Task 12 where code changed
+- [x] Self-audit against brief, spec and Rule 8 (findings A1...), each defect fixed test-first: PIT audit of every source (no bar, event, article or registry row after the cutoff); budget/mandatory invariants; determinism; mutation survivors read; re-run Task 12 where code changed
 
 ### Task 14 — Records and git
 - [ ] `verification.md`, `PROGRESS.md` (checkbox, handoff, Decisions log, Backlog); commit `stage-37: Screening & research prioritisation funnel`; merge into `main`; merged-result checks; push; CI (Rule 6A)
