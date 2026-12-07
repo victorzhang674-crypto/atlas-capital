@@ -1,0 +1,1412 @@
+===== atlas.portfolio.screening.x_capacity__mutmut_7
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -2,7 +2,7 @@
+     """The most names whose research at `cost_per_name_usd` each fits in `budget_usd`."""
+     if cost_per_name_usd <= 0 or not math.isfinite(cost_per_name_usd):
+         raise ValueError(f"cost per name must be positive and finite, got {cost_per_name_usd}")
+-    if budget_usd <= 0:
++    if budget_usd < 0:
+         return 0
+     n = math.floor(budget_usd / cost_per_name_usd)
+     while (n + 1) * cost_per_name_usd <= budget_usd + _COST_SLACK:
+===== atlas.portfolio.screening.x_capacity__mutmut_12
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -4,7 +4,7 @@
+         raise ValueError(f"cost per name must be positive and finite, got {cost_per_name_usd}")
+     if budget_usd <= 0:
+         return 0
+-    n = math.floor(budget_usd / cost_per_name_usd)
++    n = math.floor(budget_usd * cost_per_name_usd)
+     while (n + 1) * cost_per_name_usd <= budget_usd + _COST_SLACK:
+         n += 1
+     while n > 0 and n * cost_per_name_usd > budget_usd + _COST_SLACK:
+===== atlas.portfolio.screening.x_capacity__mutmut_14
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -5,7 +5,7 @@
+     if budget_usd <= 0:
+         return 0
+     n = math.floor(budget_usd / cost_per_name_usd)
+-    while (n + 1) * cost_per_name_usd <= budget_usd + _COST_SLACK:
++    while (n - 1) * cost_per_name_usd <= budget_usd + _COST_SLACK:
+         n += 1
+     while n > 0 and n * cost_per_name_usd > budget_usd + _COST_SLACK:
+         n -= 1
+===== atlas.portfolio.screening.x_capacity__mutmut_16
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -5,7 +5,7 @@
+     if budget_usd <= 0:
+         return 0
+     n = math.floor(budget_usd / cost_per_name_usd)
+-    while (n + 1) * cost_per_name_usd <= budget_usd + _COST_SLACK:
++    while (n + 1) * cost_per_name_usd < budget_usd + _COST_SLACK:
+         n += 1
+     while n > 0 and n * cost_per_name_usd > budget_usd + _COST_SLACK:
+         n -= 1
+===== atlas.portfolio.screening.x_capacity__mutmut_20
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -6,7 +6,7 @@
+         return 0
+     n = math.floor(budget_usd / cost_per_name_usd)
+     while (n + 1) * cost_per_name_usd <= budget_usd + _COST_SLACK:
+-        n += 1
++        n += 2
+     while n > 0 and n * cost_per_name_usd > budget_usd + _COST_SLACK:
+         n -= 1
+     return n
+===== atlas.portfolio.screening.x_capacity__mutmut_22
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -7,6 +7,6 @@
+     n = math.floor(budget_usd / cost_per_name_usd)
+     while (n + 1) * cost_per_name_usd <= budget_usd + _COST_SLACK:
+         n += 1
+-    while n > 0 and n * cost_per_name_usd > budget_usd + _COST_SLACK:
++    while n >= 0 and n * cost_per_name_usd > budget_usd + _COST_SLACK:
+         n -= 1
+     return n
+===== atlas.portfolio.screening.x_capacity__mutmut_23
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -7,6 +7,6 @@
+     n = math.floor(budget_usd / cost_per_name_usd)
+     while (n + 1) * cost_per_name_usd <= budget_usd + _COST_SLACK:
+         n += 1
+-    while n > 0 and n * cost_per_name_usd > budget_usd + _COST_SLACK:
++    while n > 1 and n * cost_per_name_usd > budget_usd + _COST_SLACK:
+         n -= 1
+     return n
+===== atlas.portfolio.screening.x_capacity__mutmut_25
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -7,6 +7,6 @@
+     n = math.floor(budget_usd / cost_per_name_usd)
+     while (n + 1) * cost_per_name_usd <= budget_usd + _COST_SLACK:
+         n += 1
+-    while n > 0 and n * cost_per_name_usd > budget_usd + _COST_SLACK:
++    while n > 0 and n * cost_per_name_usd >= budget_usd + _COST_SLACK:
+         n -= 1
+     return n
+===== atlas.portfolio.screening.x_capacity__mutmut_27
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -8,5 +8,5 @@
+     while (n + 1) * cost_per_name_usd <= budget_usd + _COST_SLACK:
+         n += 1
+     while n > 0 and n * cost_per_name_usd > budget_usd + _COST_SLACK:
+-        n -= 1
++        n = 1
+     return n
+===== atlas.portfolio.screening.x_capacity__mutmut_28
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -8,5 +8,5 @@
+     while (n + 1) * cost_per_name_usd <= budget_usd + _COST_SLACK:
+         n += 1
+     while n > 0 and n * cost_per_name_usd > budget_usd + _COST_SLACK:
+-        n -= 1
++        n += 1
+     return n
+===== atlas.portfolio.screening.x_capacity__mutmut_29
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -8,5 +8,5 @@
+     while (n + 1) * cost_per_name_usd <= budget_usd + _COST_SLACK:
+         n += 1
+     while n > 0 and n * cost_per_name_usd > budget_usd + _COST_SLACK:
+-        n -= 1
++        n -= 2
+     return n
+===== atlas.portfolio.screening.x_merge_reasons__mutmut_9
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -6,7 +6,7 @@
+     best: dict[str, dict[ScreenSource, QueueReason]] = {}
+     for symbol, r in found:
+         held = best.setdefault(symbol, {})
+-        if r.source not in held or r.score > held[r.source].score:
++        if r.source not in held or r.score >= held[r.source].score:
+             held[r.source] = r
+     return {
+         s: tuple(sorted(best[s].values(), key=lambda r: _SOURCE_ORDER[r.source]))
+===== atlas.portfolio.screening.x_select_queue__mutmut_65
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -35,5 +35,5 @@
+         cost_per_name_usd=cost_per_name_usd,
+         budget_usd=budget_usd,
+         max_names=config.max_names_per_day,
+-        skipped_sources=tuple(sorted(set(skipped_sources), key=_SOURCE_ORDER.__getitem__)),
++        skipped_sources=tuple(sorted(set(skipped_sources), key=None)),
+     )
+===== atlas.portfolio.screening.x_select_queue__mutmut_67
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -35,5 +35,5 @@
+         cost_per_name_usd=cost_per_name_usd,
+         budget_usd=budget_usd,
+         max_names=config.max_names_per_day,
+-        skipped_sources=tuple(sorted(set(skipped_sources), key=_SOURCE_ORDER.__getitem__)),
++        skipped_sources=tuple(sorted(set(skipped_sources), )),
+     )
+===== atlas.portfolio.screening.x_rotation_reasons__mutmut_26
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -9,7 +9,7 @@
+ 
+     order = sorted(
+         (s for s, a in ages.items() if stale(a)),
+-        key=lambda s: (ages[s] is not None, -(ages[s] or 0), s),
++        key=lambda s: (ages[s] is not None, -(ages[s] or 1), s),
+     )
+     picked = set(order[:q]) | {s for s, a in ages.items() if a is None or a >= cycle}
+     out: dict[str, QueueReason] = {}
+===== atlas.portfolio.screening.x__sessions_since__mutmut_1
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -1,5 +1,5 @@
+ def _sessions_since(calendar: TradingCalendar, last: date, day: date) -> int:
+     """Sessions after `last` up to and including `day` (0 when `day` <= `last`)."""
+-    if day <= last:
++    if day < last:
+         return 0
+     return len(calendar.sessions(last + timedelta(days=1), day))
+===== atlas.portfolio.screening.x__sessions_since__mutmut_2
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -1,5 +1,5 @@
+ def _sessions_since(calendar: TradingCalendar, last: date, day: date) -> int:
+     """Sessions after `last` up to and including `day` (0 when `day` <= `last`)."""
+     if day <= last:
+-        return 0
++        return 1
+     return len(calendar.sessions(last + timedelta(days=1), day))
+===== atlas.portfolio.screening.x_holding_reasons__mutmut_42
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -26,7 +26,7 @@
+             reason = _why(ScreenSource.THESIS_TRIGGER, f"thesis {record.status.value} on {when}")
+         elif record.event == "review":
+             reason = _why(ScreenSource.THESIS_TRIGGER, f"review ({record.review_reason}) on {when}")
+-        elif record.review_due is not None and record.review_due <= day:
++        elif record.review_due is not None and record.review_due < day:
+             reason = _why(ScreenSource.REVIEW_DUE, f"review due {record.review_due.isoformat()}")
+         else:
+             continue
+===== atlas.portfolio.screening.x_alpha_reasons__mutmut_12
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -4,7 +4,7 @@
+     checked = check_alpha_frame(frame)
+     n = len(checked)
+     side = math.floor(n * config.alpha_decile + 1e-12)
+-    if n < config.alpha_min_names or side == 0:
++    if n < config.alpha_min_names or side == 1:
+         return {}
+     ranked = sorted(zip(checked["score"], checked.index, strict=True))
+     out: dict[str, QueueReason] = {}
+===== atlas.portfolio.screening.x_alpha_reasons__mutmut_17
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -6,7 +6,7 @@
+     side = math.floor(n * config.alpha_decile + 1e-12)
+     if n < config.alpha_min_names or side == 0:
+         return {}
+-    ranked = sorted(zip(checked["score"], checked.index, strict=True))
++    ranked = sorted(zip(checked["score"], checked.index, strict=None))
+     out: dict[str, QueueReason] = {}
+     for rank, (score, symbol) in enumerate(ranked, start=1):
+         if side < rank <= n - side:
+===== atlas.portfolio.screening.x_alpha_reasons__mutmut_20
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -6,7 +6,7 @@
+     side = math.floor(n * config.alpha_decile + 1e-12)
+     if n < config.alpha_min_names or side == 0:
+         return {}
+-    ranked = sorted(zip(checked["score"], checked.index, strict=True))
++    ranked = sorted(zip(checked["score"], checked.index, ))
+     out: dict[str, QueueReason] = {}
+     for rank, (score, symbol) in enumerate(ranked, start=1):
+         if side < rank <= n - side:
+===== atlas.portfolio.screening.x_alpha_reasons__mutmut_23
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -6,7 +6,7 @@
+     side = math.floor(n * config.alpha_decile + 1e-12)
+     if n < config.alpha_min_names or side == 0:
+         return {}
+-    ranked = sorted(zip(checked["score"], checked.index, strict=True))
++    ranked = sorted(zip(checked["score"], checked.index, strict=False))
+     out: dict[str, QueueReason] = {}
+     for rank, (score, symbol) in enumerate(ranked, start=1):
+         if side < rank <= n - side:
+===== atlas.portfolio.screening.x_alpha_reasons__mutmut_63
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -15,7 +15,7 @@
+         where = "bottom" if rank <= side else "top"
+         out[str(symbol)] = QueueReason(
+             source=ScreenSource.ALPHA_EXTREME,
+-            score=min(2 * abs(pct - 0.5), 1.0),
++            score=min(2 * abs(pct - 0.5), 2.0),
+             detail=f"{where} {config.alpha_decile:g} of {n}: score {score:+.2f}",
+         )
+     return out
+===== atlas.portfolio.screening.x_earnings_reasons__mutmut_3
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -4,7 +4,7 @@
+     """The `earnings` reasons of `names`: their next known earnings date d calendar days after
+     the view's day, 0 <= d <= `earnings_window_days`."""
+     window = config.earnings_window_days
+-    frame = view.events(names, horizon_days=max(window, 1))
++    frame = view.events(None, horizon_days=max(window, 1))
+     own = frame[(frame["event_type"] == "earnings") & frame["symbol"].isin(list(names))]
+     out: dict[str, QueueReason] = {}
+     for symbol, when in sorted(zip(own["symbol"], own["event_date"], strict=True)):
+===== atlas.portfolio.screening.x_earnings_reasons__mutmut_4
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -4,7 +4,7 @@
+     """The `earnings` reasons of `names`: their next known earnings date d calendar days after
+     the view's day, 0 <= d <= `earnings_window_days`."""
+     window = config.earnings_window_days
+-    frame = view.events(names, horizon_days=max(window, 1))
++    frame = view.events(names, horizon_days=None)
+     own = frame[(frame["event_type"] == "earnings") & frame["symbol"].isin(list(names))]
+     out: dict[str, QueueReason] = {}
+     for symbol, when in sorted(zip(own["symbol"], own["event_date"], strict=True)):
+===== atlas.portfolio.screening.x_earnings_reasons__mutmut_5
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -4,7 +4,7 @@
+     """The `earnings` reasons of `names`: their next known earnings date d calendar days after
+     the view's day, 0 <= d <= `earnings_window_days`."""
+     window = config.earnings_window_days
+-    frame = view.events(names, horizon_days=max(window, 1))
++    frame = view.events(horizon_days=max(window, 1))
+     own = frame[(frame["event_type"] == "earnings") & frame["symbol"].isin(list(names))]
+     out: dict[str, QueueReason] = {}
+     for symbol, when in sorted(zip(own["symbol"], own["event_date"], strict=True)):
+===== atlas.portfolio.screening.x_earnings_reasons__mutmut_6
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -4,7 +4,7 @@
+     """The `earnings` reasons of `names`: their next known earnings date d calendar days after
+     the view's day, 0 <= d <= `earnings_window_days`."""
+     window = config.earnings_window_days
+-    frame = view.events(names, horizon_days=max(window, 1))
++    frame = view.events(names, )
+     own = frame[(frame["event_type"] == "earnings") & frame["symbol"].isin(list(names))]
+     out: dict[str, QueueReason] = {}
+     for symbol, when in sorted(zip(own["symbol"], own["event_date"], strict=True)):
+===== atlas.portfolio.screening.x_earnings_reasons__mutmut_11
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -4,7 +4,7 @@
+     """The `earnings` reasons of `names`: their next known earnings date d calendar days after
+     the view's day, 0 <= d <= `earnings_window_days`."""
+     window = config.earnings_window_days
+-    frame = view.events(names, horizon_days=max(window, 1))
++    frame = view.events(names, horizon_days=max(window, 2))
+     own = frame[(frame["event_type"] == "earnings") & frame["symbol"].isin(list(names))]
+     out: dict[str, QueueReason] = {}
+     for symbol, when in sorted(zip(own["symbol"], own["event_date"], strict=True)):
+===== atlas.portfolio.screening.x_earnings_reasons__mutmut_27
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -7,7 +7,7 @@
+     frame = view.events(names, horizon_days=max(window, 1))
+     own = frame[(frame["event_type"] == "earnings") & frame["symbol"].isin(list(names))]
+     out: dict[str, QueueReason] = {}
+-    for symbol, when in sorted(zip(own["symbol"], own["event_date"], strict=True)):
++    for symbol, when in sorted(zip(own["symbol"], own["event_date"], strict=None)):
+         d = (when - view.day).days
+         if not 0 <= d <= window or str(symbol) in out:
+             continue
+===== atlas.portfolio.screening.x_earnings_reasons__mutmut_30
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -7,7 +7,7 @@
+     frame = view.events(names, horizon_days=max(window, 1))
+     own = frame[(frame["event_type"] == "earnings") & frame["symbol"].isin(list(names))]
+     out: dict[str, QueueReason] = {}
+-    for symbol, when in sorted(zip(own["symbol"], own["event_date"], strict=True)):
++    for symbol, when in sorted(zip(own["symbol"], own["event_date"], )):
+         d = (when - view.day).days
+         if not 0 <= d <= window or str(symbol) in out:
+             continue
+===== atlas.portfolio.screening.x_earnings_reasons__mutmut_35
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -7,7 +7,7 @@
+     frame = view.events(names, horizon_days=max(window, 1))
+     own = frame[(frame["event_type"] == "earnings") & frame["symbol"].isin(list(names))]
+     out: dict[str, QueueReason] = {}
+-    for symbol, when in sorted(zip(own["symbol"], own["event_date"], strict=True)):
++    for symbol, when in sorted(zip(own["symbol"], own["event_date"], strict=False)):
+         d = (when - view.day).days
+         if not 0 <= d <= window or str(symbol) in out:
+             continue
+===== atlas.portfolio.screening.x_earnings_reasons__mutmut_38
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -9,7 +9,7 @@
+     out: dict[str, QueueReason] = {}
+     for symbol, when in sorted(zip(own["symbol"], own["event_date"], strict=True)):
+         d = (when - view.day).days
+-        if not 0 <= d <= window or str(symbol) in out:
++        if not 0 <= d <= window and str(symbol) in out:
+             continue
+         out[str(symbol)] = QueueReason(
+             source=ScreenSource.EARNINGS,
+===== atlas.portfolio.screening.x_earnings_reasons__mutmut_43
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -9,7 +9,7 @@
+     out: dict[str, QueueReason] = {}
+     for symbol, when in sorted(zip(own["symbol"], own["event_date"], strict=True)):
+         d = (when - view.day).days
+-        if not 0 <= d <= window or str(symbol) in out:
++        if not 0 <= d <= window or str(None) in out:
+             continue
+         out[str(symbol)] = QueueReason(
+             source=ScreenSource.EARNINGS,
+===== atlas.portfolio.screening.x_earnings_reasons__mutmut_45
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -10,7 +10,7 @@
+     for symbol, when in sorted(zip(own["symbol"], own["event_date"], strict=True)):
+         d = (when - view.day).days
+         if not 0 <= d <= window or str(symbol) in out:
+-            continue
++            break
+         out[str(symbol)] = QueueReason(
+             source=ScreenSource.EARNINGS,
+             score=1 - d / (window + 1),
+===== atlas.portfolio.screening.x_move_z__mutmut_1
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -4,7 +4,7 @@
+     names have one), over the sample std of the same residual over the rows before it (at
+     least `move_min_obs` of them). Names without a last return, with too short a history or a
+     zero std are left out; sorted by symbol."""
+-    if len(returns) < 2:
++    if len(returns) <= 2:
+         return pd.Series(dtype="float64")
+     counts = returns.notna().sum(axis=1)
+     market = returns.median(axis=1, skipna=True).where(counts >= config.move_min_names, 0.0)
+===== atlas.portfolio.screening.x_move_z__mutmut_2
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -4,7 +4,7 @@
+     names have one), over the sample std of the same residual over the rows before it (at
+     least `move_min_obs` of them). Names without a last return, with too short a history or a
+     zero std are left out; sorted by symbol."""
+-    if len(returns) < 2:
++    if len(returns) < 3:
+         return pd.Series(dtype="float64")
+     counts = returns.notna().sum(axis=1)
+     market = returns.median(axis=1, skipna=True).where(counts >= config.move_min_names, 0.0)
+===== atlas.portfolio.screening.x_move_z__mutmut_3
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -5,7 +5,7 @@
+     least `move_min_obs` of them). Names without a last return, with too short a history or a
+     zero std are left out; sorted by symbol."""
+     if len(returns) < 2:
+-        return pd.Series(dtype="float64")
++        return pd.Series(dtype=None)
+     counts = returns.notna().sum(axis=1)
+     market = returns.median(axis=1, skipna=True).where(counts >= config.move_min_names, 0.0)
+     resid = returns.sub(market.fillna(0.0), axis=0)
+===== atlas.portfolio.screening.x_move_z__mutmut_4
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -5,7 +5,7 @@
+     least `move_min_obs` of them). Names without a last return, with too short a history or a
+     zero std are left out; sorted by symbol."""
+     if len(returns) < 2:
+-        return pd.Series(dtype="float64")
++        return pd.Series(dtype="XXfloat64XX")
+     counts = returns.notna().sum(axis=1)
+     market = returns.median(axis=1, skipna=True).where(counts >= config.move_min_names, 0.0)
+     resid = returns.sub(market.fillna(0.0), axis=0)
+===== atlas.portfolio.screening.x_move_z__mutmut_5
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -5,7 +5,7 @@
+     least `move_min_obs` of them). Names without a last return, with too short a history or a
+     zero std are left out; sorted by symbol."""
+     if len(returns) < 2:
+-        return pd.Series(dtype="float64")
++        return pd.Series(dtype="FLOAT64")
+     counts = returns.notna().sum(axis=1)
+     market = returns.median(axis=1, skipna=True).where(counts >= config.move_min_names, 0.0)
+     resid = returns.sub(market.fillna(0.0), axis=0)
+===== atlas.portfolio.screening.x_move_z__mutmut_11
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -7,7 +7,7 @@
+     if len(returns) < 2:
+         return pd.Series(dtype="float64")
+     counts = returns.notna().sum(axis=1)
+-    market = returns.median(axis=1, skipna=True).where(counts >= config.move_min_names, 0.0)
++    market = returns.median(axis=1, skipna=True).where(counts >= config.move_min_names, None)
+     resid = returns.sub(market.fillna(0.0), axis=0)
+     last, history = resid.iloc[-1], resid.iloc[:-1]
+     std = history.std(ddof=1)
+===== atlas.portfolio.screening.x_move_z__mutmut_13
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -7,7 +7,7 @@
+     if len(returns) < 2:
+         return pd.Series(dtype="float64")
+     counts = returns.notna().sum(axis=1)
+-    market = returns.median(axis=1, skipna=True).where(counts >= config.move_min_names, 0.0)
++    market = returns.median(axis=1, skipna=True).where(counts >= config.move_min_names, )
+     resid = returns.sub(market.fillna(0.0), axis=0)
+     last, history = resid.iloc[-1], resid.iloc[:-1]
+     std = history.std(ddof=1)
+===== atlas.portfolio.screening.x_move_z__mutmut_17
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -7,7 +7,7 @@
+     if len(returns) < 2:
+         return pd.Series(dtype="float64")
+     counts = returns.notna().sum(axis=1)
+-    market = returns.median(axis=1, skipna=True).where(counts >= config.move_min_names, 0.0)
++    market = returns.median(axis=1, ).where(counts >= config.move_min_names, 0.0)
+     resid = returns.sub(market.fillna(0.0), axis=0)
+     last, history = resid.iloc[-1], resid.iloc[:-1]
+     std = history.std(ddof=1)
+===== atlas.portfolio.screening.x_move_z__mutmut_19
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -7,7 +7,7 @@
+     if len(returns) < 2:
+         return pd.Series(dtype="float64")
+     counts = returns.notna().sum(axis=1)
+-    market = returns.median(axis=1, skipna=True).where(counts >= config.move_min_names, 0.0)
++    market = returns.median(axis=1, skipna=False).where(counts >= config.move_min_names, 0.0)
+     resid = returns.sub(market.fillna(0.0), axis=0)
+     last, history = resid.iloc[-1], resid.iloc[:-1]
+     std = history.std(ddof=1)
+===== atlas.portfolio.screening.x_move_z__mutmut_20
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -7,7 +7,7 @@
+     if len(returns) < 2:
+         return pd.Series(dtype="float64")
+     counts = returns.notna().sum(axis=1)
+-    market = returns.median(axis=1, skipna=True).where(counts >= config.move_min_names, 0.0)
++    market = returns.median(axis=1, skipna=True).where(counts > config.move_min_names, 0.0)
+     resid = returns.sub(market.fillna(0.0), axis=0)
+     last, history = resid.iloc[-1], resid.iloc[:-1]
+     std = history.std(ddof=1)
+===== atlas.portfolio.screening.x_move_z__mutmut_27
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -8,7 +8,7 @@
+         return pd.Series(dtype="float64")
+     counts = returns.notna().sum(axis=1)
+     market = returns.median(axis=1, skipna=True).where(counts >= config.move_min_names, 0.0)
+-    resid = returns.sub(market.fillna(0.0), axis=0)
++    resid = returns.sub(market.fillna(None), axis=0)
+     last, history = resid.iloc[-1], resid.iloc[:-1]
+     std = history.std(ddof=1)
+     enough = history.notna().sum() >= config.move_min_obs
+===== atlas.portfolio.screening.x_move_z__mutmut_28
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -8,7 +8,7 @@
+         return pd.Series(dtype="float64")
+     counts = returns.notna().sum(axis=1)
+     market = returns.median(axis=1, skipna=True).where(counts >= config.move_min_names, 0.0)
+-    resid = returns.sub(market.fillna(0.0), axis=0)
++    resid = returns.sub(market.fillna(1.0), axis=0)
+     last, history = resid.iloc[-1], resid.iloc[:-1]
+     std = history.std(ddof=1)
+     enough = history.notna().sum() >= config.move_min_obs
+===== atlas.portfolio.screening.x_move_z__mutmut_46
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -13,5 +13,5 @@
+     std = history.std(ddof=1)
+     enough = history.notna().sum() >= config.move_min_obs
+     z = last / std
+-    keep = last.notna() & enough & (std > 0) & np.isfinite(z)
++    keep = last.notna() & enough & (std >= 0) & np.isfinite(z)
+     return z[keep].astype("float64").sort_index()
+===== atlas.portfolio.screening.x_move_z__mutmut_49
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -14,4 +14,4 @@
+     enough = history.notna().sum() >= config.move_min_obs
+     z = last / std
+     keep = last.notna() & enough & (std > 0) & np.isfinite(z)
+-    return z[keep].astype("float64").sort_index()
++    return z[keep].astype(None).sort_index()
+===== atlas.portfolio.screening.x_move_reasons__mutmut_6
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -2,7 +2,7 @@
+     view: DataView, names: Sequence[str], config: ScreeningConfig
+ ) -> dict[str, QueueReason]:
+     """The `unusual_move` reasons of `names` on the view's last known session."""
+-    returns = view.returns(names, config.move_lookback + 1)
++    returns = view.returns(names, config.move_lookback - 1)
+     if returns.empty:
+         return {}
+     return unusual_moves(move_z(returns, config), config, returns.index[-1].date())
+===== atlas.portfolio.screening.x_move_reasons__mutmut_7
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -2,7 +2,7 @@
+     view: DataView, names: Sequence[str], config: ScreeningConfig
+ ) -> dict[str, QueueReason]:
+     """The `unusual_move` reasons of `names` on the view's last known session."""
+-    returns = view.returns(names, config.move_lookback + 1)
++    returns = view.returns(names, config.move_lookback + 2)
+     if returns.empty:
+         return {}
+     return unusual_moves(move_z(returns, config), config, returns.index[-1].date())
+===== atlas.portfolio.screening.x_news_spikes__mutmut_3
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -4,7 +4,7 @@
+     other buckets, and c0 >= `news_min_articles`; score min(z / `z_full`, 1)."""
+     out: dict[str, QueueReason] = {}
+     for symbol, row in volume.iterrows():
+-        counts = row.to_numpy(dtype="float64")
++        counts = row.to_numpy(dtype=None)
+         today, mean = counts[0], float(counts[1:].mean())
+         z = (today - mean) / math.sqrt(max(mean, 1.0))
+         if today >= config.news_min_articles and z > config.news_z:
+===== atlas.portfolio.screening.x_news_spikes__mutmut_9
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -5,7 +5,7 @@
+     out: dict[str, QueueReason] = {}
+     for symbol, row in volume.iterrows():
+         counts = row.to_numpy(dtype="float64")
+-        today, mean = counts[0], float(counts[1:].mean())
++        today, mean = counts[0], float(counts[2:].mean())
+         z = (today - mean) / math.sqrt(max(mean, 1.0))
+         if today >= config.news_min_articles and z > config.news_z:
+             out[str(symbol)] = QueueReason(
+===== atlas.portfolio.screening.x_estimate_cost_per_name__mutmut_46
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -14,7 +14,7 @@
+         if _first_call(r, config):
+             run = str(r.run_id)
+             names[run] = names.get(run, 0) + 1
+-            newest[run] = max(newest.get(run, (r.ts, r.call_id)), (r.ts, r.call_id))
++            newest[run] = max(newest.get(None, (r.ts, r.call_id)), (r.ts, r.call_id))
+     chosen: set[str] = set()
+     total = 0
+     for run in sorted(names, key=lambda k: (newest[k], k), reverse=True):
+===== atlas.portfolio.screening.x_estimate_cost_per_name__mutmut_81
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -30,6 +30,6 @@
+     )
+     usd = spent / total * config.margin
+     if usd <= 0:
+-        _log.warning("screening.zero_cost_estimate", names=total)
++        _log.warning(None, names=total)
+         return default
+     return CostEstimate(usd=usd, names=total, source="ledger")
+===== atlas.portfolio.screening.x_estimate_cost_per_name__mutmut_82
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -30,6 +30,6 @@
+     )
+     usd = spent / total * config.margin
+     if usd <= 0:
+-        _log.warning("screening.zero_cost_estimate", names=total)
++        _log.warning("screening.zero_cost_estimate", names=None)
+         return default
+     return CostEstimate(usd=usd, names=total, source="ledger")
+===== atlas.portfolio.screening.x_estimate_cost_per_name__mutmut_83
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -30,6 +30,6 @@
+     )
+     usd = spent / total * config.margin
+     if usd <= 0:
+-        _log.warning("screening.zero_cost_estimate", names=total)
++        _log.warning(names=total)
+         return default
+     return CostEstimate(usd=usd, names=total, source="ledger")
+===== atlas.portfolio.screening.x_estimate_cost_per_name__mutmut_84
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -30,6 +30,6 @@
+     )
+     usd = spent / total * config.margin
+     if usd <= 0:
+-        _log.warning("screening.zero_cost_estimate", names=total)
++        _log.warning("screening.zero_cost_estimate", )
+         return default
+     return CostEstimate(usd=usd, names=total, source="ledger")
+===== atlas.portfolio.screening.x_estimate_cost_per_name__mutmut_85
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -30,6 +30,6 @@
+     )
+     usd = spent / total * config.margin
+     if usd <= 0:
+-        _log.warning("screening.zero_cost_estimate", names=total)
++        _log.warning("XXscreening.zero_cost_estimateXX", names=total)
+         return default
+     return CostEstimate(usd=usd, names=total, source="ledger")
+===== atlas.portfolio.screening.x_estimate_cost_per_name__mutmut_86
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -30,6 +30,6 @@
+     )
+     usd = spent / total * config.margin
+     if usd <= 0:
+-        _log.warning("screening.zero_cost_estimate", names=total)
++        _log.warning("SCREENING.ZERO_COST_ESTIMATE", names=total)
+         return default
+     return CostEstimate(usd=usd, names=total, source="ledger")
+===== atlas.portfolio.screening.x_day_budget_usd__mutmut_12
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -15,7 +15,7 @@
+     )
+     if ledger is not None:
+         if billing_day is None:
+-            raise ValueError("a ledger needs the UTC billing_day of the spend to subtract")
++            raise ValueError("XXa ledger needs the UTC billing_day of the spend to subtractXX")
+         budget = min(budget, limits.daily_usd - ledger.spent_on(billing_day))
+         if run_id is not None:
+             budget = min(budget, limits.per_run_usd - ledger.spent_in_run(run_id))
+===== atlas.portfolio.screening.x_day_budget_usd__mutmut_13
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -15,7 +15,7 @@
+     )
+     if ledger is not None:
+         if billing_day is None:
+-            raise ValueError("a ledger needs the UTC billing_day of the spend to subtract")
++            raise ValueError("a ledger needs the utc billing_day of the spend to subtract")
+         budget = min(budget, limits.daily_usd - ledger.spent_on(billing_day))
+         if run_id is not None:
+             budget = min(budget, limits.per_run_usd - ledger.spent_in_run(run_id))
+===== atlas.portfolio.screening.x__alpha_frame__mutmut_3
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -5,4 +5,4 @@
+         return MultiFactorModel().predict(view)
+     if isinstance(alpha, pd.DataFrame):
+         return alpha
+-    return alpha.predict(view)
++    return alpha.predict(None)
+===== atlas.portfolio.screening.x_screen__mutmut_3
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -12,7 +12,7 @@
+     `alpha` is an alpha frame, a model to run on `view`, or `None` for the multi-factor model;
+     `audit`, when given, gets one `SCREENING` event (needs a run context)."""
+     config = view.config.portfolio.screening
+-    calendar = TradingCalendar(config=view.config.calendar)
++    calendar = TradingCalendar(config=None)
+     day = view.day
+     held = sorted({str(s) for s in holdings})
+     scan = holding_reasons(
+===== atlas.portfolio.screening.x_screen__mutmut_22
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -21,7 +21,7 @@
+     found: list[tuple[str, QueueReason]] = list(scan.reasons)
+     counts: dict[str, int] = {}
+     for _, r in scan.reasons:
+-        counts[r.source.value] = counts.get(r.source.value, 0) + 1
++        counts[r.source.value] = None
+     skipped: list[ScreenSource] = []
+ 
+     def run(source: ScreenSource, gather: _Gather) -> None:
+===== atlas.portfolio.screening.x_screen__mutmut_23
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -21,7 +21,7 @@
+     found: list[tuple[str, QueueReason]] = list(scan.reasons)
+     counts: dict[str, int] = {}
+     for _, r in scan.reasons:
+-        counts[r.source.value] = counts.get(r.source.value, 0) + 1
++        counts[r.source.value] = counts.get(r.source.value, 0) - 1
+     skipped: list[ScreenSource] = []
+ 
+     def run(source: ScreenSource, gather: _Gather) -> None:
+===== atlas.portfolio.screening.x_screen__mutmut_24
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -21,7 +21,7 @@
+     found: list[tuple[str, QueueReason]] = list(scan.reasons)
+     counts: dict[str, int] = {}
+     for _, r in scan.reasons:
+-        counts[r.source.value] = counts.get(r.source.value, 0) + 1
++        counts[r.source.value] = counts.get(None, 0) + 1
+     skipped: list[ScreenSource] = []
+ 
+     def run(source: ScreenSource, gather: _Gather) -> None:
+===== atlas.portfolio.screening.x_screen__mutmut_28
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -21,7 +21,7 @@
+     found: list[tuple[str, QueueReason]] = list(scan.reasons)
+     counts: dict[str, int] = {}
+     for _, r in scan.reasons:
+-        counts[r.source.value] = counts.get(r.source.value, 0) + 1
++        counts[r.source.value] = counts.get(r.source.value, 1) + 1
+     skipped: list[ScreenSource] = []
+ 
+     def run(source: ScreenSource, gather: _Gather) -> None:
+===== atlas.portfolio.screening.x_screen__mutmut_29
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -21,7 +21,7 @@
+     found: list[tuple[str, QueueReason]] = list(scan.reasons)
+     counts: dict[str, int] = {}
+     for _, r in scan.reasons:
+-        counts[r.source.value] = counts.get(r.source.value, 0) + 1
++        counts[r.source.value] = counts.get(r.source.value, 0) + 2
+     skipped: list[ScreenSource] = []
+ 
+     def run(source: ScreenSource, gather: _Gather) -> None:
+===== atlas.portfolio.screening.x_screen__mutmut_32
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -28,7 +28,7 @@
+         try:
+             reasons = gather()
+         except DataError as exc:
+-            _log.warning("screening.source_skipped", source=source.value, error=str(exc))
++            _log.warning(None, source=source.value, error=str(exc))
+             skipped.append(source)
+             return
+         counts[source.value] = len(reasons)
+===== atlas.portfolio.screening.x_screen__mutmut_33
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -28,7 +28,7 @@
+         try:
+             reasons = gather()
+         except DataError as exc:
+-            _log.warning("screening.source_skipped", source=source.value, error=str(exc))
++            _log.warning("screening.source_skipped", source=None, error=str(exc))
+             skipped.append(source)
+             return
+         counts[source.value] = len(reasons)
+===== atlas.portfolio.screening.x_screen__mutmut_34
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -28,7 +28,7 @@
+         try:
+             reasons = gather()
+         except DataError as exc:
+-            _log.warning("screening.source_skipped", source=source.value, error=str(exc))
++            _log.warning("screening.source_skipped", source=source.value, error=None)
+             skipped.append(source)
+             return
+         counts[source.value] = len(reasons)
+===== atlas.portfolio.screening.x_screen__mutmut_35
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -28,7 +28,7 @@
+         try:
+             reasons = gather()
+         except DataError as exc:
+-            _log.warning("screening.source_skipped", source=source.value, error=str(exc))
++            _log.warning(source=source.value, error=str(exc))
+             skipped.append(source)
+             return
+         counts[source.value] = len(reasons)
+===== atlas.portfolio.screening.x_screen__mutmut_36
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -28,7 +28,7 @@
+         try:
+             reasons = gather()
+         except DataError as exc:
+-            _log.warning("screening.source_skipped", source=source.value, error=str(exc))
++            _log.warning("screening.source_skipped", error=str(exc))
+             skipped.append(source)
+             return
+         counts[source.value] = len(reasons)
+===== atlas.portfolio.screening.x_screen__mutmut_37
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -28,7 +28,7 @@
+         try:
+             reasons = gather()
+         except DataError as exc:
+-            _log.warning("screening.source_skipped", source=source.value, error=str(exc))
++            _log.warning("screening.source_skipped", source=source.value, )
+             skipped.append(source)
+             return
+         counts[source.value] = len(reasons)
+===== atlas.portfolio.screening.x_screen__mutmut_38
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -28,7 +28,7 @@
+         try:
+             reasons = gather()
+         except DataError as exc:
+-            _log.warning("screening.source_skipped", source=source.value, error=str(exc))
++            _log.warning("XXscreening.source_skippedXX", source=source.value, error=str(exc))
+             skipped.append(source)
+             return
+         counts[source.value] = len(reasons)
+===== atlas.portfolio.screening.x_screen__mutmut_39
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -28,7 +28,7 @@
+         try:
+             reasons = gather()
+         except DataError as exc:
+-            _log.warning("screening.source_skipped", source=source.value, error=str(exc))
++            _log.warning("SCREENING.SOURCE_SKIPPED", source=source.value, error=str(exc))
+             skipped.append(source)
+             return
+         counts[source.value] = len(reasons)
+===== atlas.portfolio.screening.x_screen__mutmut_40
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -28,7 +28,7 @@
+         try:
+             reasons = gather()
+         except DataError as exc:
+-            _log.warning("screening.source_skipped", source=source.value, error=str(exc))
++            _log.warning("screening.source_skipped", source=source.value, error=str(None))
+             skipped.append(source)
+             return
+         counts[source.value] = len(reasons)
+===== atlas.portfolio.screening.x_screen__mutmut_53
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -39,7 +39,7 @@
+         names = sorted(set(view.universe(config.universe)) | set(held))
+     except DataError as exc:
+         universe_error = str(exc)
+-        _log.warning("screening.universe_unavailable", universe=config.universe, error=str(exc))
++        _log.warning(None, universe=config.universe, error=str(exc))
+         names = held
+     run(ScreenSource.ALPHA_EXTREME, lambda: alpha_reasons(_alpha_frame(view, alpha), config))
+     run(ScreenSource.EARNINGS, lambda: earnings_reasons(view, names, config))
+===== atlas.portfolio.screening.x_screen__mutmut_54
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -39,7 +39,7 @@
+         names = sorted(set(view.universe(config.universe)) | set(held))
+     except DataError as exc:
+         universe_error = str(exc)
+-        _log.warning("screening.universe_unavailable", universe=config.universe, error=str(exc))
++        _log.warning("screening.universe_unavailable", universe=None, error=str(exc))
+         names = held
+     run(ScreenSource.ALPHA_EXTREME, lambda: alpha_reasons(_alpha_frame(view, alpha), config))
+     run(ScreenSource.EARNINGS, lambda: earnings_reasons(view, names, config))
+===== atlas.portfolio.screening.x_screen__mutmut_55
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -39,7 +39,7 @@
+         names = sorted(set(view.universe(config.universe)) | set(held))
+     except DataError as exc:
+         universe_error = str(exc)
+-        _log.warning("screening.universe_unavailable", universe=config.universe, error=str(exc))
++        _log.warning("screening.universe_unavailable", universe=config.universe, error=None)
+         names = held
+     run(ScreenSource.ALPHA_EXTREME, lambda: alpha_reasons(_alpha_frame(view, alpha), config))
+     run(ScreenSource.EARNINGS, lambda: earnings_reasons(view, names, config))
+===== atlas.portfolio.screening.x_screen__mutmut_56
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -39,7 +39,7 @@
+         names = sorted(set(view.universe(config.universe)) | set(held))
+     except DataError as exc:
+         universe_error = str(exc)
+-        _log.warning("screening.universe_unavailable", universe=config.universe, error=str(exc))
++        _log.warning(universe=config.universe, error=str(exc))
+         names = held
+     run(ScreenSource.ALPHA_EXTREME, lambda: alpha_reasons(_alpha_frame(view, alpha), config))
+     run(ScreenSource.EARNINGS, lambda: earnings_reasons(view, names, config))
+===== atlas.portfolio.screening.x_screen__mutmut_57
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -39,7 +39,7 @@
+         names = sorted(set(view.universe(config.universe)) | set(held))
+     except DataError as exc:
+         universe_error = str(exc)
+-        _log.warning("screening.universe_unavailable", universe=config.universe, error=str(exc))
++        _log.warning("screening.universe_unavailable", error=str(exc))
+         names = held
+     run(ScreenSource.ALPHA_EXTREME, lambda: alpha_reasons(_alpha_frame(view, alpha), config))
+     run(ScreenSource.EARNINGS, lambda: earnings_reasons(view, names, config))
+===== atlas.portfolio.screening.x_screen__mutmut_58
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -39,7 +39,7 @@
+         names = sorted(set(view.universe(config.universe)) | set(held))
+     except DataError as exc:
+         universe_error = str(exc)
+-        _log.warning("screening.universe_unavailable", universe=config.universe, error=str(exc))
++        _log.warning("screening.universe_unavailable", universe=config.universe, )
+         names = held
+     run(ScreenSource.ALPHA_EXTREME, lambda: alpha_reasons(_alpha_frame(view, alpha), config))
+     run(ScreenSource.EARNINGS, lambda: earnings_reasons(view, names, config))
+===== atlas.portfolio.screening.x_screen__mutmut_59
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -39,7 +39,7 @@
+         names = sorted(set(view.universe(config.universe)) | set(held))
+     except DataError as exc:
+         universe_error = str(exc)
+-        _log.warning("screening.universe_unavailable", universe=config.universe, error=str(exc))
++        _log.warning("XXscreening.universe_unavailableXX", universe=config.universe, error=str(exc))
+         names = held
+     run(ScreenSource.ALPHA_EXTREME, lambda: alpha_reasons(_alpha_frame(view, alpha), config))
+     run(ScreenSource.EARNINGS, lambda: earnings_reasons(view, names, config))
+===== atlas.portfolio.screening.x_screen__mutmut_60
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -39,7 +39,7 @@
+         names = sorted(set(view.universe(config.universe)) | set(held))
+     except DataError as exc:
+         universe_error = str(exc)
+-        _log.warning("screening.universe_unavailable", universe=config.universe, error=str(exc))
++        _log.warning("SCREENING.UNIVERSE_UNAVAILABLE", universe=config.universe, error=str(exc))
+         names = held
+     run(ScreenSource.ALPHA_EXTREME, lambda: alpha_reasons(_alpha_frame(view, alpha), config))
+     run(ScreenSource.EARNINGS, lambda: earnings_reasons(view, names, config))
+===== atlas.portfolio.screening.x_screen__mutmut_61
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -39,7 +39,7 @@
+         names = sorted(set(view.universe(config.universe)) | set(held))
+     except DataError as exc:
+         universe_error = str(exc)
+-        _log.warning("screening.universe_unavailable", universe=config.universe, error=str(exc))
++        _log.warning("screening.universe_unavailable", universe=config.universe, error=str(None))
+         names = held
+     run(ScreenSource.ALPHA_EXTREME, lambda: alpha_reasons(_alpha_frame(view, alpha), config))
+     run(ScreenSource.EARNINGS, lambda: earnings_reasons(view, names, config))
+===== atlas.portfolio.screening.x_screen__mutmut_137
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -60,7 +60,7 @@
+         skipped_sources=skipped,
+     )
+     _log.info(
+-        "screening.queue",
++        None,
+         day=day.isoformat(),
+         queued=len(queue.items),
+         mandatory=sum(i.mandatory for i in queue.items),
+===== atlas.portfolio.screening.x_screen__mutmut_138
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -61,7 +61,7 @@
+     )
+     _log.info(
+         "screening.queue",
+-        day=day.isoformat(),
++        day=None,
+         queued=len(queue.items),
+         mandatory=sum(i.mandatory for i in queue.items),
+         deferred=len(queue.deferred),
+===== atlas.portfolio.screening.x_screen__mutmut_139
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -62,7 +62,7 @@
+     _log.info(
+         "screening.queue",
+         day=day.isoformat(),
+-        queued=len(queue.items),
++        queued=None,
+         mandatory=sum(i.mandatory for i in queue.items),
+         deferred=len(queue.deferred),
+         candidates=len(candidates),
+===== atlas.portfolio.screening.x_screen__mutmut_140
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -63,7 +63,7 @@
+         "screening.queue",
+         day=day.isoformat(),
+         queued=len(queue.items),
+-        mandatory=sum(i.mandatory for i in queue.items),
++        mandatory=None,
+         deferred=len(queue.deferred),
+         candidates=len(candidates),
+         sources=counts,
+===== atlas.portfolio.screening.x_screen__mutmut_141
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -64,7 +64,7 @@
+         day=day.isoformat(),
+         queued=len(queue.items),
+         mandatory=sum(i.mandatory for i in queue.items),
+-        deferred=len(queue.deferred),
++        deferred=None,
+         candidates=len(candidates),
+         sources=counts,
+         skipped=[s.value for s in queue.skipped_sources],
+===== atlas.portfolio.screening.x_screen__mutmut_142
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -65,7 +65,7 @@
+         queued=len(queue.items),
+         mandatory=sum(i.mandatory for i in queue.items),
+         deferred=len(queue.deferred),
+-        candidates=len(candidates),
++        candidates=None,
+         sources=counts,
+         skipped=[s.value for s in queue.skipped_sources],
+         cost_per_name_usd=cost.usd,
+===== atlas.portfolio.screening.x_screen__mutmut_143
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -66,7 +66,7 @@
+         mandatory=sum(i.mandatory for i in queue.items),
+         deferred=len(queue.deferred),
+         candidates=len(candidates),
+-        sources=counts,
++        sources=None,
+         skipped=[s.value for s in queue.skipped_sources],
+         cost_per_name_usd=cost.usd,
+         budget_usd=budget_usd,
+===== atlas.portfolio.screening.x_screen__mutmut_144
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -67,7 +67,7 @@
+         deferred=len(queue.deferred),
+         candidates=len(candidates),
+         sources=counts,
+-        skipped=[s.value for s in queue.skipped_sources],
++        skipped=None,
+         cost_per_name_usd=cost.usd,
+         budget_usd=budget_usd,
+     )
+===== atlas.portfolio.screening.x_screen__mutmut_145
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -68,7 +68,7 @@
+         candidates=len(candidates),
+         sources=counts,
+         skipped=[s.value for s in queue.skipped_sources],
+-        cost_per_name_usd=cost.usd,
++        cost_per_name_usd=None,
+         budget_usd=budget_usd,
+     )
+     if queue.deferred:
+===== atlas.portfolio.screening.x_screen__mutmut_146
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -69,7 +69,7 @@
+         sources=counts,
+         skipped=[s.value for s in queue.skipped_sources],
+         cost_per_name_usd=cost.usd,
+-        budget_usd=budget_usd,
++        budget_usd=None,
+     )
+     if queue.deferred:
+         _log.warning(
+===== atlas.portfolio.screening.x_screen__mutmut_147
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -60,7 +60,6 @@
+         skipped_sources=skipped,
+     )
+     _log.info(
+-        "screening.queue",
+         day=day.isoformat(),
+         queued=len(queue.items),
+         mandatory=sum(i.mandatory for i in queue.items),
+===== atlas.portfolio.screening.x_screen__mutmut_148
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -61,7 +61,6 @@
+     )
+     _log.info(
+         "screening.queue",
+-        day=day.isoformat(),
+         queued=len(queue.items),
+         mandatory=sum(i.mandatory for i in queue.items),
+         deferred=len(queue.deferred),
+===== atlas.portfolio.screening.x_screen__mutmut_149
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -62,7 +62,6 @@
+     _log.info(
+         "screening.queue",
+         day=day.isoformat(),
+-        queued=len(queue.items),
+         mandatory=sum(i.mandatory for i in queue.items),
+         deferred=len(queue.deferred),
+         candidates=len(candidates),
+===== atlas.portfolio.screening.x_screen__mutmut_150
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -63,7 +63,6 @@
+         "screening.queue",
+         day=day.isoformat(),
+         queued=len(queue.items),
+-        mandatory=sum(i.mandatory for i in queue.items),
+         deferred=len(queue.deferred),
+         candidates=len(candidates),
+         sources=counts,
+===== atlas.portfolio.screening.x_screen__mutmut_151
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -64,7 +64,6 @@
+         day=day.isoformat(),
+         queued=len(queue.items),
+         mandatory=sum(i.mandatory for i in queue.items),
+-        deferred=len(queue.deferred),
+         candidates=len(candidates),
+         sources=counts,
+         skipped=[s.value for s in queue.skipped_sources],
+===== atlas.portfolio.screening.x_screen__mutmut_152
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -65,7 +65,6 @@
+         queued=len(queue.items),
+         mandatory=sum(i.mandatory for i in queue.items),
+         deferred=len(queue.deferred),
+-        candidates=len(candidates),
+         sources=counts,
+         skipped=[s.value for s in queue.skipped_sources],
+         cost_per_name_usd=cost.usd,
+===== atlas.portfolio.screening.x_screen__mutmut_153
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -66,7 +66,6 @@
+         mandatory=sum(i.mandatory for i in queue.items),
+         deferred=len(queue.deferred),
+         candidates=len(candidates),
+-        sources=counts,
+         skipped=[s.value for s in queue.skipped_sources],
+         cost_per_name_usd=cost.usd,
+         budget_usd=budget_usd,
+===== atlas.portfolio.screening.x_screen__mutmut_154
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -67,7 +67,6 @@
+         deferred=len(queue.deferred),
+         candidates=len(candidates),
+         sources=counts,
+-        skipped=[s.value for s in queue.skipped_sources],
+         cost_per_name_usd=cost.usd,
+         budget_usd=budget_usd,
+     )
+===== atlas.portfolio.screening.x_screen__mutmut_155
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -68,7 +68,6 @@
+         candidates=len(candidates),
+         sources=counts,
+         skipped=[s.value for s in queue.skipped_sources],
+-        cost_per_name_usd=cost.usd,
+         budget_usd=budget_usd,
+     )
+     if queue.deferred:
+===== atlas.portfolio.screening.x_screen__mutmut_156
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -69,8 +69,7 @@
+         sources=counts,
+         skipped=[s.value for s in queue.skipped_sources],
+         cost_per_name_usd=cost.usd,
+-        budget_usd=budget_usd,
+-    )
++        )
+     if queue.deferred:
+         _log.warning(
+             "screening.mandatory_deferred",
+===== atlas.portfolio.screening.x_screen__mutmut_157
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -60,7 +60,7 @@
+         skipped_sources=skipped,
+     )
+     _log.info(
+-        "screening.queue",
++        "XXscreening.queueXX",
+         day=day.isoformat(),
+         queued=len(queue.items),
+         mandatory=sum(i.mandatory for i in queue.items),
+===== atlas.portfolio.screening.x_screen__mutmut_158
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -60,7 +60,7 @@
+         skipped_sources=skipped,
+     )
+     _log.info(
+-        "screening.queue",
++        "SCREENING.QUEUE",
+         day=day.isoformat(),
+         queued=len(queue.items),
+         mandatory=sum(i.mandatory for i in queue.items),
+===== atlas.portfolio.screening.x_screen__mutmut_160
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -73,7 +73,7 @@
+     )
+     if queue.deferred:
+         _log.warning(
+-            "screening.mandatory_deferred",
++            None,
+             day=day.isoformat(),
+             deferred=[i.symbol for i in queue.deferred],
+         )
+===== atlas.portfolio.screening.x_screen__mutmut_161
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -74,7 +74,7 @@
+     if queue.deferred:
+         _log.warning(
+             "screening.mandatory_deferred",
+-            day=day.isoformat(),
++            day=None,
+             deferred=[i.symbol for i in queue.deferred],
+         )
+     if audit is not None:
+===== atlas.portfolio.screening.x_screen__mutmut_162
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -75,7 +75,7 @@
+         _log.warning(
+             "screening.mandatory_deferred",
+             day=day.isoformat(),
+-            deferred=[i.symbol for i in queue.deferred],
++            deferred=None,
+         )
+     if audit is not None:
+         audit.record(
+===== atlas.portfolio.screening.x_screen__mutmut_163
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -73,7 +73,6 @@
+     )
+     if queue.deferred:
+         _log.warning(
+-            "screening.mandatory_deferred",
+             day=day.isoformat(),
+             deferred=[i.symbol for i in queue.deferred],
+         )
+===== atlas.portfolio.screening.x_screen__mutmut_164
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -74,7 +74,6 @@
+     if queue.deferred:
+         _log.warning(
+             "screening.mandatory_deferred",
+-            day=day.isoformat(),
+             deferred=[i.symbol for i in queue.deferred],
+         )
+     if audit is not None:
+===== atlas.portfolio.screening.x_screen__mutmut_165
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -75,8 +75,7 @@
+         _log.warning(
+             "screening.mandatory_deferred",
+             day=day.isoformat(),
+-            deferred=[i.symbol for i in queue.deferred],
+-        )
++            )
+     if audit is not None:
+         audit.record(
+             EventType.SCREENING,
+===== atlas.portfolio.screening.x_screen__mutmut_166
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -73,7 +73,7 @@
+     )
+     if queue.deferred:
+         _log.warning(
+-            "screening.mandatory_deferred",
++            "XXscreening.mandatory_deferredXX",
+             day=day.isoformat(),
+             deferred=[i.symbol for i in queue.deferred],
+         )
+===== atlas.portfolio.screening.x_screen__mutmut_167
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -73,7 +73,7 @@
+     )
+     if queue.deferred:
+         _log.warning(
+-            "screening.mandatory_deferred",
++            "SCREENING.MANDATORY_DEFERRED",
+             day=day.isoformat(),
+             deferred=[i.symbol for i in queue.deferred],
+         )
+===== atlas.portfolio.screening.x_screen__mutmut_177
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -82,7 +82,7 @@
+             EventType.SCREENING,
+             AUDIT_ACTOR,
+             {
+-                "queue": queue.model_dump(mode="json"),
++                "queue": queue.model_dump(mode=None),
+                 "cost": {"usd": cost.usd, "names": cost.names, "source": cost.source},
+                 "candidates": len(candidates),
+                 "sources": counts,
+===== atlas.portfolio.screening.x_screen__mutmut_178
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -82,7 +82,7 @@
+             EventType.SCREENING,
+             AUDIT_ACTOR,
+             {
+-                "queue": queue.model_dump(mode="json"),
++                "queue": queue.model_dump(mode="XXjsonXX"),
+                 "cost": {"usd": cost.usd, "names": cost.names, "source": cost.source},
+                 "candidates": len(candidates),
+                 "sources": counts,
+===== atlas.portfolio.screening.x_screen__mutmut_179
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -82,7 +82,7 @@
+             EventType.SCREENING,
+             AUDIT_ACTOR,
+             {
+-                "queue": queue.model_dump(mode="json"),
++                "queue": queue.model_dump(mode="JSON"),
+                 "cost": {"usd": cost.usd, "names": cost.names, "source": cost.source},
+                 "candidates": len(candidates),
+                 "sources": counts,
+===== atlas.portfolio.screening.x_capacity__mutmut_18
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -6,7 +6,7 @@
+         return 0
+     n = math.floor(budget_usd / cost_per_name_usd)
+     while (n + 1) * cost_per_name_usd <= budget_usd + _COST_SLACK:
+-        n += 1
++        n = 1
+     while n > 0 and n * cost_per_name_usd > budget_usd + _COST_SLACK:
+         n -= 1
+     return n
+===== atlas.portfolio.screening.x_capacity__mutmut_19
+--- src/atlas/portfolio/screening.py
++++ src/atlas/portfolio/screening.py
+@@ -6,7 +6,7 @@
+         return 0
+     n = math.floor(budget_usd / cost_per_name_usd)
+     while (n + 1) * cost_per_name_usd <= budget_usd + _COST_SLACK:
+-        n += 1
++        n -= 1
+     while n > 0 and n * cost_per_name_usd > budget_usd + _COST_SLACK:
+         n -= 1
+     return n

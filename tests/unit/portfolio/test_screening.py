@@ -14,6 +14,7 @@ import pytest
 from screening_world import AS_OF as WORLD_DAY
 from screening_world import STOCKS as WORLD_STOCKS
 from screening_world import ScreeningWorld, build_screening_world
+from structlog.testing import capture_logs
 from ulid import ULID
 
 from atlas.agents.thesis import ThesisRegistry
@@ -290,9 +291,19 @@ def test_skipped_sources_are_kept_in_source_order_once() -> None:
         config=CONFIG,
         cost_per_name_usd=0.1,
         budget_usd=1.0,
-        skipped_sources=(ScreenSource.NEWS_SPIKE, ScreenSource.EARNINGS, ScreenSource.NEWS_SPIKE),
+        skipped_sources=(
+            ScreenSource.NEWS_SPIKE,
+            ScreenSource.UNUSUAL_MOVE,
+            ScreenSource.EARNINGS,
+            ScreenSource.NEWS_SPIKE,
+        ),
     )
-    assert queue.skipped_sources == (ScreenSource.EARNINGS, ScreenSource.NEWS_SPIKE)
+    # source order, not alphabetical (news_spike < unusual_move)
+    assert queue.skipped_sources == (
+        ScreenSource.EARNINGS,
+        ScreenSource.UNUSUAL_MOVE,
+        ScreenSource.NEWS_SPIKE,
+    )
     assert queue.max_names == CONFIG.max_names_per_day
 
 
@@ -721,3 +732,106 @@ def test_an_unavailable_universe_is_recorded_and_the_holdings_are_still_screened
     }
     assert {"S01", "S02"} <= set(queue.symbols)  # the mandatory names are kept
     assert "S08" not in queue.symbols  # its move is outside the holdings screened
+
+
+# --- audit (Stage 37 Task 13: mutation survivors) ---------------------------------------------
+
+
+def test_the_audit_event_counts_every_source(world: ScreeningWorld, tmp_path: Path) -> None:
+    log = AuditLog(tmp_path / "audit.jsonl")
+    with run_context(mode="backtest", as_of=WORLD_DAY):
+        _screen(world, audit=log)
+    payload = json.loads((tmp_path / "audit.jsonl").read_text())["payload"]
+    # counted before the names researched today are dropped (S07's move is in unusual_move)
+    assert payload["sources"] == {
+        "thesis_trigger": 1,
+        "rotation": 1,
+        "alpha_extreme": 6,
+        "earnings": 3,
+        "unusual_move": 2,
+        "news_spike": 1,
+    }
+
+
+def test_the_screen_logs_its_counts_and_its_warnings(
+    world: ScreeningWorld, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    with capture_logs() as logs:
+        _screen(world, budget_usd=0.07)  # one name: S02 deferred
+    queued = next(e for e in logs if e["event"] == "screening.queue")
+    assert {k: v for k, v in queued.items() if k != "sources"} == {
+        "event": "screening.queue",
+        "log_level": "info",
+        "day": WORLD_DAY.isoformat(),
+        "queued": 1,
+        "mandatory": 1,
+        "deferred": 1,
+        "candidates": 11,
+        "skipped": [],
+        "cost_per_name_usd": 0.06,
+        "budget_usd": 0.07,
+    }
+    assert queued["sources"]["alpha_extreme"] == 6
+    assert {
+        "event": "screening.mandatory_deferred",
+        "log_level": "warning",
+        "day": WORLD_DAY.isoformat(),
+        "deferred": ["S02"],
+    } in logs
+
+    def no_news(self: DataView, symbols: object, days: int) -> pd.DataFrame:
+        raise DataError("news is empty")
+
+    def no_universe(self: DataView, name: str = "sp500") -> list[str]:
+        raise DataError("index_membership is empty")
+
+    monkeypatch.setattr(DataView, "news_volume", no_news)
+    monkeypatch.setattr(DataView, "universe", no_universe)
+    with capture_logs() as logs:
+        _screen(world)
+    assert {
+        "event": "screening.source_skipped",
+        "log_level": "warning",
+        "source": "news_spike",
+        "error": "news is empty",
+    } in logs
+    assert {
+        "event": "screening.universe_unavailable",
+        "log_level": "warning",
+        "universe": "sp500",
+        "error": "index_membership is empty",
+    } in logs
+    assert not any(e["event"] == "screening.mandatory_deferred" for e in logs)
+
+
+def test_an_alpha_model_is_given_the_screen_s_view(world: ScreeningWorld) -> None:
+    seen: list[DataView] = []
+
+    class Model:
+        name = "spy"
+        horizon = 21
+
+        def predict(self, view: DataView) -> pd.DataFrame:
+            seen.append(view)
+            return _alpha()
+
+    view = world.view()
+    screen(view, registry=_registry(), holdings=HELD, cost=FIXED, budget_usd=2.5, alpha=Model())
+    assert len(seen) == 1 and seen[0] is view
+
+
+def test_merge_keeps_the_first_of_two_equal_scores() -> None:
+    first = QueueReason(source=ScreenSource.EARNINGS, score=0.5, detail="first")
+    second = QueueReason(source=ScreenSource.EARNINGS, score=0.5, detail="second")
+    assert merge_reasons([("AAA", first), ("AAA", second)]) == {"AAA": (first,)}
+
+
+def test_the_audit_event_counts_several_names_of_one_holding_source(
+    world: ScreeningWorld, tmp_path: Path
+) -> None:
+    log = AuditLog(tmp_path / "audit.jsonl")
+    with run_context(mode="backtest", as_of=WORLD_DAY):
+        _screen(world, holdings=(*HELD, "S05"), audit=log)  # S05: held, never researched
+    payload = json.loads((tmp_path / "audit.jsonl").read_text())["payload"]
+    assert payload["sources"]["rotation"] == 2
+    assert payload["sources"]["thesis_trigger"] == 1

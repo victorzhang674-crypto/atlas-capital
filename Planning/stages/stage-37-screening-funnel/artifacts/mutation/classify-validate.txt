@@ -1,0 +1,2 @@
+atlas.portfolio.screening.x_holding_reasons__mutmut_1 1 1 failed, 557 passed in 4.11s
+atlas.portfolio.screening.x_capacity__mutmut_7 0 718 passed in 6.72s

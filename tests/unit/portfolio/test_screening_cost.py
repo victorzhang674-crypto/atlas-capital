@@ -5,6 +5,7 @@ from collections.abc import Iterator
 from datetime import UTC, date, datetime, timedelta
 
 import pytest
+from structlog.testing import capture_logs
 
 from atlas.core.config import AtlasConfig, LLMBudgets, LLMConfig, ScreeningCostConfig
 from atlas.core.storage import Database, Lake
@@ -207,3 +208,34 @@ def test_the_day_budget_is_lowered_by_the_day_and_run_spend(ledger: CostLedger) 
 def test_a_ledger_needs_the_billing_day() -> None:
     with pytest.raises(ValueError, match="billing_day"):
         day_budget_usd(AtlasConfig(), CostLedger())
+
+
+def test_runs_are_ordered_by_their_newest_call_whatever_the_write_order(
+    ledger: CostLedger,
+) -> None:
+    # Stage 37 audit (mutation): calls finish out of order; the newest paid first call of a
+    # run, not its last written one, places the run.
+    config = ScreeningCostConfig(lookback_names=2, min_names=2)
+    for n in range(2):
+        research_name(ledger, "late", minutes=2000 + n * 10, per_agent=0.01)
+    for n in range(2):
+        research_name(ledger, "early", minutes=1000 + n * 10, per_agent=0.05)
+    research_name(ledger, "late", minutes=5, per_agent=0.01)  # written last, stamped first
+    est = estimate_cost_per_name(ledger, config)
+    assert est.names == 3
+    assert est.usd == pytest.approx(9 * 0.01 * 1.25)
+
+
+def test_the_billing_day_message_is_whole() -> None:
+    with pytest.raises(
+        ValueError, match=r"^a ledger needs the UTC billing_day of the spend to subtract$"
+    ):
+        day_budget_usd(AtlasConfig(), CostLedger())
+
+
+def test_a_zero_ledger_average_is_logged(ledger: CostLedger) -> None:
+    for n in range(5):
+        research_name(ledger, "r1", minutes=n * 10, per_agent=0.0)
+    with capture_logs() as logs:
+        estimate_cost_per_name(ledger, CONFIG)
+    assert {"event": "screening.zero_cost_estimate", "names": 5, "log_level": "warning"} in logs

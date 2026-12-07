@@ -307,3 +307,110 @@ def test_a_zero_earnings_window_means_today_only(world: ScreeningWorld) -> None:
     reasons = earnings_reasons(world.view(), list(STOCKS), config)
     assert sorted(reasons) == ["S09"]
     assert reasons["S09"].score == 1.0
+
+
+# --- audit (Stage 37 Task 13: coverage gaps) --------------------------------------------------
+
+
+class _StubView:
+    """What `earnings_reasons` and `move_reasons` read from a `DataView`: `day`, `events`,
+    `returns`; the frames are given (the shapes `DataView` returns)."""
+
+    def __init__(
+        self, *, events: pd.DataFrame | None = None, returns: pd.DataFrame | None = None
+    ) -> None:
+        self.day = DAY
+        self._events = events
+        self._returns = returns
+        self.calls: list[tuple[str, object]] = []
+
+    def events(self, names: list[str], *, horizon_days: int) -> pd.DataFrame:
+        self.calls.append(("events", horizon_days))
+        assert self._events is not None
+        return self._events
+
+    def returns(self, names: list[str], n: int) -> pd.DataFrame:
+        self.calls.append(("returns", n))
+        assert self._returns is not None
+        return self._returns
+
+
+def test_the_nearest_earnings_date_counts_and_dates_outside_the_window_do_not() -> None:
+    def on(days: int) -> date:
+        return date.fromordinal(DAY.toordinal() + days)
+
+    frame = pd.DataFrame(
+        {
+            "symbol": ["AAA", "AAA", "BBB", "CCC", "DDD", "EEE"],
+            "event_type": ["earnings", "earnings", "earnings", "earnings", "earnings", "dividend"],
+            "event_date": [on(7), on(3), on(-1), on(11), on(10), on(1)],
+        }
+    )
+    view = _StubView(events=frame)
+    reasons = earnings_reasons(view, ["AAA", "BBB", "CCC", "DDD", "EEE"], CONFIG)  # type: ignore[arg-type]
+    assert sorted(reasons) == ["AAA", "DDD"]  # BBB already reported, CCC past the window
+    assert reasons["AAA"].detail == f"earnings {on(3).isoformat()} (3 days)"  # the nearer
+    assert reasons["DDD"].score == pytest.approx(1 - 10 / 11)  # the window's last day counts
+    assert view.calls == [("events", 10)]
+    today = _StubView(events=frame)
+    zero = earnings_reasons(today, ["BBB"], CONFIG.model_copy(update={"earnings_window_days": 0}))  # type: ignore[arg-type]
+    assert zero == {} and today.calls == [("events", 1)]  # the view needs a positive horizon
+
+
+def test_one_row_of_returns_gives_no_z() -> None:
+    z = move_z(_returns([0.05, 0.01]).iloc[-1:], CONFIG)
+    assert z.empty and z.dtype == "float64"
+
+
+def test_no_known_returns_give_no_moves() -> None:
+    view = _StubView(returns=pd.DataFrame())
+    assert move_reasons(view, ["AAA"], CONFIG) == {}  # type: ignore[arg-type]
+    assert view.calls == [("returns", CONFIG.move_lookback + 1)]
+
+
+# --- audit (Stage 37 Task 13: mutation survivors) ---------------------------------------------
+
+
+def test_a_review_due_on_the_day_itself_is_due() -> None:
+    reg = ThesisRegistry(clock=SimClock(DAY))
+    old = CAL.offset(DAY, -4)
+    reg.publish(thesis("AAA", old), entry_price=100, entry_day=old, review_due=DAY, run_id="r")
+    reg.publish(
+        thesis("BBB", old),
+        entry_price=100,
+        entry_day=old,
+        review_due=CAL.offset(DAY, 1),
+        run_id="r",
+    )
+    scan = holding_reasons(reg, ["AAA", "BBB"], day=DAY, cycle=20, calendar=CAL)
+    due = {s: r.detail for s, r in scan.reasons if r.source is ScreenSource.REVIEW_DUE}
+    assert due == {"AAA": f"review due {DAY.isoformat()}"}  # BBB is due tomorrow
+
+
+def test_one_name_a_side_and_none_when_the_decile_rounds_to_zero() -> None:
+    one = alpha_reasons(alpha_frame(20), CONFIG.model_copy(update={"alpha_decile": 0.05}))
+    assert sorted(one) == ["A000", "A019"]  # floor(20 x 0.05) = 1 a side
+    few = CONFIG.model_copy(update={"alpha_min_names": 1})
+    assert alpha_reasons(alpha_frame(9), few) == {}  # floor(9 x 0.1) = 0
+
+
+def test_exactly_move_min_names_names_are_market_adjusted() -> None:
+    last = [0.05] + [0.02] * 9  # 10 names = move_min_names: the market (+2%) is taken out
+    z = move_z(_returns(last), CONFIG)
+    assert z["X0"] == pytest.approx(0.03 / 0.01, rel=0.05)
+    assert abs(z["X5"]) < 0.5
+
+
+def test_a_name_without_a_return_does_not_cancel_the_market_move() -> None:
+    last = [0.05] + [0.02] * 10 + [float("nan")]  # 11 names have a return: still adjusted
+    z = move_z(_returns(last), CONFIG)
+    assert z["X0"] == pytest.approx(0.03 / 0.01, rel=0.05)
+    assert "X11" not in z.index
+
+
+def test_yesterday_s_burst_is_part_of_the_baseline() -> None:
+    # mean of buckets 1..19 = (40 + 18) / 19 = 3.05, z = (8 - 3.05) / sqrt(3.05) = 2.8: no spike
+    counts = pd.DataFrame(
+        [[8, 40, *[1] * 18]], index=pd.Index(["AAA"], name="symbol"), columns=range(20)
+    )
+    assert news_spikes(counts, CONFIG) == {}
