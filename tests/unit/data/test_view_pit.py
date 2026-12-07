@@ -68,6 +68,17 @@ def test_view_is_immutable(tmp_lake: Lake) -> None:
     assert view.as_of == AS_OF
 
 
+def test_lake_id_names_the_lake_without_giving_its_path(tmp_lake: Lake, tmp_path: Path) -> None:
+    """Phase 4 checkpoint (finding 3): consumers that cache per decision (the macro outlook)
+    must tell two lakes apart; the id is opaque, so agent code still cannot reach the lake."""
+    view = DataView(tmp_lake, AS_OF)
+    same = DataView(Lake(tmp_lake.root / ".." / tmp_lake.root.name), date(2024, 3, 4))
+    other = DataView(Lake(tmp_path / "other-lake"), AS_OF)
+    assert view.lake_id == same.lake_id == view.advance(date(2024, 3, 4)).lake_id
+    assert view.lake_id != other.lake_id
+    assert len(view.lake_id) == 64 and str(tmp_lake.root.name) not in view.lake_id
+
+
 def test_advance_returns_new_view(tmp_lake: Lake) -> None:
     view = DataView(tmp_lake, AS_OF)
     later = view.advance(date(2024, 3, 4))
@@ -486,7 +497,7 @@ def test_methods_cover_the_public_api() -> None:
         name
         for name in dir(DataView)
         if not name.startswith("_")
-        and name not in {"as_of", "day", "config", "advance", "cache_info"}
+        and name not in {"as_of", "day", "config", "lake_id", "advance", "cache_info"}
     }
     assert public == set(METHODS)
 

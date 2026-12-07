@@ -1,0 +1,5 @@
+HEAD 3f61fdb1e0da27df31088e01e9c97e5030a57812 dirty-files 8 Mon Dec  7 09:15:30 EST 2026
+$ uv run pytest tests/unit/agents/research/test_news.py -q
+...............................................................          [100%]
+63 passed in 4.48s
+EXIT 0

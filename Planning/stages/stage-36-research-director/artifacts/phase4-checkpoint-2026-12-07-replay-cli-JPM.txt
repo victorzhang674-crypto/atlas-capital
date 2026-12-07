@@ -1,0 +1,69 @@
+HEAD 3f61fdb1e0da27df31088e01e9c97e5030a57812 dirty-files 14 Mon Dec  7 09:21:21 EST 2026
+$ ATLAS__DATA__LAKE_PATH=/tmp/claude-501/p4/no-lake uv run atlas research JPM --date 2024-05-01 --replay
+                                    JPM LONG thesis, 2024-05-01                                     
+Ticker         JPM (th_7M3M0MCV8M3032X73RSC2H811V)                                                  
+Status         ACTIVE, version 1, entered 2024-05-01                                                
+Direction      LONG                                                                                 
+Return         p10 -7.0% · p50 +3.0% · p90 +10.0% over 63 sessions                                  
+Conviction     0.40                                                                                 
+Horizon        63 sessions                                                                          
+Entry price    191.74                                                                               
+Catalysts      Next quarterly earnings report, expected to clarify whether the post-Q1 estimate     
+               reset marks a durable peak or a one-quarter normalization                            
+               Breakout above the 20-session high / 52-week high resistance at 199.68-199.77 would  
+               confirm continuation of the long-term uptrend                                        
+Rationale      The fund goes LONG on the convergence of an intact long-term uptrend, strong TTM     
+               growth, and a sell-side reset that is not a downgrade cycle:                         
+               [E:rpt:fundamental_analyst:sig:growth] TTM revenue +22.9%, diluted EPS +34.2%,       
+               revenue growth at percentile 95; [E:rpt:technical_analyst:sig:trend] close above     
+               SMA20/50/200 with SMA50 16.6% above SMA200;                                          
+               [E:rpt:news_analyst:summary][E:rpt:news_analyst:catalysts:2][E:rpt:news_analyst:catal
+               ysts:3][E:rpt:news_analyst:catalysts:4] price-target cuts kept Buy/Overweight ratings
+               at UBS, Morgan Stanley and Piper Sandler. The red team undermined the bear's         
+               strongest claims: [E:rpt:quant_analyst:risk:1][E:rpt:quant_analyst:risk:2] the quant 
+               SHORT is low-confidence with a decaying PEAD window;                                 
+               [E:rpt:fundamental_analyst:risk:4] no credit deterioration is shown behind the rising
+               debt. The debate conceded that P/B is high in its own history and the quality rank is
+               weak, so we size moderately and use a hard stop below the 20-session low.            
+Kill criteria  price_below(179.2): clear — the last close is below 179.2: False                     
+               date_passed(2024-08-31): clear — the date 2024-08-31 has passed: False               
+               metric_below(net_income_ttm, 45000000000): clear — net_income_ttm is below           
+               45000000000: False                                                                   
+Review         action NONE on 2024-05-01                                                            
+               age 0 sessions · move since entry +0.0%                                              
+Evidence       rpt:fundamental_analyst:summary — fundamental_analyst on JPM, confidence 0.55:       
+               Business quality: JPM earns a TTM net margin of 31.3% versus 29.3% a year earlier    
+               (source fsum:JPM:2023-12-31:marg…                                                    
+               rpt:fundamental_analyst:sig:growth — fundamental_analyst signal growth: LONG,        
+               strength 0.7; sources: fsum:JPM:2023-12-31:growth, frank:JPM:2024-05-01:growth,      
+               fsum:JPM:2023-12-31:net_income                                                       
+               rpt:technical_analyst:summary — technical_analyst on JPM, confidence 0.6: Trend: JPM 
+               is in a firm long-term uptrend, with the last close of 191.74 above the SMA20 at     
+               190.84, the SMA50 at 189.…                                                           
+               rpt:technical_analyst:sig:trend — technical_analyst signal trend: LONG, strength 0.6;
+               timing WAIT_FOR_PULLBACK; suggested_stop_pct 0.0654; sources: pxs:JPM:2024-04-30:ma, 
+               pxs:JPM:2024-04-30:ran…                                                              
+               rpt:news_analyst:summary — news_analyst on JPM, confidence 0.45: Material vs noise:  
+               The material items are the post-Q1 analyst price-target cuts (UBS to $219, Morgan    
+               Stanley to $216, Pip…                                                                
+               rpt:news_analyst:catalysts:2 — news_analyst catalysts: description UBS maintained Buy
+               but lowered its price target to $219.; expected_impact MIXED; sources:               
+               news:alpaca-38269222                                                                 
+               rpt:news_analyst:catalysts:3 — news_analyst catalysts: description Morgan Stanley    
+               maintained Overweight but lowered its price target to $216.; expected_impact MIXED;  
+               sources: news:alpaca-382…                                                            
+               rpt:news_analyst:catalysts:4 — news_analyst catalysts: description Piper Sandler     
+               maintained Overweight but lowered its price target to $215.; expected_impact MIXED;  
+               sources: news:alpaca-3824…                                                           
+               rpt:quant_analyst:risk:1 — quant_analyst risk: The short leans on a composite with   
+               confidence 0.50 and a z-score of -0.67, so a modest factor reversal could erase the  
+               expected residual r…                                                                 
+               rpt:quant_analyst:risk:2 — quant_analyst risk: The PEAD short rests on a CAR of      
+               -4.69% that decays at 0.83 over 60 sessions, so the expected abnormal drift of -5.00%
+               a year fades as the…                                                                 
+               rpt:fundamental_analyst:risk:4 — fundamental_analyst risk: Receivables and           
+               FCF-versus-debt red flags are NOT EVALUATED, so hidden deterioration cannot be ruled 
+               out (source rflag:JPM:2024-05-01…                                                    
+
+Run 01M98E2ZARVZFJAZNNG24C0PGV (replay). Wrote /tmp/claude-501/p4/no-lake/runs/01M98E2ZARVZFJAZNNG24C0PGV/research/JPM-2024-05-01
+EXIT 0

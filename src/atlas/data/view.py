@@ -23,6 +23,7 @@ returns; ADV in USD and in split-adjusted shares; `prices` / `returns` / `adv` l
 sessions, `news` / `social` lookbacks calendar days, `macro` a `timedelta` or calendar days.
 """
 
+import hashlib
 import threading
 from collections import OrderedDict
 from collections.abc import Callable, Hashable, Sequence
@@ -211,6 +212,9 @@ class _Shared:
         lexicon: Lexicon | None,
     ) -> None:
         self.lake = lake
+        # An opaque identity of the lake (its resolved root, hashed): consumers that cache per
+        # decision tell lakes apart by it without a path agent code could open.
+        self.lake_id = hashlib.sha256(str(lake.root.resolve()).encode()).hexdigest()
         self.config = config
         self.calendar = calendar
         self.concept_map = concept_map
@@ -297,6 +301,12 @@ class DataView:
     def config(self) -> AtlasConfig:
         """The configuration the view was built with."""
         return self._shared.config
+
+    @property
+    def lake_id(self) -> str:
+        """An opaque identity of the lake the view reads (SHA-256 of its resolved root, 64 hex
+        characters): equal for views of one lake, different across lakes, and no path to it."""
+        return self._shared.lake_id
 
     def advance(self, new_as_of: date | AsOf) -> "DataView":
         """A new view at `new_as_of`, sharing this view's readers and cache. Moving back in

@@ -1,0 +1,54 @@
+HEAD 3f61fdb1e0da27df31088e01e9c97e5030a57812 dirty-files 15 Mon Dec  7 09:21:33 EST 2026
+$ ATLAS__DATA__LAKE_PATH=/tmp/claude-501/p4/no-lake uv run atlas research XOM --date 2024-05-01 --replay
+2026-12-07T14:21:39.570262Z [warning  ] agent.low_quality              [atlas.agents.base] agent=fundamental_analyst agent_run_id=01M98E3BHY3H5VTJSQ4JDNSTGF as_of=2024-05-01 mode=dev problems=['every number must be stated by an evidence item cited in the same sentence: put the [E:<id>] of the item that states each number in that sentence (several tags are fine), or drop the number. These sentences state a number that the evidence they cite does not hold: "The only offset is a three-year revenue CAGR of +22.7% a year, which reflects the 2022 commodity spike rather than curre"'] run_id=01M98E3B7MS0KF18R1R1EVFYVY stage=research.thesis uncited=[] unknown=[]
+                                    XOM LONG thesis, 2024-05-01                                     
+Ticker         XOM (th_4THP4H1881B59G5BXY52J3GXMA)                                                  
+Status         ACTIVE, version 1, entered 2024-05-01                                                
+Direction      LONG                                                                                 
+Return         p10 -12.0% · p50 +3.0% · p90 +16.0% over 60 sessions                                 
+Conviction     0.50                                                                                 
+Horizon        60 sessions                                                                          
+Entry price    118.27                                                                               
+Catalysts      Pioneer merger expected to close in Q2 2024; completion should consolidate Permian   
+               scale and could act as a positive catalyst. (2024-06-30)                             
+               Guyana Block S8 award decision by the Energy Ministry; a favorable award would add   
+               reserve optionality.                                                                 
+Rationale      The debate favored the bull: the bear conceded the balance sheet is strong, the      
+               primary uptrend intact, cash generation sound [E:rpt:fundamental_analyst:summary]    
+               [E:rpt:technical_analyst:summary]. The red team showed the quant short is            
+               low-confidence Energy-beta, and the receivables flag is a single unresolved item, not
+               a crisis [E:rpt:quant_analyst:risk:2] [E:rpt:fundamental_analyst:summary]. The trade 
+               is a staged LONG: close 118.27 above SMA50 113.69 and SMA200 106.82, ret_63d +13.85% 
+               [E:rpt:technical_analyst:summary]. Catalysts: Pioneer close Q2 2024, Guyana Block S8 
+               decision; post-print target raises to $120-$142 show sell-side buying the volume     
+               story [E:rpt:news_analyst:summary] [E:rpt:news_analyst:catalysts:5]                  
+               [E:rpt:news_analyst:catalysts:4]. Fundamental decline is commodity-price driven,     
+               balance sheet enables build-out [E:rpt:fundamental_analyst:summary]. Stop 10%,       
+               horizon 60d; break SMA50 or no catalyst by end-July kills.                           
+Kill criteria  drawdown_from_entry(0.1): clear — the price has moved 10% against the entry price:   
+               False                                                                                
+               price_below(113.69): clear — the last close is below 113.69: False                   
+               date_passed(2024-07-31): clear — the date 2024-07-31 has passed: False               
+Review         action NONE on 2024-05-01                                                            
+               age 0 sessions · move since entry +0.0%                                              
+Evidence       rpt:technical_analyst:summary — technical_analyst on XOM, confidence 0.6: Trend: The 
+               primary uptrend is intact but stalling at the short end: the last close 118.27 sits  
+               -1.51% below the SMA20…                                                              
+               rpt:technical_analyst:sig:trend — technical_analyst signal trend: LONG, strength 0.6;
+               timing NOW; suggested_stop_pct 0.04; sources: pxs:XOM:2024-04-30:ma,                 
+               tsnap:XOM:2024-04-30:trend, tsnap:XOM:…                                              
+               rpt:news_analyst:summary — news_analyst on XOM, confidence 0.55: Material vs noise:  
+               The Q1 print is the material item: adj EPS $2.06 missed the $2.20 estimate while     
+               revenue of $83.083B b…                                                               
+               rpt:news_analyst:catalysts:5 — news_analyst catalysts: description Exxon and Pioneer 
+               continue to expect the merger to be completed in Q2 2024.; expected_impact POSITIVE; 
+               sources: news:alpaca…                                                                
+               rpt:news_analyst:catalysts:4 — news_analyst catalysts: description Exxon says its 11B
+               barrels of recoverable oil and gas reserves in Guyana remains the same while awaiting
+               the Energy Ministr…                                                                  
+               rpt:fundamental_analyst:summary — fundamental_analyst on XOM, confidence 0.3:        
+               Business quality: XOM is a large, cash-generative integrated energy major with TTM   
+               revenue of USD 341.1B (source fs…                                                    
+
+Run 01M98E3B7MS0KF18R1R1EVFYVY (replay). Wrote /tmp/claude-501/p4/no-lake/runs/01M98E3B7MS0KF18R1R1EVFYVY/research/XOM-2024-05-01
+EXIT 0

@@ -1,0 +1,10 @@
+HEAD 3f61fdb1e0da27df31088e01e9c97e5030a57812 Mon Dec  7 09:24:47 EST 2026
+$ uv run pytest tests/unit/data/test_view_pit.py tests/unit/agents/research/test_macro.py -q -k "lake_id or another_lake or public_api"
+        ):
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/agents/research/test_macro.py:801: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/data/test_view_pit.py::test_lake_id_names_the_lake_without_giving_its_path
+FAILED tests/unit/agents/research/test_macro.py::test_a_view_of_another_lake_is_refused
+2 failed, 1 passed, 278 deselected in 1.45s

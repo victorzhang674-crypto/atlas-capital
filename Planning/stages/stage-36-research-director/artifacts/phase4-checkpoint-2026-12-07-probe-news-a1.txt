@@ -1,0 +1,18 @@
+$ .venv/bin/python -I Planning/stages/stage-36-research-director/artifacts/phase4-checkpoint-2026-12-07-probe-news-a1.py ~/Projects/atlas-capital/data  (Mon Dec  7 10:01:26 EST 2026)
+┌──────────┬────────┬──────────┬───────────────────────┬────────┬────────┬──────────────────────┬──────────────────────┐
+│ provider │  rows  │ articles │ updated_after_availab │ gt_1h  │ gt_1d  │      first_pub       │       last_pub       │
+│          │        │          │          le           │        │        │                      │                      │
+│ varchar  │ int64  │  int64   │        int128         │ int128 │ int128 │ timestamp with time  │ timestamp with time  │
+│          │        │          │                       │        │        │         zone         │         zone         │
+├──────────┼────────┼──────────┼───────────────────────┼────────┼────────┼──────────────────────┼──────────────────────┤
+│ alpaca   │ 853433 │   853433 │                414609 │   8454 │   1502 │ 2015-01-01 08:22:17- │ 2026-11-25 13:01:21- │
+│          │        │          │                       │        │        │ 05                   │ 05                   │
+└──────────┴────────┴──────────┴───────────────────────┴────────┴────────┴──────────────────────┴──────────────────────┘
+
+┌────────────┬───────┐
+│ article_id │   n   │
+│  varchar   │ int64 │
+└────────────┴───────┘
+        0 rows      
+
+EXIT 0

@@ -27,3 +27,18 @@ Output of commands run in this stage's final chat (part 8, Project.md Rule 1); r
 
 - Stage commit **`aa28ed4`** (`stage-33: Macro economist agent`); `origin/main` (`362ecf6`) was its ancestor, so `main` was fast-forwarded to `aa28ed4` (no merge commit, no conflict; in the owner's Terminal panel: the sandbox cannot write the main checkout). Merged result (`aa28ed4`): `uv run pytest -q` → 6468 passed, 86 deselected, exit 0 · `make check` → exit 0 (ruff clean, 573 files formatted, mypy clean on 198 files, 6465 + 3 timing passed) · raw: [artifacts/merged-pytest.txt](artifacts/merged-pytest.txt), [artifacts/merged-make-check.txt](artifacts/merged-make-check.txt)
 - Pushed `main` and the stage branch at `aa28ed4` (level with `origin`); `git branch --merged main` lists the stage branch; CI (`make check` + `make test-integration`) success on both runs (46790190029 main, 46790188720 branch) · raw: [artifacts/ci-runs-aa28ed4.json](artifacts/ci-runs-aa28ed4.json)
+
+
+#### Phase 4 checkpoint Tier 1 item 1 (outlook cache bound to its lake) — 2026-12-07
+- Commands run (this chat), after the change (script [../stage-36-research-director/artifacts/phase4-checkpoint-2026-12-07-tier1-checks.sh](../stage-36-research-director/artifacts/phase4-checkpoint-2026-12-07-tier1-checks.sh); keys unset):
+  - `uv run pytest -q` → 8154 passed, 87 deselected, exit 0 · raw: [../stage-36-research-director/artifacts/phase4-checkpoint-2026-12-07-tier1-pytest.txt](../stage-36-research-director/artifacts/phase4-checkpoint-2026-12-07-tier1-pytest.txt)
+  - `make check` → exit 0: All checks passed · 662 files already formatted · mypy no issues in 226 source files · 8151 passed in parallel + 3 timing passed · raw: [../stage-36-research-director/artifacts/phase4-checkpoint-2026-12-07-tier1-make-check.txt](../stage-36-research-director/artifacts/phase4-checkpoint-2026-12-07-tier1-make-check.txt)
+  - Brief's Verify `uv run pytest tests/unit/agents/research/test_macro.py -q` with the changed modules' tests (`test_view_pit.py`, `test_view_threads.py`, `test_team.py`) → 316 passed, exit 0 · raw: [../stage-36-research-director/artifacts/phase4-checkpoint-2026-12-07-tier1-verify-changed.txt](../stage-36-research-director/artifacts/phase4-checkpoint-2026-12-07-tier1-verify-changed.txt)
+  - Stage 36 Verify `uv run pytest tests/unit/agents -q && uv run atlas research AAPL --date 2024-05-01 --replay` → 2124 passed, 9 deselected; recorded thesis printed offline; exit 0 · raw: [../stage-36-research-director/artifacts/phase4-checkpoint-2026-12-07-tier1-verify-36.txt](../stage-36-research-director/artifacts/phase4-checkpoint-2026-12-07-tier1-verify-36.txt)
+  - `make test-integration` → 48 passed, 15 skipped (real-lake tests; no lake in this worktree), exit 0 · raw: [../stage-36-research-director/artifacts/phase4-checkpoint-2026-12-07-tier1-integration.txt](../stage-36-research-director/artifacts/phase4-checkpoint-2026-12-07-tier1-integration.txt)
+  - Red first on the unchanged code: [../stage-36-research-director/artifacts/phase4-checkpoint-2026-12-07-tier1-red.txt](../stage-36-research-director/artifacts/phase4-checkpoint-2026-12-07-tier1-red.txt) (2 failed: no `lake_id`; the cache served another lake's outlook)
+  - Live DeepSeek before the change, the six analysts: 6 passed, macro 2020-03-16 risk appetite 0.25 · raw: [../stage-36-research-director/artifacts/phase4-checkpoint-2026-12-07-live-deepseek.txt](../stage-36-research-director/artifacts/phase4-checkpoint-2026-12-07-live-deepseek.txt)
+- Acceptance criteria unchanged and still evidenced: valid outlook offline, the validator, the 2020-03-16 fixture's low risk appetite (`test_macro.py` 110 + 1 passed).
+- Waivers: none
+
+**Result:** ALL CRITERIA VERIFIED

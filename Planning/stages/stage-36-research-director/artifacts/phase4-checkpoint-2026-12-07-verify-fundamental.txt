@@ -1,0 +1,5 @@
+HEAD 3f61fdb1e0da27df31088e01e9c97e5030a57812 dirty-files 6 Mon Dec  7 09:14:59 EST 2026
+$ uv run pytest tests/unit/agents/research/test_fundamental.py -q
+...............................                                          [100%]
+31 passed in 10.81s
+EXIT 0

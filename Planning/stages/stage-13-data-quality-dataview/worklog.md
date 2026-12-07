@@ -132,3 +132,6 @@ Append entries in order. Record failures and dead ends as honestly as successes.
 ## 2026-12-03 — Audit follow-up on sector provenance
 
 - `src/atlas/data/view.py` now exposes the static GICS limitation and refuses a lookup that requires historical classification. `tests/unit/data/test_view_pit.py` covers a 2017 decision for a currently classified Communication Services name.
+
+## 2026-12-07 — Phase 4 checkpoint: `DataView.lake_id`
+- An opaque identity of the view's lake (SHA-256 of its resolved root) for consumers that cache per decision; added for the macro outlook cache (Stage 33 worklog, same date). No path or `Lake` is exposed. Code: `src/atlas/data/view.py`; test `tests/unit/data/test_view_pit.py::test_lake_id_names_the_lake_without_giving_its_path`.

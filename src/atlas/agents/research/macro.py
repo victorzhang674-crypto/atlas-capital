@@ -367,13 +367,14 @@ class MacroEconomist(BaseAgent[MacroOutlook]):
 
 @dataclass
 class _Entry:
-    """One decision day of `MacroOutlookCache`: its lock (one run at a time), the config of
-    the run, and its result or the exception that stopped it."""
+    """One decision day of `MacroOutlookCache`: its lock (one run at a time), the config and
+    the lake (`DataView.lake_id`) of the run, and its result or the exception that stopped it."""
 
     day: date
     lock: threading.Lock = dataclasses.field(default_factory=threading.Lock)
     done: bool = False
     config: AtlasConfig | None = None
+    lake_id: str | None = None
     result: AgentOutput[MacroOutlook] | None = None
     error: BaseException | None = None
     traceback: TracebackType | None = None
@@ -388,10 +389,12 @@ class MacroOutlookCache:
     per-day lock makes parallel graph branches wait for the one run instead of starting their
     own. A run that fails is cached as its exception, raised to every consumer of that day (no
     repeated spend); `invalidate(day)` forgets a day so the next `get` runs again. A `view`
-    whose config differs from the cached run's raises `ConfigError` (its outlook would not be
-    the one the run made). At most `size` days are kept (default `agents.macro.cache_size` of
-    the agent's config), the least recently used dropped first. Thread-safe. Across processes,
-    the LLM cache (Stage 25) replays the same answers.
+    whose config or lake (`DataView.lake_id`) differs from the cached run's raises
+    `ConfigError` (its outlook would not be the one the run made; Phase 4 checkpoint). A lake
+    refreshed in place keeps its id: `invalidate` the days a refresh changed. At most `size`
+    days are kept (default `agents.macro.cache_size` of the agent's config), the least recently
+    used dropped first. Thread-safe. Across processes, the LLM cache (Stage 25) replays the
+    same answers.
     """
 
     def __init__(self, agent: MacroEconomist, size: int | None = None) -> None:
@@ -448,6 +451,7 @@ class MacroOutlookCache:
             if not entry.done:
                 inputs = {} if regime is None else {"regime": regime}
                 entry.config = view.config
+                entry.lake_id = view.lake_id
                 try:
                     entry.result = self._agent.run(AgentContext(view, memory=memory, inputs=inputs))
                 except Exception as exc:  # cached for every consumer of the day, re-raised
@@ -456,6 +460,11 @@ class MacroOutlookCache:
             if entry.config != view.config:
                 raise ConfigError(
                     f"the macro outlook of {view.day.isoformat()} was made with another config "
+                    "than this view's; invalidate the day first"
+                )
+            if entry.lake_id != view.lake_id:
+                raise ConfigError(
+                    f"the macro outlook of {view.day.isoformat()} was made from another lake "
                     "than this view's; invalidate the day first"
                 )
             if entry.error is not None:

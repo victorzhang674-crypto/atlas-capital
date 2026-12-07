@@ -469,7 +469,9 @@ agent overrides `BaseAgent.cap_low_quality`.
 the decision cutoff: the first caller runs the agent, concurrent callers of the same day wait
 for that one run (a lock per day, so parallel graph branches make one LLM run), later callers
 get the same object. A failed run is cached as its error (no repeated spend); `invalidate(day)`
-forgets a day; a view with another config is refused (`ConfigError`); at most `cache_size` (8)
+forgets a day; a view with another config, or of another lake (`DataView.lake_id`, an opaque
+id), is refused (`ConfigError`); a lake refreshed in place keeps its id, so invalidate the days
+the refresh changed; at most `cache_size` (8)
 days are kept (least recently used out). Across processes the LLM cache replays the answer.
 
 **Deep tier.** DeepSeek-V4-Pro reasons before it answers and its reasoning tokens count against

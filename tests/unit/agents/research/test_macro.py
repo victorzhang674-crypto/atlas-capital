@@ -792,6 +792,27 @@ def test_a_view_with_another_config_is_refused(mworld: MacroWorld) -> None:
     assert runs(agent) == 1
 
 
+def test_a_view_of_another_lake_is_refused(mworld: MacroWorld) -> None:
+    """Phase 4 checkpoint (finding 3, Codex A9): keyed by the cutoff alone, a view of another
+    lake with the same config and cutoff got the first lake's outlook."""
+    agent = economist(FakeLLM({ANY_STEP: dated}))
+    cache = MacroOutlookCache(agent)
+    clean = cache.get(mworld.view(), regime=regime())
+    with pytest.raises(
+        ConfigError,
+        match=re.escape(
+            f"the macro outlook of {DAY} was made from another lake than this view's; "
+            "invalidate the day first"
+        ),
+    ):
+        cache.get(mworld.view("dirty"), regime=regime())
+    assert runs(agent) == 1
+    assert cache.get(mworld.view(), regime=regime()) is clean  # its own lake still served
+    assert cache.invalidate(AS_OF) is True
+    cache.get(mworld.view("dirty"), regime=regime())  # after invalidating: runs on the new lake
+    assert runs(agent) == 2
+
+
 def test_the_cache_passes_the_regime_and_the_memory(mworld: MacroWorld) -> None:
     class Memory:
         def __init__(self) -> None:
