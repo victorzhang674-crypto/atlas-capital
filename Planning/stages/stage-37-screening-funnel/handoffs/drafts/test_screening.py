@@ -1,0 +1,420 @@
+"""The screen's selection and rotation (Stage 37 acceptance): mandatory names are always
+queued while the budget pays for them, the budget is never exceeded, and every holding is
+researched at least every `review_cycle_days` sessions (plan D3, D4, D6, C1)."""
+
+import math
+import random
+from datetime import date
+
+import pytest
+
+from atlas.core.config import ScreeningConfig
+from atlas.core.types import QueueReason, ResearchQueue, ScreenSource
+from atlas.portfolio.screening import (
+    capacity,
+    merge_reasons,
+    priority,
+    rotation_quota,
+    rotation_reasons,
+    select_queue,
+)
+
+DAY = date(2024, 5, 1)
+CONFIG = ScreeningConfig()
+OPTIONAL = (
+    ScreenSource.ALPHA_EXTREME,
+    ScreenSource.EARNINGS,
+    ScreenSource.UNUSUAL_MOVE,
+    ScreenSource.NEWS_SPIKE,
+)
+MANDATORY = (ScreenSource.THESIS_TRIGGER, ScreenSource.REVIEW_DUE, ScreenSource.ROTATION)
+
+
+def why(source: ScreenSource, score: float = 1.0) -> QueueReason:
+    return QueueReason(source=source, score=score)
+
+
+def pick(
+    candidates: dict[str, list[QueueReason]],
+    *,
+    cost: float = 0.1,
+    budget: float = 10.0,
+    config: ScreeningConfig = CONFIG,
+) -> ResearchQueue:
+    return select_queue(
+        candidates, as_of=DAY, config=config, cost_per_name_usd=cost, budget_usd=budget
+    )
+
+
+# --- priority -------------------------------------------------------------------------------
+
+
+def test_priority_is_the_weighted_sum_of_the_scores() -> None:
+    weights = CONFIG.source_weights
+    reasons = [why(ScreenSource.ALPHA_EXTREME, 0.9), why(ScreenSource.EARNINGS, 0.5)]
+    # default weights: alpha_extreme 1.0, earnings 1.0
+    assert priority(reasons, weights) == pytest.approx(1.0 * 0.9 + 1.0 * 0.5)
+    custom = CONFIG.model_copy(update={"weights": {**CONFIG.weights, "earnings": 2.5}})
+    assert priority(reasons, custom.source_weights) == pytest.approx(0.9 + 2.5 * 0.5)
+
+
+def test_a_name_with_several_reasons_is_one_item_with_its_summed_priority() -> None:
+    queue = pick(
+        {
+            "AAA": [why(ScreenSource.ALPHA_EXTREME, 0.8), why(ScreenSource.NEWS_SPIKE, 0.6)],
+            "BBB": [why(ScreenSource.ALPHA_EXTREME, 1.0)],
+        }
+    )
+    assert queue.symbols == ("AAA", "BBB")
+    assert queue.items[0].priority == pytest.approx(0.8 + 0.75 * 0.6)
+    assert queue.items[0].sources == (ScreenSource.ALPHA_EXTREME, ScreenSource.NEWS_SPIKE)
+
+
+def test_merging_keeps_one_reason_per_source_the_strongest_in_source_order() -> None:
+    merged = merge_reasons(
+        [
+            ("BBB", why(ScreenSource.NEWS_SPIKE, 0.2)),
+            ("AAA", why(ScreenSource.EARNINGS, 0.3)),
+            ("AAA", why(ScreenSource.THESIS_TRIGGER, 1.0)),
+            ("AAA", why(ScreenSource.EARNINGS, 0.7)),
+        ]
+    )
+    assert list(merged) == ["AAA", "BBB"]
+    assert [(r.source, r.score) for r in merged["AAA"]] == [
+        (ScreenSource.THESIS_TRIGGER, 1.0),
+        (ScreenSource.EARNINGS, 0.7),
+    ]
+
+
+def test_ties_go_by_symbol() -> None:
+    queue = pick({s: [why(ScreenSource.EARNINGS, 0.5)] for s in ("CCC", "AAA", "BBB")})
+    assert queue.symbols == ("AAA", "BBB", "CCC")
+
+
+# --- capacity -------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("budget", "cost", "expected"),
+    [
+        (1.0, 0.1, 10),  # 10 x 0.1 is 1.0000000000000002 in floats: the slack keeps it
+        (0.3, 0.1, 3),
+        (0.29, 0.1, 2),
+        (0.0, 0.1, 0),
+        (0.05, 0.1, 0),
+        (2.5, 0.075, 33),
+        (-1.0, 0.1, 0),
+    ],
+)
+def test_capacity_is_the_most_names_the_budget_pays_for(
+    budget: float, cost: float, expected: int
+) -> None:
+    n = capacity(budget, cost)
+    assert n == expected
+    assert n * cost <= max(budget, 0.0) + 1e-9
+    assert (n + 1) * cost > budget + 1e-9
+
+
+@pytest.mark.parametrize("cost", [0.0, -0.1, math.inf, math.nan])
+def test_capacity_refuses_a_cost_that_is_not_positive_and_finite(cost: float) -> None:
+    with pytest.raises(ValueError, match="cost per name must be positive and finite"):
+        capacity(1.0, cost)
+
+
+# --- selection: the acceptance criteria -----------------------------------------------------
+
+
+def _draw(rng: random.Random) -> tuple[dict[str, list[QueueReason]], float, float, ScreeningConfig]:
+    names = [f"S{n:03d}" for n in range(rng.randint(0, 80))]
+    candidates: dict[str, list[QueueReason]] = {}
+    for name in names:
+        k = rng.randint(1, 3)
+        sources = rng.sample(MANDATORY + OPTIONAL, k) if rng.random() < 0.3 else rng.sample(OPTIONAL, k)
+        candidates[name] = [why(s, round(rng.random(), 3)) for s in sources]
+    cost = rng.choice([0.01, 0.05, 0.0625, 0.1, 0.3, 1.0, 7.0])
+    budget = rng.choice([0.0, 0.05, 0.5, 1.0, 2.5, 5.0, 25.0, rng.uniform(0, 10)])
+    config = CONFIG.model_copy(update={"max_names_per_day": rng.randint(0, 40)})
+    return candidates, cost, budget, config
+
+
+@pytest.mark.parametrize("seed", range(500))
+def test_mandatory_names_are_always_queued_and_the_budget_is_never_exceeded(seed: int) -> None:
+    rng = random.Random(seed)
+    candidates, cost, budget, config = _draw(rng)
+    queue = pick(candidates, cost=cost, budget=budget, config=config)
+    mandatory = {s for s, rs in candidates.items() if any(r.source in MANDATORY for r in rs)}
+    room = capacity(budget, cost)
+    # the budget is never exceeded
+    assert len(queue.items) * cost <= budget + 1e-9
+    assert len(queue.items) <= room
+    # every mandatory name is queued when the budget pays for them all ...
+    if len(mandatory) <= room:
+        assert mandatory <= set(queue.symbols)
+        assert not queue.deferred
+    # ... and otherwise the budget is filled with the highest-priority mandatory names only
+    else:
+        assert len(queue.items) == room
+        assert all(i.mandatory for i in queue.items)
+        assert {i.symbol for i in (*queue.items, *queue.deferred)} == mandatory
+        lowest_queued = min((i.priority for i in queue.items), default=math.inf)
+        assert all(d.priority <= lowest_queued for d in queue.deferred)
+    # nothing is lost or invented
+    assert set(queue.symbols) | {i.symbol for i in queue.deferred} <= set(candidates)
+    # optional names fill up to max_names_per_day names in all, by priority
+    optional = [i for i in queue.items if not i.mandatory]
+    mandatory_queued = len(queue.items) - len(optional)
+    assert len(optional) <= max(config.max_names_per_day - mandatory_queued, 0)
+    if not queue.deferred:
+        left_out = set(candidates) - mandatory - set(queue.symbols)
+        expected = min(max(config.max_names_per_day - mandatory_queued, 0), room - mandatory_queued)
+        assert len(optional) == min(expected, len(candidates) - len(mandatory))
+        worst = min((i.priority for i in optional), default=math.inf)
+        assert all(
+            priority(candidates[s], config.source_weights) <= worst + 1e-12 for s in left_out
+        )
+
+
+def test_mandatory_names_are_not_capped_by_max_names_per_day() -> None:
+    config = CONFIG.model_copy(update={"max_names_per_day": 2})
+    candidates = {f"M{n}": [why(ScreenSource.THESIS_TRIGGER)] for n in range(5)}
+    candidates |= {f"O{n}": [why(ScreenSource.ALPHA_EXTREME)] for n in range(5)}
+    queue = pick(candidates, config=config)
+    assert queue.symbols == ("M0", "M1", "M2", "M3", "M4")
+
+
+def test_mandatory_names_come_before_any_optional_name_whatever_the_priority() -> None:
+    queue = pick(
+        {
+            "OPT": [why(s) for s in OPTIONAL],  # priority 3.75
+            "ROT": [why(ScreenSource.ROTATION, 0.1)],  # priority 0.15
+        }
+    )
+    assert queue.symbols == ("ROT", "OPT")
+    assert [i.mandatory for i in queue.items] == [True, False]
+
+
+def test_over_budget_mandatory_names_are_deferred_lowest_priority_first() -> None:
+    candidates = {
+        "TRG": [why(ScreenSource.THESIS_TRIGGER)],  # 3.0
+        "DUE": [why(ScreenSource.REVIEW_DUE)],  # 2.0
+        "ROT": [why(ScreenSource.ROTATION, 0.5)],  # 0.75
+        "OPT": [why(ScreenSource.ALPHA_EXTREME)],
+    }
+    queue = pick(candidates, cost=0.1, budget=0.2)
+    assert queue.symbols == ("TRG", "DUE")
+    assert [i.symbol for i in queue.deferred] == ["ROT"]
+    assert queue.estimated_cost_usd == pytest.approx(0.2)
+
+
+def test_a_budget_below_one_name_queues_nothing_and_defers_every_mandatory_name() -> None:
+    queue = pick(
+        {"TRG": [why(ScreenSource.THESIS_TRIGGER)], "OPT": [why(ScreenSource.EARNINGS)]},
+        cost=0.1,
+        budget=0.09,
+    )
+    assert queue.items == ()
+    assert [i.symbol for i in queue.deferred] == ["TRG"]
+
+
+def test_optional_names_stop_at_the_budget_before_max_names() -> None:
+    candidates = {f"O{n:02d}": [why(ScreenSource.EARNINGS, 1 - n / 100)] for n in range(30)}
+    queue = pick(candidates, cost=0.1, budget=1.0)
+    assert queue.symbols == tuple(f"O{n:02d}" for n in range(10))
+
+
+def test_the_mandatory_set_comes_from_the_config() -> None:
+    config = CONFIG.model_copy(update={"mandatory": ("thesis_trigger",)})
+    queue = pick(
+        {"ROT": [why(ScreenSource.ROTATION)], "TRG": [why(ScreenSource.THESIS_TRIGGER)]},
+        config=config,
+    )
+    assert [(i.symbol, i.mandatory) for i in queue.items] == [("TRG", True), ("ROT", False)]
+
+
+def test_skipped_sources_are_kept_in_source_order_once() -> None:
+    queue = select_queue(
+        {},
+        as_of=DAY,
+        config=CONFIG,
+        cost_per_name_usd=0.1,
+        budget_usd=1.0,
+        skipped_sources=(ScreenSource.NEWS_SPIKE, ScreenSource.EARNINGS, ScreenSource.NEWS_SPIKE),
+    )
+    assert queue.skipped_sources == (ScreenSource.EARNINGS, ScreenSource.NEWS_SPIKE)
+    assert queue.max_names == CONFIG.max_names_per_day
+
+
+# --- rotation -------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("holdings", "cycle", "q", "k"),
+    [
+        (0, 20, 0, 0),
+        (1, 20, 1, 1),
+        (5, 20, 1, 5),
+        (19, 20, 1, 19),
+        (20, 20, 1, 20),
+        (21, 20, 2, 11),
+        (40, 20, 2, 20),
+        (100, 20, 5, 20),
+        (7, 1, 7, 1),
+        (7, 5, 2, 4),
+    ],
+)
+def test_rotation_quota(holdings: int, cycle: int, q: int, k: int) -> None:
+    assert rotation_quota(holdings, cycle) == (q, k)
+    if holdings:
+        assert q * cycle >= holdings
+        assert k <= cycle
+
+
+@pytest.mark.parametrize(("holdings", "cycle"), [(-1, 20), (5, 0)])
+def test_rotation_quota_refuses_bad_input(holdings: int, cycle: int) -> None:
+    with pytest.raises(ValueError, match="need holdings >= 0 and cycle >= 1"):
+        rotation_quota(holdings, cycle)
+
+
+def test_rotation_picks_the_stalest_eligible_holdings_never_researched_first() -> None:
+    # H = 4, C = 20: q = 1, k = 4, eligible from age 16
+    reasons = rotation_reasons({"AAA": 17, "BBB": None, "CCC": 19, "DDD": 3}, 20)
+    assert list(reasons) == ["BBB"]
+    assert reasons["BBB"].score == 1.0
+    assert reasons["BBB"].detail == "never researched"
+
+
+def test_rotation_also_picks_every_overdue_holding() -> None:
+    reasons = rotation_reasons({"AAA": 25, "BBB": 20, "CCC": 19, "DDD": 3}, 20)
+    assert sorted(reasons) == ["AAA", "BBB"]
+    assert reasons["AAA"].score == 1.0
+    assert reasons["AAA"].detail == "last researched 25 sessions ago (cycle 20)"
+
+
+def test_rotation_breaks_age_ties_by_symbol_and_skips_young_holdings() -> None:
+    assert list(rotation_reasons({"BBB": 18, "AAA": 18, "CCC": 2}, 20)) == ["AAA"]
+    assert rotation_reasons({"AAA": 10, "BBB": 12}, 20) == {}  # eligible from age 18
+
+
+def test_rotation_never_picks_a_holding_researched_today() -> None:
+    # H = 20, C = 20: q = 1, k = 20, so the floor is max(1, 0) = 1
+    ages: dict[str, int | None] = {f"H{n:02d}": 0 for n in range(20)}
+    assert rotation_reasons(ages, 20) == {}
+    ages["H05"] = 1
+    assert list(rotation_reasons(ages, 20)) == ["H05"]
+
+
+def test_the_rotation_score_is_the_share_of_the_cycle_elapsed() -> None:
+    assert rotation_reasons({"AAA": 15}, 20)["AAA"].score == pytest.approx(0.75)
+
+
+def _simulate(
+    *,
+    holdings: list[str],
+    cycle: int,
+    days: int,
+    seed: int,
+    budget_names: int,
+    joins: dict[int, str] | None = None,
+    trigger_rate: float = 0.02,
+) -> tuple[dict[str, list[int]], list[ResearchQueue]]:
+    """`days` sessions of screens: holdings get rotation (and random trigger) reasons, 40
+    optional names a day get reasons of higher priority than any rotation, and the queued
+    names are researched. Returns each holding's research days and the queues."""
+    rng = random.Random(seed)
+    config = CONFIG.model_copy(update={"review_cycle_days": cycle, "max_names_per_day": 25})
+    held = list(holdings)
+    # a steady book: the holdings were last researched 1 to `cycle` sessions before day 0
+    last: dict[str, int | None] = {h: -1 - (n % cycle) for n, h in enumerate(held)}
+    researched: dict[str, list[int]] = {h: [-1 - (n % cycle)] for n, h in enumerate(held)}
+    queues = []
+    for day in range(days):
+        if joins and day in joins:
+            held.append(joins[day])
+            last[joins[day]] = None
+            researched[joins[day]] = []
+        ages = {h: None if last[h] is None else day - last[h] for h in held}
+        found = list(rotation_reasons(ages, cycle).items())
+        found += [
+            (h, why(ScreenSource.THESIS_TRIGGER)) for h in held if rng.random() < trigger_rate
+        ]
+        found += [
+            (f"X{day}_{n}", why(s, 1.0))
+            for n in range(40)
+            for s in rng.sample(OPTIONAL, 3)
+        ]
+        queue = select_queue(
+            merge_reasons(found),
+            as_of=DAY,
+            config=config,
+            cost_per_name_usd=0.05,
+            budget_usd=0.05 * budget_names,
+        )
+        queues.append(queue)
+        for symbol in queue.symbols:
+            if symbol in last:
+                last[symbol] = day
+                researched[symbol].append(day)
+    return researched, queues
+
+
+def pairwise_(values: list[int]) -> list[tuple[int, int]]:
+    return list(zip(values, values[1:], strict=False))
+
+
+@pytest.mark.parametrize(
+    ("n_holdings", "cycle", "seed"),
+    [(1, 20, 0), (5, 20, 1), (19, 20, 2), (20, 20, 3), (21, 20, 4), (40, 20, 5), (100, 20, 6), (37, 7, 7), (12, 1, 8)],
+)
+def test_every_holding_is_researched_at_least_every_cycle(
+    n_holdings: int, cycle: int, seed: int
+) -> None:
+    holdings = [f"H{n:03d}" for n in range(n_holdings)]
+    q, _ = rotation_quota(n_holdings, cycle)
+    days = 250
+    # the budget pays for every mandatory name of a day: the rotation quota and the triggers
+    researched, queues = _simulate(
+        holdings=holdings, cycle=cycle, days=days, seed=seed, budget_names=q + n_holdings // 2 + 5
+    )
+    assert all(not queue.deferred for queue in queues)
+    for h in holdings:
+        # researched at most `cycle` sessions apart, and never more than `cycle` - 1 sessions
+        # old at the end
+        gaps = [b - a for a, b in pairwise_(researched[h])]
+        assert max(gaps) <= cycle, (h, researched[h])
+        assert days - 1 - researched[h][-1] < cycle
+    # and the optional names still get the rest of every queue: rotation does not crowd them
+    for queue in queues:
+        mandatory = sum(i.mandatory for i in queue.items)
+        optional = len(queue.items) - mandatory
+        assert optional == min(25, q + n_holdings // 2 + 5) - mandatory
+
+
+def test_the_rotation_spreads_the_load_instead_of_bunching_it() -> None:
+    holdings = [f"H{n:03d}" for n in range(60)]
+    _, queues = _simulate(holdings=holdings, cycle=20, days=120, seed=11, budget_names=40, trigger_rate=0)
+    per_day = [sum(i.symbol.startswith("H") for i in q.items) for q in queues[40:]]
+    # q = 3 a day in steady state (60 / 20), never a burst of every holding at once
+    assert max(per_day) <= 3
+    assert sum(per_day) / len(per_day) == pytest.approx(3.0, abs=0.5)
+
+
+def test_a_holding_added_later_is_researched_at_once_and_then_every_cycle() -> None:
+    holdings = [f"H{n:03d}" for n in range(30)]
+    researched, _ = _simulate(
+        holdings=holdings, cycle=20, days=200, seed=12, budget_names=30, joins={77: "NEW"}
+    )
+    assert researched["NEW"][0] == 77  # never researched: mandatory at once
+    gaps = [b - a for a, b in pairwise_(researched["NEW"])]
+    assert max(gaps) <= 20
+
+
+def test_a_budget_too_small_for_the_rotation_defers_names_and_says_so() -> None:
+    holdings = [f"H{n:03d}" for n in range(60)]  # q = 3 a day
+    researched, queues = _simulate(
+        holdings=holdings, cycle=20, days=60, seed=13, budget_names=2, trigger_rate=0
+    )
+    assert any(queue.deferred for queue in queues)
+    assert all(len(queue.items) <= 2 for queue in queues)
+    # the deferred names are not hidden: they are the queue's own record, and are overdue later
+    gaps = [b - a for h in holdings for a, b in pairwise_(researched[h])]
+    assert max(gaps) > 20
