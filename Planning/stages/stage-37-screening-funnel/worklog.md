@@ -56,3 +56,9 @@ Append entries in order. Record failures and dead ends as honestly as successes.
 - `origin/main` = local `main` = `8948c66` (fetched), an ancestor of HEAD: `main` can be fast-forwarded.
 - **Task 14 records:** [verification.md](verification.md) (ALL CRITERIA VERIFIED), `PROGRESS.md` (box ticked, stage DONE, handoff note with the evidence summary, Decisions log row, two Backlog items → 55), plan Tasks 12–13 ticked.
 - Stopped here: the context guard reported 60% of the compaction point (Rule 7) after the records. Stage commit `stage-37: Screening & research prioritisation funnel` made with these records; the merge into `main`, the merged-result checks, the push and CI go to the continuation chat: [hand-off 3](handoffs/handoff-3.md).
+
+## 2026-12-07 — Merge into `main`, merged-result checks (the starting chat, after hand-off 3)
+- Rule 7.6: branch `claude/magical-burnell-fdb72e`, clean tree, HEAD `7112942` (the stage commit); `git fetch origin`: `origin/main` = `8948c66`, an ancestor of HEAD.
+- `main` fast-forwarded in the owner's Terminal panel: `git -C ~/Projects/atlas-capital merge --ff-only claude/magical-burnell-fdb72e` → `main` = `7112942`.
+- Merged-result checks on `7112942` (worktree HEAD = `main`, nothing edited while they ran): `uv run pytest -q` → 8152 passed, 87 deselected, exit 0 (10 min 23 s, [artifacts/merged-pytest.txt](artifacts/merged-pytest.txt)); `make check` → ruff all checks passed, 662 files formatted, mypy no issues in 226 files, tests 8149 passed + timing 3 passed, exit 0 ([artifacts/merged-make-check.txt](artifacts/merged-make-check.txt)); `git branch --merged main` lists `claude/magical-burnell-fdb72e`.
+- Next: records commit, fast-forward `main` to it, push `main` and the branch, CI by full SHA.
