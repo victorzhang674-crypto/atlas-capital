@@ -249,9 +249,13 @@ class QueueItem(AtlasModel):
         return tuple(r.source for r in self.reasons)
 
 
+def _key(item: QueueItem) -> tuple[float, str]:
+    """An item's place in priority order: priority descending, ties by symbol."""
+    return -item.priority, item.symbol
+
+
 def _ranked(items: tuple[QueueItem, ...]) -> bool:
-    keys = [(-i.priority, i.symbol) for i in items]
-    return all(a < b for a, b in pairwise(keys))
+    return all(_key(a) < _key(b) for a, b in pairwise(items))
 
 
 class ResearchQueue(AtlasModel):
@@ -259,12 +263,13 @@ class ResearchQueue(AtlasModel):
 
     `items` are researched: mandatory ones first, then optional ones, each group by priority
     (descending, ties by symbol). `deferred` are mandatory names the budget could not pay for
-    (they keep their claim and come first the next day); no optional name is queued while one
-    is deferred. `cost_per_name_usd` is the estimated cost of one name's research and
-    `budget_usd` the day's research budget (USD): `len(items) x cost_per_name_usd <=
-    budget_usd` always holds. `max_names` caps the queue's length with optional names: they
-    fill at most `max_names` minus the mandatory items (mandatory names are never capped).
-    `skipped_sources` were not screened (their data was missing).
+    (they keep their claim and come first the next day), each ranked below every queued
+    mandatory name; no optional name is queued while one is deferred. `cost_per_name_usd` is
+    the estimated cost of one name's research and `budget_usd` the day's research budget
+    (USD): `len(items) x cost_per_name_usd <= budget_usd` always holds. `max_names` caps the
+    queue's length with optional names: they fill at most `max_names` minus the mandatory
+    items (mandatory names are never capped).
+    `skipped_sources` were not screened (their data was missing), each named once.
     """
 
     as_of: date
@@ -297,6 +302,13 @@ class ResearchQueue(AtlasModel):
             )
         if self.deferred and optional:
             raise ValueError("an optional name is queued while mandatory names are deferred")
+        if self.deferred and mandatory and _key(self.deferred[0]) < _key(mandatory[-1]):
+            raise ValueError(
+                f"deferred item {self.deferred[0].symbol} ranks above a queued mandatory item"
+            )
+        if len(set(self.skipped_sources)) != len(self.skipped_sources):
+            twice = next(s for s in self.skipped_sources if self.skipped_sources.count(s) > 1)
+            raise ValueError(f"skipped source {twice.value} appears twice")
         if len(optional) > max(self.max_names - len(mandatory), 0):
             raise ValueError(
                 f"{len(optional)} optional names with {len(mandatory)} mandatory, over "

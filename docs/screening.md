@@ -38,14 +38,17 @@ Each source gives a name a `QueueReason` with a score in [0, 1] and a readable d
 - The registry is read **point in time** (`ThesisRegistry.current(ticker, as_of=day)`: only
   rows whose `event_day` is on or before the day). Stage 36's `evaluate_daily` runs before the
   screen and writes the triggers; the screen reads them instead of re-running the review.
-- A name whose latest thesis is of the day itself (a resumed run already researched it) is
-  dropped from every source.
+- A name the registry already holds a thesis version of the day for (a resumed run researched
+  it), held or not, is dropped from every source.
 - The move uses the last session whose bar is known at the decision cutoff, never the decision
   day's own bar. News is counted by `DataView.news_volume` (24-hour buckets before the cutoff,
   roundups and re-published copies dropped).
 - A source whose data is missing (`DataError`) is skipped, named in `skipped_sources`, and
   logged; the holdings' sources need only the registry, so mandatory names never depend on the
-  data lake. Any other error is raised.
+  data lake. Any other error is raised. When the universe cannot be read, earnings, moves and
+  news screen the holdings only, and the audit event records the error (`universe.error`).
+- `universe` must name a universe of `config/universe.yaml`: an unknown name is refused when
+  the config loads.
 
 ## Priority
 
@@ -114,15 +117,17 @@ small for q names a day the shortfall shows as deferred names and longer gaps, n
   gives the default.
 
 `day_budget_usd(config, ledger, billing_day=, run_id=)` is `research_budget_usd` (2.5 of the
-5.0 USD daily LLM budget), lowered to what is left of `llm.budgets.daily_usd` on the UTC
-billing day and of `per_run_usd` for the run; never below 0.
+5.0 USD daily LLM budget), never above `llm.budgets.daily_usd` or `per_run_usd` (the gateway
+refuses spend past them), lowered to what is left of them on the UTC billing day and for the
+run when a ledger is given; never below 0.
 
 ## Output and audit
 
 `ResearchQueue{as_of, items[{symbol, reasons[], priority, mandatory}], deferred[],
 cost_per_name_usd, budget_usd, max_names, skipped_sources[]}` (`atlas.core.types`). With an
 `AuditLog`, `screen` records one `SCREENING` event (actor `screener`) whose payload holds the
-queue, the cost estimate, the per-source candidate counts and the names researched today. The
+queue, the cost estimate, the per-source candidate counts, the names researched today and the
+universe screened (`{name, names, error}`). The
 log line `screening.queue` carries the same counts.
 
 ## Settings

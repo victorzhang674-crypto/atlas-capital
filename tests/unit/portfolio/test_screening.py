@@ -647,7 +647,10 @@ def test_without_holdings_nothing_is_mandatory(world: ScreeningWorld) -> None:
     queue = _screen(world, holdings=())
     assert not any(i.mandatory for i in queue.items)
     assert "S01" in queue.symbols  # still an alpha extreme
-    assert "S07" in queue.symbols  # not held: its move counts
+    # S07 is not held now, but its thesis was published today: researched already (plan D4;
+    # this line asserted the opposite until audit A1)
+    assert "S07" not in queue.symbols
+    assert "S08" in queue.symbols  # an unusual move, not held, not researched: queued
 
 
 def test_the_dirty_lake_gives_the_same_queue(world: ScreeningWorld) -> None:
@@ -661,3 +664,60 @@ def test_the_dirty_lake_gives_the_same_queue(world: ScreeningWorld) -> None:
         alpha=_alpha(),
     )
     assert dirty == clean
+
+
+# --- audit (Stage 37 Task 13) -----------------------------------------------------------------
+
+
+def test_a_name_not_held_but_researched_today_is_not_queued_again(
+    world: ScreeningWorld, tmp_path: Path
+) -> None:
+    # Audit A1: a resumed run found only the holdings it had researched; an alpha extreme it
+    # had researched before stopping was queued (and paid for) a second time.
+    reg = _registry()
+    cal = TradingCalendar()
+    reg.publish(
+        _thesis("S27", WORLD_DAY), entry_price=100, entry_day=WORLD_DAY, review_due=None, run_id="r"
+    )
+    old = cal.offset(WORLD_DAY, -5)
+    reg.publish(_thesis("S28", old), entry_price=100, entry_day=old, review_due=None, run_id="r")
+    log = AuditLog(tmp_path / "audit.jsonl")
+    with run_context(mode="backtest", as_of=WORLD_DAY):
+        queue = _screen(world, registry=reg, audit=log)
+    assert "S27" not in queue.symbols
+    assert "S28" in queue.symbols  # researched days ago: still an alpha extreme today
+    payload = json.loads((tmp_path / "audit.jsonl").read_text())["payload"]
+    assert payload["researched_today"] == ["S07", "S27"]
+    assert payload["candidates"] == 10
+
+
+def test_an_unavailable_universe_is_recorded_and_the_holdings_are_still_screened(
+    world: ScreeningWorld, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Audit A2: the fallback to the holdings alone was only in a log line.
+    log = AuditLog(tmp_path / "audit.jsonl")
+    with run_context(mode="backtest", as_of=WORLD_DAY):
+        _screen(world, audit=log)
+    payload = json.loads((tmp_path / "audit.jsonl").read_text())["payload"]
+    members = world.view().universe("sp500")
+    assert payload["universe"] == {
+        "name": "sp500",
+        "names": len(set(members) | set(HELD)),
+        "error": None,
+    }
+
+    def no_universe(self: DataView, name: str = "sp500") -> list[str]:
+        raise DataError("index_membership is empty: run sync first")
+
+    monkeypatch.setattr(DataView, "universe", no_universe)
+    log = AuditLog(tmp_path / "audit2.jsonl")
+    with run_context(mode="backtest", as_of=WORLD_DAY):
+        queue = _screen(world, audit=log)
+    payload = json.loads((tmp_path / "audit2.jsonl").read_text())["payload"]
+    assert payload["universe"] == {
+        "name": "sp500",
+        "names": len(HELD),
+        "error": "index_membership is empty: run sync first",
+    }
+    assert {"S01", "S02"} <= set(queue.symbols)  # the mandatory names are kept
+    assert "S08" not in queue.symbols  # its move is outside the holdings screened

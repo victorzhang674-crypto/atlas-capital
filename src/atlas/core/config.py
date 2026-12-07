@@ -2586,6 +2586,18 @@ class AtlasConfig(BaseSettings):
             )
         return self
 
+    @model_validator(mode="after")
+    def _check_screening_universe(self) -> Self:
+        """`portfolio.screening.universe` names a universe of `data.universes` (Stage 37
+        audit A3: an unknown name would otherwise fail only in the middle of a fund day)."""
+        name = self.portfolio.screening.universe
+        if name not in self.data.universes:
+            known = ", ".join(sorted(self.data.universes))
+            raise ValueError(
+                f"portfolio.screening.universe: unknown universe {name!r}; known: {known}"
+            )
+        return self
+
     @classmethod
     def settings_customise_sources(
         cls,
@@ -2698,6 +2710,7 @@ _SECTIONS = frozenset(
         "llm",
         "agents",
         "orchestration",
+        "portfolio",
         "backtest",
         "calendar",
     }

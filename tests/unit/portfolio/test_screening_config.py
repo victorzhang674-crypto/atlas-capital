@@ -1,5 +1,6 @@
 """Stage 37 Task 2: the screen's settings (`portfolio.screening`, plan D2)."""
 
+import re
 from pathlib import Path
 from typing import Any
 
@@ -70,6 +71,18 @@ def test_defaults() -> None:
 def test_the_research_budget_fits_in_the_daily_llm_budget() -> None:
     cfg = AtlasConfig()
     assert cfg.portfolio.screening.research_budget_usd <= cfg.llm.budgets.daily_usd
+
+
+def test_the_screened_universe_must_exist_when_the_config_loads() -> None:
+    # Stage 37 audit A3: an unknown name used to fail only in the middle of a fund day.
+    message = "portfolio.screening.universe: unknown universe 'nope'"
+    with pytest.raises(ValidationError, match=re.escape(message)):
+        AtlasConfig.model_validate({"portfolio": {"screening": {"universe": "nope"}}})
+    universes = {name: u.model_dump() for name, u in AtlasConfig().data.universes.items()}
+    config = AtlasConfig.model_validate(
+        {"data": {"universes": universes}, "portfolio": {"screening": {"universe": "macro_etfs"}}}
+    )
+    assert config.portfolio.screening.universe == "macro_etfs"
 
 
 def test_source_names_are_the_contract_sources() -> None:
@@ -179,3 +192,13 @@ def test_settings_load_from_an_override() -> None:
     )
     assert cfg.portfolio.screening.max_names_per_day == 10
     assert cfg.portfolio.screening.cost.mode == "fixed"
+
+
+def test_settings_load_from_the_environment(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Stage 37 audit A7: `portfolio` was missing from the environment allow-list, so any
+    # ATLAS__PORTFOLIO__... variable made `load_config` fail ("names no config section").
+    monkeypatch.setenv("ATLAS__PORTFOLIO__SCREENING__MAX_NAMES_PER_DAY", "12")
+    monkeypatch.setenv("ATLAS__PORTFOLIO__SCREENING__COST__MODE", "fixed")
+    cfg = load_config("dev", config_dir=REPO_ROOT / "config").portfolio.screening
+    assert cfg.max_names_per_day == 12
+    assert cfg.cost.mode == "fixed"

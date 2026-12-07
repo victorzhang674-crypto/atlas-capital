@@ -23,9 +23,11 @@ within the day's research budget. Deterministic: the same inputs give the same q
   against the mean μ of the `news_lookback_days - 1` days before: z = (c - μ) / sqrt(max(μ, 1))
   (Poisson scale) > `news_z` and c >= `news_min_articles`. Score min(z / `z_full`, 1).
 
-A name researched today already (its latest thesis is of the day: a resumed run) is left out
-of every source. A source whose data is missing (`DataError`) is skipped and named in the
-queue's `skipped_sources`; the holdings' sources need only the registry.
+A name researched today already (the registry holds a thesis version of the day: a resumed
+run), held or not, is left out of every source. A source whose data is missing (`DataError`)
+is skipped and named in the queue's `skipped_sources`; the holdings' sources need only the
+registry. When the universe cannot be read, the other sources screen the holdings only and the
+audit event records why (`universe.error`).
 
 **Priority** = Σ `weights[source]` x score over a name's reasons. A name is **mandatory** when
 one of its sources is in `mandatory` (by default the three holding sources).
@@ -57,8 +59,8 @@ ledger over the newest whole runs holding `cost.lookback_names` names, a name be
 first call of the Director (`cost.count_agent`, step `cost.first_step`, attempt 1), times
 `cost.margin`. Mode `fixed` (backtests: the same queue on every re-run, spec §3.3) uses
 `cost.default_per_name_usd`, as does `ledger` mode with fewer than `cost.min_names` names.
-`day_budget_usd` is `research_budget_usd`, lowered to what is left of the LLM budgets of the
-day and of the run when a ledger is given. Units: USD.
+`day_budget_usd` is `research_budget_usd`, never above the LLM budgets of the day and of a
+run, lowered to what is left of them when a ledger is given. Units: USD.
 """
 
 import math
@@ -460,14 +462,17 @@ def day_budget_usd(
     billing_day: date | None = None,
     run_id: str | None = None,
 ) -> float:
-    """The day's research budget (USD): `portfolio.screening.research_budget_usd`, lowered to
-    what is left of `llm.budgets.daily_usd` on the UTC `billing_day` and of
-    `llm.budgets.per_run_usd` for `run_id` when a `ledger` is given; never below 0."""
-    budget = config.portfolio.screening.research_budget_usd
+    """The day's research budget (USD): `portfolio.screening.research_budget_usd`, never more
+    than `llm.budgets.daily_usd` or `llm.budgets.per_run_usd` (the gateway refuses spend past
+    them), lowered to what is left of them on the UTC `billing_day` and for `run_id` when a
+    `ledger` is given; never below 0."""
+    limits = config.llm.budgets
+    budget = min(
+        config.portfolio.screening.research_budget_usd, limits.daily_usd, limits.per_run_usd
+    )
     if ledger is not None:
         if billing_day is None:
             raise ValueError("a ledger needs the UTC billing_day of the spend to subtract")
-        limits = config.llm.budgets
         budget = min(budget, limits.daily_usd - ledger.spent_on(billing_day))
         if run_id is not None:
             budget = min(budget, limits.per_run_usd - ledger.spent_in_run(run_id))
@@ -525,16 +530,23 @@ def screen(
         counts[source.value] = len(reasons)
         found.extend(reasons.items())
 
+    universe_error: str | None = None
     try:
         names = sorted(set(view.universe(config.universe)) | set(held))
     except DataError as exc:
+        universe_error = str(exc)
         _log.warning("screening.universe_unavailable", universe=config.universe, error=str(exc))
         names = held
     run(ScreenSource.ALPHA_EXTREME, lambda: alpha_reasons(_alpha_frame(view, alpha), config))
     run(ScreenSource.EARNINGS, lambda: earnings_reasons(view, names, config))
     run(ScreenSource.UNUSUAL_MOVE, lambda: move_reasons(view, names, config))
     run(ScreenSource.NEWS_SPIKE, lambda: news_reasons(view, names, config))
-    candidates = {s: r for s, r in merge_reasons(found).items() if s not in scan.researched_today}
+    merged = merge_reasons(found)
+    held_set = set(held)
+    researched_today = scan.researched_today | {
+        s for s in merged if s not in held_set and registry.for_day(s, day) is not None
+    }
+    candidates = {s: r for s, r in merged.items() if s not in researched_today}
     queue = select_queue(
         candidates,
         as_of=day,
@@ -570,7 +582,8 @@ def screen(
                 "cost": {"usd": cost.usd, "names": cost.names, "source": cost.source},
                 "candidates": len(candidates),
                 "sources": counts,
-                "researched_today": sorted(scan.researched_today),
+                "researched_today": sorted(researched_today),
+                "universe": {"name": config.universe, "names": len(names), "error": universe_error},
             },
         )
     return queue

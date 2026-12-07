@@ -124,6 +124,12 @@ def test_symbols_are_normalised_and_repeats_collapse() -> None:
     assert frame.loc["BRK.B"].tolist() == [1, 0, 0]
 
 
+def test_an_article_tagged_twice_with_the_ticker_is_counted_once() -> None:
+    # Stage 37 audit A6: a vendor list that repeats a tag must not double the count.
+    frame = volume([row("a1", 1.0, ["AAA", "AAA", "BBB"]), row("a2", 30.0, ["AAA"])], ["AAA"])
+    assert frame.loc["AAA"].tolist() == [1, 1, 0]
+
+
 @pytest.mark.parametrize("days", [0, -1, True, 1.5])
 def test_days_must_be_a_positive_integer(days: object) -> None:
     with pytest.raises(ValueError, match="lookback_days must be a positive integer"):

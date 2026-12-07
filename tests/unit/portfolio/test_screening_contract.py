@@ -126,6 +126,19 @@ def test_symbols_are_normalised() -> None:
             },
             "deferred items must be in priority order",
         ),
+        (
+            # Stage 37 audit A5: the budget goes to the highest-priority mandatory names
+            {
+                "items": (item("AAA", 1.0, mandatory=True),),
+                "deferred": (item("BBB", 2.0, mandatory=True),),
+                "budget_usd": 0.1,
+            },
+            "deferred item BBB ranks above a queued mandatory item",
+        ),
+        (
+            {"skipped_sources": (ScreenSource.NEWS_SPIKE, ScreenSource.NEWS_SPIKE)},
+            "skipped source news_spike appears twice",
+        ),
     ],
 )
 def test_the_queue_refuses_what_breaks_its_rules(fields: dict[str, Any], message: str) -> None:

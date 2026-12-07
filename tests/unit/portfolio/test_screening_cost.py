@@ -6,7 +6,7 @@ from datetime import UTC, date, datetime, timedelta
 
 import pytest
 
-from atlas.core.config import AtlasConfig, ScreeningCostConfig
+from atlas.core.config import AtlasConfig, LLMBudgets, LLMConfig, ScreeningCostConfig
 from atlas.core.storage import Database, Lake
 from atlas.llm.cost import CostLedger, UsageRecord
 from atlas.portfolio.screening import CostEstimate, day_budget_usd, estimate_cost_per_name
@@ -167,6 +167,18 @@ def test_a_free_ledger_never_gives_a_free_name(ledger: CostLedger) -> None:
 
 def test_the_day_budget_is_the_research_budget_without_a_ledger() -> None:
     assert day_budget_usd(AtlasConfig()) == 2.5
+
+
+@pytest.mark.parametrize(
+    ("daily", "per_run", "expected"), [(1.0, 25.0, 1.0), (5.0, 0.75, 0.75), (5.0, 25.0, 2.5)]
+)
+def test_the_day_budget_never_exceeds_the_llm_caps_even_without_a_ledger(
+    daily: float, per_run: float, expected: float
+) -> None:
+    # Stage 37 audit A4: the gateway refuses spend past the caps, so a queue planned beyond
+    # them would stop half-way through its research.
+    config = AtlasConfig(llm=LLMConfig(budgets=LLMBudgets(daily_usd=daily, per_run_usd=per_run)))
+    assert day_budget_usd(config) == pytest.approx(expected)
 
 
 def test_the_day_budget_is_lowered_by_the_day_and_run_spend(ledger: CostLedger) -> None:
