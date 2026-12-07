@@ -17,10 +17,16 @@ Inline `[E:<id>]` tags in report text become `(source <id>)`: the debaters cite 
 only, and the trail to the primary data stays readable. Every item is timed one microsecond
 before the decision cutoff (the convention for computed items): it is made from what the
 analysts knew at the decision.
+
+**Low-quality inputs** (Phase 4 checkpoint, Codex audit A8). An input named in `low_quality`
+(an analyst's roster name, or `macro` for the outlook) still failed its checks after the repair
+turn. Its `rpt:<analyst>:summary` (or `rpt:macro:outlook`) item ends with `LOW_QUALITY_NOTE`,
+and its items (`discounted_ids`) count as no citation in the debate's scoring
+(`atlas.agents.debate.scoring`). With no input flagged the items are exactly as before.
 """
 
 import re
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Collection, Iterable, Iterator, Mapping, Sequence
 from datetime import date, datetime, timedelta
 from enum import Enum
 from typing import cast
@@ -40,6 +46,15 @@ SOURCE = "analyst_report"
 
 MACRO_SOURCE = "macro_outlook"
 """`Evidence.source` of a macro outlook item."""
+
+MACRO = "macro"
+"""The name of the day's macro outlook among the debate's inputs (its items' id part)."""
+
+LOW_QUALITY_NOTE = (
+    "Low quality: this input still failed its checks after the repair turn; claims resting "
+    "only on its items are discounted like uncited claims."
+)
+"""The sentence that ends the summary item of a flagged input (module docstring)."""
 
 _BASE_FIELDS = frozenset(AnalystReport.model_fields)
 _SIGNAL_CORE = frozenset({"name", "direction", "strength", "evidence_ids"})
@@ -130,7 +145,7 @@ def _report_items(analyst: str, report: AnalystReport) -> Iterator[tuple[str, st
 
 
 def _macro_items(outlook: MacroOutlook, sector: str | None) -> Iterator[tuple[str, str]]:
-    base = f"{PREFIX}:macro"
+    base = f"{PREFIX}:{MACRO}"
     text = (
         f"macro outlook of {outlook.as_of.isoformat()}: regime {_untag(outlook.regime_summary)}; "
         f"growth {_untag(outlook.growth)}; inflation {_untag(outlook.inflation)}; "
@@ -149,6 +164,10 @@ def _macro_items(outlook: MacroOutlook, sector: str | None) -> Iterator[tuple[st
         yield f"{base}:risk:{i}", f"macro risk: {_untag(risk)}"
 
 
+def _flagged(item_id: str, text: str, summary: str, low: bool) -> str:
+    return f"{text} {LOW_QUALITY_NOTE}" if low and item_id == summary else text
+
+
 def debate_evidence(
     reports: Mapping[str, AnalystReport],
     as_of: AsOf,
@@ -156,10 +175,19 @@ def debate_evidence(
     symbol: str,
     outlook: MacroOutlook | None = None,
     sector: str | None = None,
+    low_quality: frozenset[str] = frozenset(),
 ) -> tuple[Evidence, ...]:
     """The evidence items of a debate on `symbol` at `as_of` (module docstring), from
-    `reports` (roster name → report, in roster order) and the day's `outlook`. A report on
-    another ticker or day, or an outlook of another day, raises `DataError`."""
+    `reports` (roster name → report, in roster order) and the day's `outlook`; the inputs named
+    in `low_quality` are flagged. A report on another ticker or day, an outlook of another day,
+    or a flag for an input not given raises `DataError`."""
+    unknown = sorted(
+        name
+        for name in low_quality
+        if name not in reports and not (name == MACRO and outlook is not None)
+    )
+    if unknown:
+        raise DataError(f"low quality flag for inputs the debate was not given: {unknown}")
     stamp = as_of.cutoff - timedelta(microseconds=1)
     items: list[Evidence] = []
     for analyst, report in reports.items():
@@ -170,8 +198,9 @@ def debate_evidence(
             )
         if not _PART.fullmatch(analyst):
             raise DataError(f"analyst name {analyst!r} cannot be written in an evidence id")
+        summary, low = f"{PREFIX}:{analyst}:summary", analyst in low_quality
         items.extend(
-            Evidence(id=i, source=SOURCE, as_of=stamp, text=t)
+            Evidence(id=i, source=SOURCE, as_of=stamp, text=_flagged(i, t, summary, low))
             for i, t in _report_items(analyst, report)
         )
     if outlook is not None:
@@ -179,11 +208,29 @@ def debate_evidence(
             raise DataError(
                 f"macro outlook of {outlook.as_of.isoformat()} given for {as_of.day.isoformat()}"
             )
+        summary, low = f"{PREFIX}:{MACRO}:outlook", MACRO in low_quality
         items.extend(
-            Evidence(id=i, source=MACRO_SOURCE, as_of=stamp, text=t)
+            Evidence(id=i, source=MACRO_SOURCE, as_of=stamp, text=_flagged(i, t, summary, low))
             for i, t in _macro_items(outlook, sector)
         )
     return tuple(items)
 
 
-__all__ = ["MACRO_SOURCE", "PREFIX", "SOURCE", "debate_evidence"]
+def discounted_ids(ids: Iterable[str], low_quality: Collection[str]) -> frozenset[str]:
+    """The ids among `ids` that are items of the inputs named in `low_quality`
+    (`rpt:<name>:...`)."""
+    prefixes = tuple(f"{PREFIX}:{name}:" for name in low_quality)
+    if not prefixes:
+        return frozenset()
+    return frozenset(i for i in ids if i.startswith(prefixes))
+
+
+__all__ = [
+    "LOW_QUALITY_NOTE",
+    "MACRO",
+    "MACRO_SOURCE",
+    "PREFIX",
+    "SOURCE",
+    "debate_evidence",
+    "discounted_ids",
+]

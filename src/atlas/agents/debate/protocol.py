@@ -15,8 +15,16 @@ Rounds (`agents.debate`):
 Each turn is checked (`turns.turn_problems`, one repair turn) and validated
 (`turns.validate_turn`: own role as speaker, the strongest `max_claims` claims, unknown evidence
 ids removed) before the next speaker sees it. The transcript's balance is the scoring of its
-entries (`scoring.score_entries`). A debater that fails (an `LLMError`, a bug) fails the whole
-debate: no partial transcript is returned or stored (fail safe: the symbol gets no thesis).
+entries (`scoring.score_entries`).
+
+**Low-quality inputs** (Phase 4 checkpoint, Codex audit A8): the reports (or `macro`, the
+outlook) named in `low_quality` failed their checks after the repair turn. Their summary item
+says so (`evidence.LOW_QUALITY_NOTE`), the transcript shown to the debaters marks claims resting
+only on them, and the scoring treats such claims as uncited (`scoring`); the transcript lists the
+inputs as `discounted_inputs`. With none flagged every prompt is as before.
+
+A debater that fails (an `LLMError`, a bug) fails the whole debate: no partial transcript is
+returned or stored (fail safe: the symbol gets no thesis).
 """
 
 from collections.abc import Mapping, Sequence
@@ -27,7 +35,7 @@ from atlas.agents.context import AgentContext
 from atlas.agents.debate.bear import BearDebater
 from atlas.agents.debate.bull import BullDebater
 from atlas.agents.debate.debater import Debater
-from atlas.agents.debate.evidence import debate_evidence
+from atlas.agents.debate.evidence import MACRO, debate_evidence, discounted_ids
 from atlas.agents.debate.red_team import RedTeam
 from atlas.agents.debate.render import prompt_transcript
 from atlas.agents.debate.scoring import (
@@ -85,6 +93,7 @@ class _Debate:
     memory: AgentMemory | None
     entries: list[DebateEntry]
     outputs: list[AgentOutput[DebateTurn]]
+    weak_ids: frozenset[str] = frozenset()
     target: DebateRole | None = None
 
 
@@ -130,14 +139,23 @@ class DebateProtocol:
         *,
         outlook: MacroOutlook | None = None,
         memory: AgentMemory | None = None,
+        low_quality: frozenset[str] = frozenset(),
     ) -> DebateResult:
         """Debate `symbol` at `view`'s decision from `reports` (roster name → report) and the
-        day's `outlook` (optional). Raises what stopped a debater."""
+        day's `outlook` (optional); `low_quality` names the inputs that failed their checks
+        (module docstring). Raises what stopped a debater."""
         sector = view.instrument(symbol).sector if outlook is not None else None
         evidence = debate_evidence(
-            reports, view.as_of, symbol=symbol, outlook=outlook, sector=sector
+            reports,
+            view.as_of,
+            symbol=symbol,
+            outlook=outlook,
+            sector=sector,
+            low_quality=low_quality,
         )
-        state = _Debate(view, symbol, evidence, memory, entries=[], outputs=[])
+        discounted = tuple(name for name in (*reports, MACRO) if name in low_quality)
+        weak = discounted_ids((e.id for e in evidence), discounted)
+        state = _Debate(view, symbol, evidence, memory, entries=[], outputs=[], weak_ids=weak)
         settings = self._settings
         early: int | None = None
         previous: tuple[DebateEntry, DebateEntry] | None = None
@@ -154,13 +172,15 @@ class DebateProtocol:
             if (
                 previous is not None
                 and rnd < settings.max_rounds
-                and converged(previous, pair, settings.key_points, settings.uncited_weight)
+                and converged(previous, pair, settings.key_points, settings.uncited_weight, weak)
             ):
                 early = rnd
                 break
             previous = pair
         target = winning_side(
-            score_entries(state.entries, settings.uncited_weight, red_team_target=None)
+            score_entries(
+                state.entries, settings.uncited_weight, red_team_target=None, weak_ids=weak
+            )
         )
         state.target = target
         final = rounds + 1
@@ -172,7 +192,9 @@ class DebateProtocol:
         shown = tuple(state.entries)
         for debater in (self.bull, self.bear):
             state.entries.append(self._turn(state, debater, DebatePhase.FINAL, final, shown))
-        score = score_entries(state.entries, settings.uncited_weight, red_team_target=target)
+        score = score_entries(
+            state.entries, settings.uncited_weight, red_team_target=target, weak_ids=weak
+        )
         transcript = DebateTranscript(
             ticker=symbol,
             as_of=view.day,
@@ -183,6 +205,7 @@ class DebateProtocol:
             bear_points=score.bear_points,
             balance=score.balance,
             evidence=tuple(e.id for e in evidence),
+            discounted_inputs=discounted,
         )
         if self._store is not None:
             self._store.save(transcript, run_id=state.outputs[-1].trace.run_id)
@@ -195,6 +218,7 @@ class DebateProtocol:
             red_team_target=None if target is None else target.value,
             early_stop_round=early,
             low_quality=sum(e.low_quality for e in transcript.entries),
+            discounted_inputs=list(discounted),
         )
         return DebateResult(transcript=transcript, outputs=tuple(state.outputs))
 
@@ -212,7 +236,7 @@ class DebateProtocol:
             "phase": phase,
             "round": rnd,
             "evidence": state.evidence,
-            "transcript": prompt_transcript(shown),
+            "transcript": prompt_transcript(shown, state.weak_ids),
             "visible": tuple(label for entry in shown for label in entry_labels(entry)),
             "questions": _questions_for(debater.role, shown, state.target),
         }

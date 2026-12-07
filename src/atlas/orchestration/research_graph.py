@@ -17,6 +17,13 @@ decision day). Stage 28 uses the stubs of `atlas.orchestration.stubs`; the real 
 Their outputs are checked (type, ticker, `as_of`, analyst name; the debate's transcript like a
 report): a wrong one is a `DataError`, i.e. a dropped symbol.
 
+**Review status** (Phase 4 checkpoint, Codex audit A8). An analyst may return an
+`AnalystResult`: its report and whether it is `low_quality` (checks still failing after the
+repair turn). The flag is kept in the state beside the report (`ResearchState.low_quality`), and
+the debate and the Director get the reports as a `ResearchReports`: a read-only mapping in roster
+order that also names the flagged analysts. A plain report is one that passed. The fund state's
+`reports` stay plain reports.
+
 **Concurrency** (`orchestration.max_concurrency` = N): at most N agent calls run at once in the
 whole graph (a semaphore held only around each call), and at most N symbols are in flight
 (LangGraph's `max_concurrency`, which LangGraph applies per graph loop and passes down to the
@@ -26,7 +33,7 @@ subgraphs; the semaphore is what bounds the total).
 import hashlib
 import re
 import threading
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime
 from functools import cached_property
@@ -65,8 +72,52 @@ class ResearchTask:
     as_of: date
 
 
-AnalystFn = Callable[[ResearchTask], AnalystReport]
-"""An analyst: the task → its report on the symbol."""
+@dataclass(frozen=True)
+class AnalystResult:
+    """What an analyst may return instead of a bare report: the `report` and whether it is
+    `low_quality` (it still failed its checks after the repair turn)."""
+
+    report: AnalystReport
+    low_quality: bool = False
+
+
+class ResearchReports(Mapping[str, AnalystReport]):
+    """The reports the debate and the Director get: a read-only copy of `reports` (analyst →
+    report, in the given order) and `low_quality`, the analysts whose report failed its checks
+    (each must be one of the reports: `ValueError` otherwise)."""
+
+    __slots__ = ("_low_quality", "_reports")
+
+    def __init__(
+        self, reports: Mapping[str, AnalystReport], low_quality: frozenset[str] = frozenset()
+    ) -> None:
+        unknown = sorted(set(low_quality) - set(reports))
+        if unknown:
+            raise ValueError(f"low quality flags for analysts without a report: {unknown}")
+        self._reports = dict(reports)
+        self._low_quality = frozenset(low_quality)
+
+    @property
+    def low_quality(self) -> frozenset[str]:
+        """The analysts whose report is of low quality."""
+        return self._low_quality
+
+    def __getitem__(self, name: str) -> AnalystReport:
+        return self._reports[name]
+
+    def __iter__(self) -> Iterator[str]:
+        return iter(self._reports)
+
+    def __len__(self) -> int:
+        return len(self._reports)
+
+    def __repr__(self) -> str:
+        return f"ResearchReports({self._reports!r}, low_quality={sorted(self._low_quality)})"
+
+
+AnalystFn = Callable[[ResearchTask], AnalystReport | AnalystResult]
+"""An analyst: the task → its report on the symbol, bare (it passed) or as an
+`AnalystResult` carrying its review status."""
 DebateFn = Callable[[ResearchTask, Mapping[str, AnalystReport]], DebateTranscript]
 """The debate: the task and the reports (analyst → report, read-only, roster order) → the
 scored transcript (Stage 35)."""
@@ -116,11 +167,18 @@ def _check(task: ResearchTask, out: object, expected: type, who: str) -> None:
 def _analyst_work(name: str, run: AnalystFn) -> Callable[[ResearchState], dict[str, Any]]:
     def work(state: ResearchState) -> dict[str, Any]:
         task = _task(state)
-        out = run(task)
+        result = run(task)
+        out, low = (
+            (result.report, result.low_quality)
+            if isinstance(result, AnalystResult)
+            else (result, False)
+        )
+        if not isinstance(low, bool):
+            raise DataError(f"analyst {name!r} returned low_quality {low!r}, expected a bool")
         _check(task, out, AnalystReport, f"analyst {name!r}")
         if out.analyst != name:
             raise DataError(f"analyst {name!r} returned a report by analyst {out.analyst!r}")
-        return {"analyst_reports": {name: out}}
+        return {"analyst_reports": {name: out}, "low_quality": {name: low}}
 
     return work
 
@@ -133,9 +191,19 @@ def _in_roster_order(
     return {name: reports[name] for name in roster if name in reports}
 
 
+def _reports_for_agents(state: ResearchState, roster: Sequence[str]) -> ResearchReports:
+    """The reports in roster order, with the flags of those that are of low quality (a state
+    checkpointed before the flags existed has none)."""
+    flags = state.get("low_quality") or {}
+    return ResearchReports(
+        _in_roster_order(state["analyst_reports"], roster),
+        low_quality=frozenset(name for name, low in flags.items() if low),
+    )
+
+
 def _debate_work(run: DebateFn, roster: Sequence[str]) -> Callable[[ResearchState], dict[str, Any]]:
     def work(state: ResearchState) -> dict[str, Any]:
-        reports = MappingProxyType(_in_roster_order(state["analyst_reports"], roster))
+        reports = _reports_for_agents(state, roster)
         task = _task(state)
         out = run(task, reports)
         _check(task, out, DebateTranscript, "debate")
@@ -149,7 +217,7 @@ def _director_work(
 ) -> Callable[[ResearchState], dict[str, Any]]:
     def work(state: ResearchState) -> dict[str, Any]:
         task = _task(state)
-        reports = MappingProxyType(_in_roster_order(state["analyst_reports"], roster))
+        reports = _reports_for_agents(state, roster)
         out = run(task, reports, state["debate"])
         _check(task, out, InvestmentThesis, "director")
         return {"thesis": out}

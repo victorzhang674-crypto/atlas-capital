@@ -9,12 +9,15 @@ A deep-tier `BaseAgent[DirectorDraft]` with no tools. Inputs (`REQUIRED_INPUTS` 
   of the day (only with a prior).
 
 The evidence the Director may cite is the debate's (`debate_evidence`: `rpt:...` items from the
-reports and the outlook). `prepare` computes, once per run, that evidence, the last close (the
-unit of price levels: with a prior thesis, in the entry's share basis, which is how kill
-criteria are evaluated) and the metric catalog. The Director recalls up to
-`agents.director.memory_k` lessons and its own past episodes on the symbol (Stage 27, point in
-time). `check_output` applies `director_problems` (one repair turn; problems left make the
-thesis `low_quality`, conviction capped as in Stage 26).
+reports and the outlook). Inputs the debate discounted (`DebateTranscript.discounted_inputs`:
+they failed their checks after the repair turn) are flagged on their evidence items and named in
+the debate's score line; their weight in the balance, and so in the conviction cap, is already
+discounted (Phase 4 checkpoint, Codex audit A8). With none discounted the prompt is unchanged.
+`prepare` computes, once per run, that evidence, the last close (the unit of price levels: with a
+prior thesis, in the entry's share basis, which is how kill criteria are evaluated) and the metric
+catalog. The Director recalls up to `agents.director.memory_k` lessons and its own past episodes on
+the symbol (Stage 27, point in time). `check_output` applies `director_problems` (one repair turn;
+problems left make the thesis `low_quality`, conviction capped as in Stage 26).
 """
 
 import hashlib
@@ -28,6 +31,7 @@ from atlas.agents.base import BaseAgent
 from atlas.agents.context import AgentContext
 from atlas.agents.debate.evidence import debate_evidence
 from atlas.agents.debate.render import prompt_transcript
+from atlas.agents.debate.scoring import transcript_discounted_ids
 from atlas.agents.memory.retrieval import MemoryKind
 from atlas.agents.thesis.checks import director_problems
 from atlas.agents.thesis.context import kill_context, latest_close, metric_catalog
@@ -74,7 +78,13 @@ def debate_text(debate: DebateTranscript) -> str:
     low = sum(e.low_quality for e in debate.entries)
     if low:
         head += f" {low} turn(s) failed their checks (low quality)."
-    return f"{head}\n{prompt_transcript(debate.entries)}"
+    if debate.discounted_inputs:
+        head += (
+            f" Inputs of low quality (checks still failing after the repair turn), discounted: "
+            f"{', '.join(debate.discounted_inputs)}; claims resting only on them scored no point."
+        )
+    weak = transcript_discounted_ids(debate)
+    return f"{head}\n{prompt_transcript(debate.entries, weak)}"
 
 
 def describe_prior(record: ThesisRecord, review: ReviewReport | None) -> str:
@@ -228,7 +238,12 @@ class ResearchDirector(BaseAgent[DirectorDraft]):
         view = ctx.view
         sector = view.instrument(symbol).sector if outlook is not None else None
         evidence = debate_evidence(
-            reports, ctx.as_of, symbol=symbol, outlook=outlook, sector=sector
+            reports,
+            ctx.as_of,
+            symbol=symbol,
+            outlook=outlook,
+            sector=sector,
+            low_quality=frozenset(debate.discounted_inputs),
         )
         if prior is None:
             close = latest_close(view, symbol)

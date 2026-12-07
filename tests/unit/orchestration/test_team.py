@@ -50,6 +50,7 @@ from atlas.core.types import (  # noqa: E402
 from atlas.data.view import DataView  # noqa: E402
 from atlas.llm import FakeLLM, LLMGateway  # noqa: E402
 from atlas.orchestration import (  # noqa: E402
+    AnalystResult,
     ResearchTask,
     ResearchTeam,
     build_research_graph,
@@ -97,7 +98,9 @@ class FakeAgent:
         symbol = ctx.inputs["symbol"]
         if symbol in self.fail:
             raise DataError(f"{self.name} has no data for {symbol}")
-        return SimpleNamespace(output=report(symbol, self.name, day=ctx.view.day))
+        return SimpleNamespace(
+            output=report(symbol, self.name, day=ctx.view.day), low_quality=False
+        )
 
 
 def views(world: World) -> Callable[[date], DataView]:
@@ -147,7 +150,9 @@ def test_research_team_wires_the_real_agents(world: World) -> None:
 def test_an_analyst_slot_gives_its_agent_the_symbol_the_day_and_the_memory(world: World) -> None:
     agent = FakeAgent("news_analyst")
     memory = AgentMemory(HashEmbedder(), config=config())
-    out = analyst_slot(agent, views(world), memory=memory)(task("BBB"))
+    result = analyst_slot(agent, views(world), memory=memory)(task("BBB"))
+    assert isinstance(result, AnalystResult) and not result.low_quality
+    out = result.report
     assert isinstance(out, AnalystReport)
     assert (out.ticker, out.as_of, out.analyst) == ("BBB", DAY, "news_analyst")
     (ctx,) = agent.contexts
@@ -461,7 +466,9 @@ def test_research_team_gives_each_real_analyst_its_inputs(
 
     def fake_run(self: Any, ctx: AgentContext) -> Any:
         seen[self.name] = dict(ctx.inputs)
-        return SimpleNamespace(output=report(ctx.inputs["symbol"], self.name, day=ctx.view.day))
+        return SimpleNamespace(
+            output=report(ctx.inputs["symbol"], self.name, day=ctx.view.day), low_quality=False
+        )
 
     for cls in ANALYST_CLASSES:
         monkeypatch.setattr(cls, "run", fake_run)
@@ -469,7 +476,7 @@ def test_research_team_gives_each_real_analyst_its_inputs(
     memory = AgentMemory(HashEmbedder(), config=cfg)
     team = research_team(world.clean, LLMGateway(FakeLLM(), cfg), config=cfg, memory=memory)
     for name, slot in team.analysts.items():
-        assert slot(task()).analyst == name
+        assert slot(task()).report.analyst == name
     assert seen == {
         "fundamental_analyst": {"symbol": "AAA"},
         "technical_analyst": {"symbol": "AAA", "regime": "regime 2024-03-01"},
@@ -495,7 +502,9 @@ def test_research_team_hands_its_services_to_every_analyst(
 
     def fake_run(self: Any, ctx: AgentContext) -> Any:
         seen[self.name] = (self, ctx)
-        return SimpleNamespace(output=report(ctx.inputs["symbol"], self.name, day=ctx.view.day))
+        return SimpleNamespace(
+            output=report(ctx.inputs["symbol"], self.name, day=ctx.view.day), low_quality=False
+        )
 
     for cls in ANALYST_CLASSES:
         monkeypatch.setattr(cls, "run", fake_run)
@@ -535,7 +544,7 @@ class FakeMacro:
 
     def get(self, view: DataView, *, regime: object = None, memory: object = None) -> Any:
         self.calls.append((view.day, regime, memory))
-        return SimpleNamespace(output=outlook(view.day))
+        return SimpleNamespace(output=outlook(view.day), low_quality=False)
 
 
 @pytest.mark.parametrize("regime_fails", [False, True])

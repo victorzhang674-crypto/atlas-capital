@@ -11,6 +11,8 @@ from atlas.orchestration.stubs import ANALYSTS, stub_team
 STAGE_28 = {
     "ANALYSTS",
     "AnalystFn",
+    "AnalystResult",
+    "ResearchReports",
     "CHECKPOINT_FILE",
     "DebateFn",
     "DirectorFn",

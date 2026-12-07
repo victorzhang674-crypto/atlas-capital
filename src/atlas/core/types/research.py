@@ -288,7 +288,10 @@ class DebateTranscript(AtlasModel):
     `bull_points` / `bear_points` each side's uncontested cited opening and rebuttal claims
     (`atlas.agents.debate.scoring`); `balance` =
     `debate_balance(bull_points, bear_points)` in [-1, 1] (positive favours the bull);
-    `evidence` the ids of the items the debate showed (`atlas.agents.debate.evidence`).
+    `evidence` the ids of the items the debate showed (`atlas.agents.debate.evidence`);
+    `discounted_inputs` the inputs that failed their checks after the repair turn (analyst roster
+    names, `macro` for the day's outlook; Phase 4 checkpoint): claims resting only on their items
+    were scored like uncited claims.
     """
 
     ticker: Symbol
@@ -300,6 +303,7 @@ class DebateTranscript(AtlasModel):
     bear_points: Count = 0
     balance: Annotated[Real, Field(ge=-1, le=1)] = 0.0
     evidence: tuple[NonEmptyStr, ...] = ()
+    discounted_inputs: tuple[NonEmptyStr, ...] = ()
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:

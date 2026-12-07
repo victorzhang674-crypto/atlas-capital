@@ -10,6 +10,11 @@ debate's validation (unknown ids are removed, `atlas.agents.debate.turns`). An u
 weighs `strength * uncited_weight` (`agents.debate.uncited_weight`), never counts toward the
 balance and contests nothing.
 
+**Low-quality inputs** (Phase 4 checkpoint, Codex audit A8). `weak_ids` are the evidence ids of
+inputs that failed their checks after the repair turn (`evidence.discounted_ids`). A claim whose
+ids are all weak is scored as uncited: discounted, no point, contests nothing. A claim that also
+cites a passed input stays cited. With no weak ids the scoring is exactly as before.
+
 **Rounds are simultaneous.** Both sides of a round see only the rounds before it, so only a
 claim or a concession of a *later round* acts on a claim; within a round neither side has the
 last word (the bear speaks second in every round, and its final would otherwise stand
@@ -40,11 +45,13 @@ import re
 from collections.abc import Collection, Sequence
 from dataclasses import dataclass
 
+from atlas.agents.debate.evidence import discounted_ids
 from atlas.core.types import (
     Claim,
     DebateEntry,
     DebatePhase,
     DebateRole,
+    DebateTranscript,
     DebateTurn,
     debate_balance,
 )
@@ -113,14 +120,26 @@ def entry_labels(entry: DebateEntry) -> tuple[str, ...]:
     )
 
 
-def is_cited(claim: Claim) -> bool:
-    """Whether `claim` cites at least one evidence id."""
-    return bool(claim.evidence_ids)
+_NONE: frozenset[str] = frozenset()
 
 
-def effective_strength(claim: Claim, uncited_weight: float) -> float:
-    """`claim.strength` (in [0, 1]), times `uncited_weight` when the claim is uncited."""
-    return claim.strength if is_cited(claim) else claim.strength * uncited_weight
+def is_cited(claim: Claim, weak_ids: Collection[str] = _NONE) -> bool:
+    """Whether `claim` cites at least one evidence id that is not in `weak_ids` (module
+    docstring)."""
+    return any(i not in weak_ids for i in claim.evidence_ids)
+
+
+def effective_strength(
+    claim: Claim, uncited_weight: float, weak_ids: Collection[str] = _NONE
+) -> float:
+    """`claim.strength` (in [0, 1]), times `uncited_weight` when the claim is uncited (or
+    cites only `weak_ids`)."""
+    return claim.strength if is_cited(claim, weak_ids) else claim.strength * uncited_weight
+
+
+def transcript_discounted_ids(transcript: DebateTranscript) -> frozenset[str]:
+    """The weak ids of a stored transcript: its evidence items of its `discounted_inputs`."""
+    return discounted_ids(transcript.evidence, transcript.discounted_inputs)
 
 
 def _normalised(text: str) -> str:
@@ -193,9 +212,11 @@ def score_entries(
     uncited_weight: float,
     *,
     red_team_target: DebateRole | None,
+    weak_ids: Collection[str] = _NONE,
 ) -> DebateScore:
     """Score a transcript's entries (module docstring); `red_team_target` is the side the red
-    team attacked (`None`: both; the transcript's `red_team_target`)."""
+    team attacked (`None`: both; the transcript's `red_team_target`); `weak_ids` the ids of
+    low-quality inputs (none by default; a stored transcript's: `transcript_discounted_ids`)."""
     if red_team_target is DebateRole.RED_TEAM:
         raise ValueError("red_team_target must be BULL, BEAR or None (both)")
     labelled = [
@@ -217,7 +238,7 @@ def score_entries(
                 and (
                     later_speaker is rival or (later_speaker is DebateRole.RED_TEAM and attackable)
                 )
-                and is_cited(later_claim)
+                and is_cited(later_claim, weak_ids)
                 and label in references(later_claim.text)
             )
             conceded = any(
@@ -233,8 +254,8 @@ def score_entries(
                 round=rnd,
                 phase=phase,
                 claim=claim,
-                cited=is_cited(claim),
-                effective_strength=effective_strength(claim, uncited_weight),
+                cited=is_cited(claim, weak_ids),
+                effective_strength=effective_strength(claim, uncited_weight, weak_ids),
                 contested_by=contested,
                 conceded=conceded,
             )
@@ -278,13 +299,15 @@ def winning_side(score: DebateScore) -> DebateRole | None:
     return DebateRole.BULL if bull > bear else DebateRole.BEAR
 
 
-def key_points(entry: DebateEntry, k: int, uncited_weight: float) -> tuple[str, ...]:
+def key_points(
+    entry: DebateEntry, k: int, uncited_weight: float, weak_ids: Collection[str] = _NONE
+) -> tuple[str, ...]:
     """The labels of an entry's `k` strongest claims by effective strength (earlier first on
     ties), in label order."""
     labels = entry_labels(entry)
     ranked = sorted(
         range(len(labels)),
-        key=lambda i: -effective_strength(entry.turn.claims[i], uncited_weight),
+        key=lambda i: -effective_strength(entry.turn.claims[i], uncited_weight, weak_ids),
     )
     return tuple(labels[i] for i in sorted(ranked[:k]))
 
@@ -299,14 +322,15 @@ def converged(
     current: tuple[DebateEntry, DebateEntry],
     k: int,
     uncited_weight: float,
+    weak_ids: Collection[str] = _NONE,
 ) -> bool:
     """Early stop (plan D5): in `current` (bull, bear) each side concedes every key point of
     the other side's turn in `previous` (bull, bear). A side with no claims has no key points,
     so it never converges."""
     (bull_before, bear_before), (bull_now, bear_now) = previous, current
-    return concedes_all(bull_now.turn, key_points(bear_before, k, uncited_weight)) and concedes_all(
-        bear_now.turn, key_points(bull_before, k, uncited_weight)
-    )
+    return concedes_all(
+        bull_now.turn, key_points(bear_before, k, uncited_weight, weak_ids)
+    ) and concedes_all(bear_now.turn, key_points(bull_before, k, uncited_weight, weak_ids))
 
 
 __all__ = [
@@ -327,6 +351,7 @@ __all__ = [
     "reference_tag",
     "references",
     "score_entries",
+    "transcript_discounted_ids",
     "turn_references",
     "winning_side",
 ]

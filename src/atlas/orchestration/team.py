@@ -2,14 +2,17 @@
 Research Director in the slots of the Stage 28 research graph (`ResearchTeam`).
 
 **Slots.** `analyst_slot(agent, view_for, ...)` turns an agent into an `AnalystFn`: for a task
-(symbol, decision day) it runs `agent.run(AgentContext(view_for(day), memory=..., inputs=...))`
-and returns the report. The inputs are the symbol and, when the slot is given their providers,
-the day's `RegimeState` (`inputs["regime"]`, read by the technical analyst) and `QuantInputs`
-(`inputs["quant"]`, read by the quant analyst). `debate_slot(protocol, view_for, ...)` runs the
-debate protocol on the reports (and the day's `MacroOutlook`, when given an outlook provider) and
-returns its transcript. `director_slot(director, view_for, registry, ...)` runs the Research
-Director on the reports and the transcript and publishes its thesis (below). Slots compose: the
-acceptance test builds a team whose analysts each read their own recorded fixture.
+(symbol, decision day) it runs `agent.run(AgentContext(view_for(day), memory=..., inputs=...))` and
+returns the report with its review status (`AnalystResult`: `low_quality` when the report still
+failed its checks after the repair turn; Phase 4 checkpoint, Codex audit A8). The inputs are the
+symbol and, when the slot is given their providers, the day's `RegimeState` (`inputs["regime"]`,
+read by the technical analyst) and `QuantInputs` (`inputs["quant"]`, read by the quant analyst).
+`debate_slot(protocol, view_for, ...)` runs the debate protocol on the reports (and the day's
+`MacroOutlook`, when given an outlook provider) and returns its transcript; the flagged reports
+(`ResearchReports.low_quality`) and a low-quality outlook (`macro`) are discounted in the debate.
+`director_slot(director, view_for, registry, ...)` runs the Research Director on the reports and the
+transcript and publishes its thesis (below). Slots compose: the acceptance test builds a team whose
+analysts each read their own recorded fixture.
 
 **The Director slot** (Stage 36, plan D7, D10). For a task it (1) returns the thesis already
 published for that symbol and day (a graph resumed after a kill writes nothing twice); (2) reviews
@@ -49,6 +52,7 @@ from typing import Any, Protocol
 
 from atlas.agents.context import AgentContext
 from atlas.agents.debate import DebateProtocol
+from atlas.agents.debate.evidence import MACRO
 from atlas.agents.debate.store import DebateStore
 from atlas.agents.director import (
     ResearchDirector,
@@ -91,8 +95,10 @@ from atlas.data.view import DataView
 from atlas.llm.gateway import LLMGateway
 from atlas.orchestration.research_graph import (
     AnalystFn,
+    AnalystResult,
     DebateFn,
     DirectorFn,
+    ResearchReports,
     ResearchTask,
     ResearchTeam,
 )
@@ -121,15 +127,38 @@ RegimeFn = Callable[[date], RegimeState]
 """The `RegimeState` of a decision day."""
 QuantFn = Callable[[date], QuantInputs]
 """The `QuantInputs` of a decision day."""
-OutlookFn = Callable[[DataView], MacroOutlook]
-"""The `MacroOutlook` of a view's decision."""
 
 
 class AgentResult(Protocol):
-    """What an analyst run returns (`AgentOutput`): its `output`, the report."""
+    """What an analyst run returns (`AgentOutput`): its `output`, the report, and whether it is
+    `low_quality`."""
 
     @property
     def output(self) -> AnalystReport: ...
+
+    @property
+    def low_quality(self) -> bool: ...
+
+
+class OutlookResult(Protocol):
+    """What the macro outlook cache returns (`AgentOutput`): the outlook and its review status."""
+
+    @property
+    def output(self) -> MacroOutlook: ...
+
+    @property
+    def low_quality(self) -> bool: ...
+
+
+OutlookFn = Callable[[DataView], MacroOutlook | OutlookResult]
+"""The `MacroOutlook` of a view's decision, bare (it passed) or with its review status."""
+
+
+def _outlook_of(result: MacroOutlook | OutlookResult) -> tuple[MacroOutlook, bool]:
+    """The outlook and whether it is of low quality."""
+    if isinstance(result, MacroOutlook):
+        return result, False
+    return result.output, bool(result.low_quality)
 
 
 class ResearchAgent(Protocol):
@@ -290,7 +319,7 @@ def analyst_slot(
     """`agent` as a research-graph analyst (module docstring): the task's symbol, plus the
     day's regime and `QuantInputs` when their providers are given, on `view_for(day)`."""
 
-    def run(task: ResearchTask) -> AnalystReport:
+    def run(task: ResearchTask) -> AnalystResult:
         inputs: dict[str, Any] = {"symbol": task.symbol}
         if regime is not None:
             state = _regime_or_none(regime, task.as_of, agent.name)
@@ -299,7 +328,8 @@ def analyst_slot(
         if quant is not None:
             inputs["quant"] = quant(task.as_of)
         ctx = AgentContext(view_for(task.as_of), memory=memory, inputs=inputs)
-        return agent.run(ctx).output
+        result = agent.run(ctx)
+        return AnalystResult(report=result.output, low_quality=result.low_quality)
 
     run.__name__ = agent.name
     return run
@@ -317,8 +347,20 @@ def debate_slot(
 
     def run(task: ResearchTask, reports: Mapping[str, AnalystReport]) -> DebateTranscript:
         view = view_for(task.as_of)
-        day_outlook = None if outlook is None else outlook(view)
-        result = protocol.run(view, task.symbol, reports, outlook=day_outlook, memory=memory)
+        low = set(reports.low_quality) if isinstance(reports, ResearchReports) else set()
+        day_outlook = None
+        if outlook is not None:
+            day_outlook, outlook_low = _outlook_of(outlook(view))
+            if outlook_low:
+                low.add(MACRO)
+        result = protocol.run(
+            view,
+            task.symbol,
+            reports,
+            outlook=day_outlook,
+            memory=memory,
+            low_quality=frozenset(low),
+        )
         return result.transcript
 
     run.__name__ = "debate"
@@ -435,7 +477,7 @@ def director_slot(
         )
         inputs: dict[str, Any] = {"symbol": task.symbol, "reports": reports, "debate": debate}
         if outlook is not None:
-            inputs["outlook"] = outlook(view)
+            inputs["outlook"] = _outlook_of(outlook(view))[0]
         if prior is not None:
             inputs["prior"], inputs["review"] = prior, prior_review
         ctx = AgentContext(view, memory=memory, inputs=inputs)
@@ -510,9 +552,9 @@ def research_team(
     if macro is not None:
         cache = macro
 
-        def outlook(view: DataView) -> MacroOutlook:
+        def outlook(view: DataView) -> OutlookResult:
             state = _regime_or_none(day.regime, view.day, "macro_economist")
-            return cache.get(view, regime=state, memory=memory).output
+            return cache.get(view, regime=state, memory=memory)
 
     protocol = DebateProtocol(gateway, store=store, **common)
     director = ResearchDirector(gateway, **common)
@@ -537,6 +579,7 @@ __all__ = [
     "DayCache",
     "DayInputs",
     "OutlookFn",
+    "OutlookResult",
     "QuantFn",
     "RegimeFn",
     "ResearchAgent",

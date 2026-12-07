@@ -1,0 +1,12 @@
+==================================== ERRORS ====================================
+_____ ERROR collecting tests/unit/agents/debate/test_debate_low_quality.py _____
+E   ImportError: cannot import name 'LOW_QUALITY_NOTE' from 'atlas.agents.debate.evidence' (/Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/musing-dewdney-1bcc3f/src/atlas/agents/debate/evidence.py)
+____ ERROR collecting tests/unit/agents/thesis/test_director_low_quality.py ____
+E   ImportError: cannot import name 'LOW_QUALITY_NOTE' from 'atlas.agents.debate.evidence' (/Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/musing-dewdney-1bcc3f/src/atlas/agents/debate/evidence.py)
+___ ERROR collecting tests/unit/orchestration/test_low_quality_transport.py ____
+E   ImportError: cannot import name 'AnalystResult' from 'atlas.orchestration.research_graph' (/Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/musing-dewdney-1bcc3f/src/atlas/orchestration/research_graph.py)
+ERROR tests/unit/agents/debate/test_debate_low_quality.py
+ERROR tests/unit/agents/thesis/test_director_low_quality.py
+ERROR tests/unit/orchestration/test_low_quality_transport.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 3 errors during collection !!!!!!!!!!!!!!!!!!!!
+3 errors in 1.01s

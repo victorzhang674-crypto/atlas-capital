@@ -129,11 +129,14 @@ class ResearchOutput(TypedDict, total=False):
 
 class ResearchState(TypedDict, total=False):
     """One symbol's research subgraph state: the input, the work in progress
-    (`analyst_reports`, `debate` (the transcript, Stage 35), `thesis`) and the output fields."""
+    (`analyst_reports`, `low_quality` (analyst → whether its report still failed its checks after
+    the repair turn; Phase 4 checkpoint), `debate` (the transcript, Stage 35), `thesis`) and the
+    output fields."""
 
     symbol: Symbol
     as_of: date
     analyst_reports: Annotated[dict[str, AnalystReport], merge_keyed]
+    low_quality: Annotated[dict[str, bool], merge_keyed]
     debate: DebateTranscript
     thesis: InvestmentThesis
     reports: Reports
