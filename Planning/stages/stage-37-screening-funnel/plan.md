@@ -51,48 +51,48 @@ Roadmap row 37 (M, depends on 22, 36), spec §3.4 ("a cheap quant screen picks a
 
 ### Task 1 — Contracts and audit event type (D1)
 - Files: modify `src/atlas/core/types/portfolio.py`, `src/atlas/core/types/__init__.py`, `src/atlas/core/audit.py` · test `tests/unit/portfolio/test_screening_contract.py`
-- [ ] Failing tests: valid queue round-trips (JSON); empty queue; each validator refuses (duplicate symbol in items / across deferred, optional before mandatory, out of priority order, cost over budget, optional names over `max_names`, an optional item in `deferred`, empty reasons, repeated source, score outside [0, 1], negative priority); `estimated_cost_usd`; `EventType.SCREENING` → FAIL
-- [ ] Implement → PASS; public-API tests of `atlas.core.types` / audit updated
+- [x] Failing tests: valid queue round-trips (JSON); empty queue; each validator refuses (duplicate symbol in items / across deferred, optional before mandatory, out of priority order, cost over budget, optional names over `max_names`, an optional item in `deferred`, empty reasons, repeated source, score outside [0, 1], negative priority); `estimated_cost_usd`; `EventType.SCREENING` → FAIL
+- [x] Implement → PASS; public-API tests of `atlas.core.types` / audit updated
 
 ### Task 2 — Config `portfolio.screening` (D2)
 - Files: modify `src/atlas/core/config.py`, `config/fund.yaml` · test `tests/unit/portfolio/test_screening_config.py`
-- [ ] Failing tests: defaults; each bound; `mandatory` names a known source; `count_agent` in `agents`; `fund.yaml` equals the defaults; every key commented → FAIL
-- [ ] Implement → PASS; config tests that list the top-level blocks updated
+- [x] Failing tests: defaults; each bound; `mandatory` names a known source; `count_agent` in `agents`; `fund.yaml` equals the defaults; every key commented → FAIL
+- [x] Implement → PASS; config tests that list the top-level blocks updated
 
 ### Task 3 — Registry read point in time (D7)
 - Files: modify `src/atlas/agents/thesis/registry.py` · test `tests/unit/agents/thesis/test_thesis_registry.py`
-- [ ] Failing tests (both stores): `current(t, as_of=d)` ignores rows whose `event_day` is after `d` (a later version, a later invalidation); `active(as_of=d)` likewise; no `as_of` = today's behaviour → FAIL
-- [ ] Implement → PASS
+- [x] Failing tests (both stores): `current(t, as_of=d)` ignores rows whose `event_day` is after `d` (a later version, a later invalidation); `active(as_of=d)` likewise; no `as_of` = today's behaviour → FAIL
+- [x] Implement → PASS
 
 ### Task 4 — News volume (D7)
 - Files: modify `src/atlas/data/news/pit.py`, `src/atlas/data/news/__init__.py`, `src/atlas/data/view.py` · test `tests/unit/data/news/test_news_volume.py` (or next to the existing news tests)
-- [ ] Failing tests (hand-built articles): bucket edges (exactly 24 h before the cutoff goes to bucket 1; an article at the cutoff is unknown); roundups dropped unless the headline names the ticker; a re-published copy counted once; an edit (same id, later `available_at`) counted once; untagged names give zeros; counts equal `len(news_pit)` over the same window; blocked symbols left out; `DataError` without a news table → FAIL
-- [ ] Implement → PASS; `DataView` public-API test updated
+- [x] Failing tests (hand-built articles): bucket edges (exactly 24 h before the cutoff goes to bucket 1; an article at the cutoff is unknown); roundups dropped unless the headline names the ticker; a re-published copy counted once; an edit (same id, later `available_at`) counted once; untagged names give zeros; counts equal `len(news_pit)` over the same window; blocked symbols left out; `DataError` without a news table → FAIL
+- [x] Implement → PASS; `DataView` public-API test updated
 
 ### Task 5 — Priority and selection (D3, D4, C1) — the acceptance tests
 - Files: create `src/atlas/portfolio/screening.py` · test `tests/unit/portfolio/test_screening.py`
-- [ ] Failing tests: priority is the weighted sum (hand-computed); mandatory names always queued while they fit (seeded random cases: 500 draws of candidates, weights, budgets, costs, `max_names`); budget never exceeded (same draws; also `capacity` 0, cost above the budget, cost exactly dividing it); C1 overflow → `deferred` holds the lowest-priority mandatory names and no optional name is queued; `max_names_per_day` caps optional names only; ties by symbol; a name with several reasons is one item → FAIL
-- [ ] Implement → PASS
+- [x] Failing tests: priority is the weighted sum (hand-computed); mandatory names always queued while they fit (seeded random cases: 500 draws of candidates, weights, budgets, costs, `max_names`); budget never exceeded (same draws; also `capacity` 0, cost above the budget, cost exactly dividing it); C1 overflow → `deferred` holds the lowest-priority mandatory names and no optional name is queued; `max_names_per_day` caps optional names only; ties by symbol; a name with several reasons is one item → FAIL
+- [x] Implement → PASS
 
 ### Task 6 — Rotation (D6) — fairness
 - Files: modify `screening.py` · test `test_screening.py`
-- [ ] Failing tests: q and k for H ∈ {1, 5, 19, 20, 21, 40, 100}, C ∈ {1, 5, 20}; stalest-first; ties by symbol; a never-researched holding first; simulation over 250 sessions (seeded): H holdings, a budget paying for the mandatory names, a stream of high-priority alpha / move / news candidates that would otherwise fill every slot, random trigger days → the longest gap between researches of any holding ≤ C; a holding added mid-way is researched within C; with a budget that cannot pay for q names, the deferred names keep their claim and the gap is reported, not hidden → FAIL
-- [ ] Implement → PASS
+- [x] Failing tests: q and k for H ∈ {1, 5, 19, 20, 21, 40, 100}, C ∈ {1, 5, 20}; stalest-first; ties by symbol; a never-researched holding first; simulation over 250 sessions (seeded): H holdings, a budget paying for the mandatory names, a stream of high-priority alpha / move / news candidates that would otherwise fill every slot, random trigger days → the longest gap between researches of any holding ≤ C; a holding added mid-way is researched within C; with a budget that cannot pay for q names, the deferred names keep their claim and the gap is reported, not hidden → FAIL
+- [x] Implement → PASS
 
 ### Task 7 — Cost estimate and the day's budget (D5)
 - Files: modify `screening.py` · test `tests/unit/portfolio/test_screening_cost.py`
-- [ ] Failing tests (hand-built ledgers, memory and DuckDB): fixed mode; ledger mean over paid Director first calls; cache hits and repair calls are not names; the macro economist's spend is left out; runs without a paid Director first call are left out; `lookback_names` keeps the newest; fewer than `min_names` → default; margin applied; day budget lowered by today's spend and the run's spend, never negative → FAIL
-- [ ] Implement → PASS
+- [x] Failing tests (hand-built ledgers, memory and DuckDB): fixed mode; ledger mean over paid Director first calls; cache hits and repair calls are not names; the macro economist's spend is left out; runs without a paid Director first call are left out; `lookback_names` keeps the newest; fewer than `min_names` → default; margin applied; day budget lowered by today's spend and the run's spend, never negative → FAIL
+- [x] Implement → PASS
 
 ### Task 8 — Sources from data (D7)
 - Files: modify `screening.py` · test `tests/unit/portfolio/test_screening_sources.py`
-- [ ] Failing tests on small lakes: holdings states from the registry (trigger rows, finished theses, review due, not yet due, researched today, never researched, rows after the day ignored); alpha deciles (n below the minimum, ⌊n·d⌋, scores); earnings window edges and only `earnings`; a move of exactly `move_z` is not beyond it, a market-wide move is not unusual, too few observations → none; the decision day's own bar is never read (dirty lake); news spikes on a seeded burst; a missing table skips the source and names it → FAIL
-- [ ] Implement → PASS
+- [x] Failing tests on small lakes: holdings states from the registry (trigger rows, finished theses, review due, not yet due, researched today, never researched, rows after the day ignored); alpha deciles (n below the minimum, ⌊n·d⌋, scores); earnings window edges and only `earnings`; a move of exactly `move_z` is not beyond it, a market-wide move is not unusual, too few observations → none; the decision day's own bar is never read (dirty lake); news spikes on a seeded burst; a missing table skips the source and names it → FAIL
+- [x] Implement → PASS
 
 ### Task 9 — `screen` and the audit event (D8)
 - Files: modify `screening.py`, `src/atlas/portfolio/__init__.py` · test `test_screening.py`
-- [ ] Failing tests: end to end on a small lake (each source shows up with its reason); the audit event (type, actor, payload = the queue, chain verifies); deterministic (twice the same queue); a broken source fails safe (queue still built, mandatory names kept); `holdings` empty → no mandatory names → FAIL
-- [ ] Implement → PASS; package `__all__` and public-API test
+- [x] Failing tests: end to end on a small lake (each source shows up with its reason); the audit event (type, actor, payload = the queue, chain verifies); deterministic (twice the same queue); a broken source fails safe (queue still built, mandatory names kept); `holdings` empty → no mandatory names → FAIL
+- [x] Implement → PASS; package `__all__` and public-API test
 
 ### Task 10 — Real-lake check (Rule 8)
 - [ ] `artifacts/real_lake_screen.py`: the screen on the main lake (read only) for 2024-05-01 and four other days, with the multi-factor alpha, holdings = a fixed list of 30 names, an in-memory registry with a few theses; record the queue, the per-source counts, the timings; sanity: about 20–40 names (spec §3.4), no name without a reason, mandatory first

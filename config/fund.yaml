@@ -650,6 +650,44 @@ agents:
 orchestration:
   max_concurrency: 4  # agent calls running at once across the whole graph; also the most research symbols in flight
 
+# Portfolio management (Phase 5).
+portfolio:
+  # The screen (Stage 37, atlas.portfolio.screening): which names get deep LLM research each day.
+  screening:
+    universe: sp500  # names screened for alpha extremes, earnings, moves and news (holdings always are)
+    max_names_per_day: 25  # most names queued in all; mandatory names are never capped by it
+    review_cycle_days: 20  # every holding is researched at least this often, sessions
+    research_budget_usd: 2.5  # the day's deep-research budget, USD (part of llm.budgets.daily_usd)
+    mandatory: [thesis_trigger, review_due, rotation]  # sources that make a name mandatory (queued first)
+    weights:  # priority = sum of weight x score (score in [0, 1]) over a name's sources
+      thesis_trigger: 3.0  # a held name's thesis fired a trigger (registry review row or finished thesis)
+      review_due: 2.0  # a held name's thesis reached its scheduled review_due
+      rotation: 1.5  # a held name is due by rotation (score = sessions since research / review_cycle_days)
+      alpha_extreme: 1.0  # top or bottom alpha_decile of the multi-factor score
+      earnings: 1.0  # earnings within earnings_window_days (score falls with the distance)
+      unusual_move: 1.0  # market-adjusted daily move beyond move_z sigmas
+      news_spike: 0.75  # last-24-hour article count beyond news_z (Poisson z)
+    alpha_decile: 0.1  # share of the alpha ranking taken at each end, fraction in (0, 0.5]
+    alpha_min_names: 20  # fewer names scored gives no alpha candidates
+    earnings_window_days: 10  # earnings this many calendar days ahead or closer count
+    move_z: 3.0  # |z| of the residual daily return beyond which a move is unusual
+    move_lookback: 63  # sessions of residual returns behind the move's sigma
+    move_min_obs: 40  # fewest residual returns needed for a sigma
+    move_min_names: 10  # fewer names with a return that day: no market adjustment (raw return)
+    news_z: 3.0  # Poisson z of the last 24 hours' articles beyond which news is a spike
+    news_lookback_days: 20  # calendar days of article counts, the last 24 hours included
+    news_min_articles: 5  # fewest articles in the last 24 hours for a spike
+    z_full: 6.0  # |z| at which a move or news score reaches 1 (at least move_z and news_z)
+    cost:  # estimated cost of one name's deep research
+      mode: ledger  # ledger (Stage 24 ledger average x margin) or fixed (default_per_name_usd; backtests)
+      default_per_name_usd: 0.06  # USD per name in fixed mode or with too little ledger history
+      margin: 1.25  # safety factor on the ledger average (>= 1)
+      lookback_names: 50  # newest researched names averaged (whole runs)
+      min_names: 5  # fewer names in the ledger: use default_per_name_usd
+      agents: [fundamental_analyst, technical_analyst, news_analyst, sentiment_analyst, quant_analyst, bull_debater, bear_debater, red_team, research_director]  # agents whose spend is one name's research
+      count_agent: research_director  # makes exactly one paid first call per researched name
+      first_step: round-1  # step of that first call
+
 # Backtest window and simulated costs.
 backtest:
   start: 2018-01-01  # first session (spec A7)

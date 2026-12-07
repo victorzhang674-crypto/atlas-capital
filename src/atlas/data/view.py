@@ -799,6 +799,17 @@ class DataView:
             lambda: guard_evidence(self._news.pit(sym, self._as_of, lookback, limit), self._as_of),
         )
 
+    def news_volume(self, symbols: Sequence[str], days: int) -> pd.DataFrame:
+        """Article counts of `symbols` (without blocked symbols) in `days` 24-hour buckets
+        before the cutoff (`News.volume`): index `symbol`, int64 columns `0 .. days - 1`,
+        bucket 0 the last 24 hours (Stage 37: the screen's news spikes)."""
+        wanted = self._allowed(symbols)
+        return self._cached(
+            "news_volume",
+            (wanted, days),
+            lambda: self._news.volume(list(wanted), self._as_of, days),
+        )
+
     def market_news(self, lookback: int | None = None, limit: int | None = None) -> list[Evidence]:
         """Market-wide news known at `as_of` (`News.market`), as `Evidence`."""
         return self._cached(

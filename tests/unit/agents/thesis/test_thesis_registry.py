@@ -455,3 +455,55 @@ def test_a_bad_transition_target_is_refused_with_the_whole_message(
     with pytest.raises(ThesisError) as caught:
         registry.transition(thesis_id(1), ThesisStatus.ACTIVE, day=DAY, reason="x")
     assert str(caught.value) == "a thesis can only move to ['INVALIDATED', 'CLOSED', 'EXPIRED']"
+
+
+# --- Stage 37: reading the registry point in time (`as_of`) -----------------------------------
+
+
+def test_current_as_of_ignores_rows_of_later_days(registry: ThesisRegistry) -> None:
+    first = publish(registry)
+    review = registry.set_review(
+        thesis_id(1), due=date(2024, 5, 10), reason="earnings", day=date(2024, 5, 10)
+    )
+    revised = registry.publish(
+        make_thesis(as_of=date(2024, 5, 20)),
+        entry_price=195.0,
+        entry_day=date(2024, 5, 20),
+        review_due=None,
+        run_id="run-2",
+    )
+    assert registry.current("AAPL", as_of=date(2024, 4, 30)) is None
+    assert registry.current("AAPL", as_of=DAY) == first
+    assert registry.current("AAPL", as_of=date(2024, 5, 9)) == first
+    assert registry.current("AAPL", as_of=date(2024, 5, 10)) == review
+    assert registry.current("AAPL", as_of=date(2024, 5, 19)) == review
+    assert registry.current("AAPL", as_of=date(2024, 5, 20)) == revised
+    assert registry.current("AAPL") == revised
+
+
+def test_current_as_of_ignores_a_later_invalidation(registry: ThesisRegistry) -> None:
+    first = publish(registry)
+    gone = registry.transition(
+        thesis_id(1), ThesisStatus.INVALIDATED, day=date(2024, 5, 15), reason="price_below(150)"
+    )
+    assert registry.current("AAPL", as_of=date(2024, 5, 14)) == first
+    assert registry.current("AAPL", as_of=date(2024, 5, 15)) == gone
+    assert registry.active(as_of=date(2024, 5, 14)) == (first,)
+    assert registry.active(as_of=date(2024, 5, 15)) == ()
+    assert registry.active() == ()
+
+
+def test_active_as_of_ignores_theses_published_later(registry: ThesisRegistry) -> None:
+    aapl = publish(registry)
+    msft = registry.publish(
+        make_thesis(id=thesis_id(2), ticker="MSFT", as_of=date(2024, 5, 8)),
+        entry_price=400.0,
+        entry_day=date(2024, 5, 8),
+        review_due=None,
+        run_id="run-2",
+    )
+    assert registry.active(as_of=date(2024, 5, 7)) == (aapl,)
+    assert registry.active(as_of=date(2024, 5, 8)) == (aapl, msft)
+    assert registry.active("MSFT", as_of=date(2024, 5, 7)) == ()
+    assert registry.active("MSFT", as_of=date(2024, 5, 8)) == (msft,)
+    assert registry.active() == (aapl, msft)

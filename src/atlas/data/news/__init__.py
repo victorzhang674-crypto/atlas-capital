@@ -31,6 +31,7 @@ from atlas.data.news.pit import (
     market_news_pit,
     news_pit,
     news_pit_detail,
+    news_volume,
     to_evidence,
 )
 from atlas.data.news.relevance import headline_mentions, score_relevance
@@ -56,6 +57,7 @@ __all__ = [
     "market_news_pit",
     "news_pit",
     "news_pit_detail",
+    "news_volume",
     "normalize_news",
     "normalize_text",
     "score_relevance",

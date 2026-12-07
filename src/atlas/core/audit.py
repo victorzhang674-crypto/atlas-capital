@@ -64,6 +64,7 @@ class EventType(StrEnum):
     CIRCUIT_BREAKER = "CIRCUIT_BREAKER"
     OVERRIDE = "OVERRIDE"
     LESSON = "LESSON"
+    SCREENING = "SCREENING"
 
 
 def _encode(obj: object) -> object:

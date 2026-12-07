@@ -123,6 +123,11 @@ def _records(frame: Any) -> list[dict[Hashable, Any]]:
     return list(frame.astype(object).where(frame.notna(), None).to_dict(orient="records"))
 
 
+def _known(rows: list[ThesisRecord], as_of: date | None) -> list[ThesisRecord]:
+    """`rows` whose day is on or before `as_of` (all of them when `as_of` is `None`)."""
+    return rows if as_of is None else [r for r in rows if r.day <= as_of]
+
+
 class ThesisRegistry:
     """Stores theses in `database`'s `theses` and `thesis_predictions` tables, or in memory
     without one (see the module docstring)."""
@@ -162,10 +167,12 @@ class ThesisRegistry:
         )
         return [thesis_from_row(row) for row in _records(frame)]
 
-    def current(self, ticker: str) -> ThesisRecord | None:
-        """The latest row of the latest thesis of `ticker`, or `None`."""
+    def current(self, ticker: str, *, as_of: date | None = None) -> ThesisRecord | None:
+        """The latest row of the latest thesis of `ticker`, or `None`. With `as_of`, only rows
+        whose day (`event_day`) is on or before it count: the registry as it stood on that
+        decision day (a replayed registry may hold later rows)."""
         with self._lock:
-            rows = self._read(ticker=ticker)
+            rows = _known(self._read(ticker=ticker), as_of)
         return max(rows, key=lambda r: (r.thesis.as_of, r.version, r.seq), default=None)
 
     def for_day(self, ticker: str, as_of: date) -> ThesisRecord | None:
@@ -186,11 +193,13 @@ class ThesisRegistry:
         with self._lock:
             return tuple(self._read(thesis_id=thesis_id))
 
-    def active(self, ticker: str | None = None) -> tuple[ThesisRecord, ...]:
+    def active(
+        self, ticker: str | None = None, *, as_of: date | None = None
+    ) -> tuple[ThesisRecord, ...]:
         """The current row of every ticker (or of `ticker` only) whose thesis is ACTIVE,
-        ordered by ticker."""
+        ordered by ticker. With `as_of`, only rows whose day is on or before it count."""
         with self._lock:
-            rows = self._read(ticker=ticker) if ticker else self._read()
+            rows = _known(self._read(ticker=ticker) if ticker else self._read(), as_of)
         latest: dict[str, ThesisRecord] = {}
         for row in rows:
             held = latest.get(row.thesis.ticker)

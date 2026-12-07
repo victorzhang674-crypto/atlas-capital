@@ -122,6 +122,7 @@ def test_seeded_event_types() -> None:
         "ALLOCATION", "RISK_DECISION", "COMPLIANCE", "ORDER", "FILL", "LIMIT_BREACH",
         "CIRCUIT_BREAKER", "OVERRIDE", "LESSON",
         "AGENT_REPORT",  # Stage 26
+        "SCREENING",  # Stage 37
     }  # fmt: skip
     assert all(e.value == e.name for e in EventType)
 

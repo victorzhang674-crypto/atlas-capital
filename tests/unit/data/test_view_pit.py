@@ -348,6 +348,15 @@ def test_news_matches_reader(world: World) -> None:
     assert view.news("AAA", lookback=1) == News(world.clean).pit("AAA", AS_OF, 1)
 
 
+def test_news_volume_matches_reader_without_blocked_symbols(world: World) -> None:  # Stage 37
+    view = world.view(world.clean)
+    expected = News(world.clean).volume(["AAA", "BBB"], AS_OF, 5)
+    got = view.news_volume(["AAA", "BAD", "BBB"], 5)
+    pd.testing.assert_frame_equal(got, expected)
+    assert list(got.index) == ["AAA", "BBB"]
+    assert int(got.loc["AAA"].sum()) == len(view.news("AAA", lookback=5, limit=1000))
+
+
 def test_market_news(world: World) -> None:
     view = world.view(world.clean)
     assert view.market_news() == News(world.clean).market(AS_OF)
@@ -467,6 +476,7 @@ METHODS: dict[str, Callable[[DataView], Any]] = {
     "mda": lambda v: v.mda("AAA"),  # Stage 29 follow-up 2
     "past_macro_events": lambda v: v.past_macro_events(14),  # Stage 33
     "macro_catalog": lambda v: [v.macro_catalog().get(s) for s in v.macro_catalog().ids],
+    "news_volume": lambda v: v.news_volume(["AAA", "BBB"], 20),  # Stage 37
 }
 """Every public data method of `DataView`, called as strategy or agent code would."""
 
@@ -648,6 +658,7 @@ LEAKS: dict[str, Callable[[pytest.MonkeyPatch], None]] = {
     "ciks": _leak_ciks,
     "mda": _leak_ciks,  # Stage 29 follow-up 2: `_known` (pit_filter + assert_no_lookahead)
     "past_macro_events": lambda mp: _wrap(mp, Events, "past_macro", _late_macro_event),  # S33
+    "news_volume": _leak_news_window,  # Stage 37: `_known` (pit_filter + assert_no_lookahead)
 }
 """How to make each method's delegate leak a row from after the cutoff."""
 
@@ -708,6 +719,7 @@ MULTI: dict[str, Callable[[DataView], Any]] = {
     "tradable": lambda v: set(v.tradable()),
     "members_on": lambda v: set(v.members_on(v.day)),  # Stage 21
     "ciks": lambda v: set(v.ciks(["AAA", "BAD"]).index),  # Phase 2 checkpoint
+    "news_volume": lambda v: set(v.news_volume(["AAA", "BAD"], 5).index),  # Stage 37
 }
 NOT_PER_SYMBOL = {
     "macro": "series, not symbols: see test_macro_drops_blocked_series",

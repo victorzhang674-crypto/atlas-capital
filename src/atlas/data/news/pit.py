@@ -10,10 +10,12 @@ articles from `cutoff - lookback_days` on, most relevant first, then newest, the
 `article_id`, at most `limit`. `news_pit` returns them as `Evidence` with
 `id = "news:<article_id>"`, which depends only on the vendor's id and so is stable across
 re-ingests. `market_news_pit` does the same for market-wide news (untagged, or tagged with one
-of `market_symbols`), newest first, without relevance scoring.
+of `market_symbols`), newest first, without relevance scoring. `news_volume` counts, per ticker,
+the articles `news_pit_detail` would show, in 24-hour buckets before the cutoff (Stage 37: the
+screen's news spikes).
 """
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from datetime import date, datetime, timedelta
 from typing import Any
 
@@ -23,6 +25,7 @@ from atlas.core.config import AtlasConfig, NewsConfig
 from atlas.core.errors import DataError
 from atlas.core.pit import AsOf, assert_no_lookahead, pit_filter
 from atlas.core.storage import Lake
+from atlas.core.types.instruments import normalize_symbol
 from atlas.core.types.research import Evidence
 from atlas.data.news.base import ARTICLE_COLUMNS, NEWS
 from atlas.data.news.dedup import DUPLICATE_OF, mark_duplicates
@@ -105,6 +108,46 @@ def news_pit(
         articles, symbol, as_of, lookback_days=lookback_days, limit=limit, settings=settings
     )
     return [to_evidence(row) for row in detail.to_dict("records")]
+
+
+def news_volume(
+    articles: pd.DataFrame,
+    symbols: Sequence[str],
+    as_of: AsOf,
+    *,
+    days: int,
+    settings: NewsConfig | None = None,
+) -> pd.DataFrame:
+    """Article counts per ticker in 24-hour buckets before `as_of.cutoff` (Stage 37).
+
+    Index `symbol`: `symbols` normalised, repeats dropped, in request order. Columns
+    `0 .. days - 1` (int64): column `b` counts the articles with `available_at` in
+    `[cutoff - (b + 1) x 24 h, cutoff - b x 24 h)`, so an article exactly 24 hours before the
+    cutoff is in bucket 1. An article is counted as `news_pit_detail` shows it: known at
+    `as_of` (latest known version of each `article_id`), tagged with the ticker, roundups
+    dropped unless the headline names it, re-published copies dropped. A ticker without
+    articles gets zeros. `days` must be a positive integer (`ValueError`).
+    """
+    cfg = settings if settings is not None else NewsConfig()
+    _check_window(days, 1)
+    wanted = tuple(dict.fromkeys(normalize_symbol(s) for s in symbols))
+    out = pd.DataFrame(
+        0, index=pd.Index(wanted, name="symbol", dtype=object), columns=range(days), dtype="int64"
+    )
+    if not wanted or articles.empty:
+        return out
+    known = _known(articles, as_of).reset_index(drop=True)
+    tags = known["symbols"].explode()
+    tags = tags[tags.isin(wanted)]
+    cutoff = pd.Timestamp(as_of.cutoff)
+    for symbol, rows in tags.groupby(tags, sort=False).groups.items():
+        scored = score_relevance(known.loc[sorted(set(rows))], str(symbol), cfg)
+        chosen = _originals(scored, as_of, days, cfg)
+        # whole days before the cutoff, floored: exactly 24 hours is bucket 1
+        buckets = (cutoff - chosen["available_at"]).dt.days.astype("int64")
+        counts = buckets[buckets < days].value_counts()
+        out.loc[str(symbol), counts.index.tolist()] = counts.to_numpy(dtype="int64")
+    return out
 
 
 def market_news_pit(
@@ -215,6 +258,15 @@ class News:
         """`news_pit`: news about `symbol` known at `as_of`, as `Evidence`."""
         detail = self.pit_detail(symbol, as_of, lookback_days, limit)
         return [to_evidence(row) for row in detail.to_dict("records")]
+
+    def volume(self, symbols: Sequence[str], as_of: date | AsOf, days: int) -> pd.DataFrame:
+        """`news_volume`: article counts of `symbols` in `days` 24-hour buckets before the
+        cutoff of `as_of`."""
+        point = self._as_of(as_of)
+        _check_window(days, 1)
+        return news_volume(
+            self._window(point, days), symbols, point, days=days, settings=self._settings
+        )
 
     def market(
         self, as_of: date | AsOf, lookback_days: int | None = None, limit: int | None = None
