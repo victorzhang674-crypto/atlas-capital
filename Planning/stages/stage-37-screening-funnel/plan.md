@@ -95,10 +95,10 @@ Roadmap row 37 (M, depends on 22, 36), spec §3.4 ("a cheap quant screen picks a
 - [x] Implement → PASS; package `__all__` and public-API test
 
 ### Task 10 — Real-lake check (Rule 8)
-- [ ] `artifacts/real_lake_screen.py`: the screen on the main lake (read only) for 2024-05-01 and four other days, with the multi-factor alpha, holdings = a fixed list of 30 names, an in-memory registry with a few theses; record the queue, the per-source counts, the timings; sanity: about 20–40 names (spec §3.4), no name without a reason, mandatory first
+- [x] `artifacts/real_lake_screen.py`: the screen on the main lake (read only) for 2024-05-01 and four other days, with the multi-factor alpha, holdings = a fixed list of 30 names, an in-memory registry with a few theses; record the queue, the per-source counts, the timings; sanity: about 20–40 names (spec §3.4), no name without a reason, mandatory first
 
 ### Task 11 — Docs, Backlog
-- [ ] `docs/screening.md` (sources, priority, selection, rotation proof, cost estimate, budget rule C1); Backlog: Stage 55 wiring (run `evaluate_daily` before the screen, pass the book), Stage 56 pin `cost.mode: fixed` in backtests
+- [x] `docs/screening.md` (sources, priority, selection, rotation proof, cost estimate, budget rule C1); Backlog: Stage 55 wiring (run `evaluate_daily` before the screen, pass the book), Stage 56 pin `cost.mode: fixed` in backtests
 
 ### Task 12 — Verification
 - [ ] `uv run pytest tests/unit/portfolio/test_screening.py -q` (brief), `uv run pytest -q`, `make check`, `make test-integration`; coverage of `portfolio/screening.py` and the new news code; mutation run on `screening.py`; secrets scan; artifacts saved
