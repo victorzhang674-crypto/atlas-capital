@@ -62,3 +62,6 @@ Append entries in order. Record failures and dead ends as honestly as successes.
 - `main` fast-forwarded in the owner's Terminal panel: `git -C ~/Projects/atlas-capital merge --ff-only claude/magical-burnell-fdb72e` → `main` = `7112942`.
 - Merged-result checks on `7112942` (worktree HEAD = `main`, nothing edited while they ran): `uv run pytest -q` → 8152 passed, 87 deselected, exit 0 (10 min 23 s, [artifacts/merged-pytest.txt](artifacts/merged-pytest.txt)); `make check` → ruff all checks passed, 662 files formatted, mypy no issues in 226 files, tests 8149 passed + timing 3 passed, exit 0 ([artifacts/merged-make-check.txt](artifacts/merged-make-check.txt)); `git branch --merged main` lists `claude/magical-burnell-fdb72e`.
 - Next: records commit, fast-forward `main` to it, push `main` and the branch, CI by full SHA.
+- Records commit `d8c776d` "stage-37 (records): merge, merged-result checks"; `main` fast-forwarded to it (Terminal panel); pushed `git push origin main claude/magical-burnell-fdb72e` (`8948c66..d8c776d` both); `origin/main` = `origin/claude/magical-burnell-fdb72e` = `d8c776d`.
+- CI on `d8c776d670c1a25470d3bfee099efa25f7055867` (GitHub API by full SHA): run 47791377095 (main, push) **success**; run 47791376961 (branch, push) **success**.
+- This line is pushed in a last records commit; its CI is checked the same way (result in the chat report).
