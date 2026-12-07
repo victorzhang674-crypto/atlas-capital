@@ -156,3 +156,8 @@ Append entries in order. Record failures and dead ends as honestly as successes.
 
 - `src/atlas/data/sentiment/aggregate.py` filters stored score reads by the same availability window as the article read. The old reader admitted an edit exactly at the cutoff to the score map, although the article selector excluded it from the aggregate.
 - Removed `pit_scores` from `src/atlas/data/sentiment/lexicon.py`. `tests/unit/data/sentiment/test_sentiment_versions.py` now also creates and migrates an actual v1-schema lake and exercises the original and edited scores through the production reader.
+
+## 2026-12-07 — Phase 4 checkpoint, Tier 2 item 2: sentiment scores re-timed with their news rows
+
+- Owner's words: "Start items 1 and 2". Code and records in the [Stage 11 worklog, 2026-12-07](../stage-11-news/worklog.md). `news_sentiment` scores are keyed by `available_at` and looked up by `(article_id, available_at)`, so `atlas.data.news.retime` moves each score with its news row: 414,609 of 853,433 main-lake scores moved, none unmatched, every score still sits on a news row, scores themselves unchanged (stored scores are found at the new key: `test_a_retimed_article_is_unseen_until_its_update_in_the_view`, and the main-lake read back). No sentiment code changed.
+- Verify: `uv run pytest tests/unit/data/events tests/unit/data/sentiment -q` → 217 passed, 4 deselected · raw: [stage-11 artifacts/phase4-checkpoint-2026-12-07-retime-verify.txt](../stage-11-news/artifacts/phase4-checkpoint-2026-12-07-retime-verify.txt)

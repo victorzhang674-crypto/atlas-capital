@@ -1,0 +1,10 @@
+PASS  news rows 853,433
+PASS  sentiment rows 853,433
+PASS  rows stamped before their update: 0
+PASS  rows a re-time would move: 0
+PASS  every score sits on a news row
+PASS  view alpaca-10869698 C: seen mid False, after update True
+PASS  view alpaca-36029849 AAPL: seen mid False, after update True
+PASS  view alpaca-5641025 AAPL: seen mid False, after update True
+
+0 failure(s)

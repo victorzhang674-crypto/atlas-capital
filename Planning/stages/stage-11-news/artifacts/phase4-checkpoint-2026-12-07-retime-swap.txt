@@ -1,0 +1,7 @@
+=== swap into /Users/zzjsmacbookair/Projects/atlas-capital/data from /tmp/claude-501/p4/scratch-lake, 2026-12-07T15:10:47Z
+backed up news: 170M digest 8e0de32a22dafa92
+backed up news_sentiment:  21M digest 090417525c76fc00
+replaced news: digest now 37af858c31d4e470 (scratch 37af858c31d4e470)
+replaced news_sentiment: digest now e043757274960867 (scratch e043757274960867)
+_meta.json: identical to the scratch copy's
+swap exit 0

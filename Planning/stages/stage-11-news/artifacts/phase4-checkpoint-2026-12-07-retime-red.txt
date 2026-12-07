@@ -1,0 +1,8 @@
+Phase 4 checkpoint 2026-12-07, Tier 2 item 2, red run before src/atlas/data/news/retime.py existed:
+$ uv run pytest -q tests/unit/data/news/test_news_retime.py
+E   ModuleNotFoundError: No module named 'atlas.data.news.retime'
+ERROR tests/unit/data/news/test_news_retime.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.47s
+
+First green run: 1 failed, 9 passed: the test compared a UTC stamp with a naive Timestamp(2024, 3, 2, 9) (test typo, fixed to utc(...)); then 10 passed in 1.29s.

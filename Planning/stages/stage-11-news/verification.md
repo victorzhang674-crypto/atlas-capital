@@ -44,3 +44,14 @@ Owner request (Phase 1 checkpoint; see worklog, 2026-11-02). No Stage 11 code ch
 - Acceptance criteria unchanged and still evidenced.
 
 **Result:** ALL CRITERIA VERIFIED
+
+#### Phase 4 checkpoint follow-up (Tier 2 item 2) — 2026-12-07
+Owner request ("Start items 1 and 2"); see worklog, 2026-12-07.
+- Red before the code · raw: [artifacts/phase4-checkpoint-2026-12-07-retime-red.txt](artifacts/phase4-checkpoint-2026-12-07-retime-red.txt)
+- `uv run pytest tests/unit/data/news -q` (brief's Verify) → 160 passed, 2 deselected, exit 0 (incl. the 10 tests of `test_news_retime.py`) · raw: [artifacts/phase4-checkpoint-2026-12-07-retime-verify.txt](artifacts/phase4-checkpoint-2026-12-07-retime-verify.txt)
+- Scratch run → 0 failures, 414,609 rows moved, counts per year unchanged, idempotent · raw: [artifacts/phase4-checkpoint-2026-12-07-retime-scratch.txt](artifacts/phase4-checkpoint-2026-12-07-retime-scratch.txt)
+- Swap into the main lake → `swap exit 0`, dated backup · raw: [artifacts/phase4-checkpoint-2026-12-07-retime-swap.txt](artifacts/phase4-checkpoint-2026-12-07-retime-swap.txt)
+- Main lake read back → 0 failures, no row stamped before its update · raw: [artifacts/phase4-checkpoint-2026-12-07-retime-main-readback.txt](artifacts/phase4-checkpoint-2026-12-07-retime-main-readback.txt)
+- Acceptance criteria unchanged and still evidenced; full suite and `make check` after Tier 2 in the Stage 36 folder.
+
+**Result:** ALL CRITERIA VERIFIED

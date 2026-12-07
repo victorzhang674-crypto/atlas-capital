@@ -1,0 +1,27 @@
+before: news 853,433 rows, news_sentiment 853,433 rows
+retime_lake: RetimeReport(news_rows=853433, news_retimed=414609, sentiment_rows=853433, sentiment_retimed=414609, sentiment_unmatched=0) in 7.2 s
+PASS  news row count  853,433 -> 853,433
+PASS  sentiment row count  853,433 -> 853,433
+PASS  news rows per year  {2023: 96527, 2024: 95668, 2025: 94982, 2026: 94469, 2022: 90781, 2021: 78485, 2020: 66845, 2016: 51947, 2019: 50362, 2015: 49435, 2018: 44037, 2017: 39895}
+PASS  sentiment rows per year  {2023: 96527, 2024: 95668, 2025: 94982, 2026: 94469, 2022: 90781, 2021: 78485, 2020: 66845, 2016: 51947, 2019: 50362, 2015: 49435, 2018: 44037, 2017: 39895}
+PASS  news keys unique
+PASS  sentiment keys unique
+PASS  news moved = probe  414,609
+PASS  sentiment unmatched  0
+PASS  news: every other column unchanged
+PASS  news: new stamp = max(old, updated_at)
+moved rows 414,609: > 1 min 28,437, > 1 h 8,454, > 1 day 1,502, max 77 days 21:02:48
+moved rows per year: {2023: 64504, 2025: 61789, 2024: 61092, 2022: 47424, 2021: 35572, 2026: 33128, 2020: 29462, 2019: 20247, 2016: 16696, 2018: 15605, 2017: 14754, 2015: 14336}
+PASS  every score sits on a news row
+PASS  sentiment: every other column unchanged
+PASS  sentiment moved  414,609
+PASS  second run moves nothing  RetimeReport(news_rows=853433, news_retimed=0, sentiment_rows=853433, sentiment_retimed=0, sentiment_unmatched=0)
+PASS  view alpaca-10869698 C  old 2017-12-04 23:07 new 2017-12-05 14:31: seen at old+1s False, mid False, after True; in sentiment detail True, stored score True
+PASS  view alpaca-27862271 ACN  old 2022-06-27 13:38 new 2022-06-28 12:06: seen at old+1s False, mid False, after True; in sentiment detail True, stored score True
+PASS  view alpaca-31846490 NFLX  old 2023-04-18 12:15 new 2023-04-19 14:11: seen at old+1s False, mid False, after True; in sentiment detail True, stored score True
+PASS  view alpaca-36029849 AAPL  old 2023-11-30 18:47 new 2023-12-05 17:00: seen at old+1s False, mid False, after True; in sentiment detail True, stored score True
+PASS  view alpaca-43778229 IWM  old 2025-02-18 12:39 new 2025-02-18 17:42: seen at old+1s False, mid False, after True; in sentiment detail True, stored score True
+PASS  view alpaca-5641025 AAPL  old 2015-07-01 11:25 new 2015-07-01 13:39: seen at old+1s False, mid False, after True; in sentiment detail True, stored score True
+
+0 failure(s)
+uv run python $F $S $M/reference/lm_lexicon.csv  21.35s user 2.48s system 114% cpu 20.888 total
