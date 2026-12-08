@@ -1,0 +1,29 @@
+{
+  "thesis": {
+    "id": "th_4THP4H1881B59G5BXY52J3GXMA",
+    "ticker": "XOM",
+    "as_of": "2024-05-01",
+    "direction": "FLAT",
+    "exp_return": {
+      "p10": -0.05,
+      "p50": 0.0,
+      "p90": 0.05
+    },
+    "horizon_days": 21,
+    "conviction": 0.15,
+    "catalysts": [],
+    "kill_criteria": [
+      "price_below(113.69)",
+      "price_above(120.09)"
+    ],
+    "evidence": [
+      "rpt:technical_analyst:summary",
+      "rpt:news_analyst:summary",
+      "rpt:quant_analyst:summary",
+      "rpt:sentiment_analyst:summary"
+    ],
+    "status": "ACTIVE"
+  },
+  "entry_price": 118.2699966430664,
+  "rationale": "Mixed signals leave no exploitable edge. Technical: close 118.27 is below SMA20 120.09 but above SMA50 113.69 and SMA200 106.82, with momentum FLAT and negative MACD [E:rpt:technical_analyst:summary]; this is a pullback in an uptrend, not a trade trigger. News: Q1 adj EPS $2.06 missed $2.20 but revenue $83.083B beat $78.352B, and post-print target raises are constructive but reflect opinion, while next earnings is outside 30 days [E:rpt:news_analyst:summary]. Quant SHORT rests on confidence 0.50 composite and 0.44 PEAD with 72.9% factor variance, so it is a low-conviction, factor-dominated signal [E:rpt:quant_analyst:summary]. Sentiment is negative but not extreme [E:rpt:sentiment_analyst:summary]. The debate ended balanced; the bear conceded the strong balance sheet and longer uptrend, while the bull conceded historical own-multiple valuation and the EPS miss; the red team showed the bear's quant and receivables legs were weak. Fundamental inputs are discounted as low-quality. With no dated edge over the next month, FLAT is honest."
+}

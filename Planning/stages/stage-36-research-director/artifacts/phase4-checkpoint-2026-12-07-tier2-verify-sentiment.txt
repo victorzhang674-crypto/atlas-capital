@@ -1,0 +1,6 @@
+HEAD 3b083c656bf00d531e4c38bb8fbdf57224916bf0 dirty-files 36 Mon Dec  7 20:07:46 EST 2026
+$ uv run pytest tests/unit/agents/research/test_sentiment.py -q
+........................................................................ [ 87%]
+..........                                                               [100%]
+82 passed in 32.08s
+EXIT 0

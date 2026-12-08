@@ -1,0 +1,6 @@
+HEAD 3b083c656bf00d531e4c38bb8fbdf57224916bf0 dirty-files 38 Mon Dec  7 20:09:23 EST 2026
+$ uv run pytest tests/unit/agents/research/test_quant.py -q
+........................................................................ [ 85%]
+............                                                             [100%]
+84 passed in 4.09s
+EXIT 0

@@ -1,0 +1,6 @@
+HEAD 3b083c656bf00d531e4c38bb8fbdf57224916bf0 dirty-files 37 Mon Dec  7 20:08:22 EST 2026
+$ uv run pytest tests/unit/agents/research/test_macro.py -q
+........................................................................ [ 64%]
+.......................................                                  [100%]
+111 passed in 56.31s
+EXIT 0

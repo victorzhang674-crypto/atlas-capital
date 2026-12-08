@@ -1,0 +1,103 @@
+{
+  "symbol": "XOM",
+  "errors": [],
+  "agents": [
+    {
+      "agent": "quant_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 2,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "news_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 2,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "sentiment_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 2,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "fundamental_analyst",
+      "status": "low_quality",
+      "llm_calls": 2,
+      "cache_hits": 2,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "technical_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 1,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 2,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 2,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 1,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 1,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "red_team",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 1,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 1,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 1,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "research_director",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 1,
+      "cost_usd": 0.0
+    }
+  ],
+  "llm_calls": 19,
+  "cache_hits": 19,
+  "cost_usd": 0.0,
+  "thesis_equals_live": true,
+  "no_lake_created": true
+}
+rc=0

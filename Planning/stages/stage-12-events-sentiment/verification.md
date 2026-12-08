@@ -57,5 +57,6 @@ Owner's request: "can you fix the remaining gaps and limitations and complete th
 - `uv run pytest tests/unit/data/events tests/unit/data/sentiment -q` (brief's Verify) → 217 passed, 4 deselected, exit 0 · raw: [stage-11 artifacts/phase4-checkpoint-2026-12-07-retime-verify.txt](../stage-11-news/artifacts/phase4-checkpoint-2026-12-07-retime-verify.txt)
 - Main-lake scores moved with their news rows (414,609), none unmatched · raw: [stage-11 artifacts/phase4-checkpoint-2026-12-07-retime-scratch.txt](../stage-11-news/artifacts/phase4-checkpoint-2026-12-07-retime-scratch.txt), [main read back](../stage-11-news/artifacts/phase4-checkpoint-2026-12-07-retime-main-readback.txt)
 - Acceptance criteria unchanged and still evidenced.
+- Full checks on the final tree after Tier 2 (items 1 and 2 together, keys unset): `uv run pytest -q` → 8193 passed, 87 deselected, exit 0 · `make check` → exit 0 · brief's Verify again → 217 passed · `make test-integration` → 48 passed, 15 skipped · raw: `../stage-36-research-director/artifacts/phase4-checkpoint-2026-12-07-tier2-*.txt`
 
 **Result:** ALL CRITERIA VERIFIED

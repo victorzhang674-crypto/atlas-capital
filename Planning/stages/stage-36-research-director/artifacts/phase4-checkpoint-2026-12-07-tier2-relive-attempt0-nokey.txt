@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/musing-dewdney-1bcc3f/Planning/stages/stage-36-research-director/artifacts/record_bundles.py", line 883, in <module>
+    STEPS[sys.argv[1]](*sys.argv[2:])
+  File "/Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/musing-dewdney-1bcc3f/Planning/stages/stage-36-research-director/artifacts/record_bundles.py", line 280, in relive
+    debate_gateway = build_gateway(debate_config, lake=debate_lake)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/musing-dewdney-1bcc3f/src/atlas/llm/gateway.py", line 635, in build_gateway
+    return LLMGateway(build_provider(config), config, ledger=CostLedger(database), cache=cache)
+                      ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/musing-dewdney-1bcc3f/src/atlas/llm/gateway.py", line 615, in build_provider
+    raise ConfigError(
+atlas.core.errors.ConfigError: llm.provider is 'openai_compatible' but DEEPSEEK_API_KEY is not set (env var or .env)
+rc=1

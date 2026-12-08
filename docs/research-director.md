@@ -148,7 +148,13 @@ a worktree, where `data/reference/lm_lexicon.csv` does not exist.
   equals the one on the main lake (`record_bundles.py compare`). JPM: LONG, p10 -7% / p50 +3% / p90 +10%
   over 63 sessions, conviction 0.40, balance +0.33, 17 calls, team USD 0.046. XOM: LONG, p10 -12% / p50
   +3% / p90 +16% over 60 sessions, conviction 0.50, balance +1.00, 19 calls (one Director repair turn),
-  team USD 0.047; its `price_below(113.69)` is hit from 2024-05-24.
+  team USD 0.047; its `price_below(113.69)` is hit from 2024-05-24. **XOM's debate and Director were
+  recorded again on 2026-12-07** (Phase 4 checkpoint, Tier 2 item 1: the fundamental analyst's report
+  ended `low_quality`, and the debate is now told so and discounts claims resting only on it;
+  `record_bundles.py relive`, on the bundle, the analysts replayed from their caches, the debate and
+  Director live, USD 0.038): balance +0.00 with `discounted_inputs` `fundamental_analyst`; FLAT,
+  p10 -5% / p50 0% / p90 +5% over 21 sessions, conviction 0.15, kill criteria `price_below(113.69)`
+  (hit from 2024-05-24) and `price_above(120.09)`; 19 calls in the bundle.
 
 `atlas research JPM --date 2024-05-01 --replay` and the XOM command work like AAPL's. The command
 copies a bundle's lakes into a temporary folder and, before removing it, closes their process-wide

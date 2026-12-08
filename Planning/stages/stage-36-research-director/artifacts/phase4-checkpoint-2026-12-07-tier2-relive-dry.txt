@@ -1,0 +1,82 @@
+{'node': 'debate', 'symbol': 'XOM', 'kind': 'CacheMiss', 'integrity': True, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-08T00:45:00.748030Z'}
+{
+  "symbol": "XOM",
+  "live": false,
+  "seconds": 5.9,
+  "errors": [
+    {
+      "node": "debate",
+      "symbol": "XOM",
+      "as_of": "2024-05-01",
+      "kind": "CacheMiss",
+      "message": "replay_only: no recorded answer for key 1cc8a45d81010ef975f17b3a8213b890d7a006a150b61804f712b93e4d13655f (agent='bull_debater', step='round-1'); the prompt or the data changed, or the call was never recorded (record it with llm.cache.mode read_write or record)",
+      "integrity": true
+    }
+  ],
+  "agents": [
+    {
+      "agent": "quant_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 2,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "news_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 2,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "sentiment_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 2,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "fundamental_analyst",
+      "status": "low_quality",
+      "llm_calls": 2,
+      "cache_hits": 2,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "technical_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 1,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "bull_debater",
+      "status": "failed",
+      "llm_calls": 0,
+      "cache_hits": 0,
+      "cost_usd": 0.0
+    }
+  ],
+  "llm_calls": 9,
+  "cache_hits": 9,
+  "cost_usd": 0.0,
+  "thesis_published": false,
+  "checks": {
+    "e1_discounted_inputs": null,
+    "e1_expected": [
+      "fundamental_analyst"
+    ],
+    "e1_ok": false,
+    "e2_analyst_calls": 9,
+    "e2_analyst_hits": 9,
+    "e2_analyst_cost_usd": 0.0,
+    "e2_reports_equal_recorded": false,
+    "e2_statuses_equal_recorded": true,
+    "e3_live_calls": 0,
+    "e3_live_hits": 0,
+    "e3_live_cost_usd": 0.0,
+    "e2_ok": false,
+    "e3_ok": false
+  }
+}
+dry run (no DEEPSEEK_API_KEY): nothing written

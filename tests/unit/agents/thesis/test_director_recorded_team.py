@@ -82,6 +82,23 @@ def test_the_recorded_run_meets_the_pre_registered_criterion(symbol: str) -> Non
     assert (run["symbol"], run["as_of"]) == (symbol, DAY.isoformat())
 
 
+@pytest.mark.parametrize(("symbol", "failed"), [("JPM", ()), ("XOM", ("fundamental_analyst",))])
+def test_the_recorded_debate_names_the_inputs_that_failed_their_checks(
+    symbol: str, failed: tuple[str, ...]
+) -> None:
+    """Phase 4 checkpoint (Codex audit A8): the debate was told which reports ended
+    `low_quality` in the recorded run (XOM: the fundamental analyst; JPM: none)."""
+    analysts = {cls.name for cls in ANALYST_CLASSES}
+    statuses = {a["agent"]: a["status"] for a in recorded_run(symbol)["team"]["agents"]}
+    assert {a for a in analysts if statuses[a] == "low_quality"} == set(failed)
+    transcript = DebateTranscript.model_validate_json(
+        (load_bundle(FIXTURES, symbol, DAY).debate / "expected_transcript.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    assert transcript.discounted_inputs == failed
+
+
 @pytest.mark.parametrize("symbol", TICKERS)
 def test_the_recorded_thesis_obeys_the_brief(symbol: str) -> None:
     thesis = recorded_thesis(symbol)

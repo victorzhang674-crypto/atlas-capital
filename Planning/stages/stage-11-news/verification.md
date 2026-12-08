@@ -53,5 +53,6 @@ Owner request ("Start items 1 and 2"); see worklog, 2026-12-07.
 - Swap into the main lake → `swap exit 0`, dated backup · raw: [artifacts/phase4-checkpoint-2026-12-07-retime-swap.txt](artifacts/phase4-checkpoint-2026-12-07-retime-swap.txt)
 - Main lake read back → 0 failures, no row stamped before its update · raw: [artifacts/phase4-checkpoint-2026-12-07-retime-main-readback.txt](artifacts/phase4-checkpoint-2026-12-07-retime-main-readback.txt)
 - Acceptance criteria unchanged and still evidenced; full suite and `make check` after Tier 2 in the Stage 36 folder.
+- Full checks on the final tree after Tier 2 (items 1 and 2 together, keys unset): `uv run pytest -q` → 8193 passed, 87 deselected, exit 0 · `make check` → exit 0 · brief's Verify again → 160 passed · `make test-integration` → 48 passed, 15 skipped · raw: `../stage-36-research-director/artifacts/phase4-checkpoint-2026-12-07-tier2-*.txt`
 
 **Result:** ALL CRITERIA VERIFIED

@@ -14,6 +14,9 @@ recorded request is a `CacheMiss`, never a live call.
              `technical/regime.json` and `quant/quant/` (the day inputs the team computed), the
              team cache split by agent (entries copied unchanged), the Director's `lake/`,
              `bundle.json`, `expected_thesis.json`, `run.json`, `thesis.txt`.
+- `relive T` (Phase 4 checkpoint 2026-12-07, Tier 2 item 1) the debate and the Director of the
+             bundle recorded again LIVE on the bundle, the analysts replayed from their caches
+             (see its docstring); then `caches T p4-lowq` and `replay T p4-lowq`.
 - `replay T` the bundle replayed offline (`replay_team`, no main lake): every call a cache hit,
              cost 0, the thesis equal to `expected_thesis.json` and to part 3's.
 """
@@ -185,9 +188,231 @@ def live(ticker: str, label: str = "p7") -> None:
     record_director.ARTIFACTS.rmdir()
 
 
-def _source(ticker: str) -> Path:
-    """The live run a bundle is built from: part 7's recording with the lexicon (worklog)."""
-    return ARTIFACTS / f"team-{ticker.lower()}-p7-lexicon"
+REL_WHY = "Phase 4 checkpoint, Tier 2 item 1: low-quality inputs visible to the debate and the Director, and discounted"
+
+
+def relive(ticker: str, label: str = "p4-lowq") -> None:
+    """Re-record live only the debate and the Director of `ticker`'s bundle, on the bundle
+    (Phase 4 checkpoint 2026-12-07, Tier 2 item 1; pre-registered in the stage worklog).
+
+    The team is `replay_team`'s, with two differences: the debate and the Director start from
+    an EMPTY cache in `read_write` mode with the configured provider (DeepSeek; the replay's own
+    settings, `replay_config`), so their calls go live; every analyst stays on its recorded
+    slice and cache `replay_only`, so a changed analyst prompt is a `CacheMiss` (an integrity
+    error), never a live call. Without `DEEPSEEK_API_KEY` it is a dry run (debate and Director
+    `replay_only` too): the debate misses on its first call and nothing is written. With the key the run is recorded once (no re-roll)
+    into `artifacts/team-<t>-<label>/`: `llm_cache.jsonl` (the new debate and Director entries
+    only), `thesis.json`, `thesis.txt`, `run.json` (D13 (a)-(d) and the checkpoint's extra
+    checks e1-e3), whatever the outcome."""
+    from atlas.agents.debate import DebateProtocol
+    from atlas.agents.director import ResearchDirector
+    from atlas.agents.thesis.registry import ThesisRegistry
+    from atlas.agents.thesis.render import render_text
+    from atlas.agents.trace import TraceStore
+    from atlas.core.storage import Lake, close_databases
+    from atlas.data.view import DataView
+    from atlas.llm import build_gateway
+    from atlas.llm.cache import write_export
+    from atlas.orchestration import build_research_graph, integrity_errors
+    from atlas.orchestration.replay import (
+        FIXTURES,
+        load_bundle,
+        replay_config,
+        replay_lake,
+        replay_lexicon,
+        replay_view,
+    )
+    from atlas.orchestration.research_graph import ResearchTeam
+    from atlas.orchestration.team import (
+        ANALYST_CLASSES,
+        DayCache,
+        analyst_slot,
+        debate_slot,
+        director_slot,
+    )
+    from atlas.quant.agent_inputs import QuantInputs
+    from atlas.quant.regime import RegimeState
+
+    sys.path.insert(0, str(ARTIFACTS))
+    import record_director
+
+    live_run = bool(os.environ.get("DEEPSEEK_API_KEY"))
+    mode = "read_write" if live_run else "replay_only"  # dry: the empty cache misses, no call
+
+    def live_config(root: Path) -> Any:
+        """`replay_config(root, mode)` with the secrets of the configured loader (the replay's
+        config reads none by design); nothing else differs, so the cache keys are the replay's."""
+        config = replay_config(root, mode=mode)
+        if not live_run:
+            return config
+        return config.model_copy(update={"secrets": _config(WORK / "no-lake").secrets})
+    dst = ARTIFACTS / f"team-{ticker.lower()}-{label}"
+    if live_run and dst.exists():
+        raise SystemExit(f"{dst} exists: the live run is recorded once (no re-roll)")
+    work = WORK / f"relive-{ticker.lower()}"
+    if work.exists():
+        close_databases(work)
+        shutil.rmtree(work)
+    work.mkdir(parents=True)
+    bundle = load_bundle(FIXTURES, ticker, DAY)
+
+    # -- the team: replay_team's construction (src/atlas/orchestration/replay.py), see docstring
+    regime = RegimeState.model_validate_json(
+        (bundle.analysts["technical_analyst"] / "regime.json").read_text(encoding="utf-8")
+    )
+    quant = QuantInputs.read(bundle.analysts["quant_analyst"] / "quant")
+    day_regime = DayCache(lambda _day: regime, size=1, name="regime")
+    day_quant = DayCache(lambda _day: quant, size=1, name="quant")
+    lexicon = replay_lexicon(bundle, work)
+    traces, registry = TraceStore(), ThesisRegistry()
+    analysts = {}
+    for cls in ANALYST_CLASSES:
+        lake = replay_lake(work / cls.name, bundle.analysts[cls.name])
+        config = replay_config(lake.root)
+        gateway = build_gateway(config, lake=lake)
+        extra = {"lexicon": lexicon} if cls.name == "sentiment_analyst" and lexicon else {}
+
+        def view_for(day: date, lake: Any = lake, config: Any = config, extra: Any = extra) -> Any:
+            return DataView(lake, day, config, **extra)
+
+        agent = cls(gateway, config=config, traces=traces)
+        analysts[cls.name] = analyst_slot(
+            agent,
+            view_for,
+            regime=day_regime if cls.name == "technical_analyst" else None,
+            quant=day_quant if cls.name == "quant_analyst" else None,
+        )
+    (work / "debate").mkdir()
+    debate_lake = Lake(work / "debate")  # empty: no recorded debate entry, every call live
+    debate_config = live_config(debate_lake.root)
+    debate_gateway = build_gateway(debate_config, lake=debate_lake)
+    protocol = DebateProtocol(debate_gateway, config=debate_config, traces=traces)
+    shutil.copytree(bundle.directory / "lake", work / "director" / "lake")
+    director_lake = Lake(work / "director" / "lake")  # the slice, without the recorded cache
+    director_config = live_config(director_lake.root)
+    director_gateway = build_gateway(director_config, lake=director_lake)
+    director_extra: dict[str, Any] = {"lexicon": lexicon} if lexicon else {}
+    director = ResearchDirector(director_gateway, config=director_config, traces=traces)
+    team = ResearchTeam(
+        analysts=analysts,
+        debate=debate_slot(protocol, lambda day: DataView(debate_lake, day, debate_config)),
+        director=director_slot(
+            director,
+            lambda day: DataView(director_lake, day, director_config, **director_extra),
+            registry,
+            config=director_config,
+        ),
+    )
+
+    started = time.monotonic()
+    state = build_research_graph(team, max_concurrency=4).invoke(
+        {"as_of": DAY, "research_queue": [ticker]}
+    )
+    seconds = round(time.monotonic() - started, 1)
+    errors = [e.model_dump(mode="json") for e in state.get("errors", ())]
+    record = registry.for_day(ticker, DAY)
+    summary = _traces_summary(traces)
+    names = {cls.name for cls in ANALYST_CLASSES}
+    by_agent = {row["agent"]: row for row in summary["agents"]}
+    p7 = json.loads((_source(ticker) / "run.json").read_text(encoding="utf-8"))
+    recorded_status = {a["agent"]: a["status"] for a in p7["agents"]}
+    analyst_rows = [r for r in summary["agents"] if r["agent"] in names]
+    live_rows = [r for r in summary["agents"] if r["agent"] not in names]
+    expected_reports = all(
+        ticker in state.get("reports", {})
+        and state["reports"][ticker][cls.name]
+        == cls.output_schema.model_validate_json(
+            (bundle.analysts[cls.name] / "expected_report.json").read_text(encoding="utf-8")
+        )
+        for cls in ANALYST_CLASSES
+    )
+    transcript = state.get("debates", {}).get(ticker)
+    discounted = list(transcript.discounted_inputs) if transcript is not None else None
+    failed = [c.name for c in ANALYST_CLASSES if recorded_status[c.name] == "low_quality"]
+    extra_checks = {
+        "e1_discounted_inputs": discounted,
+        "e1_expected": failed,
+        "e1_ok": discounted == failed,
+        "e2_analyst_calls": sum(r["llm_calls"] for r in analyst_rows),
+        "e2_analyst_hits": sum(r["cache_hits"] for r in analyst_rows),
+        "e2_analyst_cost_usd": sum(r["cost_usd"] for r in analyst_rows),
+        "e2_reports_equal_recorded": expected_reports,
+        "e2_statuses_equal_recorded": all(
+            str(by_agent[n]["status"]) == recorded_status[n] for n in names if n in by_agent
+        ),
+        "e3_live_calls": sum(r["llm_calls"] for r in live_rows),
+        "e3_live_hits": sum(r["cache_hits"] for r in live_rows),
+        "e3_live_cost_usd": sum(r["cost_usd"] for r in live_rows),
+    }
+    extra_checks["e2_ok"] = (
+        extra_checks["e2_analyst_calls"] == extra_checks["e2_analyst_hits"] > 0
+        and extra_checks["e2_analyst_cost_usd"] == 0.0
+        and expected_reports
+        and extra_checks["e2_statuses_equal_recorded"]
+    )
+    extra_checks["e3_ok"] = extra_checks["e3_live_calls"] > 0 and extra_checks["e3_live_hits"] == 0
+    out = {"symbol": ticker, "live": live_run, "seconds": seconds, "errors": errors,
+           **summary, "thesis_published": record is not None, "checks": extra_checks}  # fmt: skip
+    print(json.dumps(out, indent=2, default=str))
+    if not live_run:
+        print("dry run (no DEEPSEEK_API_KEY): nothing written")
+        close_databases(work)
+        return
+
+    dst.mkdir()
+    entries = [*debate_gateway.cache.entries(), *director_gateway.cache.entries()]  # type: ignore[union-attr]
+    write_export(entries, dst / "llm_cache.jsonl")
+    recorded_rows = [a for a in p7["agents"] if a["agent"] in names]
+    new_rows = [{"agent": r["agent"], "status": r["status"], "llm_calls": r["llm_calls"],
+                 "cost_usd": r["cost_usd"]} for r in live_rows]  # fmt: skip
+    result: dict[str, Any] = {
+        "symbol": ticker,
+        "as_of": DAY.isoformat(),
+        "recorded_on": "2026-12-07",
+        "seconds": seconds,
+        "errors": errors,
+        "integrity_errors": len(integrity_errors(state.get("errors", ()))),
+        "agents": recorded_rows + new_rows,
+        "cost_usd": sum(a["cost_usd"] for a in recorded_rows + new_rows),
+        "rerecorded": {
+            "why": REL_WHY,
+            "analysts_from": str(_source(ticker).relative_to(ROOT)),
+            "analyst_calls": extra_checks["e2_analyst_calls"],
+            "live_calls": extra_checks["e3_live_calls"],
+            "live_cost_usd": extra_checks["e3_live_cost_usd"],
+            "discounted_inputs": discounted or [],
+            "this_run": summary,
+            "checks": extra_checks,
+        },
+    }
+    if record is not None:
+        assert transcript is not None
+        view = replay_view(work, DAY)
+        result["criteria"] = record_director._criteria_a_c(
+            traces, view, director_config, transcript.balance, ticker
+        )
+        result["criteria"]["d_live_cost_usd"] = extra_checks["e3_live_cost_usd"]
+        result["criteria"]["d_ok"] = extra_checks["e3_live_cost_usd"] < min(
+            director_config.llm.budgets.daily_usd, _config(WORK / "no-lake").llm.budgets.daily_usd
+        )
+        result["debate_balance"] = transcript.balance
+        (dst / "thesis.json").write_text(
+            json.dumps({"thesis": json.loads(record.thesis.model_dump_json()),
+                        "entry_price": record.entry_price, "rationale": record.note}, indent=2)
+            + "\n"
+        )  # fmt: skip
+        (dst / "thesis.txt").write_text(render_text(record, None, None))
+        result["walk"] = record_director._walk(dst / "thesis.json", ticker, _main_lake())
+    (dst / "run.json").write_text(json.dumps(result, indent=2, default=str) + "\n")
+    close_databases(work)
+    print(json.dumps({k: v for k, v in result.items() if k not in ("walk", "rerecorded")}, indent=2, default=str))
+    print({k: v for k, v in result.get("walk", {}).items() if k != "rows"})
+
+
+def _source(ticker: str, label: str = "p7-lexicon") -> Path:
+    """The live run a bundle is built from: part 7's recording with the lexicon (worklog), or
+    with `label` another recording (`p4-lowq`: the Phase 4 checkpoint's `relive`)."""
+    return ARTIFACTS / f"team-{ticker.lower()}-{label}"
 
 
 def _size(folder: Path) -> float:
@@ -383,7 +608,7 @@ def build(ticker: str) -> None:
     print(json.dumps(log, indent=2))
 
 
-def replay(ticker: str) -> None:
+def replay(ticker: str, label: str = "p7-lexicon") -> None:
     """Replay the bundle offline (`replay_team`, no main lake, no key) and write its expected
     outputs: each analyst's `expected_report.json`, the debate's `expected_transcript.json`, the
     bundle's `expected_thesis.json`, `thesis.txt` and `run.json`; check every call hit at cost 0
@@ -409,7 +634,7 @@ def replay(ticker: str) -> None:
     summary = _traces_summary(traces)
     errors = [e.model_dump(mode="json") for e in state.get("errors", ())]
     record = registry.for_day(ticker, DAY)
-    source = _source(ticker)
+    source = _source(ticker, label)
     live_run = json.loads((source / "run.json").read_text(encoding="utf-8"))
     live_thesis = json.loads((source / "thesis.json").read_text(encoding="utf-8"))
     ok = (
@@ -442,7 +667,7 @@ def replay(ticker: str) -> None:
     run = {
         "symbol": ticker,
         "as_of": DAY.isoformat(),
-        "recorded_on": "2026-12-06",
+        "recorded_on": live_run.get("recorded_on", "2026-12-06"),
         "recorded_by": str(source.relative_to(ROOT)),
         "provider": config.llm.provider,
         "model": config.llm.tiers.deep,
@@ -455,8 +680,27 @@ def replay(ticker: str) -> None:
         "entry_price": record.entry_price,
         "review_due": None if record.review_due is None else record.review_due.isoformat(),
     }
+    if "rerecorded" in live_run:
+        run["rerecorded"] = live_run["rerecorded"]
     (bundle.directory / "run.json").write_text(json.dumps(run, indent=2) + "\n")
     _readme(bundle, run, record)
+
+
+def _rerecorded_text(run: dict[str, Any]) -> str:
+    """The README paragraph of a bundle whose debate and Director were recorded again."""
+    again = run.get("rerecorded")
+    if again is None:
+        return ""
+    return (
+        f"**Debate and Director recorded again** {run['recorded_on']} ({again['why']}) with "
+        f"`record_bundles.py relive {run['symbol']} p4-lowq`, on this bundle: every analyst "
+        f"replayed its recorded cache (`replay_only`, {again['analyst_calls']} calls, all hits, "
+        f"cost 0; the reports above are unchanged), and the debate and the Director went live "
+        f"({again['live_calls']} calls, USD {again['live_cost_usd']:.4f}). The transcript names "
+        f"the inputs it discounted: {', '.join(again['discounted_inputs']) or 'none'}. The "
+        f"team's calls and costs above are the analysts' of the "
+        f"2026-12-06 recording plus the new debate and Director's.\n\n"
+    )
 
 
 def _readme(bundle: Any, run: dict[str, Any], record: Any) -> None:
@@ -475,6 +719,12 @@ def _readme(bundle: Any, run: dict[str, Any], record: Any) -> None:
     crit = run["criteria"]
     team = run["team"]
     calls = sum(a["llm_calls"] for a in team["agents"])
+    totals = f": {calls} LLM calls, USD {team['cost_usd']:.4f}, {run['seconds']} s"
+    if "rerecorded" in run:  # the analysts of 2026-12-06, the debate and Director of the re-run
+        totals = (
+            f" (analysts; the debate and the Director were recorded again, below): the team's "
+            f"{calls} LLM calls, USD {team['cost_usd']:.4f} in all; the re-run took {run['seconds']} s"
+        )
     text = f"""# Recorded research run: {bundle.symbol}, {bundle.as_of.isoformat()} (Stage 36, part 7)
 
 The whole research team (five analysts, the bull / bear / red-team debate, the Research Director)
@@ -494,7 +744,7 @@ the live run's export) and the report or transcript it returned.
 
 **Recorded** 2026-12-06 with `Planning/stages/stage-36-research-director/artifacts/record_bundles.py`
 (steps `build`, `compare`, `live {bundle.symbol} p7-lexicon`, `caches`, `replay`) on the main lake read only,
-with the Loughran-McDonald dictionary: {calls} LLM calls, USD {team["cost_usd"]:.4f}, {run["seconds"]} s; the
+with the Loughran-McDonald dictionary{totals}; the
 Director {crit["a_llm_calls"]} call(s), status `{crit["a_status"]}`.
 
 **Faithful to the main lake.** Before recording, each analyst's first request on these slices was
@@ -506,7 +756,7 @@ cache for every call at cost 0 and gives the live run's thesis and entry price (
 p10 {thesis.exp_return.p10:+.1%} / p50 {thesis.exp_return.p50:+.1%} / p90 {thesis.exp_return.p90:+.1%}, conviction
 {thesis.conviction:.2f}, debate balance {run["debate_balance"]:+.2f}, {len(thesis.kill_criteria)} kill criteria.
 
-**Re-recording** gives another answer (the models are not deterministic); any change to a prompt,
+{_rerecorded_text(run)}**Re-recording** gives another answer (the models are not deterministic); any change to a prompt,
 a tool or the evidence texts changes a request, so the replay fails with a `CacheMiss` until the
 bundle is recorded again.
 """
@@ -629,9 +879,10 @@ def compare(ticker: str) -> None:
     print(json.dumps({"symbol": ticker, "compare": result}))
 
 
-def caches(ticker: str) -> None:
-    """The live run's team cache split into the bundle by agent (lines copied unchanged)."""
-    bundle, source = _bundle(ticker), _source(ticker)
+def caches(ticker: str, label: str = "p7-lexicon") -> None:
+    """The live run's team cache split into the bundle by agent (lines copied unchanged); a
+    `relive` run's cache holds only the debate and the Director, so only theirs are replaced."""
+    bundle, source = _bundle(ticker), _source(ticker, label)
     split = _split_cache(source / "llm_cache.jsonl")
     for agent, lines in split.items():
         target = bundle if agent == "director" else bundle / FOLDERS[agent]
@@ -640,7 +891,7 @@ def caches(ticker: str) -> None:
                       "entries": {a: len(v) for a, v in split.items()}}))  # fmt: skip
 
 
-STEPS = {"probe": probe, "compare": compare, "caches": caches, "live": live, "build": build, "replay": replay, "diff": diff}
+STEPS = {"relive": relive, "probe": probe, "compare": compare, "caches": caches, "live": live, "build": build, "replay": replay, "diff": diff}
 
 if __name__ == "__main__":
     STEPS[sys.argv[1]](*sys.argv[2:])

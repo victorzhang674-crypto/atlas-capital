@@ -1,0 +1,28 @@
+                                    XOM FLAT thesis, 2024-05-01                                     
+Ticker         XOM (th_4THP4H1881B59G5BXY52J3GXMA)                                                  
+Status         ACTIVE, version 1, entered 2024-05-01                                                
+Direction      FLAT                                                                                 
+Return         p10 -5.0% · p50 +0.0% · p90 +5.0% over 21 sessions                                   
+Conviction     0.15                                                                                 
+Horizon        21 sessions                                                                          
+Entry price    118.27                                                                               
+Catalysts      none                                                                                 
+Rationale      Mixed signals leave no exploitable edge. Technical: close 118.27 is below SMA20      
+               120.09 but above SMA50 113.69 and SMA200 106.82, with momentum FLAT and negative MACD
+               [E:rpt:technical_analyst:summary]; this is a pullback in an uptrend, not a trade     
+               trigger. News: Q1 adj EPS $2.06 missed $2.20 but revenue $83.083B beat $78.352B, and 
+               post-print target raises are constructive but reflect opinion, while next earnings is
+               outside 30 days [E:rpt:news_analyst:summary]. Quant SHORT rests on confidence 0.50   
+               composite and 0.44 PEAD with 72.9% factor variance, so it is a low-conviction,       
+               factor-dominated signal [E:rpt:quant_analyst:summary]. Sentiment is negative but not 
+               extreme [E:rpt:sentiment_analyst:summary]. The debate ended balanced; the bear       
+               conceded the strong balance sheet and longer uptrend, while the bull conceded        
+               historical own-multiple valuation and the EPS miss; the red team showed the bear's   
+               quant and receivables legs were weak. Fundamental inputs are discounted as           
+               low-quality. With no dated edge over the next month, FLAT is honest.                 
+Kill criteria  price_below(113.69): not evaluated                                                   
+               price_above(120.09): not evaluated                                                   
+Evidence       rpt:technical_analyst:summary — item not available                                   
+               rpt:news_analyst:summary — item not available                                        
+               rpt:quant_analyst:summary — item not available                                       
+               rpt:sentiment_analyst:summary — item not available                                   

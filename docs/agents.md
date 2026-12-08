@@ -642,6 +642,20 @@ speaks second in every round, and letting it contest the bull's final would buil
 into the balance; and an uncited rebuttal knocks out nothing, so uncited claims are discounted
 in their effect on the other side too.
 
+**Low-quality inputs** (Phase 4 checkpoint 2026-12-07, Codex audit A8). An analyst report (or
+the macro outlook, `macro`) that still failed its checks after its repair turn is an input of low
+quality. `DebateProtocol.run(..., low_quality=frozenset({...}))` takes their names (the research
+team passes the flags it got from the analysts and the outlook): the input's summary item
+(`rpt:<analyst>:summary`, or `rpt:macro:outlook`) ends with `LOW_QUALITY_NOTE`, the transcript
+shown to the debaters marks claims that cite only its items as discounted, and the scoring treats
+such a claim as uncited (`weak_ids`: effective strength × `uncited_weight`, no point, contests
+nothing); a claim that also cites an input that passed stays cited. The transcript lists the
+inputs as `discounted_inputs` (roster order, then `macro`); `render_transcript` names them. A flag
+for an input the debate was not given raises `DataError`. With nothing flagged every prompt and
+score is exactly as before. Recorded case: the XOM 2024-05-01 bundle, whose fundamental analyst
+ended `low_quality` (debate balance +1.00 and LONG 0.50 before; +0.00 and FLAT 0.15 recorded
+again with the flag).
+
 **Memory.** Each debater recalls up to `memory_k` (3) lessons (Stage 27, `kind="lesson"`, point
 in time, symbol-scoped) for "<role> debate on <symbol>" (0 = no recall).
 
@@ -676,6 +690,9 @@ Stage 36. The `ResearchDirector` (`atlas.agents.director`, deep tier, no tools) 
 reports and the debate (balance and exchange) and writes one `InvestmentThesis` per symbol: direction,
 the p10 / p50 / p90 return over the horizon, conviction, catalysts, kill criteria in a small DSL
 (`price_below(x)`, `drawdown_from_entry(pct)`, `date_passed(d)`, ...), cited evidence and a rationale.
+It sees the debate's low-quality inputs (`DebateTranscript.discounted_inputs`) flagged on their
+evidence items and named in the debate's score line; their weight in the balance, and so in the
+conviction cap, is already discounted.
 Code checks the draft (`director_problems`: one repair turn, then the draft is refused), stores it in
 the `ThesisRegistry`, turns it into a `Prediction` and evaluates its kill criteria every day after
 (`evaluate_daily`). In the research graph it runs as `director_slot` (`atlas.orchestration.team`). The

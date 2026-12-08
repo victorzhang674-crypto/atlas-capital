@@ -1,8 +1,8 @@
 {
   "symbol": "XOM",
   "as_of": "2024-05-01",
-  "recorded_on": "2026-12-06",
-  "recorded_by": "Planning/stages/stage-36-research-director/artifacts/team-xom-p7-lexicon",
+  "recorded_on": "2026-12-07",
+  "recorded_by": "Planning/stages/stage-36-research-director/artifacts/team-xom-p4-lowq",
   "provider": "openai_compatible",
   "model": "deepseek-v4-pro",
   "settings": {
@@ -20,8 +20,8 @@
     "rationale_max_chars": 1200,
     "review_sigmas": 2.0
   },
-  "debate_balance": 1.0,
-  "seconds": 113.1,
+  "debate_balance": 0.0,
+  "seconds": 117.7,
   "team": {
     "agents": [
       {
@@ -57,75 +57,204 @@
       {
         "agent": "bull_debater",
         "status": "ok",
-        "llm_calls": 1,
-        "cost_usd": 0.0018663899999999999
+        "llm_calls": 2,
+        "cost_usd": 0.002407602
       },
       {
         "agent": "bear_debater",
         "status": "ok",
         "llm_calls": 2,
-        "cost_usd": 0.002294712
+        "cost_usd": 0.002079318
       },
       {
         "agent": "bull_debater",
         "status": "ok",
         "llm_calls": 1,
-        "cost_usd": 0.00212079
+        "cost_usd": 0.001989396
       },
       {
         "agent": "bear_debater",
         "status": "ok",
         "llm_calls": 1,
-        "cost_usd": 0.00218199
+        "cost_usd": 0.002094846
       },
       {
         "agent": "red_team",
         "status": "ok",
         "llm_calls": 1,
-        "cost_usd": 0.0023680559999999995
+        "cost_usd": 0.002259396
       },
       {
         "agent": "bull_debater",
         "status": "ok",
         "llm_calls": 1,
-        "cost_usd": 0.0025187399999999998
+        "cost_usd": 0.0025205460000000002
       },
       {
         "agent": "bear_debater",
         "status": "ok",
         "llm_calls": 1,
-        "cost_usd": 0.0027338399999999995
+        "cost_usd": 0.002503446
       },
       {
         "agent": "research_director",
         "status": "ok",
-        "llm_calls": 2,
-        "cost_usd": 0.020511128000000003
+        "llm_calls": 1,
+        "cost_usd": 0.02189484
       }
     ],
-    "cost_usd": 0.04701917,
+    "cost_usd": 0.048172914,
     "integrity_errors": 0
   },
   "criteria": {
-    "a_llm_calls": 2,
+    "a_llm_calls": 1,
     "a_status": "ok",
     "a_ok": true,
     "c_problems": [],
     "c_ok": true,
-    "cost_usd": 0.020511128000000003,
+    "cost_usd": 0.02189484,
     "prompt_version": 1,
     "tokens": {
-      "input_tokens": 16082,
-      "cached_input_tokens": 18944,
+      "input_tokens": 15695,
+      "cached_input_tokens": 1920,
       "cache_write_tokens": 0,
-      "output_tokens": 4788,
-      "reasoning_tokens": 3512
+      "output_tokens": 5805,
+      "reasoning_tokens": 5343
     },
+    "d_live_cost_usd": 0.03774939,
+    "d_ok": true,
     "b_days": 21,
     "b_unknown": 0,
     "b_ok": true,
     "b_source": "record_director.py team: the walk on the main lake, 2024-05-01 and the next 20 sessions"
   },
   "entry_price": 118.2699966430664,
-  "review_due": "2024-07-29"
+  "review_due": "2024-05-31",
+  "rerecorded": {
+    "why": "Phase 4 checkpoint, Tier 2 item 1: low-quality inputs visible to the debate and the Director, and discounted",
+    "analysts_from": "Planning/stages/stage-36-research-director/artifacts/team-xom-p7-lexicon",
+    "analyst_calls": 9,
+    "live_calls": 10,
+    "live_cost_usd": 0.03774939,
+    "discounted_inputs": [
+      "fundamental_analyst"
+    ],
+    "this_run": {
+      "agents": [
+        {
+          "agent": "quant_analyst",
+          "status": "ok",
+          "llm_calls": 2,
+          "cache_hits": 2,
+          "cost_usd": 0.0
+        },
+        {
+          "agent": "news_analyst",
+          "status": "ok",
+          "llm_calls": 2,
+          "cache_hits": 2,
+          "cost_usd": 0.0
+        },
+        {
+          "agent": "sentiment_analyst",
+          "status": "ok",
+          "llm_calls": 2,
+          "cache_hits": 2,
+          "cost_usd": 0.0
+        },
+        {
+          "agent": "fundamental_analyst",
+          "status": "low_quality",
+          "llm_calls": 2,
+          "cache_hits": 2,
+          "cost_usd": 0.0
+        },
+        {
+          "agent": "technical_analyst",
+          "status": "ok",
+          "llm_calls": 1,
+          "cache_hits": 1,
+          "cost_usd": 0.0
+        },
+        {
+          "agent": "bull_debater",
+          "status": "ok",
+          "llm_calls": 2,
+          "cache_hits": 0,
+          "cost_usd": 0.002407602
+        },
+        {
+          "agent": "bear_debater",
+          "status": "ok",
+          "llm_calls": 2,
+          "cache_hits": 0,
+          "cost_usd": 0.002079318
+        },
+        {
+          "agent": "bull_debater",
+          "status": "ok",
+          "llm_calls": 1,
+          "cache_hits": 0,
+          "cost_usd": 0.001989396
+        },
+        {
+          "agent": "bear_debater",
+          "status": "ok",
+          "llm_calls": 1,
+          "cache_hits": 0,
+          "cost_usd": 0.002094846
+        },
+        {
+          "agent": "red_team",
+          "status": "ok",
+          "llm_calls": 1,
+          "cache_hits": 0,
+          "cost_usd": 0.002259396
+        },
+        {
+          "agent": "bull_debater",
+          "status": "ok",
+          "llm_calls": 1,
+          "cache_hits": 0,
+          "cost_usd": 0.0025205460000000002
+        },
+        {
+          "agent": "bear_debater",
+          "status": "ok",
+          "llm_calls": 1,
+          "cache_hits": 0,
+          "cost_usd": 0.002503446
+        },
+        {
+          "agent": "research_director",
+          "status": "ok",
+          "llm_calls": 1,
+          "cache_hits": 0,
+          "cost_usd": 0.02189484
+        }
+      ],
+      "llm_calls": 19,
+      "cache_hits": 9,
+      "cost_usd": 0.03774939
+    },
+    "checks": {
+      "e1_discounted_inputs": [
+        "fundamental_analyst"
+      ],
+      "e1_expected": [
+        "fundamental_analyst"
+      ],
+      "e1_ok": true,
+      "e2_analyst_calls": 9,
+      "e2_analyst_hits": 9,
+      "e2_analyst_cost_usd": 0.0,
+      "e2_reports_equal_recorded": true,
+      "e2_statuses_equal_recorded": true,
+      "e3_live_calls": 10,
+      "e3_live_hits": 0,
+      "e3_live_cost_usd": 0.03774939,
+      "e2_ok": true,
+      "e3_ok": true
+    }
+  }
 }

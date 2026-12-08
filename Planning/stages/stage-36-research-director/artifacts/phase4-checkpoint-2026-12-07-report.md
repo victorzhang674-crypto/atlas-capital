@@ -124,12 +124,12 @@ anyway; the status is already in `agent_runs`. Finding 1 is fixed once, whole, i
 
 ### Tier 2 — behaviour or data changes (each waits for the owner's word)
 1. **(35, 36) A low-quality input is visible to the debate and the Director, and discounted**
-   (finding 1, Codex A8): its report items say so in their text; claims resting only on them are
+   (finding 1, Codex A8; **done**, §6): its report items say so in their text; claims resting only on them are
    weighted like uncited claims in `debate_balance`; the Director's conviction cap counts only
    inputs that passed. Changes the XOM debate and Director prompts: the XOM bundle's debate and
    Director answers must be recorded again live (≈ USD 0.03, pre-registered criterion as in
    Stage 36 part 7). AAPL and JPM have no low-quality input: their bundles are unchanged.
-2. **(11, 12) Migrate the main lake's legacy news rows** (finding 2, Codex A1):
+2. **(11, 12) Migrate the main lake's legacy news rows** (finding 2, Codex A1; **done**, §6):
    `available_at = max(published_at, updated_at)` for every stored row, sentiment scores re-timed
    with them; built on a scratch copy, compared, swapped in with a dated backup (the Phase 2
    procedure). Strict on purpose: about 1% of articles become visible an hour or more later than
@@ -162,3 +162,31 @@ anyway; the status is already in `agent_runs`. Finding 1 is fixed once, whole, i
   evidence above; Decisions-log row.
 
 Tier 2: the owner chose items 1 and 2 ("Start items 1 and 2", 2026-12-07); items 3 and 4 wait.
+
+## 6. Done in this checkpoint (Tier 2 items 1 and 2)
+
+- **Item 2 (11, 12): the main lake's legacy news rows re-timed** (finding 2, Codex A1 data half).
+  `atlas.data.news.retime` (test-first, 10 tests): `available_at := max(available_at, updated_at)`,
+  sentiment scores moved with their rows. Scratch copy first (414,609 rows moved, every check
+  passing, a second run moving nothing), then swapped into the main lake with a dated backup
+  (`data/cache/backup-phase4-news-retime-2026-12-07/`) and read back: 0 rows stamped before their
+  update. Recorded in the Stage 11 and Stage 12 worklogs and `verification.md`. Fixtures unchanged.
+- **Item 1 (35, 36): a low-quality input is visible to the debate and the Director, and discounted**
+  (finding 1, Codex A8 transport half). The analysts' and the outlook's `low_quality` flags travel
+  with the reports (`AnalystResult`, `ResearchReports`); the flagged input's summary item says so,
+  claims resting only on its items score like uncited claims, the transcript records
+  `discounted_inputs`, and the Director sees the flags in the evidence and the score line. Test-first
+  (25 new tests). With nothing flagged every prompt is unchanged: the AAPL fixtures and the AAPL and
+  JPM bundles replay as before. **Wording:** the item's "the Director's conviction cap counts only
+  inputs that passed" is done through the discounted balance (the cap is a function of the balance,
+  D5.3); a separate rule would count the failure twice. Recorded in the Stage 35 and Stage 36
+  worklogs and `verification.md`.
+- **XOM re-recorded** (pre-registered in the Stage 36 worklog: D13 (a)–(d) plus three checks; one run,
+  no re-roll; all met): on the bundle, the analysts replayed from their caches (9 of 9 hits, reports
+  unchanged), the debate and the Director live (10 calls, USD 0.038). Balance +1.00 → **+0.00**
+  (bull 4, bear 4), thesis LONG 0.50 → **FLAT, conviction 0.15**, p50 0% over 21 sessions: the first
+  FLAT thesis recorded (finding 4). Rescoring (`…-tier2-rescore-xom.txt`) shows the move is partly new
+  model answers (the bear now scores) and partly the discount (+0.33 → +0.00 on the same answers).
+  The bundle replays offline: 19 of 19 hits, cost 0.
+- **Checks after Tier 2** (`…-tier2-checks.sh`, keys unset): gate `uv run pytest -q` **8193 passed**, 87 deselected, exit 0 (10 min); `make check` exit 0 (`ruff check .` clean, 667 files formatted, mypy no issues in 227 source files, 8190 + 3 timing passed); Verify of Stage 11 (160 passed) and 12 (217 passed); of Stages 29–34 (31, 33, 63, 82, 111, 84 passed); Stage 35 `tests/unit/agents/debate` 162 passed; Stage 36 `tests/unit/agents` 2144 passed, 9 deselected + the AAPL replay (LONG 0.45); `atlas research JPM|XOM --date 2024-05-01 --replay` exit 0 (JPM LONG 0.40, XOM FLAT 0.15); `make test-integration` 48 passed, 15 skipped; secrets scan 0 (`…-tier2-*.txt`).
+

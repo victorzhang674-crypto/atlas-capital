@@ -1,0 +1,5 @@
+
+tests/unit/agents/thesis/test_director_recorded_team.py:101: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/agents/thesis/test_director_recorded_team.py::test_the_recorded_debate_names_the_inputs_that_failed_their_checks[XOM-failed1]
+1 failed, 1 passed, 10 deselected in 1.24s

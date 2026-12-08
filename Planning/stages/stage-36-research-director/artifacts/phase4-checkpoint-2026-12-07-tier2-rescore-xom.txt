@@ -1,0 +1,6 @@
+old (2026-12-06, no flag shown)    without discount  bull 8 bear 0 balance +1.00
+old (2026-12-06, no flag shown)    with discount     bull 4 bear 0 balance +1.00
+old (2026-12-06, no flag shown)    stored            bull 8 bear 0 balance +1.00
+new (2026-12-07, flag shown)       without discount  bull 8 bear 4 balance +0.33
+new (2026-12-07, flag shown)       with discount     bull 4 bear 4 balance +0.00
+new (2026-12-07, flag shown)       stored            bull 4 bear 4 balance +0.00

@@ -1,0 +1,1 @@
+{"symbol": "XOM", "source": "Planning/stages/stage-36-research-director/artifacts/team-xom-p4-lowq", "entries": {"debate": 9, "director": 1}}
