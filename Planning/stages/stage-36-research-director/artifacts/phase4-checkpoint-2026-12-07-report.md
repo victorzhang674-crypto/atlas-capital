@@ -229,6 +229,6 @@ compacted. Gate on the hand-off's tree (`cc95e0b`): `uv run pytest -q` 8193 pass
   the spec; spec principle 3 asks for calibrated views): no collision. No Stage 38 working file
   was created (Rule 4).
 - **Checks after items 3–4:** gate `uv run pytest -q` **8214 passed**, 87 deselected, exit 0; `make check` exit 0 (ruff clean, 667 files formatted, mypy no issues in 227 source files, 8211 + 3 timing passed); Stage 31 Verify 68 passed; `test_research_checks.py` 43; the other analysts' Verify files 31, 33, 82, 111, 84; debate 162; Stage 36 `tests/unit/agents` 2165 passed + the AAPL replay (LONG 0.45); `atlas research JPM|XOM --replay` exit 0 (LONG 0.40, FLAT 0.15, unchanged); `make test-integration` 48 passed, 15 skipped; secrets scan 0 (`…/stage-31-news-analyst/artifacts/phase4-checkpoint-tier2-item3-*.txt`).
-- **Git.** One commit `phase-4 checkpoint: Tier 2 items 3-4` on `cc95e0b` (hand-off 3); its hash, the push, the `main` fast-forward and CI are recorded in the Stage 31 worklog by the records commit that follows (as for items 1–2).
+- **Git.** Committed `3abe9e5` (`phase-4 checkpoint: Tier 2 items 3-4`) on `cc95e0b`; branch pushed and `main` fast-forwarded `de19654..3abe9e5` on `origin`; CI success on both (runs 48480451497 `main`, 48480452190 branch). Recorded in the [Stage 31 worklog](../../stage-31-news-analyst/worklog.md).
 - **Still open, for the owner:** Tier 3 (the live sample of 15–20 theses, about USD 1, which
   item 4's calibration needs; Codex A4/A5; A12).
