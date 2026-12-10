@@ -316,6 +316,19 @@ a coverage, summary, none or gap item); every number of a description stated by 
 A catalyst's `evidence_id` is a citation: an id the run never showed is repaired, then
 `low_quality`.
 
+**Catalyst dates are sourced** (Phase 4 checkpoint, Codex A7; `catalyst_date_problems`, in
+`check_evidence`). A dated catalyst on a `news:` or `rx:` item must rest on a day that item
+states (`checks.stated_days`: ISO dates, "May 7", "May 7, 2024", "Sept. 3rd", "14 June",
+ranges "May 7-9", "5/7/2024"; a day written without its year is read in the year nearest the
+item's New York publication day). A date worked out from the item (a quarter, "next week", a
+weekday, a guess) is inferred, and an inferred date is not allowed: the catalyst carries no
+date and its description may say the expected timing. So a catalyst's date is always sourced:
+an event's own day (`evt:`) or a day its article states; a reaction states only past days, so
+a catalyst on a reaction has no date. The rule runs through the repair turn, then
+`low_quality`, like the others. The prompt and the `NewsCatalyst` contract are unchanged (a
+change would alter every recorded request; see the Backlog); the recorded answers all pass
+(AAPL's 2024-05-07 launch comes from "May 7" in an article of 2024-04-29).
+
 **No news.** When there is no company article in the window (the coverage item says 0), or the
 news table was never written (a `gap:` item), the report must say so in "Material vs noise:",
 its `news_flow` must be FLAT and its confidence at most `empty_news_confidence_cap` (0.2). The

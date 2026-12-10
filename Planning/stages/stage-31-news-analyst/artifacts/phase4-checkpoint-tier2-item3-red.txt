@@ -1,0 +1,37 @@
+# red: new tests on the unchanged code (HEAD cc95e0b src), 2026-12-10T04:45:53Z
+$ pytest tests/unit/agents/research/test_news.py -q
+=========================== short test summary info ============================
+ERROR tests/unit/agents/research/test_news.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.63s
+
+$ pytest tests/unit/agents/research/test_research_checks.py -q
+   1 16 failed, 27 passed in 0.67s
+  16 E       AttributeError: module 'atlas.agents.research.checks' has no attribute 'stated_days'
+   1 FAILED tests/unit/agents/research/test_research_checks.py::test_stated_days[Apple has planned a digital launch event for May 7.-days1]
+   1 FAILED tests/unit/agents/research/test_research_checks.py::test_stated_days[Apple may 3x its AI budget; 9.3M units; up 16% in 2024-days13]
+   1 FAILED tests/unit/agents/research/test_research_checks.py::test_stated_days[Deliveries resume on 2024-05-14.-days0]
+   1 FAILED tests/unit/agents/research/test_research_checks.py::test_stated_days[Earnings come out on Tuesday, tomorrow or next week.-days12]
+   1 FAILED tests/unit/agents/research/test_research_checks.py::test_stated_days[Investor day on Jun 3; dividend paid 6/28/2024-days6]
+   1 FAILED tests/unit/agents/research/test_research_checks.py::test_stated_days[No such day: February 30 or 2024-02-30 or 13/45/2024.-days14]
+   1 FAILED tests/unit/agents/research/test_research_checks.py::test_stated_days[Results due Sept. 3rd after the close-days3]
+   1 FAILED tests/unit/agents/research/test_research_checks.py::test_stated_days[Sales fell after April 25-days9]
+   1 FAILED tests/unit/agents/research/test_research_checks.py::test_stated_days[Shipments start in May 2024 and in the second quarter.-days11]
+   1 FAILED tests/unit/agents/research/test_research_checks.py::test_stated_days[The conference runs May 7-9-days7]
+   1 FAILED tests/unit/agents/research/test_research_checks.py::test_stated_days[The conference runs May&#160;7-days8]
+   1 FAILED tests/unit/agents/research/test_research_checks.py::test_stated_days[The hearing is set for 14 June-days4]
+   1 FAILED tests/unit/agents/research/test_research_checks.py::test_stated_days[The hearing is set for the 14th of June 2024-days5]
+   1 FAILED tests/unit/agents/research/test_research_checks.py::test_stated_days[The merger should close in Q2 2024.-days10]
+   1 FAILED tests/unit/agents/research/test_research_checks.py::test_stated_days[The vote is on May 7, 2024 in Cupertino.-days2]
+   1 FAILED tests/unit/agents/research/test_research_checks.py::test_stated_days_without_a_year_take_the_nearest_year
+  15 tests/unit/agents/research/test_research_checks.py:171: AttributeError
+   1 tests/unit/agents/research/test_research_checks.py:177: AttributeError
+
+# red 2: the abbreviation-year case on the first draft's regex (the month's dot before the word boundary), 2026-12-10T04:52:26Z
+$ pytest tests/unit/agents/research/test_research_checks.py -q -k nearest_year
+>       assert checks.stated_days("Paid 3 Sept. 2024", date(2025, 6, 1)) == {date(2024, 9, 3)}
+E       assert frozenset({da...(2025, 9, 3)}) == {datetime.date(2024, 9, 3)}
+E         
+E         Extra items in the left set:
+E         datetime.date(2025, 9, 3)
+E         Extra items in the right set:

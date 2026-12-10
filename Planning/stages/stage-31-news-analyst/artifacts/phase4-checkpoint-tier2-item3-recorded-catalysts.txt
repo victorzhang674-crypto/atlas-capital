@@ -1,0 +1,77 @@
+## stage-31-news-aapl-2024-05-01 news_analyst.j2@v1|get_company_news@v1,get_past_earnings_reactions@v1,get_sector_news@v1,get_upcoming_events@v1 finish stop toolcalls False nmsg 2
+  2024-05-02  evt:AAPL:earnings:2024-05-02  :: AAPL earnings estimated for 2024-05-02 after the market close, an estimate rather than a confirmed date.
+      TEXT: 2024-02-01 21:30Z AAPL earnings estimated for 2024-05-02 after the market close (AMC), 1 calendar day ahead: no date is scheduled yet, so this is the last report date plus 52 weeks (an estimate, not a confirmed date)
+  2024-05-07  news:alpaca-38491531  :: Apple has planned a digital launch event for May 7, watched as a possible catalyst after a 12% decline in 2024.
+      TEXT: 2024-04-29 14:03Z Apple's Imminent Product Launches Aims to Revitalize Its Stock After a 12% Decline in 2024, Potentially Setting a New Course for Investors Apple has planned a digital launch event for May 7. Investors are closely watching to see if the upcoming product launches will provide the momentum needed for Apple&#39;s stock to rebound.
+  None  news:alpaca-38483234  :: Bernstein upgraded Apple to Outperform with a $195 price target.
+      TEXT: 2024-04-29 09:41Z Bernstein Upgrades Apple to Outperform, Announces $195 Price Target
+  None  news:alpaca-38490439  :: Citigroup maintained Buy on Apple while lowering its price target to $210.
+      TEXT: 2024-04-29 13:26Z Citigroup Maintains Buy on Apple, Lowers Price Target to $210
+  None  news:alpaca-38526799  :: Apple is poaching AI experts from Google for a secretive Zurich lab and plans to showcase generative AI features at WWDC.
+      TEXT: 2024-04-30 16:07Z Apple's Secret AI Lab in Zurich Poised to Enhance iPhone Capabilities, Poach Google Staff Apple intensifies AI efforts, poaches experts from Google to lead secretive AI lab in Zurich, plans to showcase new generative AI features at WWDC.
+  None  news:alpaca-38511556  :: Apple iPhone sales fell 16% in the first three months of 2024, a 9.3M unit drop globally while the industry grew 10%.
+      TEXT: 2024-04-30 08:29Z What Is Going On With Apple? iPhone Sales Drop By Staggering 9.3M Units Globally In Q1 2024 Because Of This Even As Industry Grows 10%: Report Apple iPhone sales have plummeted 16% in the first three months of 2024, starting the year on a bad note for the Tim Cook-led company.
+  None  news:alpaca-38490910  :: The European Commission labeled iPadOS among 22 services as gatekeepers under its rules.
+      TEXT: 2024-04-29 13:45Z Apple's iPad OS Among 22 Services Labeled 'Gatekeepers' By European Commission The Commission also pointed out that both business and end users are tied to iPadOS due to its comprehensive ecosystem.
+  None  news:alpaca-38540655  :: An analyst says Apple may not see a growth inflection until the end of the June quarter even as he gives reasons to stay bullish.
+      TEXT: 2024-05-01 04:53Z Wall Street Braces For Brutal Apple Earnings, But Top Analyst Gives 6 Reasons To Stay Bullish On iPhone Maker Apple may not see a growth inflection until the end of the June quarter, says an analyst.
+## stage-36-research-jpm-2024-05-01/news news_analyst.j2@v1|get_company_news@v1,get_past_earnings_reactions@v1,get_sector_news@v1,get_upcoming_events@v1 finish stop toolcalls False nmsg 2
+  None  news:alpaca-38247911  :: JPMorgan analysts slashed their own forecasts after the Q1 results, a sign of a post-beat estimate reset.
+      TEXT: 2024-04-15 13:07Z JPMorgan Analysts Slash Their Forecasts After Q1 Results JPMorgan Chase &amp; Co. (NYSE: JPM) reported better-than-expected first-quarter earnings on Friday..
+  None  news:alpaca-38269222  :: UBS maintained Buy but lowered its price target to $219.
+      TEXT: 2024-04-16 12:54Z UBS Maintains Buy on JPMorgan Chase, Lowers Price Target to $219
+  None  news:alpaca-38253567  :: Morgan Stanley maintained Overweight but lowered its price target to $216.
+      TEXT: 2024-04-15 16:36Z Morgan Stanley Maintains Overweight on JPMorgan Chase, Lowers Price Target to $216
+  None  news:alpaca-38248815  :: Piper Sandler maintained Overweight but lowered its price target to $215.
+      TEXT: 2024-04-15 13:44Z Piper Sandler Maintains Overweight on JPMorgan Chase, Lowers Price Target to $215
+  None  news:alpaca-38247747  :: BMO Capital maintained Market Perform and lowered its price target to $195.
+      TEXT: 2024-04-15 13:00Z BMO Capital Maintains Market Perform on JPMorgan Chase, Lowers Price Target to $195
+  None  news:alpaca-38335527  :: Dealmakers Lipsky and Lee are leaving the bank, with Lipsky joining Morgan Stanley.
+      TEXT: 2024-04-19 14:14Z JPMorgan Dealmaker Andy Lipsky Leaving To Join Morgan Stanley
+  None  news:alpaca-38384989  :: Dimon said the geopolitical situation is the most complicated and dangerous since World War II and that there is a chance stagflation could happen again.
+      TEXT: 2024-04-23 16:25Z JPMorgan CEO Jamie Dimon Speaks At Economic Club Of New York Event Says Geopolitical Situation Is Most Complicated And Dangerous Since World War II; Our Relationship With China Is Very Complicated; There's A Chance Stagflation Could Happen Again; U.S. Economy Is 'Unbelievable' And Booming
+## stage-36-research-jpm-2024-05-01/news news_analyst.j2@v1|get_company_news@v1,get_past_earnings_reactions@v1,get_sector_news@v1,get_upcoming_events@v1 finish stop toolcalls False nmsg 4
+  None  news:alpaca-38247911  :: JPMorgan analysts slashed their own forecasts after the Q1 results, a sign of a post-beat estimate reset.
+      TEXT: 2024-04-15 13:07Z JPMorgan Analysts Slash Their Forecasts After Q1 Results JPMorgan Chase &amp; Co. (NYSE: JPM) reported better-than-expected first-quarter earnings on Friday..
+  None  news:alpaca-38269222  :: UBS maintained Buy but lowered its price target to $219.
+      TEXT: 2024-04-16 12:54Z UBS Maintains Buy on JPMorgan Chase, Lowers Price Target to $219
+  None  news:alpaca-38253567  :: Morgan Stanley maintained Overweight but lowered its price target to $216.
+      TEXT: 2024-04-15 16:36Z Morgan Stanley Maintains Overweight on JPMorgan Chase, Lowers Price Target to $216
+  None  news:alpaca-38248815  :: Piper Sandler maintained Overweight but lowered its price target to $215.
+      TEXT: 2024-04-15 13:44Z Piper Sandler Maintains Overweight on JPMorgan Chase, Lowers Price Target to $215
+  None  news:alpaca-38247747  :: BMO Capital maintained Market Perform and lowered its price target to $195.
+      TEXT: 2024-04-15 13:00Z BMO Capital Maintains Market Perform on JPMorgan Chase, Lowers Price Target to $195
+  None  news:alpaca-38335527  :: Dealmakers Lipsky and Lee are leaving the bank, with Lipsky joining Morgan Stanley.
+      TEXT: 2024-04-19 14:14Z JPMorgan Dealmaker Andy Lipsky Leaving To Join Morgan Stanley
+  None  news:alpaca-38384989  :: Dimon said the geopolitical situation is the most complicated and dangerous since World War II and that there is a chance stagflation could happen again.
+      TEXT: 2024-04-23 16:25Z JPMorgan CEO Jamie Dimon Speaks At Economic Club Of New York Event Says Geopolitical Situation Is Most Complicated And Dangerous Since World War II; Our Relationship With China Is Very Complicated; There's A Chance Stagflation Could Happen Again; U.S. Economy Is 'Unbelievable' And Booming
+## stage-36-research-xom-2024-05-01/news news_analyst.j2@v1|get_company_news@v1,get_past_earnings_reactions@v1,get_sector_news@v1,get_upcoming_events@v1 finish stop toolcalls False nmsg 2
+  2024-04-30  news:alpaca-38525114  :: TD Cowen maintains Buy and raises its price target to $135.
+      TEXT: 2024-04-30 15:23Z TD Cowen Maintains Buy on Exxon Mobil, Raises Price Target to $135
+  2024-04-30  news:alpaca-38524723  :: Wells Fargo maintains Overweight and raises its price target to $142.
+      TEXT: 2024-04-30 15:17Z Wells Fargo Maintains Overweight on Exxon Mobil, Raises Price Target to $142
+  2024-04-30  news:alpaca-38525956  :: HSBC maintains Hold and raises its price target to $120.
+      TEXT: 2024-04-30 15:46Z HSBC Maintains Hold on Exxon Mobil, Raises Price Target to $120
+  None  news:alpaca-38524621  :: Exxon says its 11B barrels of recoverable oil and gas reserves in Guyana remains the same while awaiting the Energy Ministry decision over the award of Block S8.
+      TEXT: 2024-04-30 15:14Z Exxon Says Its 11B Barrels Of Recoverable Oil And Gas Reserves In Guyana Remains The Same; Awaiting Guyana's Energy Ministry Decision Over Award Of Block S8
+  None  news:alpaca-38483957  :: Exxon and Pioneer continue to expect the merger to be completed in Q2 2024.
+      TEXT: 2024-04-29 10:22Z Pioneer And ExxonMobil Continue To Expect That The Merger Will Be Completed In Q2 2024
+  None  news:alpaca-38485789  :: Exxon is reportedly in talks with Turkey for an LNG deal of 2.5M tonnes annually costing $1.1B.
+      TEXT: 2024-04-29 11:27Z Turkey Reportedly Turns East For Gas, Reportedly Eyes Exxon Deal To Ditch Russia Exxon Mobil is reportedly in talks with Turkey for LNG deal to reduce dependence on Russia. Potential for 2.5M tonnes annually, costing $1.1B. XOM ahead of schedule to double LNG portfolio by 2030.
+  None  news:alpaca-38523438  :: Exxon will shut down two Guyana offshore oil projects for two weeks each to connect a natural gas pipeline.
+      TEXT: 2024-04-30 14:49Z Exxon Says Will Shut Down Two Guyana Oil Projects For Two Weeks Each For Pipeline Connection
+## stage-36-research-xom-2024-05-01/news news_analyst.j2@v1|get_company_news@v1,get_past_earnings_reactions@v1,get_sector_news@v1,get_upcoming_events@v1 finish stop toolcalls False nmsg 4
+  None  news:alpaca-38525114  :: TD Cowen maintains Buy and raises its price target to $135.
+      TEXT: 2024-04-30 15:23Z TD Cowen Maintains Buy on Exxon Mobil, Raises Price Target to $135
+  None  news:alpaca-38524723  :: Wells Fargo maintains Overweight and raises its price target to $142.
+      TEXT: 2024-04-30 15:17Z Wells Fargo Maintains Overweight on Exxon Mobil, Raises Price Target to $142
+  None  news:alpaca-38525956  :: HSBC maintains Hold and raises its price target to $120.
+      TEXT: 2024-04-30 15:46Z HSBC Maintains Hold on Exxon Mobil, Raises Price Target to $120
+  None  news:alpaca-38524621  :: Exxon says its 11B barrels of recoverable oil and gas reserves in Guyana remains the same while awaiting the Energy Ministry decision over the award of Block S8.
+      TEXT: 2024-04-30 15:14Z Exxon Says Its 11B Barrels Of Recoverable Oil And Gas Reserves In Guyana Remains The Same; Awaiting Guyana's Energy Ministry Decision Over Award Of Block S8
+  None  news:alpaca-38483957  :: Exxon and Pioneer continue to expect the merger to be completed in Q2 2024.
+      TEXT: 2024-04-29 10:22Z Pioneer And ExxonMobil Continue To Expect That The Merger Will Be Completed In Q2 2024
+  None  news:alpaca-38485789  :: Exxon is reportedly in talks with Turkey for an LNG deal of 2.5M tonnes annually costing $1.1B.
+      TEXT: 2024-04-29 11:27Z Turkey Reportedly Turns East For Gas, Reportedly Eyes Exxon Deal To Ditch Russia Exxon Mobil is reportedly in talks with Turkey for LNG deal to reduce dependence on Russia. Potential for 2.5M tonnes annually, costing $1.1B. XOM ahead of schedule to double LNG portfolio by 2030.
+  None  news:alpaca-38523438  :: Exxon will shut down two Guyana offshore oil projects for two weeks each to connect a natural gas pipeline.
+      TEXT: 2024-04-30 14:49Z Exxon Says Will Shut Down Two Guyana Oil Projects For Two Weeks Each For Pipeline Connection

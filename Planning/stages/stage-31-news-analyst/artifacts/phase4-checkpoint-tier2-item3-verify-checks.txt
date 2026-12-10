@@ -1,0 +1,5 @@
+HEAD cc95e0bcdcfe2ba4b2b2cdecb4236478c72e6676 dirty-files 23 Thu Dec 10 00:20:14 EST 2026
+$ uv run pytest tests/unit/agents/research/test_research_checks.py -q
+...........................................                              [100%]
+43 passed in 1.10s
+EXIT 0

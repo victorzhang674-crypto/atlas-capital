@@ -20,6 +20,7 @@ from atlas.agents.research.news import (
     CATALYST_EVIDENCE,
     SECTIONS,
     SIGNALS,
+    catalyst_date_problems,
     catalyst_problems,
     says_no_news,
 )
@@ -27,7 +28,14 @@ from atlas.agents.trace import TraceStore
 from atlas.core.config import AtlasConfig
 from atlas.core.errors import ConfigError, DataError
 from atlas.core.storage import DEFAULT_REGISTRY, Lake
-from atlas.core.types.research import Direction, Impact, NewsCatalyst, NewsReport, Signal
+from atlas.core.types.research import (
+    Direction,
+    Evidence,
+    Impact,
+    NewsCatalyst,
+    NewsReport,
+    Signal,
+)
 from atlas.data.view import DataView
 from atlas.llm import FakeLLM, LLMGateway
 from atlas.llm.providers.fake import FakeReply
@@ -777,3 +785,103 @@ def test_no_company_news_cannot_leave_a_directional_news_flow(nworld: NewsWorld)
     flow = next(s for s in result.output.signals if s.name == "news_flow")
     assert flow.direction is Direction.FLAT and flow.strength == 0.0
     assert result.output.catalysts == good.catalysts
+
+
+# --- Phase 4 checkpoint Tier 2 item 3 (Codex A7): a dated catalyst on an article is sourced --
+
+
+def _item(evidence_id: str, text: str, day: date = date(2024, 2, 28)) -> Evidence:
+    from datetime import UTC, datetime
+
+    published = datetime(day.year, day.month, day.day, 15, tzinfo=UTC)
+    return Evidence(id=evidence_id, source="news", as_of=published, text=text)
+
+
+def test_catalyst_date_problems_unit() -> None:
+    day = date(2024, 3, 1)
+    launch = _item("news:alpaca-x1", "AAA plans a launch event for March 12.")
+    sourced = catalyst(date=date(2024, 3, 12), evidence_id="news:alpaca-x1")
+    assert catalyst_date_problems(sourced, 0, day, launch) == []
+    undated = catalyst(date=None, evidence_id="news:alpaca-x1")
+    assert catalyst_date_problems(undated, 0, day, launch) == []
+    inferred = catalyst(date=date(2024, 3, 14), evidence_id="news:alpaca-x1")
+    (problem,) = catalyst_date_problems(inferred, 3, day, launch)
+    assert problem == (
+        "catalysts[3]: date 2024-03-14 is not stated by news:alpaca-x1: a catalyst resting on "
+        "an article or a reaction has a date only when that item states the day (sourced); "
+        "a date worked out from it (inferred) is not allowed: set date null and say the "
+        "expected timing in the description"
+    )
+    # a reaction states only past days, so a dated catalyst on it is inferred
+    reaction = _item("rx:AAA:2023-11-02", "AAA earnings of 2023-11-02: gap +1.0%")
+    dated_rx = catalyst(date=date(2024, 3, 7), evidence_id="rx:AAA:2023-11-02")
+    assert catalyst_date_problems(dated_rx, 0, day, reaction)[0].startswith(
+        "catalysts[0]: date 2024-03-07 is not stated by rx:AAA:2023-11-02"
+    )
+    # left to other rules: an event's date, a past date, an item the run never showed
+    event = _item("evt:AAA:earnings:2024-03-07", "AAA earnings expected on 2024-03-08")
+    assert catalyst_date_problems(catalyst(), 0, day, event) == []
+    past = catalyst(date=date(2024, 2, 20), evidence_id="news:alpaca-x1")
+    assert catalyst_date_problems(past, 0, day, launch) == []
+    assert catalyst_date_problems(inferred, 0, day, None) == []
+
+
+def test_the_article_date_is_read_in_its_new_york_publication_year() -> None:
+    """A day without its year is read near the article's New York publication day."""
+    from datetime import UTC, datetime
+
+    late = Evidence(
+        id="news:alpaca-x2",
+        source="news",
+        as_of=datetime(2025, 1, 1, 2, tzinfo=UTC),  # 2024-12-31 21:00 in New York
+        text="AAA sets its investor day for December 31",
+    )
+    dated = catalyst(date=date(2024, 12, 31), evidence_id="news:alpaca-x2")
+    assert catalyst_date_problems(dated, 0, date(2024, 12, 31), late) == []
+
+
+def test_an_inferred_article_date_gets_a_repair_turn(nworld: NewsWorld) -> None:
+    """alpaca-a6 says deliveries start "in the second quarter": no day, so a dated catalyst
+    on it is inferred; the repair sets it null."""
+    inferred = catalyst(date=date(2024, 4, 1), evidence_id="news:alpaca-a6")
+    undated = catalyst(date=None, evidence_id="news:alpaca-a6")
+    fake = FakeLLM(
+        {
+            STEP: report(catalysts=(catalyst(), inferred)),
+            (AGENT, "output_repair"): report(catalysts=(catalyst(), undated)),
+        }
+    )
+    out = analyst(fake).run(ctx(nworld))
+    assert out.trace.status == "ok" and not out.low_quality
+    assert out.output.catalysts[1].date is None
+    repair = fake.calls[1].messages[-1].content
+    assert "catalysts[1]: date 2024-04-01 is not stated by news:alpaca-a6" in repair
+
+
+def test_an_inferred_article_date_left_after_the_repair_is_low_quality(nworld: NewsWorld) -> None:
+    inferred = catalyst(date=date(2024, 4, 1), evidence_id="news:alpaca-a6")
+    bad = report(catalysts=(inferred,), confidence=0.9)
+    fake = FakeLLM({STEP: bad, (AGENT, "output_repair"): bad})
+    out = analyst(fake).run(ctx(nworld))
+    assert out.low_quality and out.trace.status == "low_quality"
+    assert out.output.confidence == CONFIG.agents.low_quality_confidence_cap
+    assert out.problems == (
+        "catalysts[0]: date 2024-04-01 is not stated by news:alpaca-a6: a catalyst resting on "
+        "an article or a reaction has a date only when that item states the day (sourced); "
+        "a date worked out from it (inferred) is not allowed: set date null and say the "
+        "expected timing in the description",
+    )
+
+
+def test_the_recorded_run_has_a_dated_article_catalyst_the_rule_accepts() -> None:
+    """The recorded AAPL answer dates one article catalyst, 2024-05-07, from "May 7" in an
+    article published 2024-04-29: sourced. The replay test (no problem, status ok, every call
+    a cache hit) therefore runs the rule on a real sourced date; this pins that case."""
+    from recorded_news import FIXTURE
+
+    expected = NewsReport.model_validate_json((FIXTURE / "expected_report.json").read_text())
+    dated = [(c.date, c.evidence_id) for c in expected.catalysts if c.date is not None]
+    assert dated == [
+        (date(2024, 5, 2), "evt:AAPL:earnings:2024-05-02"),
+        (date(2024, 5, 7), "news:alpaca-38491531"),
+    ]

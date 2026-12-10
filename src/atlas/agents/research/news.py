@@ -11,7 +11,11 @@ the one evidence id it rests on and its expected impact). The summary has six la
 the catalyst rules (`catalyst_problems`): at most `max_catalysts`; a date on or after the as-of
 day; an event's own date when the catalyst rests on an event; evidence that is an article, an
 event or a reaction, never a coverage, summary or gap item. `check_evidence` holds each
-description's numbers to the item it cites. Problems get the framework's repair turn; any left
+description's numbers to the item it cites, and a catalyst's date to its source
+(`catalyst_date_problems`, Phase 4 checkpoint, Codex A7): a dated catalyst on an article or a
+reaction must rest on a day that item states (sourced); a date worked out from it (inferred) is
+not allowed, so the catalyst carries no date. A catalyst's date is therefore always sourced: an
+event's own day or a day its article states. Problems get the framework's repair turn; any left
 make the report `low_quality` (confidence capped).
 
 The empty-news guard (the brief): with no company article (or no news table: a gap), the
@@ -33,6 +37,7 @@ from atlas.agents.research import checks
 from atlas.agents.tools.dataview_tools import default_tools
 from atlas.agents.tools.news_tools import NEWS_TOOLS, company_article_count, prefetch
 from atlas.agents.tools.registry import ToolRegistry
+from atlas.core.calendar import market_date
 from atlas.core.config import NewsAnalystConfig
 from atlas.core.errors import ConfigError
 from atlas.core.types.instruments import normalize_symbol
@@ -101,6 +106,33 @@ def catalyst_problems(catalyst: NewsCatalyst, index: int, as_of: date) -> list[s
             f"(not {catalyst.date.isoformat() if catalyst.date else 'null'})"
         )
     return problems
+
+
+def catalyst_date_problems(
+    catalyst: NewsCatalyst, index: int, as_of: date, item: Evidence | None
+) -> list[str]:
+    """What is wrong with the date of one catalyst resting on an article or a reaction (`item`,
+    the evidence its `evidence_id` names): a date that `item` does not state
+    (`checks.stated_days`, a day without its year read near the item's New York publication
+    day). Such a date is inferred, and an inferred date is not allowed. Left to other rules: an
+    undated catalyst, one on an event (`catalyst_problems`: the event's own day), a date before
+    `as_of` (`catalyst_problems`) and an item the run never showed (`item` None: the citation
+    repair)."""
+    if (
+        catalyst.date is None
+        or catalyst.date < as_of
+        or item is None
+        or not catalyst.evidence_id.startswith(("news:", "rx:"))
+    ):
+        return []
+    if catalyst.date in checks.stated_days(item.text, market_date(item.as_of)):
+        return []
+    return [
+        f"catalysts[{index}]: date {catalyst.date.isoformat()} is not stated by "
+        f"{catalyst.evidence_id}: a catalyst resting on an article or a reaction has a date only "
+        "when that item states the day (sourced); a date worked out from it (inferred) is not "
+        "allowed: set date null and say the expected timing in the description"
+    ]
 
 
 class NewsAnalyst(BaseAgent[NewsReport]):
@@ -217,13 +249,19 @@ class NewsAnalyst(BaseAgent[NewsReport]):
     def check_evidence(
         self, ctx: AgentContext, output: NewsReport, evidence: EvidenceLedger
     ) -> Sequence[str]:
-        texts = {item.id: item.text for item in evidence.items}
+        items = {item.id: item for item in evidence.items}
+        texts = {item_id: item.text for item_id, item in items.items()}
         described = [
             checks.with_citations(c.description, (c.evidence_id,)) for c in output.catalysts
         ]
-        return checks.grounding_problems(
+        problems = checks.grounding_problems(
             output.summary, output.risks, texts, {"catalysts": described}
         )
+        for i, catalyst in enumerate(output.catalysts):
+            problems += catalyst_date_problems(
+                catalyst, i, ctx.day, items.get(catalyst.evidence_id)
+            )
+        return problems
 
     def finalize(self, ctx: AgentContext, output: NewsReport) -> NewsReport:
         """Enforce the confidence and news-flow limits when company news is absent."""
@@ -249,6 +287,7 @@ __all__ = [
     "SECTIONS",
     "SIGNALS",
     "NewsAnalyst",
+    "catalyst_date_problems",
     "catalyst_problems",
     "news_registry",
     "says_no_news",

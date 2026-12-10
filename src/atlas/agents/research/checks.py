@@ -8,11 +8,16 @@ They are deterministic, so their text can go into a repair turn and a recorded r
 - `ungrounded_numbers`: the tagged sentences with a number that none of the evidence items they
   cite states (a tag covers only the numbers its own evidence holds);
 - `missing_sections`: the labelled summary sections absent or out of order;
-- `quote`: at most `MAX_LISTED` offending sentences, each cut at 120 characters.
+- `quote`: at most `MAX_LISTED` offending sentences, each cut at 120 characters;
+- `stated_days`: the calendar days a text states (ISO, month-name and US numeric dates), for
+  the news analyst's rule that a dated catalyst rests on a day its item states (Phase 4
+  checkpoint, Codex A7).
 """
 
+import html
 import re
 from collections.abc import Mapping, Sequence
+from datetime import date
 from decimal import ROUND_DOWN, ROUND_HALF_UP, Decimal, InvalidOperation
 from functools import cache
 
@@ -201,6 +206,94 @@ def quote(sentences_: Sequence[str]) -> str:
     return shown + more
 
 
+_MONTHS = {
+    "jan": 1,
+    "feb": 2,
+    "mar": 3,
+    "apr": 4,
+    "may": 5,
+    "jun": 6,
+    "jul": 7,
+    "aug": 8,
+    "sep": 9,
+    "oct": 10,
+    "nov": 11,
+    "dec": 12,
+}
+_MONTH = (
+    r"(?P<{name}>jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?"
+    r"|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b\.?"
+)
+_ORDINAL = r"(?:st|nd|rd|th)?"
+_YEAR = r"(?:,?\s+(?P<year>\d{4})\b)?"
+_ISO_DAY = re.compile(r"\b(?P<year>\d{4})-(?P<month>\d{2})-(?P<day>\d{2})\b")
+_MONTH_DAY = re.compile(
+    r"\b"
+    + _MONTH.format(name="month")
+    + r"\s+(?P<day>\d{1,2})"
+    + _ORDINAL
+    + r"(?:\s*[-\u2013]\s*(?P<end>\d{1,2})"
+    + _ORDINAL
+    + r")?\b"
+    + _YEAR,
+    re.IGNORECASE,
+)
+_DAY_MONTH = re.compile(
+    r"\b(?P<day>\d{1,2})" + _ORDINAL + r"(?:\s+of)?\s+" + _MONTH.format(name="month") + _YEAR,
+    re.IGNORECASE,
+)
+_US_DAY = re.compile(r"\b(?P<month>\d{1,2})/(?P<day>\d{1,2})/(?P<year>\d{4}|\d{2})\b")
+
+
+def _day(year: int, month: int, day: int) -> date | None:
+    try:
+        return date(year, month, day)
+    except ValueError:
+        return None
+
+
+def _nearest(month: int, day: int, published: date) -> date | None:
+    """The day `month`/`day` in the year, of the publication year and its neighbours, in which
+    it exists and lies nearest `published` (an article's "May 7" is the nearest May 7)."""
+    days = [
+        d
+        for y in (published.year - 1, published.year, published.year + 1)
+        if (d := _day(y, month, day))
+    ]
+    return min(days, key=lambda d: (abs((d - published).days), d), default=None)
+
+
+def stated_days(text: str, published: date) -> frozenset[date]:
+    """The calendar days `text` states: ISO dates (`2024-05-07`), month-name dates with or
+    without the year, an ordinal or an abbreviation ("May 7", "May 7, 2024", "Sept. 3rd",
+    "14 June", "the 14th of June 2024"; both ends of a range "May 7-9") and US numeric dates
+    ("5/7/2024", "5/7/24"). A day written without its year is read in the nearest year to
+    `published` (the item's publication day) in which it exists. Weekdays, relative words
+    ("tomorrow", "next week"), months alone ("May 2024") and periods ("Q2 2024") state no day;
+    impossible dates are ignored. HTML entities are unescaped first."""
+    plain = html.unescape(text)
+    found: set[date] = set()
+    for match in _ISO_DAY.finditer(plain):
+        if day := _day(int(match["year"]), int(match["month"]), int(match["day"])):
+            found.add(day)
+    for match in _US_DAY.finditer(plain):
+        year = int(match["year"])
+        if day := _day(year + 2000 if year < 100 else year, int(match["month"]), int(match["day"])):
+            found.add(day)
+    for pattern in (_MONTH_DAY, _DAY_MONTH):
+        for match in pattern.finditer(plain):
+            month = _MONTHS[match["month"][:3].lower()]
+            ends = [match["day"]] + ([match["end"]] if match.groupdict().get("end") else [])
+            for end in ends:
+                if match["year"]:
+                    day = _day(int(match["year"]), month, int(end))
+                else:
+                    day = _nearest(month, int(end), published)
+                if day:
+                    found.add(day)
+    return frozenset(found)
+
+
 __all__ = [
     "MAX_LISTED",
     "QUOTE_CHARS",
@@ -209,6 +302,7 @@ __all__ = [
     "quote",
     "section_text",
     "sentences",
+    "stated_days",
     "uncited_numbers",
     "ungrounded_numbers",
     "with_citations",

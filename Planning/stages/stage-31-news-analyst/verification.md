@@ -33,3 +33,22 @@ Output of commands run in this stage's chat (Project.md Rule 1); raw files in [a
 
 ## Re-audit — 2026-11-28
 Owner-requested re-audit of the whole stage: [artifacts/reaudit/reaudit-report.md](artifacts/reaudit/reaudit-report.md). Two small defects fixed test-first (R1 empty-news statement scoped to "Material vs noise:", R2 New York dates in tool texts). Re-run on the fixed tree (raw output in `artifacts/reaudit/`): brief Verify 61 passed, exit 0 · `uv run pytest -q` 5934 passed, 84 deselected, exit 0 · `make check` exit 0 (ruff clean, 544 files formatted, mypy clean on 194 files, 5931 + 3 timing passed) · `make test-integration` 48 passed, 15 skipped, exit 0 · coverage 100% of `news_tools.py` and `research/news.py`. Every acceptance criterion still holds: **ALL CRITERIA VERIFIED**.
+
+
+#### Phase 4 checkpoint Tier 2 item 3 (catalyst dates are sourced, Codex A7) — 2026-12-09
+- Commands run (this chat), after the change (script [artifacts/phase4-checkpoint-tier2-item3-checks.sh](artifacts/phase4-checkpoint-tier2-item3-checks.sh); keys unset, offline):
+  - Gate before the change, `uv run pytest -q` on `cc95e0b` → 8193 passed, 87 deselected, exit 0 · raw: [artifacts/phase4-checkpoint-tier2-item3-gate.txt](artifacts/phase4-checkpoint-tier2-item3-gate.txt)
+  - `uv run pytest -q` → 8214 passed, 87 deselected, exit 0 · raw: [artifacts/phase4-checkpoint-tier2-item3-pytest.txt](artifacts/phase4-checkpoint-tier2-item3-pytest.txt)
+  - `make check` → exit 0: All checks passed · 667 files already formatted · mypy no issues in 227 source files · 8211 passed in parallel + 3 timing passed · raw: [artifacts/phase4-checkpoint-tier2-item3-make-check.txt](artifacts/phase4-checkpoint-tier2-item3-make-check.txt)
+  - Brief's Verify `uv run pytest tests/unit/agents/research/test_news.py -q` → 68 passed, exit 0 · raw: [artifacts/phase4-checkpoint-tier2-item3-verify-news.txt](artifacts/phase4-checkpoint-tier2-item3-verify-news.txt)
+  - Shared checks `test_research_checks.py` → 43 passed; the other analysts' Verify files (they share `checks.py`): fundamental 31, technical 33, sentiment 82, macro 111, quant 84 passed; debate 162 passed · raw: `artifacts/phase4-checkpoint-tier2-item3-verify-*.txt`
+  - Stage 36 Verify `uv run pytest tests/unit/agents -q && uv run atlas research AAPL --date 2024-05-01 --replay` → 2165 passed, 9 deselected; AAPL LONG 0.45 offline · raw: [artifacts/phase4-checkpoint-tier2-item3-verify-36.txt](artifacts/phase4-checkpoint-tier2-item3-verify-36.txt)
+  - `atlas research JPM|XOM --date 2024-05-01 --replay` (no lake) → exit 0, JPM LONG 0.40, XOM FLAT 0.15 (unchanged) · raw: `artifacts/phase4-checkpoint-tier2-item3-replay-cli-*.txt`
+  - `make test-integration` → 48 passed, 15 skipped (no lake in this worktree), exit 0 · raw: [artifacts/phase4-checkpoint-tier2-item3-integration.txt](artifacts/phase4-checkpoint-tier2-item3-integration.txt)
+  - Red first on the unchanged code: [artifacts/phase4-checkpoint-tier2-item3-red.txt](artifacts/phase4-checkpoint-tier2-item3-red.txt) (import error; 16 `stated_days` failures; then the "Sept. 2024" case on the first draft's regex)
+  - The rule over every recorded news answer: [artifacts/phase4-checkpoint-tier2-item3-recorded-catalysts.txt](artifacts/phase4-checkpoint-tier2-item3-recorded-catalysts.txt) (script [artifacts/phase4-checkpoint-tier2-item3-scan.py](artifacts/phase4-checkpoint-tier2-item3-scan.py)): no answer fails; no re-record, no live call
+  - Secrets scan of the changed and new files → 0 hits · raw: [artifacts/phase4-checkpoint-tier2-item3-secrets-scan.txt](artifacts/phase4-checkpoint-tier2-item3-secrets-scan.txt)
+- Acceptance criteria unchanged and still evidenced (the replay test now also runs the date rule on a real sourced date: `test_the_recorded_aapl_run_replays_offline`, `test_the_recorded_run_has_a_dated_article_catalyst_the_rule_accepts`).
+- Waivers: none
+
+**Result:** ALL CRITERIA VERIFIED

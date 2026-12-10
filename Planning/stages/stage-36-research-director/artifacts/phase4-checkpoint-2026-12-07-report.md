@@ -134,10 +134,10 @@ anyway; the status is already in `agent_runs`. Finding 1 is fixed once, whole, i
    with them; built on a scratch copy, compared, swapped in with a dated backup (the Phase 2
    procedure). Strict on purpose: about 1% of articles become visible an hour or more later than
    today, which is the honest time. Fixtures unchanged.
-3. **(31) Catalyst dates from articles** (Codex A7): a catalyst resting on an article states
+3. **(31) Catalyst dates from articles** (Codex A7; **done**, §7): a catalyst resting on an article states
    whether its date is sourced (and the article must contain it) or inferred (then it carries no
    date). Check whether a recorded news answer fails the new rule before choosing.
-4. **(planning, 38) Brief note for Stage 38** (finding 4): calibrate the 0.55 open threshold
+4. **(planning, 38) Brief note for Stage 38** (finding 4; **done**, §7): calibrate the 0.55 open threshold
    against the conviction distribution of a recorded sample (Tier 3 item 1) instead of a fixed
    number, and test the pod with synthetic SHORT and FLAT theses as well as the recorded longs.
 
@@ -190,3 +190,45 @@ Tier 2: the owner chose items 1 and 2 ("Start items 1 and 2", 2026-12-07); items
   The bundle replays offline: 19 of 19 hits, cost 0.
 - **Checks after Tier 2** (`…-tier2-checks.sh`, keys unset): gate `uv run pytest -q` **8193 passed**, 87 deselected, exit 0 (10 min); `make check` exit 0 (`ruff check .` clean, 667 files formatted, mypy no issues in 227 source files, 8190 + 3 timing passed); Verify of Stage 11 (160 passed) and 12 (217 passed); of Stages 29–34 (31, 33, 63, 82, 111, 84 passed); Stage 35 `tests/unit/agents/debate` 162 passed; Stage 36 `tests/unit/agents` 2144 passed, 9 deselected + the AAPL replay (LONG 0.45); `atlas research JPM|XOM --date 2024-05-01 --replay` exit 0 (JPM LONG 0.40, XOM FLAT 0.15); `make test-integration` 48 passed, 15 skipped; secrets scan 0 (`…-tier2-*.txt`).
 - **Git.** Committed `43e293d` (`phase-4 checkpoint: Tier 2 items 1-2`), CI success on the branch (run 47961354195); merged-result checks on `43e293d` green (gate 8193 passed, `make check` exit 0); `main` fast-forwarded `3f61fdb..43e293d` and pushed, CI on `main` success (run 47976565353). Items 3 and 4 and Tier 3 wait for the owner.
+
+## 7. Done in this checkpoint (Tier 2 items 3 and 4)
+
+The owner approved both on 2026-12-09 ("Start items 3 and 4"); continued from
+[hand-off 3](../../../handoffs/2026-12-09-phase4-checkpoint-3.md) after the first chat was
+compacted. Gate on the hand-off's tree (`cc95e0b`): `uv run pytest -q` 8193 passed, exit 0.
+
+- **Item 3 (31): catalyst dates are sourced** (Codex A7). Checked first against every recorded
+  news answer (`…/stage-31-news-analyst/artifacts/phase4-checkpoint-tier2-item3-recorded-catalysts.txt`):
+  the one dated article catalyst (AAPL 2024-05-07, from "May 7" in an article of 2024-04-29) is
+  sourced; XOM's first turn dated three articles before the as-of (already a problem, repaired
+  to null in the recording); JPM dates none. No answer fails, so nothing is re-recorded and no
+  live call was made. The rule (`catalyst_date_problems` in `check_evidence`, `checks.stated_days`):
+  a dated catalyst on a `news:` or `rx:` item must rest on a day the item states (ISO,
+  month-name and US numeric dates; a day without its year read in the year nearest the item's
+  New York publication day); a date worked out from it is inferred and not allowed, so the
+  catalyst carries no date and its description may give the timing. Event-backed catalysts keep
+  their own rule (the event's day). Test-first (red on the unchanged code, 5 new tests in
+  `test_news.py` and 2 in `test_research_checks.py`, one with 15 cases). **Design:** no new
+  `NewsCatalyst` field and no prompt change: with the rule enforced the date's presence says
+  whether it is sourced, and a prompt or contract-docstring change (the docstring is part of the
+  cached JSON schema) would force re-recording all three news answers and, through them, the
+  debates and the Director answers (the theses of finding 4), with no change in what the check
+  guarantees. The prompt and docstring wording are in the Backlog for the next planned
+  re-record. Residual of A7, in the Backlog: dates in the summary's prose are not checked.
+  Records: [Stage 31 worklog](../../stage-31-news-analyst/worklog.md) and
+  [`verification.md`](../../stage-31-news-analyst/verification.md).
+- **Item 4 (38): note in Stage 38's brief** (finding 4). A dated note at the end of
+  [the brief](../../stage-38-pod-framework/brief.md), not a change of its scope: calibrate the
+  0.55 "min conviction to open" against the conviction distribution of a recorded,
+  pre-registered sample (Tier 3 item 1) with the rule written down before reading it, never on
+  backtest returns, the value in `config/pods/fundamental_ls.yaml`, and say whether it applies
+  to the conviction or to conviction × agent trust; if the sample has not been run when the stage
+  starts, ask the owner. Test the pod with synthetic SHORT (above and below the threshold,
+  INVALIDATED) and FLAT theses and a same-sector long/short pair, as well as the recorded AAPL
+  LONG 0.45, JPM LONG 0.40 and XOM FLAT 0.15. The 0.55 is in the brief only (not the roadmap or
+  the spec; spec principle 3 asks for calibrated views): no collision. No Stage 38 working file
+  was created (Rule 4).
+- **Checks after items 3–4:** gate `uv run pytest -q` **8214 passed**, 87 deselected, exit 0; `make check` exit 0 (ruff clean, 667 files formatted, mypy no issues in 227 source files, 8211 + 3 timing passed); Stage 31 Verify 68 passed; `test_research_checks.py` 43; the other analysts' Verify files 31, 33, 82, 111, 84; debate 162; Stage 36 `tests/unit/agents` 2165 passed + the AAPL replay (LONG 0.45); `atlas research JPM|XOM --replay` exit 0 (LONG 0.40, FLAT 0.15, unchanged); `make test-integration` 48 passed, 15 skipped; secrets scan 0 (`…/stage-31-news-analyst/artifacts/phase4-checkpoint-tier2-item3-*.txt`).
+- **Git.** One commit `phase-4 checkpoint: Tier 2 items 3-4` on `cc95e0b` (hand-off 3); its hash, the push, the `main` fast-forward and CI are recorded in the Stage 31 worklog by the records commit that follows (as for items 1–2).
+- **Still open, for the owner:** Tier 3 (the live sample of 15–20 theses, about USD 1, which
+  item 4's calibration needs; Codex A4/A5; A12).

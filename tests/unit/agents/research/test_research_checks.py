@@ -136,3 +136,51 @@ def test_grounding_repair_names_a_number_beyond_the_excerpt() -> None:
     assert len(problems) == 1
     assert "987.65" in problems[0]
     assert "but the final amount was 987.65 [E:source]." in problems[0]
+
+
+# --- Phase 4 checkpoint Tier 2 item 3 (Codex A7): the days a text states -------------------
+
+
+@pytest.mark.parametrize(
+    ("text", "days"),
+    [
+        # ISO and month-name days, with or without the year, ordinal, abbreviation
+        ("Deliveries resume on 2024-05-14.", {(2024, 5, 14)}),
+        ("Apple has planned a digital launch event for May 7.", {(2024, 5, 7)}),
+        ("The vote is on May 7, 2024 in Cupertino.", {(2024, 5, 7)}),
+        ("Results due Sept. 3rd after the close", {(2024, 9, 3)}),
+        ("The hearing is set for 14 June", {(2024, 6, 14)}),
+        ("The hearing is set for the 14th of June 2024", {(2024, 6, 14)}),
+        ("Investor day on Jun 3; dividend paid 6/28/2024", {(2024, 6, 3), (2024, 6, 28)}),
+        ("The conference runs May 7-9", {(2024, 5, 7), (2024, 5, 9)}),
+        ("The conference runs May&#160;7", {(2024, 5, 7)}),  # HTML entities unescaped
+        # a day without its year is read in the year nearest the publication day
+        ("Sales fell after April 25", {(2024, 4, 25)}),
+        # no day stated: periods, months alone, weekdays, relative words, other numbers
+        ("The merger should close in Q2 2024.", set()),
+        ("Shipments start in May 2024 and in the second quarter.", set()),
+        ("Earnings come out on Tuesday, tomorrow or next week.", set()),
+        ("Apple may 3x its AI budget; 9.3M units; up 16% in 2024", set()),
+        ("No such day: February 30 or 2024-02-30 or 13/45/2024.", set()),
+    ],
+)
+def test_stated_days(text: str, days: set[tuple[int, int, int]]) -> None:
+    from datetime import date
+
+    published = date(2024, 4, 29)
+    assert checks.stated_days(text, published) == frozenset(date(*d) for d in days)
+
+
+def test_stated_days_without_a_year_take_the_nearest_year() -> None:
+    from datetime import date
+
+    assert checks.stated_days("Due January 5", date(2024, 12, 20)) == {date(2025, 1, 5)}
+    assert checks.stated_days("Since December 20", date(2025, 1, 5)) == {date(2024, 12, 20)}
+    assert checks.stated_days("Due 1/5/25", date(2024, 12, 20)) == {date(2025, 1, 5)}
+    # a written year wins over the nearest year, after an abbreviation's dot too
+    assert checks.stated_days("Paid 3 Sept. 2024", date(2025, 6, 1)) == {date(2024, 9, 3)}
+    assert checks.stated_days("Paid Sept. 3, 2024", date(2025, 6, 1)) == {date(2024, 9, 3)}
+    assert checks.stated_days("The Mayor met on 5 Marchers", date(2025, 6, 1)) == frozenset()
+    # a leap day is read in the nearest year in which it exists (2022 and 2023 have none)
+    assert checks.stated_days("On February 29", date(2024, 2, 1)) == {date(2024, 2, 29)}
+    assert checks.stated_days("On February 29", date(2023, 6, 1)) == {date(2024, 2, 29)}
