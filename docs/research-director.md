@@ -134,27 +134,41 @@ a worktree, where `data/reference/lm_lexicon.csv` does not exist.
 
 **Recorded runs.** Three bundles, all as of 2024-05-01 (`tests/fixtures/recorded/stage-36-research-<ticker>-2024-05-01/`):
 
-- **AAPL** (`stage-36-research-aapl-2024-05-01/`): the Director live (DeepSeek deep tier, one call, USD 0.02) on the six recorded upstream
-  fixtures of Stages 29-35, LONG, p10 -9% / p50 +2% / p90 +13% over 20 sessions, conviction 0.45 against
-  a debate balance of +0.78, three kill criteria, all known on the decision day and the next 20 sessions
-  on the main lake. Its Director slice holds no news, so `sentiment_score` is not in its metric catalog.
+- **AAPL** (`stage-36-research-aapl-2024-05-01/`): first the Director live (DeepSeek deep tier, one
+  call, USD 0.02) on the six recorded upstream fixtures of Stages 29-35 (2026-12-04: LONG 0.45,
+  balance +0.78). Its Director slice holds no news, so `sentiment_score` is not in its metric
+  catalog. The bundle has no analyst folders: `bundle.json › upstream` names the Stage 29-35
+  fixtures.
 - **JPM** (financials, `stage-36-research-jpm-2024-05-01/`) and **XOM** (energy,
   `stage-36-research-xom-2024-05-01/`): the whole team recorded live in one run each (Stage 36
-  part 7, `record_bundles.py live`), on the main lake with the sentiment dictionary. The bundles are
-  self-contained: `bundle.json` names an analyst folder per analyst and a debate folder inside the bundle,
-  each with that analyst's lake slice (the recipe of its Stage 29-34 recorder), the day's regime and
-  `QuantInputs`, and its share of the team's cache (entries copied unchanged), next to the Director's own
-  slice (with the stock's news and stored scores) and cache. Each analyst's first request on the bundle
-  equals the one on the main lake (`record_bundles.py compare`). JPM: LONG, p10 -7% / p50 +3% / p90 +10%
-  over 63 sessions, conviction 0.40, balance +0.33, 17 calls, team USD 0.046. XOM: LONG, p10 -12% / p50
-  +3% / p90 +16% over 60 sessions, conviction 0.50, balance +1.00, 19 calls (one Director repair turn),
-  team USD 0.047; its `price_below(113.69)` is hit from 2024-05-24. **XOM's debate and Director were
-  recorded again on 2026-12-07** (Phase 4 checkpoint, Tier 2 item 1: the fundamental analyst's report
-  ended `low_quality`, and the debate is now told so and discounts claims resting only on it;
-  `record_bundles.py relive`, on the bundle, the analysts replayed from their caches, the debate and
-  Director live, USD 0.038): balance +0.00 with `discounted_inputs` `fundamental_analyst`; FLAT,
-  p10 -5% / p50 0% / p90 +5% over 21 sessions, conviction 0.15, kill criteria `price_below(113.69)`
-  (hit from 2024-05-24) and `price_above(120.09)`; 19 calls in the bundle.
+  part 7, `record_bundles.py live`, 2026-12-06), on the main lake with the sentiment dictionary.
+  The bundles are self-contained. `bundle.json` names an analyst folder per analyst and a debate
+  folder inside the bundle. Each holds that analyst's lake slice (the recipe of its Stage 29-34
+  recorder), the day's regime and `QuantInputs`, and its share of the team's cache (entries
+  copied unchanged). Next to them are the Director's own slice (with the stock's news and stored
+  scores) and cache. Each analyst's first request on the bundle equals the one on the main lake
+  (`record_bundles.py compare`). First theses: JPM LONG 0.40 (17 calls, USD 0.046), XOM
+  LONG 0.50 (19 calls, USD 0.047). On 2026-12-07 (Phase 4 checkpoint, Tier 2 item 1:
+  low-quality inputs visible and discounted) XOM's debate and Director were recorded again
+  (`record_bundles.py relive`, USD 0.038). Its fundamental report was `low_quality` and
+  discounted: FLAT 0.15, balance +0.00.
+
+**All three recorded again on 2026-12-10** (Phase 4 checkpoint, Tier 3, Codex A4/A5: the shared
+grounding check binds each number to its sign, unit, scale and metric label, reads quarter
+labels as periods and names every number at fault, so the recorded repair turns changed). The
+run was `record_bundles.py rerecord`, pre-registered in the Stage 36 worklog, one run per
+ticker. The re-called analysts replayed their first answers and made only their new repair turn
+live; the others replayed their caches; the debate and the Director went live. USD 0.23 for
+the three. Every analyst now ends `ok`. The theses the bundles replay:
+
+| Ticker | Thesis | p10 / p50 / p90 | Horizon | Balance | Kill criteria |
+|---|---|---|---|---|---|
+| AAPL | LONG, conviction 0.55 | -10% / +5% / +18% | 21 sessions | +1.00 | 3 |
+| JPM | FLAT, conviction 0.25 | -10% / 0% / +10% | 21 sessions | +0.23 | 2 |
+| XOM | LONG, conviction 0.45 | -7% / +2% / +14% | 63 sessions | +0.45 | 3 |
+
+Each kill criterion is known on the decision day and the next 20 sessions on the main lake. Each
+bundle's README gives its history and figures.
 
 `atlas research JPM --date 2024-05-01 --replay` and the XOM command work like AAPL's. The command
 copies a bundle's lakes into a temporary folder and, before removing it, closes their process-wide

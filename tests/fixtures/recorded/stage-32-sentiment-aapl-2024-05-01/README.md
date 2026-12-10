@@ -30,6 +30,8 @@ Stage 12) override its score for every article. AAPL's prefetch gives the same 1
 items on the main lake with the full dictionary and on this slice with the excerpt
 (`record-compare.txt` and `record-compare-2.txt`: 17 of 17 equal).
 
+**Recorded again** 2026-12-10 (Phase 4 checkpoint, Tier 3 (Codex A4/A5): the shared grounding check binds each number to its sign, unit, scale and metric label, reads quarter labels as periods, and names every number at fault in the repair turn), inside the AAPL team run `Planning/stages/stage-36-research-director/artifacts/record_bundles.py rerecord AAPL p4-a4a5` (pre-registered in the Stage 36 `worklog.md`; log `phase4-checkpoint-tier3-rerecord-aapl.txt` in that folder). The first answer of 2026-11-29 replayed from this fixture (the same request, a cache hit); the new check's repair message named the number at fault ("+0.10" in "Score vs baseline:", not stated by the item cited in that sentence), so the repair turn changed and went live. Status `ok`, two LLM calls (the first answer and the new repair turn), 4,209 input + 6,272 cached input + 2,349 output tokens, USD 0.0030 for both entries (the repair turn USD 0.0019). `llm_cache.jsonl`, `expected_report.json` and `run.json` were rewritten from that run (`record_bundles.py caches`, `replay`); the prompt and tool versions are unchanged.
+
 **Re-recording** gives another answer (the model is not deterministic) and needs a new
 `expected_report.json`; any change to the prompt template, a tool (its `version`) or the
 evidence texts changes the request, so the replay test fails with a cache miss until the

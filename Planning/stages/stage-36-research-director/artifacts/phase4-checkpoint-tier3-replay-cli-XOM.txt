@@ -1,0 +1,70 @@
+HEAD 1c5e71549f4ce0fbabc43623348da49b93d32b97 dirty-files 32 Thu Dec 10 06:24:59 EST 2026
+$ ATLAS__DATA__LAKE_PATH=/tmp/claude-501/p4/no-lake uv run atlas research XOM --date 2024-05-01 --replay
+                                    XOM LONG thesis, 2024-05-01                                     
+Ticker         XOM (th_4THP4H1881B59G5BXY52J3GXMA)                                                  
+Status         ACTIVE, version 1, entered 2024-05-01                                                
+Direction      LONG                                                                                 
+Return         p10 -7.0% · p50 +2.0% · p90 +14.0% over 63 sessions                                  
+Conviction     0.45                                                                                 
+Horizon        63 sessions                                                                          
+Entry price    118.27                                                                               
+Catalysts      Pioneer merger expected to close in Q2 2024, adding scale and free cash flow.        
+               (2024-06-30)                                                                         
+               Guyana Block S8 award decision by Energy Ministry.                                   
+               Potential Turkey LNG agreement for 2.5M tonnes annually.                             
+Rationale      Debate ended +0.45 for bull and red team undercut bear: quantitative short is        
+               low-confidence and factor-driven [E:rpt:quant_analyst:risk:1], valuation is mixed    
+               rather than expensive vs peers [E:rpt:fundamental_analyst:summary]. Long rests on    
+               balance sheet strength (debt-to-equity 3rd pct, clean checks)                        
+               [E:rpt:fundamental_analyst:summary][E:rpt:fundamental_analyst:sig:balance_sheet],    
+               intact medium-term uptrend with pullback to support                                  
+               [E:rpt:technical_analyst:summary][E:rpt:technical_analyst:sig:trend], and            
+               constructive catalysts: Q1 revenue beat and analyst target raises, Pioneer close,    
+               Guyana/LNG optionality                                                               
+               [E:rpt:news_analyst:summary][E:rpt:news_analyst:catalysts:5][E:rpt:news_analyst:catal
+               ysts:6]. Bear conceded year-on-year contraction is commodity base effect and no      
+               near-dated downside trigger; red team asked for dated short trigger and bear had none
+               [E:rpt:news_analyst:sig:event_risk]. Conviction moderate because growth and sentiment
+               remain negative and absolute valuation history is high                               
+               [E:rpt:fundamental_analyst:summary][E:rpt:fundamental_analyst:sig:valuation].        
+               Position sized accordingly with hard stop below SMA50.                               
+Kill criteria  price_below(113.69): clear — the last close is below 113.69: False                   
+               drawdown_from_entry(0.08): clear — the price has moved 8% against the entry price:   
+               False                                                                                
+               date_passed(2024-06-30): clear — the date 2024-06-30 has passed: False               
+Review         action NONE on 2024-05-01                                                            
+               age 0 sessions · move since entry +0.0%                                              
+Evidence       rpt:fundamental_analyst:summary — fundamental_analyst on XOM, confidence 0.55:       
+               Business quality: XOM is a large, cash-generative integrated energy major with TTM   
+               revenue of USD 341.1B (source f…                                                     
+               rpt:fundamental_analyst:sig:balance_sheet — fundamental_analyst signal balance_sheet:
+               LONG, strength 0.6; sources: fsum:XOM:2023-12-31:total_debt,                         
+               fsum:XOM:2024-03-31:cash_and_equivalents, frank:XOM:2024…                            
+               rpt:fundamental_analyst:sig:valuation — fundamental_analyst signal valuation: SHORT, 
+               strength 0.5; sources: val:XOM:2024-05-01:pe, val:XOM:2024-05-01:ps,                 
+               val:XOM:2024-05-01:pb, val:XOM:2024-05-01:fcf…                                       
+               rpt:technical_analyst:summary — technical_analyst on XOM, confidence 0.6: Trend: The 
+               primary uptrend is intact but stalling at the short end: the last close 118.27 sits  
+               -1.51% below the SMA20…                                                              
+               rpt:technical_analyst:sig:trend — technical_analyst signal trend: LONG, strength 0.6;
+               timing NOW; suggested_stop_pct 0.04; sources: pxs:XOM:2024-04-30:ma,                 
+               tsnap:XOM:2024-04-30:trend, tsnap:XOM:…                                              
+               rpt:news_analyst:summary — news_analyst on XOM, confidence 0.55: Material vs noise:  
+               The Q1 print is the material item: adj EPS $2.06 missed the $2.20 estimate while     
+               revenue of $83.083B b…                                                               
+               rpt:news_analyst:catalysts:5 — news_analyst catalysts: description Exxon and Pioneer 
+               continue to expect the merger to be completed in Q2 2024.; expected_impact POSITIVE; 
+               sources: news:alpaca…                                                                
+               rpt:news_analyst:catalysts:6 — news_analyst catalysts: description Exxon is          
+               reportedly in talks with Turkey for an LNG deal of 2.5M tonnes annually costing      
+               $1.1B.; expected_impact POSITIVE;…                                                   
+               rpt:quant_analyst:risk:1 — quant_analyst risk: The short leans on a composite at     
+               confidence 0.50 and a PEAD score at confidence 0.44, so both alpha models are only   
+               moderately confident (…                                                              
+               rpt:quant_analyst:sig:crowding_flag — quant_analyst signal crowding_flag: FLAT,      
+               strength 0.0; sources: qsum:XOM:2024-05-01, qcrowd:XOM:2024-05-01                    
+               rpt:news_analyst:sig:event_risk — news_analyst signal event_risk: FLAT, strength 0.3;
+               sources: evt:XOM:2024-05-01:none, rxs:XOM:2024-05-01:summary, rx:XOM:2024-04-26      
+
+Run 01M9FV67H7VW995J7YMB1V0HV0 (replay). Wrote /tmp/claude-501/p4/no-lake/runs/01M9FV67H7VW995J7YMB1V0HV0/research/XOM-2024-05-01
+EXIT 0

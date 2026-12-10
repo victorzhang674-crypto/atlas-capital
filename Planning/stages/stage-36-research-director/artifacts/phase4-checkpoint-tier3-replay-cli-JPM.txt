@@ -1,0 +1,53 @@
+HEAD 1c5e71549f4ce0fbabc43623348da49b93d32b97 dirty-files 31 Thu Dec 10 06:24:44 EST 2026
+$ ATLAS__DATA__LAKE_PATH=/tmp/claude-501/p4/no-lake uv run atlas research JPM --date 2024-05-01 --replay
+                                    JPM FLAT thesis, 2024-05-01                                     
+Ticker         JPM (th_7M3M0MCV8M3032X73RSC2H811V)                                                  
+Status         ACTIVE, version 1, entered 2024-05-01                                                
+Direction      FLAT                                                                                 
+Return         p10 -10.0% · p50 +0.0% · p90 +10.0% over 21 sessions                                 
+Conviction     0.25                                                                                 
+Horizon        21 sessions                                                                          
+Entry price    191.74                                                                               
+Catalysts      none                                                                                 
+Rationale      Bull's growth and trend are real: TTM revenue +22.9%, EPS +34.2%, growth signal LONG 
+               0.7 [E:rpt:fundamental_analyst:sig:growth]; price above SMA20/50/200, trend LONG 0.6 
+               [E:rpt:technical_analyst:sig:trend]. Bear's deceleration and own-history valuation   
+               are also real: net income fell from $14.47B Q2 2023 to $9.31B Q4 2023                
+               [E:rpt:fundamental_analyst:risk:1]; P/B at 98th own percentile                       
+               [E:rpt:fundamental_analyst:summary]. Red team showed quant SHORT is decaying and     
+               low-confidence (composite confidence 0.50, z -0.67; PEAD decay 0.83)                 
+               [E:rpt:quant_analyst:risk:1][E:rpt:quant_analyst:risk:2] and bear lacks a dated      
+               catalyst within 30 days [E:rpt:news_analyst:summary]. Technical timing is            
+               WAIT_FOR_PULLBACK, not buy [E:rpt:technical_analyst:summary]. No side has a tradable 
+               edge; FLAT.                                                                          
+Kill criteria  price_above(199.77): clear — the last close is above 199.77: False                   
+               price_below(179.2): clear — the last close is below 179.2: False                     
+Review         action NONE on 2024-05-01                                                            
+               age 0 sessions · move since entry +0.0%                                              
+Evidence       rpt:fundamental_analyst:sig:growth — fundamental_analyst signal growth: LONG,        
+               strength 0.7; sources: fsum:JPM:2023-12-31:growth, frank:JPM:2024-05-01:growth,      
+               fsum:JPM:2023-12-31:net_income                                                       
+               rpt:technical_analyst:sig:trend — technical_analyst signal trend: LONG, strength 0.6;
+               timing WAIT_FOR_PULLBACK; suggested_stop_pct 0.0654; sources: pxs:JPM:2024-04-30:ma, 
+               pxs:JPM:2024-04-30:ran…                                                              
+               rpt:quant_analyst:summary — quant_analyst on JPM, confidence 0.55: Alpha scores: The 
+               multi-factor composite is negative, with a z-score of -0.67, rank 383 of 494 scored  
+               names (percentile…                                                                   
+               rpt:quant_analyst:risk:1 — quant_analyst risk: The short leans on a composite with   
+               confidence 0.50 and a z-score of -0.67, so a modest factor reversal could erase the  
+               expected residual r…                                                                 
+               rpt:quant_analyst:risk:2 — quant_analyst risk: The PEAD short rests on a CAR of      
+               -4.69% that decays at 0.83 over 60 sessions, so the expected abnormal drift of -5.00%
+               a year fades as the…                                                                 
+               rpt:news_analyst:summary — news_analyst on JPM, confidence 0.45: Material vs noise:  
+               The material items are the post-Q1 analyst price-target cuts (UBS to $219, Morgan    
+               Stanley to $216, Pip…                                                                
+               rpt:fundamental_analyst:summary — fundamental_analyst on JPM, confidence 0.55:       
+               Business quality: JPM earns a TTM net margin of 31.3% versus 29.3% a year earlier    
+               (source fsum:JPM:2023-12-31:marg…                                                    
+               rpt:fundamental_analyst:risk:1 — fundamental_analyst risk: Quarterly net income      
+               already fell to USD 9.31B in Q4 2023 from USD 14.47B in Q2 2023, so the 22.9% TTM    
+               revenue growth may not persist…                                                      
+
+Run 01M9FV5RPNEH3TWRVC1XSEMWHT (replay). Wrote /tmp/claude-501/p4/no-lake/runs/01M9FV5RPNEH3TWRVC1XSEMWHT/research/JPM-2024-05-01
+EXIT 0

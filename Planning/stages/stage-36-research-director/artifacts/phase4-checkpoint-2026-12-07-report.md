@@ -232,3 +232,100 @@ compacted. Gate on the hand-off's tree (`cc95e0b`): `uv run pytest -q` 8193 pass
 - **Git.** Committed `3abe9e5` (`phase-4 checkpoint: Tier 2 items 3-4`) on `cc95e0b`; branch pushed and `main` fast-forwarded `de19654..3abe9e5` on `origin`; CI success on both (runs 48480451497 `main`, 48480452190 branch). Recorded in the [Stage 31 worklog](../../stage-31-news-analyst/worklog.md).
 - **Still open, for the owner:** Tier 3 (the live sample of 15–20 theses, about USD 1, which
   item 4's calibration needs; Codex A4/A5; A12).
+
+## 8. Done in this checkpoint (Tier 3)
+
+The owner approved Tier 3 on 2026-12-10 ("Start Tier 3", including about USD 1 of live spend).
+Carried over four chats (hand-offs [4](../../../handoffs/2026-12-10-phase4-checkpoint-4.md),
+[5](../../../handoffs/2026-12-10-phase4-checkpoint-5.md) and
+[6](../../../handoffs/2026-12-10-phase4-checkpoint-6.md), each a context-guard hand-off under Rule 7).
+Gates: `1a6f351` 8214 passed; `e5aa691` 8251 passed; `1c5e715` (the hand-off 6 tree) 8307 passed, 87 deselected, exit 0.
+
+- **Item 3 (24): Codex A12, reservations are an upper bound and reconciled.** Each provider
+  bounds a request's prompt tokens from its own wire form (the request body's UTF-8 bytes) plus a
+  configured template overhead (`llm.budgets.prompt_overhead_tokens`), at the highest rate of any
+  pricing window. Every attempt (retries and repair turns too) reserves its own bound. Reconciliation:
+  - usage known: the call is charged as reported, and an excess over the bound is logged as `llm.reservation_overrun`;
+  - usage unknown: the call is charged the bound, with status `usage_unknown`;
+  - failure after delivery (`LLMError.maybe_billed`): a `no_answer` row is charged at the bound;
+  - failure before delivery: nothing is charged.
+
+  `no_answer` rows are not counted as paid names by the Stage 37 cost estimate. Test-first
+  (`tests/unit/llm/test_llm_reservation.py`, 36 tests). Five old assertions encoded the defect
+  and were changed (Rule 1.6). Records: [Stage 24 worklog](../../stage-24-llm-gateway/worklog.md),
+  `docs/llm.md` › Budgets. Commit `e5aa691`.
+- **Item 2 (26, 29–34): Codex A4/A5, numbers bound to their meaning.** The shared grounding check
+  (`src/atlas/agents/research/checks.py`) binds each number to its sign, unit (`%`, `pp`, `bp`,
+  `x`), scale (`K`/`M`/`B`/`T`) and metric label (SMA/EMA, ATR, RSI, beta, percentile and the
+  quant labels). The repair turn names every number at fault as written, and says what the cited
+  items have. Two refinements were found on the recorded fixtures before the design was settled:
+  - a number written without a unit takes the unit or scale its item declares in words (the
+    FRED series of the macro fixture: "percent", "thousands", "millions USD");
+  - quarter and half-year labels (`Q2`, `4Q23`) are periods, not numbers. This was the cause of
+    JPM's `low_quality` fundamental and news reports.
+
+  Binding to a structured metric reference in the schema was rejected: it would change every
+  analyst's schema and every recording, for the same guarantee. Test-first (19 red), 99 tests in
+  the two check files, and one changed assertion (it encoded the sign defect). Records:
+  [Stage 26 worklog](../../stage-26-agent-framework/worklog.md). Commit `fbcd1e8`.
+- **The bundles recorded again** (caused by item 2). Every non-quant grounding repair turn
+  changed its text, so it would miss the cache. The re-recording was pre-registered in the Stage 36
+  worklog before the runs (one run per ticker, no re-roll; new step `record_bundles.py
+  rerecord`): the re-called analysts replayed their first answers and made only their new repair
+  turn live, and the debate and the Director went live.
+  - Every criterion was met for all three tickers. Every analyst now ends `ok`; before, JPM
+    fundamental and news and XOM fundamental were `low_quality`.
+  - Live cost: USD 0.0720 + 0.0785 + 0.0789 = **0.2294**.
+  - The new theses, recorded and not tuned:
+    - AAPL: LONG 0.45 → **LONG 0.55** (p50 +5% over 21, balance +1.00);
+    - JPM: LONG 0.40 → **FLAT 0.25** (p50 0% over 21, balance +0.23);
+    - XOM: FLAT 0.15 → **LONG 0.45** (p50 +2% over 63, balance +0.45).
+  - The bundles were rebuilt and replay offline: every call is a hit at cost 0, and each thesis
+    equals the live run's.
+  - The Stage 30, 32 and 35 AAPL fixtures were rebuilt from the same run. Two
+    recording-specific test assertions were adjusted (the Stage 36 worklog says why).
+  - Commit `fbcd1e8`.
+- **Item 1 (36): live sample, `BLOCKED`.** Pre-registered in the Stage 36 worklog before the
+  names were picked. 18 names on 2026-11-24, picked by rule from the multi-factor score: six
+  each from the bottom decile, the middle and the top decile. The first four in symbol order
+  completed:
+
+  | Name | Bucket | Thesis | Debate balance |
+  |---|---|---|---|
+  | ADI | bottom | **SHORT 0.60** (p50 −5% over 30) | −0.80 |
+  | CL | top | FLAT 0.25 | −0.20 (technical analyst `low_quality`, discounted) |
+  | EVRG | middle | FLAT 0.15 | +0.33 |
+  | EXC | middle | LONG 0.30 (p50 +1.5% over 15) | +0.23 |
+
+  From GD on, DeepSeek answered **HTTP 402 "Insufficient Balance"** (the account ran out of
+  credit; nothing in the code). The other 14 names ended without a thesis and were not retried
+  (stop rule). Spend USD 0.4201. On the four completed names:
+  - direction mix: 1 SHORT, 1 LONG, 2 FLAT;
+  - convictions: 0.15, 0.25, 0.30 and 0.60; 1 of 4 reaches 0.55 (1 of the 2 non-FLAT);
+  - `low_quality`: technical analyst 1 of 4, the other analysts 0 of 4;
+  - integrity errors: 0.
+
+  Cost per name is about **USD 0.10, double the 0.045–0.05 assumed**. Even with credit, the
+  USD 0.95 stop would have ended the run after about 9 names, and all 18 would cost about
+  USD 1.8, above the USD 1.5 hard stop. As pre-registered, four theses are evidence, not a
+  calibration: nothing about Stage 38's threshold is concluded from them. This is the first
+  SHORT thesis ever recorded (ADI, a bottom-decile name), and it is the only one of the four at
+  or above 0.55. Records: Stage 36 worklog,
+  [`phase4-checkpoint-tier3-sample/summary.md`](phase4-checkpoint-tier3-sample/summary.md).
+  Commit `f90e1af`.
+- **Docs and fixture records brought in line.** The AAPL bundle README was rewritten: `_readme`
+  had described the JPM/XOM folder layout, but AAPL's analysts and debate are the Stage 29–35
+  fixtures. The JPM and XOM READMEs keep their earlier recording history: `_readme` had written
+  the re-run's figures into the 2026-12-06 paragraph and dropped XOM's Tier 2 paragraph. The
+  Stage 30 and 32 `run.json` files and READMEs and the Stage 35 README describe the new repair
+  turns and debate. Also updated: `docs/research-director.md` and `docs/agents.md` (the theses,
+  and the A4/A5 rule), and the dated note in [Stage 38's brief](../../stage-38-pod-framework/brief.md)
+  (the recorded theses now: AAPL alone reaches 0.55; the sample is partial).
+- **Spend, Tier 3 in all: USD 0.65** (re-records 0.2294 + sample 0.4201), within the approved
+  about USD 1 and the hard stop of USD 1.5.
+- **Checks after Tier 3** (`phase4-checkpoint-tier3-checks.sh`, keys unset, output `phase4-checkpoint-tier3-*.txt`): `uv run pytest -q` **8307 passed**, 87 deselected, exit 0; `make check` exit 0 (ruff clean, 671 files formatted, mypy no issues in 228 source files, 8304 + 3 timing passed); Verify of Stage 24 (`tests/unit/llm`) 401 passed; the analysts' Verify files 31 / 33 / 68 / 82 / 111 / 84; the two check files 99; debate 162; Stages 26 and 36 `tests/unit/agents` 2221 passed + the AAPL replay (LONG 0.55); `atlas research JPM|XOM --replay` exit 0 (FLAT 0.25, LONG 0.45); `make test-integration` 48 passed, 15 skipped; secrets scan of every file changed since `f45e97d` (gzipped exports decompressed) 0 hits.
+- **Git:** committed as `phase-4 checkpoint: Tier 3` on `1c5e715`; the push, the fast-forward of `main` and CI are recorded in the [Stage 36 worklog](../worklog.md) (2026-12-10, last entry).
+- **Still open, for the owner:** (1) top up the DeepSeek account and approve about USD 1.4 more
+  for the 14 names that failed, as an amendment written before that run (the whole sample would
+  then cost about USD 1.8), or accept the 4-name result; (2) whether any sample thesis (ADI,
+  CL, EVRG, EXC) should become a fixture; (3) Tier 4 (housekeeping).

@@ -1,7 +1,9 @@
 {
   "symbol": "AAPL",
   "as_of": "2024-05-01",
-  "recorded_on": "2026-11-29",
+  "recorded_on": "2026-12-10",
+  "first_answer_recorded_on": "2026-11-29",
+  "recorded_by": "record_bundles.py rerecord AAPL p4-a4a5 (Phase 4 checkpoint Tier 3, Codex A4/A5: inside the AAPL team run, the first answer replayed from this fixture, the repair turn live)",
   "provider": "openai_compatible",
   "model": "deepseek-flash",
   "prompt_version": "sentiment_analyst.j2@v1|get_sentiment_series@v1,get_short_interest_proxy@v1,get_social_posts@v1",
@@ -27,12 +29,13 @@
   ],
   "problems": [],
   "usage": {
-    "input_tokens": 4200,
-    "cached_input_tokens": 6272,
     "cache_write_tokens": 0,
-    "output_tokens": 2312,
+    "cached_input_tokens": 6272,
+    "input_tokens": 4209,
+    "output_tokens": 2349,
     "reasoning_tokens": 0
   },
-  "cost_usd": 0.002036016,
-  "seconds": 13.2
+  "cost_usd": 0.003001404,
+  "repair_turn_cost_usd": 0.001883676,
+  "seconds": null
 }

@@ -204,6 +204,30 @@ to the six summary sections (business quality, growth trajectory, valuation, bal
 risk, red flags, what would change my mind), the four signals and "every number cited": a
 sentence that states a number carries an `[E:<id>]` tag; problems get one repair turn.
 
+**The grounding check** (`atlas.agents.research.checks`, shared by the fundamental, technical,
+news, sentiment and macro analysts; the quant analyst keeps its stricter exact-number rule). Each
+number of a tagged sentence must be stated by an item cited in that same sentence. Since the
+Phase 4 checkpoint's Tier 3 (Codex A4/A5) "stated" means the same quantity, not only the same
+digits (`checks.quantities`):
+
+- **value**: equal, or the item's value rounded or cut to the digits written;
+- **sign**: a signed claim needs the same sign (`+` also matches an unsigned item); an unsigned
+  claim matches either;
+- **unit and scale**: the unit (`%`, `pp`, `bp`, `x`) and scale (`K`, `M`, `B`, `T`) must agree.
+  A claim without them matches any. A number the item writes bare takes the unit or scale the
+  item declares in words ("percent", "(%)", "percentage points", "thousands", "millions"…;
+  the FRED series of the macro analyst);
+- **label**: a value after a metric label (SMA/EMA 20/50/200, ATR(14), RSI(14), beta,
+  percentile and the quant labels) must be the one the cited items give for that label, not for
+  another.
+
+Quarter and half-year labels (`Q2`, `H1`, `4Q23`) and ISO dates are periods, not numbers. The
+repair message quotes each sentence at fault with every number at fault as written and what the
+cited items have (`(the cited items have +2.06%)`, `(the cited items have it for SMA200)`). A
+sentence is cut at 120 characters only when the cut hides none of them. Not checked (Backlog):
+direction words ("fell 4.1%" against an item's +4.1%), `12M` read as a scale, and quarter
+digits in `checks.uncited_numbers`.
+
 Receivables need the concept `accounts_receivable` (Stage 29). A lake ingested before it has
 no receivables rows until the fundamentals are re-ingested (the main lake was, 2026-11-18), so
 the receivables check reads NOT EVALUATED there.
@@ -667,7 +691,10 @@ inputs as `discounted_inputs` (roster order, then `macro`); `render_transcript` 
 for an input the debate was not given raises `DataError`. With nothing flagged every prompt and
 score is exactly as before. Recorded case: the XOM 2024-05-01 bundle, whose fundamental analyst
 ended `low_quality` (debate balance +1.00 and LONG 0.50 before; +0.00 and FLAT 0.15 recorded
-again with the flag).
+again with the flag on 2026-12-07). Since the Phase 4 checkpoint's Tier 3 (2026-12-10: the
+grounding check of Codex A4/A5, then re-recorded) its fundamental report passes, nothing is
+discounted and the bundle replays LONG 0.45 at balance +0.45; the flagged path is covered by the
+debate's unit tests.
 
 **Memory.** Each debater recalls up to `memory_k` (3) lessons (Stage 27, `kind="lesson"`, point
 in time, symbol-scoped) for "<role> debate on <symbol>" (0 = no recall).

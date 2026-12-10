@@ -9,7 +9,7 @@ six fixtures: `tests/unit/orchestration/test_graph_recorded.py`; helper
 
 | Path | What |
 |---|---|
-| `llm_cache.jsonl` | The run's LLM cache entries, `atlas llm cache export` (seven requests and answers: two openings, two rebuttals, the critique, two finals; no repair turn was needed) |
+| `llm_cache.jsonl` | The run's LLM cache entries, `atlas llm cache export` (seven requests and answers: two openings, two rebuttals, the critique, two finals; no repair turn was needed; recorded again 2026-12-10, below) |
 | `expected_transcript.json` | The `DebateTranscript` the run returned (entries, red-team target, points, balance, the 53 evidence ids) |
 | `transcript.md` | The transcript rendered for reports (`render_transcript`) |
 | `run.json` | What the run recorded: provider, model, settings, prompt versions, each turn's status and counts, tokens, cost, the pre-registered criterion part by part |
@@ -37,6 +37,8 @@ bull's rebuttal conceded all five of the bear's opening points), so the red team
 bear (BEAR1.1–1.4 and BEAR2.3): its attacks stand even on the four points the bull had conceded, and the bull's final contests every
 claim of the bear's rebuttal; the bear's BEAR1.5 is the one bear point left. No early stop (none
 is possible with `max_rounds` 2).
+
+**Recorded again** 2026-12-10 (Phase 4 checkpoint, Tier 3 (Codex A4/A5): the shared grounding check binds each number to its sign, unit, scale and metric label, reads quarter labels as periods, and names every number at fault in the repair turn). The technical and sentiment reports (Stages 30 and 32) were recorded again, so every debate request changed. The debate went live inside the AAPL team run `Planning/stages/stage-36-research-director/artifacts/record_bundles.py rerecord AAPL p4-a4a5` (pre-registered in the Stage 36 `worklog.md`, one run, no re-roll), and this fixture was rebuilt from it with `Planning/stages/stage-35-debate/artifacts/record_debate.py rebuild` (the new debate replayed offline: the same transcript). Same settings and prompts (v2); seven LLM calls, every turn `ok`, no repair turn; 56,979 input + 27,776 cached input + 6,340 output tokens, USD 0.0249 (`seconds` not measured for a debate inside a team run). Result: points bull 8, bear 0, balance **+1.00**. The red team attacked the bear again; the bear's final concedes five claims (before: 8). The paragraphs above describe the 2026-12-03 recording; `run.json`, `expected_transcript.json` and `transcript.md` are the new run's.
 
 **Pre-registered criterion** (written in the stage's `worklog.md` before recording): (a) the seven
 turns in protocol order and the balance equal to the rescoring; (b) no low-quality entry and no
