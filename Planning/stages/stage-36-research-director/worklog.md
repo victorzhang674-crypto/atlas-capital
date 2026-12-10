@@ -238,3 +238,8 @@ Operational reading fixed now, before the run (no number below is chosen after s
   - The fast-forward of `main` on `origin` gives the same tree that was verified above (full suite, `make check`, integration), and CI ran `make check` and integration on it.
   - The main checkout's local `main` (at `de19654`) is fast-forwarded through the owner's Terminal panel. The sandbox cannot write that working tree.
   - The records commit that adds these lines is pushed the same way, and its CI is checked.
+
+## 2026-12-10 — Phase 4 checkpoint, Tier 3 item 1: the owner accepts the 4-name sample
+- Owner: "Accept the 4 names; start Tier 4". Tier 3 item 1 is closed with the 4 completed names (ADI SHORT 0.60, CL FLAT 0.25, EVRG FLAT 0.15, EXC LONG 0.30). The 14 failed names are not run: no top-up and no further spend. The status moves from `BLOCKED` to closed by the owner's decision, which is recorded as a Rule 1.4 waiver of the 15–20-name size.
+- Pre-registered threshold rule: 1 of 2 non-FLAT theses reach 0.55 (50%, between 20% and 80%), so the Stage 38 note stands. With n = 2 this is evidence, not a calibration, and Stage 38 still asks the owner (brief note 1 updated). Question (2), sample theses as fixtures, was not answered: no fixture was made.
+- Tier 4 continues in a new chat ([hand-off 7](../../handoffs/2026-12-10-phase4-checkpoint-7.md); the context guard reached 60%).
