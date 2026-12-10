@@ -1,8 +1,8 @@
 {
   "symbol": "XOM",
   "as_of": "2024-05-01",
-  "recorded_on": "2026-12-07",
-  "recorded_by": "Planning/stages/stage-36-research-director/artifacts/team-xom-p4-lowq",
+  "recorded_on": "2026-12-10",
+  "recorded_by": "Planning/stages/stage-36-research-director/artifacts/team-xom-p4-a4a5",
   "provider": "openai_compatible",
   "model": "deepseek-v4-pro",
   "settings": {
@@ -20,90 +20,90 @@
     "rationale_max_chars": 1200,
     "review_sigmas": 2.0
   },
-  "debate_balance": 0.0,
-  "seconds": 117.7,
+  "debate_balance": 0.45454545454545453,
+  "seconds": 139.2,
   "team": {
     "agents": [
       {
-        "agent": "sentiment_analyst",
+        "agent": "quant_analyst",
         "status": "ok",
         "llm_calls": 2,
-        "cost_usd": 0.0022254420000000002
+        "cost_usd": 0.0
       },
       {
         "agent": "news_analyst",
         "status": "ok",
         "llm_calls": 2,
-        "cost_usd": 0.0025739400000000003
-      },
-      {
-        "agent": "fundamental_analyst",
-        "status": "low_quality",
-        "llm_calls": 2,
-        "cost_usd": 0.003094236
+        "cost_usd": 0.0
       },
       {
         "agent": "technical_analyst",
         "status": "ok",
         "llm_calls": 1,
-        "cost_usd": 0.0009404579999999999
+        "cost_usd": 0.0
       },
       {
-        "agent": "quant_analyst",
+        "agent": "sentiment_analyst",
         "status": "ok",
         "llm_calls": 2,
-        "cost_usd": 0.0015894479999999998
+        "cost_usd": 0.00156162
       },
       {
-        "agent": "bull_debater",
+        "agent": "fundamental_analyst",
         "status": "ok",
         "llm_calls": 2,
-        "cost_usd": 0.002407602
-      },
-      {
-        "agent": "bear_debater",
-        "status": "ok",
-        "llm_calls": 2,
-        "cost_usd": 0.002079318
+        "cost_usd": 0.002232672
       },
       {
         "agent": "bull_debater",
         "status": "ok",
         "llm_calls": 1,
-        "cost_usd": 0.001989396
+        "cost_usd": 0.0037969799999999997
       },
       {
         "agent": "bear_debater",
         "status": "ok",
+        "llm_calls": 2,
+        "cost_usd": 0.0045810239999999995
+      },
+      {
+        "agent": "bull_debater",
+        "status": "ok",
         "llm_calls": 1,
-        "cost_usd": 0.002094846
+        "cost_usd": 0.00428838
+      },
+      {
+        "agent": "bear_debater",
+        "status": "ok",
+        "llm_calls": 2,
+        "cost_usd": 0.005855243999999999
       },
       {
         "agent": "red_team",
         "status": "ok",
         "llm_calls": 1,
-        "cost_usd": 0.002259396
+        "cost_usd": 0.004867979999999999
       },
       {
         "agent": "bull_debater",
         "status": "ok",
         "llm_calls": 1,
-        "cost_usd": 0.0025205460000000002
+        "cost_usd": 0.00528108
       },
       {
         "agent": "bear_debater",
         "status": "ok",
         "llm_calls": 1,
-        "cost_usd": 0.002503446
+        "cost_usd": 0.0053539799999999995
       },
       {
         "agent": "research_director",
         "status": "ok",
         "llm_calls": 1,
-        "cost_usd": 0.02189484
+        "cost_usd": 0.04106124
       }
     ],
-    "cost_usd": 0.048172914,
+    "cost_usd": 0.0788802,
     "integrity_errors": 0
   },
   "criteria": {
@@ -112,16 +112,16 @@
     "a_ok": true,
     "c_problems": [],
     "c_ok": true,
-    "cost_usd": 0.02189484,
+    "cost_usd": 0.04106124,
     "prompt_version": 1,
     "tokens": {
-      "input_tokens": 15695,
+      "input_tokens": 15437,
       "cached_input_tokens": 1920,
       "cache_write_tokens": 0,
-      "output_tokens": 5805,
-      "reasoning_tokens": 5343
+      "output_tokens": 5202,
+      "reasoning_tokens": 4476
     },
-    "d_live_cost_usd": 0.03774939,
+    "d_live_cost_usd": 0.0788802,
     "d_ok": true,
     "b_days": 21,
     "b_unknown": 0,
@@ -129,16 +129,21 @@
     "b_source": "record_director.py team: the walk on the main lake, 2024-05-01 and the next 20 sessions"
   },
   "entry_price": 118.2699966430664,
-  "review_due": "2024-05-31",
+  "review_due": "2024-08-01",
   "rerecorded": {
-    "why": "Phase 4 checkpoint, Tier 2 item 1: low-quality inputs visible to the debate and the Director, and discounted",
-    "analysts_from": "Planning/stages/stage-36-research-director/artifacts/team-xom-p7-lexicon",
+    "why": "Phase 4 checkpoint, Tier 3 (Codex A4/A5): the shared grounding check binds each number to its sign, unit, scale and metric label, reads quarter labels as periods, and names every number at fault in the repair turn",
+    "command": "record_bundles.py rerecord XOM p4-a4a5",
+    "analysts_live": [
+      "fundamental_analyst",
+      "sentiment_analyst"
+    ],
     "analyst_calls": 9,
-    "live_calls": 10,
-    "live_cost_usd": 0.03774939,
-    "discounted_inputs": [
+    "live_calls": 12,
+    "live_cost_usd": 0.0788802,
+    "reports_changed": [
       "fundamental_analyst"
     ],
+    "discounted_inputs": [],
     "this_run": {
       "agents": [
         {
@@ -156,20 +161,6 @@
           "cost_usd": 0.0
         },
         {
-          "agent": "sentiment_analyst",
-          "status": "ok",
-          "llm_calls": 2,
-          "cache_hits": 2,
-          "cost_usd": 0.0
-        },
-        {
-          "agent": "fundamental_analyst",
-          "status": "low_quality",
-          "llm_calls": 2,
-          "cache_hits": 2,
-          "cost_usd": 0.0
-        },
-        {
           "agent": "technical_analyst",
           "status": "ok",
           "llm_calls": 1,
@@ -177,83 +168,137 @@
           "cost_usd": 0.0
         },
         {
-          "agent": "bull_debater",
+          "agent": "sentiment_analyst",
           "status": "ok",
           "llm_calls": 2,
-          "cache_hits": 0,
-          "cost_usd": 0.002407602
+          "cache_hits": 1,
+          "cost_usd": 0.00156162
         },
         {
-          "agent": "bear_debater",
+          "agent": "fundamental_analyst",
           "status": "ok",
           "llm_calls": 2,
-          "cache_hits": 0,
-          "cost_usd": 0.002079318
+          "cache_hits": 1,
+          "cost_usd": 0.002232672
         },
         {
           "agent": "bull_debater",
           "status": "ok",
           "llm_calls": 1,
           "cache_hits": 0,
-          "cost_usd": 0.001989396
+          "cost_usd": 0.0037969799999999997
         },
         {
           "agent": "bear_debater",
           "status": "ok",
+          "llm_calls": 2,
+          "cache_hits": 0,
+          "cost_usd": 0.0045810239999999995
+        },
+        {
+          "agent": "bull_debater",
+          "status": "ok",
           "llm_calls": 1,
           "cache_hits": 0,
-          "cost_usd": 0.002094846
+          "cost_usd": 0.00428838
+        },
+        {
+          "agent": "bear_debater",
+          "status": "ok",
+          "llm_calls": 2,
+          "cache_hits": 0,
+          "cost_usd": 0.005855243999999999
         },
         {
           "agent": "red_team",
           "status": "ok",
           "llm_calls": 1,
           "cache_hits": 0,
-          "cost_usd": 0.002259396
+          "cost_usd": 0.004867979999999999
         },
         {
           "agent": "bull_debater",
           "status": "ok",
           "llm_calls": 1,
           "cache_hits": 0,
-          "cost_usd": 0.0025205460000000002
+          "cost_usd": 0.00528108
         },
         {
           "agent": "bear_debater",
           "status": "ok",
           "llm_calls": 1,
           "cache_hits": 0,
-          "cost_usd": 0.002503446
+          "cost_usd": 0.0053539799999999995
         },
         {
           "agent": "research_director",
           "status": "ok",
           "llm_calls": 1,
           "cache_hits": 0,
-          "cost_usd": 0.02189484
+          "cost_usd": 0.04106124
         }
       ],
       "llm_calls": 19,
-      "cache_hits": 9,
-      "cost_usd": 0.03774939
+      "cache_hits": 7,
+      "cost_usd": 0.0788802
     },
     "checks": {
-      "e1_discounted_inputs": [
+      "r1_other_analysts": {
+        "technical_analyst": [
+          1,
+          1,
+          0.0
+        ],
+        "news_analyst": [
+          2,
+          2,
+          0.0
+        ],
+        "quant_analyst": [
+          2,
+          2,
+          0.0
+        ]
+      },
+      "r1_ok": true,
+      "r2_recalled": {
+        "fundamental_analyst": [
+          2,
+          1,
+          0.002232672
+        ],
+        "sentiment_analyst": [
+          2,
+          1,
+          0.00156162
+        ]
+      },
+      "r2_new_entries": {
+        "fundamental_analyst": [
+          "repair"
+        ],
+        "sentiment_analyst": [
+          "repair"
+        ]
+      },
+      "r2_ok": true,
+      "r3_reports_changed": [
         "fundamental_analyst"
       ],
-      "e1_expected": [
-        "fundamental_analyst"
-      ],
+      "r3_ok": true,
+      "statuses": {
+        "fundamental_analyst": "ok",
+        "technical_analyst": "ok",
+        "news_analyst": "ok",
+        "sentiment_analyst": "ok",
+        "quant_analyst": "ok"
+      },
+      "e1_discounted_inputs": [],
+      "e1_expected": [],
       "e1_ok": true,
-      "e2_analyst_calls": 9,
-      "e2_analyst_hits": 9,
-      "e2_analyst_cost_usd": 0.0,
-      "e2_reports_equal_recorded": true,
-      "e2_statuses_equal_recorded": true,
       "e3_live_calls": 10,
       "e3_live_hits": 0,
-      "e3_live_cost_usd": 0.03774939,
-      "e2_ok": true,
+      "e3_live_cost_usd": 0.07508590799999999,
       "e3_ok": true
     }
   }

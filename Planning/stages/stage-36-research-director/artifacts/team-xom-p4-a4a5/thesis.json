@@ -1,0 +1,50 @@
+{
+  "thesis": {
+    "id": "th_4THP4H1881B59G5BXY52J3GXMA",
+    "ticker": "XOM",
+    "as_of": "2024-05-01",
+    "direction": "LONG",
+    "exp_return": {
+      "p10": -0.07,
+      "p50": 0.02,
+      "p90": 0.14
+    },
+    "horizon_days": 63,
+    "conviction": 0.45,
+    "catalysts": [
+      {
+        "description": "Pioneer merger expected to close in Q2 2024, adding scale and free cash flow.",
+        "expected_date": "2024-06-30"
+      },
+      {
+        "description": "Guyana Block S8 award decision by Energy Ministry.",
+        "expected_date": null
+      },
+      {
+        "description": "Potential Turkey LNG agreement for 2.5M tonnes annually.",
+        "expected_date": null
+      }
+    ],
+    "kill_criteria": [
+      "price_below(113.69)",
+      "drawdown_from_entry(0.08)",
+      "date_passed(2024-06-30)"
+    ],
+    "evidence": [
+      "rpt:fundamental_analyst:summary",
+      "rpt:fundamental_analyst:sig:balance_sheet",
+      "rpt:fundamental_analyst:sig:valuation",
+      "rpt:technical_analyst:summary",
+      "rpt:technical_analyst:sig:trend",
+      "rpt:news_analyst:summary",
+      "rpt:news_analyst:catalysts:5",
+      "rpt:news_analyst:catalysts:6",
+      "rpt:quant_analyst:risk:1",
+      "rpt:quant_analyst:sig:crowding_flag",
+      "rpt:news_analyst:sig:event_risk"
+    ],
+    "status": "ACTIVE"
+  },
+  "entry_price": 118.2699966430664,
+  "rationale": "Debate ended +0.45 for bull and red team undercut bear: quantitative short is low-confidence and factor-driven [E:rpt:quant_analyst:risk:1], valuation is mixed rather than expensive vs peers [E:rpt:fundamental_analyst:summary]. Long rests on balance sheet strength (debt-to-equity 3rd pct, clean checks) [E:rpt:fundamental_analyst:summary][E:rpt:fundamental_analyst:sig:balance_sheet], intact medium-term uptrend with pullback to support [E:rpt:technical_analyst:summary][E:rpt:technical_analyst:sig:trend], and constructive catalysts: Q1 revenue beat and analyst target raises, Pioneer close, Guyana/LNG optionality [E:rpt:news_analyst:summary][E:rpt:news_analyst:catalysts:5][E:rpt:news_analyst:catalysts:6]. Bear conceded year-on-year contraction is commodity base effect and no near-dated downside trigger; red team asked for dated short trigger and bear had none [E:rpt:news_analyst:sig:event_risk]. Conviction moderate because growth and sentiment remain negative and absolute valuation history is high [E:rpt:fundamental_analyst:summary][E:rpt:fundamental_analyst:sig:valuation]. Position sized accordingly with hard stop below SMA50."
+}

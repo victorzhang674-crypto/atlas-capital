@@ -1,0 +1,292 @@
+{
+  "symbol": "XOM",
+  "live": true,
+  "seconds": 139.2,
+  "errors": [],
+  "agents": [
+    {
+      "agent": "quant_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 2,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "news_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 2,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "technical_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 1,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "sentiment_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 1,
+      "cost_usd": 0.00156162
+    },
+    {
+      "agent": "fundamental_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 1,
+      "cost_usd": 0.002232672
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0037969799999999997
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.0045810239999999995
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.00428838
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.005855243999999999
+    },
+    {
+      "agent": "red_team",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.004867979999999999
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.00528108
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0053539799999999995
+    },
+    {
+      "agent": "research_director",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.04106124
+    }
+  ],
+  "llm_calls": 19,
+  "cache_hits": 7,
+  "cost_usd": 0.0788802,
+  "thesis_published": true,
+  "checks": {
+    "r1_other_analysts": {
+      "technical_analyst": [
+        1,
+        1,
+        0.0
+      ],
+      "news_analyst": [
+        2,
+        2,
+        0.0
+      ],
+      "quant_analyst": [
+        2,
+        2,
+        0.0
+      ]
+    },
+    "r1_ok": true,
+    "r2_recalled": {
+      "fundamental_analyst": [
+        2,
+        1,
+        0.002232672
+      ],
+      "sentiment_analyst": [
+        2,
+        1,
+        0.00156162
+      ]
+    },
+    "r2_new_entries": {
+      "fundamental_analyst": [
+        "repair"
+      ],
+      "sentiment_analyst": [
+        "repair"
+      ]
+    },
+    "r2_ok": true,
+    "r3_reports_changed": [
+      "fundamental_analyst"
+    ],
+    "r3_ok": true,
+    "statuses": {
+      "fundamental_analyst": "ok",
+      "technical_analyst": "ok",
+      "news_analyst": "ok",
+      "sentiment_analyst": "ok",
+      "quant_analyst": "ok"
+    },
+    "e1_discounted_inputs": [],
+    "e1_expected": [],
+    "e1_ok": true,
+    "e3_live_calls": 10,
+    "e3_live_hits": 0,
+    "e3_live_cost_usd": 0.07508590799999999,
+    "e3_ok": true
+  }
+}
+2024-05-01 [('price_below(113.69)', 'clear'), ('drawdown_from_entry(0.08)', 'clear'), ('date_passed(2024-06-30)', 'clear')]
+2024-05-02 [('price_below(113.69)', 'clear'), ('drawdown_from_entry(0.08)', 'clear'), ('date_passed(2024-06-30)', 'clear')]
+2024-05-03 [('price_below(113.69)', 'clear'), ('drawdown_from_entry(0.08)', 'clear'), ('date_passed(2024-06-30)', 'clear')]
+2024-05-06 [('price_below(113.69)', 'clear'), ('drawdown_from_entry(0.08)', 'clear'), ('date_passed(2024-06-30)', 'clear')]
+2024-05-07 [('price_below(113.69)', 'clear'), ('drawdown_from_entry(0.08)', 'clear'), ('date_passed(2024-06-30)', 'clear')]
+2024-05-08 [('price_below(113.69)', 'clear'), ('drawdown_from_entry(0.08)', 'clear'), ('date_passed(2024-06-30)', 'clear')]
+2024-05-09 [('price_below(113.69)', 'clear'), ('drawdown_from_entry(0.08)', 'clear'), ('date_passed(2024-06-30)', 'clear')]
+2024-05-10 [('price_below(113.69)', 'clear'), ('drawdown_from_entry(0.08)', 'clear'), ('date_passed(2024-06-30)', 'clear')]
+2024-05-13 [('price_below(113.69)', 'clear'), ('drawdown_from_entry(0.08)', 'clear'), ('date_passed(2024-06-30)', 'clear')]
+2024-05-14 [('price_below(113.69)', 'clear'), ('drawdown_from_entry(0.08)', 'clear'), ('date_passed(2024-06-30)', 'clear')]
+2024-05-15 [('price_below(113.69)', 'clear'), ('drawdown_from_entry(0.08)', 'clear'), ('date_passed(2024-06-30)', 'clear')]
+2024-05-16 [('price_below(113.69)', 'clear'), ('drawdown_from_entry(0.08)', 'clear'), ('date_passed(2024-06-30)', 'clear')]
+2024-05-17 [('price_below(113.69)', 'clear'), ('drawdown_from_entry(0.08)', 'clear'), ('date_passed(2024-06-30)', 'clear')]
+2024-05-20 [('price_below(113.69)', 'clear'), ('drawdown_from_entry(0.08)', 'clear'), ('date_passed(2024-06-30)', 'clear')]
+2024-05-21 [('price_below(113.69)', 'clear'), ('drawdown_from_entry(0.08)', 'clear'), ('date_passed(2024-06-30)', 'clear')]
+2024-05-22 [('price_below(113.69)', 'clear'), ('drawdown_from_entry(0.08)', 'clear'), ('date_passed(2024-06-30)', 'clear')]
+2024-05-23 [('price_below(113.69)', 'clear'), ('drawdown_from_entry(0.08)', 'clear'), ('date_passed(2024-06-30)', 'clear')]
+2024-05-24 [('price_below(113.69)', 'hit'), ('drawdown_from_entry(0.08)', 'clear'), ('date_passed(2024-06-30)', 'clear')]
+2024-05-28 [('price_below(113.69)', 'hit'), ('drawdown_from_entry(0.08)', 'clear'), ('date_passed(2024-06-30)', 'clear')]
+2024-05-29 [('price_below(113.69)', 'clear'), ('drawdown_from_entry(0.08)', 'clear'), ('date_passed(2024-06-30)', 'clear')]
+2024-05-30 [('price_below(113.69)', 'hit'), ('drawdown_from_entry(0.08)', 'clear'), ('date_passed(2024-06-30)', 'clear')]
+{
+  "symbol": "XOM",
+  "as_of": "2024-05-01",
+  "recorded_on": "2026-12-10",
+  "seconds": 139.2,
+  "errors": [],
+  "integrity_errors": 0,
+  "agents": [
+    {
+      "agent": "quant_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "news_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "technical_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "sentiment_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cost_usd": 0.00156162
+    },
+    {
+      "agent": "fundamental_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cost_usd": 0.002232672
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cost_usd": 0.0037969799999999997
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 2,
+      "cost_usd": 0.0045810239999999995
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cost_usd": 0.00428838
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 2,
+      "cost_usd": 0.005855243999999999
+    },
+    {
+      "agent": "red_team",
+      "status": "ok",
+      "llm_calls": 1,
+      "cost_usd": 0.004867979999999999
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cost_usd": 0.00528108
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cost_usd": 0.0053539799999999995
+    },
+    {
+      "agent": "research_director",
+      "status": "ok",
+      "llm_calls": 1,
+      "cost_usd": 0.04106124
+    }
+  ],
+  "cost_usd": 0.0788802,
+  "criteria": {
+    "a_llm_calls": 1,
+    "a_status": "ok",
+    "a_ok": true,
+    "c_problems": [],
+    "c_ok": true,
+    "cost_usd": 0.04106124,
+    "prompt_version": 1,
+    "tokens": {
+      "input_tokens": 15437,
+      "cached_input_tokens": 1920,
+      "cache_write_tokens": 0,
+      "output_tokens": 5202,
+      "reasoning_tokens": 4476
+    },
+    "d_live_cost_usd": 0.0788802,
+    "d_ok": true
+  },
+  "debate_balance": 0.45454545454545453
+}
+{'days': 21, 'unknown': 0, 'b_ok': True}

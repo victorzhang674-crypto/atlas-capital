@@ -17,6 +17,10 @@ recorded request is a `CacheMiss`, never a live call.
 - `relive T` (Phase 4 checkpoint 2026-12-07, Tier 2 item 1) the debate and the Director of the
              bundle recorded again LIVE on the bundle, the analysts replayed from their caches
              (see its docstring); then `caches T p4-lowq` and `replay T p4-lowq`.
+- `rerecord T` (Phase 4 checkpoint 2026-12-10, Tier 3, Codex A4/A5) like `relive`, but the
+             analysts whose grounding repair turn changed (`A4A5_LIVE`) run `read_write` on
+             their recorded caches, so only their new repair turn goes live; then
+             `caches T p4-a4a5` and `replay T p4-a4a5`.
 - `replay T` the bundle replayed offline (`replay_team`, no main lake): every call a cache hit,
              cost 0, the thesis equal to `expected_thesis.json` and to part 3's.
 """
@@ -409,6 +413,258 @@ def relive(ticker: str, label: str = "p4-lowq") -> None:
     print({k: v for k, v in result.get("walk", {}).items() if k != "rows"})
 
 
+A4A5_WHY = (
+    "Phase 4 checkpoint, Tier 3 (Codex A4/A5): the shared grounding check binds each number to "
+    "its sign, unit, scale and metric label, reads quarter labels as periods, and names every "
+    "number at fault in the repair turn"
+)
+A4A5_LIVE = {
+    "AAPL": ("technical_analyst", "sentiment_analyst"),
+    "JPM": ("news_analyst", "sentiment_analyst"),
+    "XOM": ("fundamental_analyst", "sentiment_analyst"),
+}
+"""The analysts whose recorded repair turn no longer matches (the replays of 2026-12-10)."""
+A4A5_CHANGED = {**A4A5_LIVE, "JPM": ("fundamental_analyst", "news_analyst", "sentiment_analyst")}
+"""The analysts whose report may change: JPM's fundamental first answer now passes, no call."""
+
+
+def rerecord(ticker: str, label: str = "p4-a4a5") -> None:
+    """Re-record `ticker`'s bundle after the A4/A5 change (pre-registered in the Stage 36
+    worklog, 2026-12-10). The team is `relive`'s, except that each analyst of
+    `A4A5_LIVE[ticker]` runs `read_write` on a copy of its recorded cache with the live
+    secrets: its first answer replays (a hit) and only its new repair turn goes live. The
+    other analysts stay `replay_only` (a changed request is a `CacheMiss`, never a call); the
+    debate and the Director start empty and go live. Recorded once (no re-roll) into
+    `artifacts/team-<t>-<label>/`: `llm_cache.jsonl` (the entries the re-called analysts used,
+    and the debate's and the Director's), `thesis.json`, `thesis.txt`, `run.json` (D13 (a)-(d)
+    and the checks r1-r3, e1, e3). Without `DEEPSEEK_API_KEY` it is a dry run (nothing goes
+    live, nothing is written)."""
+    from atlas.agents.debate import DebateProtocol
+    from atlas.agents.director import ResearchDirector
+    from atlas.agents.thesis.registry import ThesisRegistry
+    from atlas.agents.thesis.render import render_text
+    from atlas.agents.trace import TraceStore
+    from atlas.core.storage import Lake, close_databases
+    from atlas.data.view import DataView
+    from atlas.llm import build_gateway
+    from atlas.llm.cache import read_export, write_export
+    from atlas.orchestration import build_research_graph, integrity_errors
+    from atlas.orchestration.replay import (
+        FIXTURES,
+        load_bundle,
+        replay_config,
+        replay_lake,
+        replay_lexicon,
+        replay_view,
+    )
+    from atlas.orchestration.research_graph import ResearchTeam
+    from atlas.orchestration.team import (
+        ANALYST_CLASSES,
+        DayCache,
+        analyst_slot,
+        debate_slot,
+        director_slot,
+    )
+    from atlas.quant.agent_inputs import QuantInputs
+    from atlas.quant.regime import RegimeState
+
+    sys.path.insert(0, str(ARTIFACTS))
+    import record_director
+
+    live_run = bool(os.environ.get("DEEPSEEK_API_KEY"))
+    mode = "read_write" if live_run else "replay_only"
+    recalled, changeable = A4A5_LIVE[ticker], A4A5_CHANGED[ticker]
+
+    def live_config(root: Path) -> Any:
+        config = replay_config(root, mode=mode)
+        if not live_run:
+            return config
+        return config.model_copy(update={"secrets": _config(WORK / "no-lake").secrets})
+
+    dst = ARTIFACTS / f"team-{ticker.lower()}-{label}"
+    if live_run and dst.exists():
+        raise SystemExit(f"{dst} exists: the live run is recorded once (no re-roll)")
+    work = WORK / f"rerecord-{ticker.lower()}"
+    if work.exists():
+        close_databases(work)
+        shutil.rmtree(work)
+    work.mkdir(parents=True)
+    bundle = load_bundle(FIXTURES, ticker, DAY)
+    captured, _ = _capture()
+    regime = RegimeState.model_validate_json(
+        (bundle.analysts["technical_analyst"] / "regime.json").read_text(encoding="utf-8")
+    )
+    quant = QuantInputs.read(bundle.analysts["quant_analyst"] / "quant")
+    day_regime = DayCache(lambda _day: regime, size=1, name="regime")
+    day_quant = DayCache(lambda _day: quant, size=1, name="quant")
+    lexicon = replay_lexicon(bundle, work)
+    traces, registry = TraceStore(), ThesisRegistry()
+    analysts, gateways = {}, {}
+    for cls in ANALYST_CLASSES:
+        lake = replay_lake(work / cls.name, bundle.analysts[cls.name])
+        config = live_config(lake.root) if cls.name in recalled else replay_config(lake.root)
+        gateways[cls.name] = gateway = build_gateway(config, lake=lake)
+        extra = {"lexicon": lexicon} if cls.name == "sentiment_analyst" and lexicon else {}
+
+        def view_for(day: date, lake: Any = lake, config: Any = config, extra: Any = extra) -> Any:
+            return DataView(lake, day, config, **extra)
+
+        agent = cls(gateway, config=config, traces=traces)
+        analysts[cls.name] = analyst_slot(
+            agent,
+            view_for,
+            regime=day_regime if cls.name == "technical_analyst" else None,
+            quant=day_quant if cls.name == "quant_analyst" else None,
+        )
+    (work / "debate").mkdir()
+    debate_lake = Lake(work / "debate")
+    debate_config = live_config(debate_lake.root)
+    debate_gateway = build_gateway(debate_config, lake=debate_lake)
+    protocol = DebateProtocol(debate_gateway, config=debate_config, traces=traces)
+    shutil.copytree(bundle.directory / "lake", work / "director" / "lake")
+    director_lake = Lake(work / "director" / "lake")
+    director_config = live_config(director_lake.root)
+    director_gateway = build_gateway(director_config, lake=director_lake)
+    director_extra: dict[str, Any] = {"lexicon": lexicon} if lexicon else {}
+    director = ResearchDirector(director_gateway, config=director_config, traces=traces)
+    team = ResearchTeam(
+        analysts=analysts,
+        debate=debate_slot(protocol, lambda day: DataView(debate_lake, day, debate_config)),
+        director=director_slot(
+            director,
+            lambda day: DataView(director_lake, day, director_config, **director_extra),
+            registry,
+            config=director_config,
+        ),
+    )
+
+    started = time.monotonic()
+    state = build_research_graph(team, max_concurrency=4).invoke(
+        {"as_of": DAY, "research_queue": [ticker]}
+    )
+    seconds = round(time.monotonic() - started, 1)
+    errors = [e.model_dump(mode="json") for e in state.get("errors", ())]
+    record = registry.for_day(ticker, DAY)
+    summary = _traces_summary(traces)
+    names = [cls.name for cls in ANALYST_CLASSES]
+    by_agent = {row["agent"]: row for row in summary["agents"]}
+    used = {key for key, _ in captured}
+    reports = state.get("reports", {}).get(ticker, {})
+    changed = [
+        cls.name
+        for cls in ANALYST_CLASSES
+        if reports.get(cls.name)
+        != cls.output_schema.model_validate_json(
+            (bundle.analysts[cls.name] / "expected_report.json").read_text(encoding="utf-8")
+        )
+    ]
+    new_entries: dict[str, list[Any]] = {}
+    for name in recalled:
+        recorded = {e.key for e in read_export(bundle.analysts[name] / "llm_cache.jsonl")}
+        new_entries[name] = [
+            e for e in gateways[name].cache.entries() if e.key in used and e.key not in recorded  # type: ignore[union-attr]
+        ]
+    live_rows = [r for r in summary["agents"] if r["agent"] not in names]
+    transcript = state.get("debates", {}).get(ticker)
+    discounted = list(transcript.discounted_inputs) if transcript is not None else None
+    low = [n for n in names if n in by_agent and by_agent[n]["status"] == "low_quality"]
+    others = [by_agent[n] for n in names if n not in recalled and n in by_agent]
+    again = [by_agent[n] for n in recalled if n in by_agent]
+    checks: dict[str, Any] = {
+        "r1_other_analysts": {r["agent"]: [r["llm_calls"], r["cache_hits"], r["cost_usd"]] for r in others},
+        "r1_ok": len(others) == len(names) - len(recalled)
+        and all(r["llm_calls"] == r["cache_hits"] > 0 and r["cost_usd"] == 0.0 for r in others),
+        "r2_recalled": {r["agent"]: [r["llm_calls"], r["cache_hits"], r["cost_usd"]] for r in again},
+        "r2_new_entries": {n: [_step(e) for e in v] for n, v in new_entries.items()},
+        "r2_ok": len(again) == len(recalled)
+        and all(
+            r["cache_hits"] >= 1
+            and len(new_entries[r["agent"]]) == r["llm_calls"] - r["cache_hits"] >= 1
+            and all(_step(e) == "repair" for e in new_entries[r["agent"]])
+            for r in again
+        ),
+        "r3_reports_changed": changed,
+        "r3_ok": set(changed) <= set(changeable),
+        "statuses": {n: by_agent[n]["status"] for n in names if n in by_agent},
+        "e1_discounted_inputs": discounted,
+        "e1_expected": low,
+        "e1_ok": discounted == low,
+        "e3_live_calls": sum(r["llm_calls"] for r in live_rows),
+        "e3_live_hits": sum(r["cache_hits"] for r in live_rows),
+        "e3_live_cost_usd": sum(r["cost_usd"] for r in live_rows),
+    }
+    checks["e3_ok"] = checks["e3_live_calls"] > 0 and checks["e3_live_hits"] == 0
+    live_cost = sum(r["cost_usd"] for r in summary["agents"])
+    out = {"symbol": ticker, "live": live_run, "seconds": seconds, "errors": errors,
+           **summary, "thesis_published": record is not None, "checks": checks}  # fmt: skip
+    print(json.dumps(out, indent=2, default=str))
+    if not live_run:
+        print("dry run (no DEEPSEEK_API_KEY): nothing written")
+        close_databases(work)
+        return
+
+    dst.mkdir()
+    entries = [e for v in new_entries.values() for e in v]
+    for name in changeable:  # the entries it replayed, so its cache file holds what it used
+        entries += [
+            e for e in read_export(bundle.analysts[name] / "llm_cache.jsonl") if e.key in used
+        ]
+    entries += [*debate_gateway.cache.entries(), *director_gateway.cache.entries()]  # type: ignore[union-attr]
+    write_export(entries, dst / "llm_cache.jsonl")
+    rows = [{"agent": r["agent"], "status": r["status"], "llm_calls": r["llm_calls"],
+             "cost_usd": r["cost_usd"]} for r in summary["agents"]]  # fmt: skip
+    result: dict[str, Any] = {
+        "symbol": ticker,
+        "as_of": DAY.isoformat(),
+        "recorded_on": "2026-12-10",
+        "seconds": seconds,
+        "errors": errors,
+        "integrity_errors": len(integrity_errors(state.get("errors", ()))),
+        "agents": rows,
+        "cost_usd": live_cost,
+        "rerecorded": {
+            "why": A4A5_WHY,
+            "command": f"record_bundles.py rerecord {ticker} {label}",
+            "analysts_live": list(recalled),
+            "analyst_calls": sum(by_agent[n]["llm_calls"] for n in names if n in by_agent),
+            "live_calls": summary["llm_calls"] - summary["cache_hits"],
+            "live_cost_usd": live_cost,
+            "reports_changed": changed,
+            "discounted_inputs": discounted or [],
+            "this_run": summary,
+            "checks": checks,
+        },
+    }
+    if record is not None:
+        assert transcript is not None
+        view = replay_view(work, DAY)
+        result["criteria"] = record_director._criteria_a_c(
+            traces, view, director_config, transcript.balance, ticker
+        )
+        result["criteria"]["d_live_cost_usd"] = live_cost
+        result["criteria"]["d_ok"] = live_cost < min(
+            director_config.llm.budgets.daily_usd, _config(WORK / "no-lake").llm.budgets.daily_usd
+        )
+        result["debate_balance"] = transcript.balance
+        (dst / "thesis.json").write_text(
+            json.dumps({"thesis": json.loads(record.thesis.model_dump_json()),
+                        "entry_price": record.entry_price, "rationale": record.note}, indent=2)
+            + "\n"
+        )  # fmt: skip
+        (dst / "thesis.txt").write_text(render_text(record, None, None))
+        result["walk"] = record_director._walk(dst / "thesis.json", ticker, _main_lake())
+    (dst / "run.json").write_text(json.dumps(result, indent=2, default=str) + "\n")
+    close_databases(work)
+    print(json.dumps({k: v for k, v in result.items() if k not in ("walk", "rerecorded")}, indent=2, default=str))
+    print({k: v for k, v in result.get("walk", {}).items() if k != "rows"})
+
+
+def _step(entry: Any) -> str:
+    """`repair` when the cached request answers an earlier assistant turn, else `first`."""
+    messages = json.loads(entry.request_json)["messages"]
+    return "repair" if any(m["role"] == "assistant" for m in messages) else "first"
+
+
 def _source(ticker: str, label: str = "p7-lexicon") -> Path:
     """The live run a bundle is built from: part 7's recording with the lexicon (worklog), or
     with `label` another recording (`p4-lowq`: the Phase 4 checkpoint's `relive`)."""
@@ -691,6 +947,16 @@ def _rerecorded_text(run: dict[str, Any]) -> str:
     again = run.get("rerecorded")
     if again is None:
         return ""
+    if "command" in again:
+        return (
+            f"**Recorded again** {run['recorded_on']} ({again['why']}) with `{again['command']}`, "
+            f"on this bundle: the analysts {', '.join(again['analysts_live'])} replayed their first "
+            f"answers and made their new repair turn live, the other analysts replayed their "
+            f"recorded caches (all hits, cost 0), and the debate and the Director went live "
+            f"({again['live_calls']} live calls in all, USD {again['live_cost_usd']:.4f}). Reports "
+            f"changed: {', '.join(again['reports_changed']) or 'none'}. The transcript names the "
+            f"inputs it discounted: {', '.join(again['discounted_inputs']) or 'none'}.\n\n"
+        )
     return (
         f"**Debate and Director recorded again** {run['recorded_on']} ({again['why']}) with "
         f"`record_bundles.py relive {run['symbol']} p4-lowq`, on this bundle: every analyst "
@@ -882,16 +1148,23 @@ def compare(ticker: str) -> None:
 def caches(ticker: str, label: str = "p7-lexicon") -> None:
     """The live run's team cache split into the bundle by agent (lines copied unchanged); a
     `relive` run's cache holds only the debate and the Director, so only theirs are replaced."""
-    bundle, source = _bundle(ticker), _source(ticker, label)
+    from atlas.orchestration.replay import FIXTURES, load_bundle
+
+    loaded, source = load_bundle(FIXTURES, ticker, DAY), _source(ticker, label)
     split = _split_cache(source / "llm_cache.jsonl")
     for agent, lines in split.items():
-        target = bundle if agent == "director" else bundle / FOLDERS[agent]
+        if agent == "director":
+            target = loaded.directory
+        elif agent == "debate":
+            target = loaded.debate
+        else:
+            target = loaded.analysts[agent]
         (target / "llm_cache.jsonl").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(json.dumps({"symbol": ticker, "source": str(source.relative_to(ROOT)),
                       "entries": {a: len(v) for a, v in split.items()}}))  # fmt: skip
 
 
-STEPS = {"relive": relive, "probe": probe, "compare": compare, "caches": caches, "live": live, "build": build, "replay": replay, "diff": diff}
+STEPS = {"rerecord": rerecord, "relive": relive, "probe": probe, "compare": compare, "caches": caches, "live": live, "build": build, "replay": replay, "diff": diff}
 
 if __name__ == "__main__":
     STEPS[sys.argv[1]](*sys.argv[2:])

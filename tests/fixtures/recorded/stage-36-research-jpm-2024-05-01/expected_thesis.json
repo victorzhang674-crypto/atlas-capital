@@ -2,41 +2,28 @@
   "id": "th_7M3M0MCV8M3032X73RSC2H811V",
   "ticker": "JPM",
   "as_of": "2024-05-01",
-  "direction": "LONG",
+  "direction": "FLAT",
   "exp_return": {
-    "p10": -0.07,
-    "p50": 0.03,
+    "p10": -0.1,
+    "p50": 0.0,
     "p90": 0.1
   },
-  "horizon_days": 63,
-  "conviction": 0.4,
-  "catalysts": [
-    {
-      "description": "Next quarterly earnings report, expected to clarify whether the post-Q1 estimate reset marks a durable peak or a one-quarter normalization",
-      "expected_date": null
-    },
-    {
-      "description": "Breakout above the 20-session high / 52-week high resistance at 199.68-199.77 would confirm continuation of the long-term uptrend",
-      "expected_date": null
-    }
-  ],
+  "horizon_days": 21,
+  "conviction": 0.25,
+  "catalysts": [],
   "kill_criteria": [
-    "price_below(179.2)",
-    "date_passed(2024-08-31)",
-    "metric_below(net_income_ttm, 45000000000)"
+    "price_above(199.77)",
+    "price_below(179.2)"
   ],
   "evidence": [
-    "rpt:fundamental_analyst:summary",
     "rpt:fundamental_analyst:sig:growth",
-    "rpt:technical_analyst:summary",
     "rpt:technical_analyst:sig:trend",
-    "rpt:news_analyst:summary",
-    "rpt:news_analyst:catalysts:2",
-    "rpt:news_analyst:catalysts:3",
-    "rpt:news_analyst:catalysts:4",
+    "rpt:quant_analyst:summary",
     "rpt:quant_analyst:risk:1",
     "rpt:quant_analyst:risk:2",
-    "rpt:fundamental_analyst:risk:4"
+    "rpt:news_analyst:summary",
+    "rpt:fundamental_analyst:summary",
+    "rpt:fundamental_analyst:risk:1"
   ],
   "status": "ACTIVE"
 }

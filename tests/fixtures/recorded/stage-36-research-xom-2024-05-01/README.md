@@ -23,7 +23,7 @@ the live run's export) and the report or transcript it returned.
 
 **Recorded** 2026-12-06 with `Planning/stages/stage-36-research-director/artifacts/record_bundles.py`
 (steps `build`, `compare`, `live XOM p7-lexicon`, `caches`, `replay`) on the main lake read only,
-with the Loughran-McDonald dictionary (analysts; the debate and the Director were recorded again, below): the team's 19 LLM calls, USD 0.0482 in all; the re-run took 117.7 s; the
+with the Loughran-McDonald dictionary (analysts; the debate and the Director were recorded again, below): the team's 19 LLM calls, USD 0.0789 in all; the re-run took 139.2 s; the
 Director 1 call(s), status `ok`.
 
 **Faithful to the main lake.** Before recording, each analyst's first request on these slices was
@@ -31,11 +31,11 @@ byte-identical (same cache key) to the one on the main lake (`compare`); after i
 cache for every call at cost 0 and gives the live run's thesis and entry price (`replay`).
 
 **Pre-registered criterion** (stage `worklog.md`, D13): (a) True, (b) True (21 days,
-0 unknown), (c) True, (d) cost within `llm.budgets`. Thesis: FLAT,
-p10 -5.0% / p50 +0.0% / p90 +5.0%, conviction
-0.15, debate balance +0.00, 2 kill criteria.
+0 unknown), (c) True, (d) cost within `llm.budgets`. Thesis: LONG,
+p10 -7.0% / p50 +2.0% / p90 +14.0%, conviction
+0.45, debate balance +0.45, 3 kill criteria.
 
-**Debate and Director recorded again** 2026-12-07 (Phase 4 checkpoint, Tier 2 item 1: low-quality inputs visible to the debate and the Director, and discounted) with `record_bundles.py relive XOM p4-lowq`, on this bundle: every analyst replayed its recorded cache (`replay_only`, 9 calls, all hits, cost 0; the reports above are unchanged), and the debate and the Director went live (10 calls, USD 0.0377). The transcript names the inputs it discounted: fundamental_analyst. The team's calls and costs above are the analysts' of the 2026-12-06 recording plus the new debate and Director's.
+**Recorded again** 2026-12-10 (Phase 4 checkpoint, Tier 3 (Codex A4/A5): the shared grounding check binds each number to its sign, unit, scale and metric label, reads quarter labels as periods, and names every number at fault in the repair turn) with `record_bundles.py rerecord XOM p4-a4a5`, on this bundle: the analysts fundamental_analyst, sentiment_analyst replayed their first answers and made their new repair turn live, the other analysts replayed their recorded caches (all hits, cost 0), and the debate and the Director went live (12 live calls in all, USD 0.0789). Reports changed: fundamental_analyst. The transcript names the inputs it discounted: none.
 
 **Re-recording** gives another answer (the models are not deterministic); any change to a prompt,
 a tool or the evidence texts changes a request, so the replay fails with a `CacheMiss` until the

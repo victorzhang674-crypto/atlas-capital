@@ -201,7 +201,81 @@ def export() -> None:
     _cli("llm", "cache", "export", str(FIXTURE / "llm_cache.jsonl"), "--force", lake=RUN_LAKE)
 
 
-STEPS = {"live": live, "export": export}
+def rebuild() -> None:
+    """(Phase 4 checkpoint 2026-12-10, Tier 3) The fixture's debate was recorded again live inside
+    the AAPL team run (`record_bundles.py rerecord AAPL p4-a4a5`, Stage 36 worklog) and its cache
+    and `expected_transcript.json` written by that tool's `caches` / `replay` steps. This step
+    replays it offline from the fixture's cache (`replay_only`, no key) on the five reports and
+    rewrites `run.json` and `transcript.md` as `live` writes them; tokens and cost are the
+    recorded entries' own (a replay costs nothing)."""
+    from atlas.agents.debate import DebateProtocol
+    from atlas.agents.debate.render import render_transcript
+    from atlas.agents.trace import TraceStore
+    from atlas.data.view import DataView
+    from atlas.llm import build_gateway
+    from atlas.llm.cache import read_export
+    from atlas.orchestration.replay import cache_only_lake
+
+    if RUN_LAKE.exists():
+        shutil.rmtree(RUN_LAKE)
+    lake = cache_only_lake(RUN_LAKE, FIXTURE / "llm_cache.jsonl")
+    config = _config(lake.root, cache={"mode": "replay_only"})
+    protocol = DebateProtocol(build_gateway(config, lake=lake), config=config, traces=TraceStore())
+    given = reports()
+    result = protocol.run(DataView(lake, DAY, config), SYMBOL, given)
+    t = result.transcript
+    expected = (FIXTURE / "expected_transcript.json").read_text(encoding="utf-8")
+    if t.model_dump_json(indent=2) + "\n" != expected:
+        raise SystemExit("the replayed transcript differs from expected_transcript.json")
+    entries = read_export(FIXTURE / "llm_cache.jsonl")
+    usage: dict[str, int] = {}
+    for entry in entries:
+        for key, value in json.loads(entry.usage_json)["usage"].items():
+            usage[key] = usage.get(key, 0) + int(value)
+    turns = [
+        {
+            "round": e.round,
+            "phase": e.phase.value,
+            "speaker": e.turn.speaker.value,
+            "status": out.trace.status,
+            "llm_calls": out.trace.llm_calls,
+            "claims": len(e.turn.claims),
+            "concessions": len(e.turn.concessions),
+            "low_quality": e.low_quality,
+            "dropped_ids": list(e.dropped_ids),
+            "problems": list(out.problems),
+        }
+        for e, out in zip(t.entries, result.outputs, strict=True)
+    ]
+    old = json.loads((FIXTURE / "run.json").read_text(encoding="utf-8"))
+    run = {
+        **old,
+        "recorded_on": "2026-12-10",
+        "recorded_by": "record_bundles.py rerecord AAPL p4-a4a5 (Phase 4 checkpoint Tier 3, "
+        "Codex A4/A5: inside the AAPL team run, on the re-recorded technical and sentiment reports)",
+        "settings": config.agents.debate.model_dump(mode="json"),
+        "prompt_versions": {
+            d.name: d.prompt_version for d in (protocol.bull, protocol.bear, protocol.red_team)
+        },
+        "turns": turns,
+        "llm_calls": sum(out.trace.llm_calls for out in result.outputs),
+        "evidence_items": len(t.evidence),
+        "red_team_target": None if t.red_team_target is None else t.red_team_target.value,
+        "early_stop_round": t.early_stop_round,
+        "bull_points": t.bull_points,
+        "bear_points": t.bear_points,
+        "balance": t.balance,
+        "usage": usage,
+        "cost_usd": sum(json.loads(e.usage_json)["cost_usd"] for e in entries),
+        "seconds": None,
+    }
+    run["criterion"] = criterion(t)
+    (FIXTURE / "run.json").write_text(json.dumps(run, indent=2) + "\n")
+    (FIXTURE / "transcript.md").write_text(render_transcript(t) + "\n")
+    print(json.dumps({k: v for k, v in run.items() if k not in ("turns", "settings")}, indent=2))
+
+
+STEPS = {"live": live, "export": export, "rebuild": rebuild}
 
 if __name__ == "__main__":
     STEPS[sys.argv[1]]()

@@ -79,3 +79,6 @@ Dated, in order. Branch `claude/stage-30-planning-audit-d30ece` (worktree `.clau
 ## 2026-12-03 — Audit follow-up on shared repair diagnostics
 
 - `src/atlas/agents/research/checks.py` now expands a truncated repair excerpt if it hides an unsupported number and explicitly names that number. Existing excerpts that already display all unsupported numbers are preserved. `tests/unit/agents/research/test_research_checks.py` covers a figure beyond the excerpt boundary.
+
+## 2026-12-10 — Phase 4 checkpoint, Tier 3 (Codex A4/A5): this stage's AAPL fixture is recorded again (pre-registered BEFORE the run)
+- The shared grounding check now names every number at fault, so the recorded repair turn of `tests/fixtures/recorded/stage-30-technical-aapl-2024-05-01` no longer matches (the debate fixture: its input reports change). It is re-recorded as part of the AAPL bundle (`record_bundles.py rerecord AAPL`); the pass criterion, written before the run, is in the [Stage 36 worklog](../stage-36-research-director/worklog.md) (2026-12-10 pre-registration): one run, no re-roll.

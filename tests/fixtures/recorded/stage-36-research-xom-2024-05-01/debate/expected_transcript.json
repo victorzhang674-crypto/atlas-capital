@@ -9,15 +9,15 @@
         "speaker": "BULL",
         "claims": [
           {
-            "text": "The balance sheet is a genuine strength: total debt of USD 75M against equity of USD 205.2B and cash of USD 33.32B, with debt-to-equity at the 3rd percentile, and the dilution, going-concern and negative-FCF-with-rising-debt checks are all CLEAR with share count down 2.5% year on year [E:rpt:fundamental_analyst:summary]. That gives XOM the capacity to keep funding the dividend, buybacks and the Pioneer deal through a soft patch in refining margins.",
+            "text": "The balance sheet is a genuine asset: total debt of USD 75M against equity of USD 205.2B and cash of USD 33.32B, with debt-to-equity at the 3rd percentile, and the dilution, going-concern and negative-FCF-with-rising-debt checks are all CLEAR with share count down 2.5% year on year [E:rpt:fundamental_analyst:summary]. That gives XOM the capacity to fund the Pioneer close and the Guyana/LNG build-out without equity or balance-sheet stress.",
             "evidence_ids": [
               "rpt:fundamental_analyst:summary",
               "rpt:fundamental_analyst:sig:balance_sheet"
             ],
-            "strength": 0.8
+            "strength": 0.85
           },
           {
-            "text": "The primary uptrend is intact: the close of 118.27 sits +4.03% above the SMA50 113.69 and +10.72% above the SMA200 106.82, with SMA50 6.43% above SMA200, and ret_63d is +13.85% (own 90) and ret_126d +14.13% (own 97) [E:rpt:technical_analyst:summary]. The technical analyst's trend signal is LONG with timing NOW and a 4% stop [E:rpt:technical_analyst:sig:trend].",
+            "text": "The primary uptrend is intact: the close of 118.27 sits +4.03% above the SMA50 and +10.72% above the SMA200, with SMA50 6.43% above SMA200, and ret_63d +13.85% (own 90) and ret_126d +14.13% (own 97) [E:rpt:technical_analyst:summary]. The current -1.51% dip below the SMA20 is a pullback within that trend, and the technical analyst's trend signal is LONG with timing NOW [E:rpt:technical_analyst:sig:trend].",
             "evidence_ids": [
               "rpt:technical_analyst:summary",
               "rpt:technical_analyst:sig:trend"
@@ -25,37 +25,37 @@
             "strength": 0.7
           },
           {
-            "text": "The Q1 print was not a demand failure: revenue of $83.083B beat the $78.352B estimate even though adj EPS of $2.06 missed $2.20, so the shortfall is a margin story in refining and gas, not a volume story [E:rpt:news_analyst:summary]. The news analyst's own hypothesis is that the market is underweighting the volume and portfolio news.",
-            "evidence_ids": [
-              "rpt:news_analyst:summary"
-            ],
-            "strength": 0.6
-          },
-          {
-            "text": "Sell-side reaction to the print was constructive, not defensive: TD Cowen raised its target to $135, Wells Fargo to $142 and HSBC to $120, all on 2024-04-30, following Piper Sandler's $145 on 2024-04-18 [E:rpt:news_analyst:summary]. The news analyst scores the catalyst signal LONG [E:rpt:news_analyst:sig:catalysts].",
+            "text": "The post-print analyst reaction is constructive, not bearish: TD Cowen raised its target to $135, Wells Fargo to $142 and HSBC to $120 on 2024-04-30, following Piper Sandler's $145 on 2024-04-18 [E:rpt:news_analyst:summary]. The news analyst's catalyst signal is LONG, and the sentiment analyst notes these target raises are the heaviest-weighted items and could pull the tone back up quickly [E:rpt:news_analyst:sig:catalysts][E:rpt:sentiment_analyst:risk:1].",
             "evidence_ids": [
               "rpt:news_analyst:summary",
               "rpt:news_analyst:sig:catalysts",
-              "rpt:news_analyst:catalysts:1",
-              "rpt:news_analyst:catalysts:2"
+              "rpt:sentiment_analyst:risk:1"
             ],
-            "strength": 0.6
+            "strength": 0.65
           },
           {
-            "text": "There is dated, company-specific optionality that is not in the earnings line yet: the Pioneer merger is still expected to close in Q2 2024, Guyana's 11B barrels of recoverable reserves is unchanged, and XOM is reportedly in talks with Turkey for an LNG deal of 2.5M tonnes annually at $1.1B [E:rpt:news_analyst:catalysts:5][E:rpt:news_analyst:catalysts:4][E:rpt:news_analyst:catalysts:6]. The two-week Guyana shutdowns are routine pipeline-connection work, which the sentiment analyst notes the lexicon over-penalises [E:rpt:sentiment_analyst:divergence].",
+            "text": "The market is treating Q1 as a margin miss while underweighting the volume and portfolio news: the unchanged 11B barrels of recoverable reserves in Guyana, the reported Turkey LNG deal of 2.5M tonnes annually at $1.1B, and the Pioneer merger still expected to close in Q2 2024 [E:rpt:news_analyst:summary]. Those are dated or near-dated corporate catalysts that the news analyst scores POSITIVE [E:rpt:news_analyst:catalysts:5][E:rpt:news_analyst:catalysts:6].",
             "evidence_ids": [
+              "rpt:news_analyst:summary",
               "rpt:news_analyst:catalysts:5",
-              "rpt:news_analyst:catalysts:4",
-              "rpt:news_analyst:catalysts:6",
-              "rpt:sentiment_analyst:divergence"
+              "rpt:news_analyst:catalysts:6"
             ],
             "strength": 0.55
+          },
+          {
+            "text": "The bear case is not high-conviction: the quant short rests on a multifactor composite at confidence 0.50 and a PEAD score at confidence 0.44, and the crowding flag is OFF with XOM's momentum exposure at percentile 29.1%, so there is no crowded-long unwind to fear [E:rpt:quant_analyst:risk:1][E:rpt:quant_analyst:sig:crowding_flag]. With no earnings or ex-dividend event inside 30 days, the near-term tape is not hostage to another print [E:rpt:news_analyst:sig:event_risk].",
+            "evidence_ids": [
+              "rpt:quant_analyst:risk:1",
+              "rpt:quant_analyst:sig:crowding_flag",
+              "rpt:news_analyst:sig:event_risk"
+            ],
+            "strength": 0.5
           }
         ],
         "concessions": [],
         "questions_for_other_side": [
-          "If the bear case is a margin and growth problem, what in the data shows the receivables FLAG is a collection problem rather than working capital tied to the revenue beat and the pending Pioneer close?",
-          "The quant composite is at confidence 0.50 and PEAD at 0.44 with 72.9% of variance in the Energy factor — on what basis is that a high-conviction short rather than a sector bet?"
+          "If the Q1 EPS miss is a refining-margin and gas-price story rather than a volume or portfolio problem, why do three brokers raise targets after the print?",
+          "How do you square a short call with a balance sheet at the 3rd percentile of debt-to-equity and a CLEAR negative-FCF-with-rising-debt check?"
         ]
       },
       "low_quality": false,
@@ -68,7 +68,7 @@
         "speaker": "BEAR",
         "claims": [
           {
-            "text": "The earnings engine is contracting hard, not merely normalizing: TTM revenue is -16.8%, net income -46.8%, diluted EPS -44.8% and free cash flow -45.1% year on year, with quarterly net income down from USD 11.43B in Q1 2023 to USD 8.22B in Q1 2024 and the growth composite at the 15th percentile of Energy peers.",
+            "text": "The earnings engine is contracting hard: TTM revenue -16.8%, net income -46.8%, diluted EPS -44.8% and free cash flow -45.1% year on year, with quarterly net income down from USD 11.43B in Q1 2023 to USD 8.22B in Q1 2024 and the growth composite at the 15th percentile of Energy peers.",
             "evidence_ids": [
               "rpt:fundamental_analyst:summary",
               "rpt:fundamental_analyst:sig:growth",
@@ -77,7 +77,7 @@
             "strength": 0.85
           },
           {
-            "text": "The Q1 print confirmed the deterioration rather than reversing it: adjusted EPS of $2.06 missed the $2.20 estimate, net profit fell on refining margins and gas prices, and the stock slid on the print with a -2.2% 3-session abnormal return.",
+            "text": "The Q1 print confirmed the deterioration rather than reversing it: adj EPS of $2.06 missed the $2.20 estimate and net profit fell on refining margins and gas prices, and the stock slid on the print with a -2.2% 3-session abnormal return.",
             "evidence_ids": [
               "rpt:news_analyst:risk:1",
               "rpt:news_analyst:summary"
@@ -85,16 +85,16 @@
             "strength": 0.8
           },
           {
-            "text": "Valuation sits at the high end of XOM's own history, with P/S at the 98th percentile, P/B at the 88th and P/E at the 68th, so there is little cushion if the earnings decline continues.",
+            "text": "Valuation leaves no cushion for that deterioration: P/E 14.2 sits at the 68th percentile of its own range, P/S 1.4 at the 98th percentile and P/B 2.3 at the 88th percentile, while FCF yield of 6.9% is below its own median of 7.6%.",
             "evidence_ids": [
-              "rpt:fundamental_analyst:risk:3",
+              "rpt:fundamental_analyst:summary",
               "rpt:fundamental_analyst:sig:valuation",
-              "rpt:fundamental_analyst:summary"
+              "rpt:fundamental_analyst:risk:3"
             ],
             "strength": 0.75
           },
           {
-            "text": "The quant work leans short: the multi-factor composite is at z-score -0.61 (rank 373 of 494) and post-earnings drift shows a CAR of -2.22% with an expected abnormal drift of -6.00% a year, giving a quant_score of -0.71 SHORT.",
+            "text": "Both quantitative alpha models point short: the multi-factor composite is -0.61 (rank 373 of 494, expected residual return -1.35% a year) and PEAD shows a CAR of -2.22% with expected abnormal drift of -6.00% a year, giving a quant_score of -0.71.",
             "evidence_ids": [
               "rpt:quant_analyst:summary",
               "rpt:quant_analyst:sig:quant_score"
@@ -102,7 +102,7 @@
             "strength": 0.7
           },
           {
-            "text": "The receivables check FLAGs, with receivables +4.0% while TTM revenue fell 16.8%, an excess of 20.8 points that could signal collection or working-capital stress on top of the margin compression.",
+            "text": "The receivables check FLAGs: receivables rose 4.0% while TTM revenue fell 16.8%, an excess of 20.8 points that could signal collection or working-capital stress on top of the margin compression.",
             "evidence_ids": [
               "rpt:fundamental_analyst:risk:2",
               "rpt:fundamental_analyst:summary"
@@ -112,8 +112,8 @@
         ],
         "concessions": [],
         "questions_for_other_side": [
-          "If the earnings decline is commodity-driven and cyclical, what in the data shows the cycle turning rather than just analyst price targets rising?",
-          "How do you square the 98th-percentile P/S with the claim that the stock is not expensive on its own history?"
+          "If the growth composite is at the 15th percentile and EPS missed, what specifically re-accelerates earnings before the next print, given no earnings event is scheduled within 30 days?",
+          "How much of the bull case rests on analyst target raises rather than on any improvement in realized margins or volumes?"
         ]
       },
       "low_quality": false,
@@ -126,51 +126,54 @@
         "speaker": "BULL",
         "claims": [
           {
-            "text": "[C:BEAR1.1] The contraction is a commodity-margin cycle, not a broken business: even after the decline XOM still generated TTM operating cash flow of USD 53.69B against capex of USD 21.58B, and the balance-sheet signal is LONG at strength 0.6 with debt-to-equity at the 3rd percentile [E:rpt:fundamental_analyst:summary][E:rpt:fundamental_analyst:sig:balance_sheet]. A company that funds itself and its dividend from cash flow through the trough is the one you want to own into the turn.",
+            "text": "The bear's own evidence shows the Q1 problem is price, not volume: revenue of $83.083B beat the $78.352B estimate even as adj EPS of $2.06 missed on refining margins and gas prices [C:BEAR1.2]. A revenue beat with a margin miss is a commodity-price story that mean-reverts, not a demand or franchise problem, and it is exactly the 'rebound in realized commodity prices' the fundamental analyst names as what would turn him constructive.",
             "evidence_ids": [
-              "rpt:fundamental_analyst:summary",
-              "rpt:fundamental_analyst:sig:balance_sheet"
+              "rpt:news_analyst:summary",
+              "rpt:fundamental_analyst:summary"
+            ],
+            "strength": 0.7
+          },
+          {
+            "text": "[C:BEAR1.1] The contraction is a comparison against the 2022-23 commodity spike, not a collapse in the business: the same report shows TTM operating cash flow of USD 53.69B against capex of USD 21.58B, a 6.9% FCF yield roughly in line with the sector's 7.2%, and a three-year revenue CAGR of +22.7%. Cash generation of that size funds the Pioneer close and the Guyana/LNG build-out without equity issuance.",
+            "evidence_ids": [
+              "rpt:fundamental_analyst:summary"
             ],
             "strength": 0.65
           },
           {
-            "text": "[C:BEAR1.2] The Q1 print was a margin miss, not a demand miss: revenue of $83.083B beat the $78.352B estimate while adj EPS of $2.06 missed $2.20, so the shortfall sits in refining margins and gas prices, the most cyclical and mean-reverting lines [E:rpt:news_analyst:summary]. The news analyst's own hypothesis is that the market is underweighting the volume and portfolio news.",
+            "text": "[C:BEAR1.3] The valuation short is the weakest leg of the bear case: the fundamental analyst's own value composite is 41st percentile and P/S 1.4 is below the Energy median of 2.2, while FCF yield of 6.9% is only modestly under its own 7.6% median and in line with the sector. The absolute-percentile argument is a range-position point, not evidence the stock is expensive versus peers.",
             "evidence_ids": [
-              "rpt:news_analyst:summary"
+              "rpt:fundamental_analyst:summary",
+              "rpt:fundamental_analyst:sig:valuation"
             ],
             "strength": 0.6
           },
           {
-            "text": "[C:BEAR1.3] On the P/S point: P/S 1.4 is at the 98th percentile of XOM's own history but below the Energy median of 2.2, the value composite is only at the 41st percentile, and FCF yield of 6.9% is roughly in line with its own median of 7.6% and the sector's 7.2% [E:rpt:fundamental_analyst:summary]. The absolute-history percentile is inflated by a revenue base that has shrunk 16.8%; on cash yield the stock is not stretched.",
-            "evidence_ids": [
-              "rpt:fundamental_analyst:summary"
-            ],
-            "strength": 0.55
-          },
-          {
-            "text": "[C:BEAR1.4] The quant short is a low-conviction, factor-dominated call, not a high-conviction alpha call: the composite is at confidence 0.50 and PEAD at 0.44, and 72.9% of variance is factor with Energy alone contributing +54.8% [E:rpt:quant_analyst:risk:1][E:rpt:quant_analyst:risk:2]. The crowding flag is OFF and the momentum trade is not crowded, so the quant work is closer to a sector bet than a stock-specific short [E:rpt:quant_analyst:summary].",
+            "text": "[C:BEAR1.4] The quant short is a low-conviction, factor-driven call, not a verdict on XOM: the composite confidence is 0.50 and PEAD 0.44, the crowding flag is OFF, and the quant analyst states 72.9% of variance is factor with Energy contributing +54.8%, so an Energy-factor reversal dominates the outcome regardless of the alpha call.",
             "evidence_ids": [
               "rpt:quant_analyst:risk:1",
               "rpt:quant_analyst:risk:2",
-              "rpt:quant_analyst:summary"
+              "rpt:quant_analyst:sig:crowding_flag"
             ],
-            "strength": 0.6
+            "strength": 0.65
           },
           {
-            "text": "[C:BEAR1.5] The receivables FLAG is not shown to be a collection problem: accruals are CLEAR at -5.5% of assets, the going-concern and negative-FCF-with-rising-debt checks are CLEAR, and the fundamental analyst himself lists evidence that the build is seasonal as a reason to turn constructive [E:rpt:fundamental_analyst:summary]. A FLAG with clean accruals and no debt is a watch item, not a thesis.",
+            "text": "[C:BEAR1.5] The receivables FLAG is unproven as stress: accruals are CLEAR at -5.5% of assets, the going-concern and negative-FCF-with-rising-debt checks are CLEAR, and the fundamental analyst himself lists evidence that the build is seasonal as a reason to turn constructive. A working-capital flag with clean accruals and negligible leverage is a watch item, not a thesis.",
             "evidence_ids": [
-              "rpt:fundamental_analyst:summary"
+              "rpt:fundamental_analyst:summary",
+              "rpt:fundamental_analyst:sig:balance_sheet"
             ],
             "strength": 0.55
           }
         ],
         "concessions": [
-          "[C:BEAR1.1] The growth trajectory is genuinely negative, with TTM revenue -16.8%, net income -46.8% and free cash flow -45.1%, and the growth composite at the 15th percentile of Energy peers.",
-          "[C:BEAR1.3] P/E 14.2 at the 68th percentile and P/B 2.3 at the 88th percentile of XOM's own history are fair points that the stock is not cheap on absolute multiples."
+          "[C:BEAR1.1] The year-on-year contraction is real and large: TTM revenue -16.8%, net income -46.8%, EPS -44.8% and free cash flow -45.1%, with the growth composite at the 15th percentile.",
+          "[C:BEAR1.2] The Q1 adj EPS miss of $2.06 versus $2.20 and the -2.2% three-session abnormal return are facts, and the stock did slide on the print.",
+          "[C:BEAR1.3] On absolute history the stock is not cheap: P/E at the 68th percentile, P/S at the 98th and P/B at the 88th percentile of its own range."
         ],
         "questions_for_other_side": [
-          "If the Q1 miss was refining and gas margins rather than volumes, what in the data shows those margins keep falling rather than mean-reverting, given revenue beat the estimate?",
-          "You cite the quant SHORT at strength 0.71, but its own inputs are confidence 0.50 and 0.44 with 72.9% factor variance — what makes that a stock call rather than an Energy-sector call?"
+          "If revenue beat by roughly $4.7B while EPS missed on refining margins and gas prices, what evidence shows the miss is volume or franchise deterioration rather than price, which the fundamental analyst says would reverse the call?",
+          "With debt-to-equity at the 3rd percentile, cash of $33.32B and all dilution, going-concern and FCF-debt checks CLEAR, what is the actual mechanism by which the bear case loses money rather than just marking time?"
         ]
       },
       "low_quality": false,
@@ -183,59 +186,58 @@
         "speaker": "BEAR",
         "claims": [
           {
-            "text": "[C:BULL1.3] The revenue beat does not rescue the earnings case: the same print shows adj EPS of $2.06 missing the $2.20 estimate and net profit falling on refining margins and gas prices, and the stock slid with a -2.2% 3-session abnormal return [E:rpt:news_analyst:risk:1][E:rpt:news_analyst:summary]. A beat on the top line with a miss on the bottom line is margin compression, which is exactly the bear case, not a rebuttal of it.",
+            "text": "The bull's own evidence shows the earnings engine contracting, not stabilizing: TTM revenue -16.8%, net income -46.8%, diluted EPS -44.8% and free cash flow -45.1% year on year, with quarterly net income down from USD 11.43B to USD 8.22B and the growth composite at the 15th percentile of Energy peers [C:BULL1.4] — the Guyana, LNG and Pioneer items are optionality, not realized earnings, and none of them restores the margin line that actually missed.",
+            "evidence_ids": [
+              "rpt:fundamental_analyst:summary",
+              "rpt:fundamental_analyst:sig:growth",
+              "rpt:fundamental_analyst:risk:1"
+            ],
+            "strength": 0.85
+          },
+          {
+            "text": "The target raises do not rebut the miss: the same news analyst records adj EPS of $2.06 versus a $2.20 estimate, net profit falling on refining margins and gas prices, and the stock sliding with a -2.2% 3-session abnormal return [C:BULL1.3]; a raised target after a miss is a price opinion, not evidence of improving realized margins or volumes.",
             "evidence_ids": [
               "rpt:news_analyst:risk:1",
-              "rpt:news_analyst:summary"
+              "rpt:news_analyst:summary",
+              "rpt:news_analyst:sig:news_flow"
             ],
             "strength": 0.8
           },
           {
-            "text": "[C:BULL1.4] Raised price targets are not evidence of improving fundamentals: HSBC's raise is to $120 while maintaining Hold, and the target cluster followed a quarter in which net income fell from USD 11.43B to USD 8.22B year on year [E:rpt:news_analyst:catalysts:3][E:rpt:fundamental_analyst:summary]. Targets are opinions about price; the reported numbers are still contracting.",
+            "text": "Valuation still offers no cushion for that contraction: P/E 14.2 at the 68th percentile of its own range, P/S 1.4 at the 98th percentile and P/B 2.3 at the 88th percentile, with FCF yield of 6.9% below its own median of 7.6% [C:BULL1.1] — a strong balance sheet does not make an expensive, shrinking earnings stream cheap.",
             "evidence_ids": [
-              "rpt:news_analyst:catalysts:3",
-              "rpt:fundamental_analyst:summary"
+              "rpt:fundamental_analyst:summary",
+              "rpt:fundamental_analyst:sig:valuation",
+              "rpt:fundamental_analyst:risk:3"
+            ],
+            "strength": 0.75
+          },
+          {
+            "text": "The quant short is not a lone outlier: the multi-factor composite is -0.61 (rank 373 of 494, expected residual return -1.35% a year) and PEAD shows CAR -2.22% with expected abnormal drift -6.00% a year, giving quant_score -0.71 [C:BULL1.5]; moderate confidence in each model is not the same as no signal, and both point the same way.",
+            "evidence_ids": [
+              "rpt:quant_analyst:summary",
+              "rpt:quant_analyst:sig:quant_score",
+              "rpt:quant_analyst:risk:1"
             ],
             "strength": 0.7
           },
           {
-            "text": "[C:BULL1.2] The trend is stalling at the short end, not confirming: the close of 118.27 is -1.51% below the SMA20 120.09, ret_5d is -2.28% (own 22), the MACD histogram is negative at -0.65 (own 8), and the technical analyst's own momentum signal is FLAT with timing AVOID [E:rpt:technical_analyst:summary][E:rpt:technical_analyst:sig:momentum]. A close below the 20-session low 116.22 would break near-term structure toward the SMA50 [E:rpt:technical_analyst:risk:1].",
+            "text": "The receivables check FLAGs — receivables +4.0% while TTM revenue fell 16.8%, an excess of 20.8 points — which the bull's balance-sheet point does not address [C:BULL1.1]; a clean debt-to-equity ratio says nothing about whether working capital is being collected.",
             "evidence_ids": [
-              "rpt:technical_analyst:summary",
-              "rpt:technical_analyst:sig:momentum",
-              "rpt:technical_analyst:risk:1"
-            ],
-            "strength": 0.65
-          },
-          {
-            "text": "[C:BULL1.5] The optionality is undated or binary, not bankable: the Guyana Block S8 award decision is an unresolved binary outcome, the two-week shutdowns of two Guyana projects can interrupt production, and the Turkey LNG talks are only 'reportedly' in progress [E:rpt:news_analyst:risk:3][E:rpt:news_analyst:risk:4][E:rpt:news_analyst:catalysts:6]. None of this offsets a growth composite at the 15th percentile of Energy peers [E:rpt:fundamental_analyst:summary].",
-            "evidence_ids": [
-              "rpt:news_analyst:risk:3",
-              "rpt:news_analyst:risk:4",
-              "rpt:news_analyst:catalysts:6",
+              "rpt:fundamental_analyst:risk:2",
               "rpt:fundamental_analyst:summary"
             ],
             "strength": 0.6
-          },
-          {
-            "text": "On the quant question: I do not claim a high-conviction short. The quant analyst itself flags both alpha models as only moderately confident (composite 0.50, PEAD 0.44) and 72.9% of variance in the Energy factor, so the quant score is corroboration of direction, not the core of the case [E:rpt:quant_analyst:risk:1][E:rpt:quant_analyst:risk:2]. The core is the reported contraction and the valuation at the high end of its own history [E:rpt:fundamental_analyst:sig:growth][E:rpt:fundamental_analyst:risk:3].",
-            "evidence_ids": [
-              "rpt:quant_analyst:risk:1",
-              "rpt:quant_analyst:risk:2",
-              "rpt:fundamental_analyst:sig:growth",
-              "rpt:fundamental_analyst:risk:3"
-            ],
-            "strength": 0.55
           }
         ],
         "concessions": [
-          "[C:BULL1.1] The balance sheet is genuinely strong: negligible debt, USD 33.32B of cash, debt-to-equity at the 3rd percentile and all dilution, going-concern and negative-FCF-with-rising-debt checks CLEAR.",
-          "[C:BULL1.2] The longer-term uptrend is real: the close holds +4.03% above the SMA50 and +10.72% above the SMA200 with ret_126d +14.13% (own 97).",
-          "[C:BULL1.3] Revenue of $83.083B did beat the $78.352B estimate, so the shortfall is a margin story rather than a volume collapse."
+          "[C:BULL1.1] The balance sheet is genuinely strong: total debt of USD 75M against equity of USD 205.2B and cash of USD 33.32B, debt-to-equity at the 3rd percentile, and the dilution, going-concern and negative-FCF-with-rising-debt checks all CLEAR.",
+          "[C:BULL1.2] The longer-term technical trend is intact: the close is +4.03% above the SMA50 and +10.72% above the SMA200, with ret_63d +13.85% and ret_126d +14.13%.",
+          "[C:BULL1.5] The quant alpha models are only moderately confident (0.50 and 0.44) and the crowding flag is OFF, so this is not a crowded-long unwind setup."
         ],
         "questions_for_other_side": [
-          "If the balance sheet is the anchor, what in the data shows the margin compression in refining and gas reversing, rather than the growth composite staying at the 15th percentile?",
-          "The receivables FLAG shows receivables +4.0% while revenue fell 16.8%; what evidence in the data shows this is seasonal or Pioneer-related working capital rather than a collection issue?"
+          "If the balance sheet is the core of the bull case, what does it do for the P/E at the 68th percentile and P/S at the 98th percentile of XOM's own history while EPS is falling 44.8%?",
+          "Which single item in the evidence shows realized margins or volumes improving before the next print, rather than an analyst price target or an undated catalyst?"
         ]
       },
       "low_quality": false,
@@ -248,47 +250,50 @@
         "speaker": "RED_TEAM",
         "claims": [
           {
-            "text": "[C:BEAR1.1] The bear's core contraction claim is a commodity-cycle artifact, not a broken business: the same report shows TTM operating cash flow of USD 53.69B against capex of USD 21.58B, so the -46.8% net income drop is a margin swing on a still cash-generative base, and the fundamental analyst's own 'what would change my mind' is a commodity-price rebound, not a structural fix [E:rpt:fundamental_analyst:summary]. The bear treats a cyclical trough as a durable trend without showing why refining and gas margins stay depressed.",
+            "text": "[C:BEAR1.1] The bear's core contraction claim is a year-on-year comparison against the 2022-23 commodity spike, not evidence of a broken franchise: the same report shows TTM operating cash flow of USD 53.69B against capex of USD 21.58B and a three-year revenue CAGR of +22.7%, so the -16.8% revenue and -46.8% net income figures mostly measure the price cycle, which the fundamental analyst himself says would reverse the call if realized prices rebound [E:rpt:fundamental_analyst:summary]. A short thesis built on a commodity-price base effect needs a view on the next price move, and the bear offers none.",
             "evidence_ids": [
               "rpt:fundamental_analyst:summary"
             ],
             "strength": 0.6
           },
           {
-            "text": "[C:BEAR1.3] The valuation bear case is internally inconsistent: P/S 1.4 is at the 98th percentile of XOM's own history but below the Energy median of 2.2, the value composite is only at the 41st percentile, and FCF yield of 6.9% is roughly in line with its own median of 7.6% and the sector's 7.2% [E:rpt:fundamental_analyst:summary]. The own-history percentile is inflated by a revenue base that shrank 16.8%, so 'little cushion' is asserted, not shown.",
+            "text": "[C:BEAR1.3] The valuation leg is internally inconsistent: the bear cites P/S at the 98th percentile of XOM's own range but omits that P/S 1.4 is below the Energy median of 2.2 and the value composite is 41st percentile, while FCF yield of 6.9% is roughly in line with the sector's 7.2% [E:rpt:fundamental_analyst:summary]. 'Expensive versus its own history' is a range-position observation, not proof the stock is expensive versus the peers a long/short fund would hedge against.",
             "evidence_ids": [
-              "rpt:fundamental_analyst:summary"
+              "rpt:fundamental_analyst:summary",
+              "rpt:fundamental_analyst:sig:valuation"
             ],
-            "strength": 0.55
+            "strength": 0.6
           },
           {
-            "text": "[C:BEAR1.4] The bear leans on a quant SHORT whose own inputs are confidence 0.50 and 0.44, with 72.9% of variance in the Energy factor and Energy contributing +54.8% [E:rpt:quant_analyst:risk:1][E:rpt:quant_analyst:risk:2]. That is a sector bet dressed as a stock call, and the bear's own BEAR2.5 concedes it is 'corroboration of direction, not the core of the case' — so the quant evidence cannot carry the weight the opening gave it.",
+            "text": "[C:BEAR1.4] The quant short the bear leans on is a low-conviction, factor-driven call: composite confidence 0.50 and PEAD 0.44, crowding flag OFF, and 72.9% of variance is factor with Energy alone contributing +54.8%, so an Energy-factor reversal dominates the outcome regardless of the alpha score [E:rpt:quant_analyst:risk:1][E:rpt:quant_analyst:risk:2][E:rpt:quant_analyst:sig:crowding_flag]. The bear's rebuttal that 'both point the same way' does not raise either model's confidence.",
             "evidence_ids": [
               "rpt:quant_analyst:risk:1",
-              "rpt:quant_analyst:risk:2"
+              "rpt:quant_analyst:risk:2",
+              "rpt:quant_analyst:sig:crowding_flag"
             ],
-            "strength": 0.6
+            "strength": 0.65
           },
           {
-            "text": "[C:BEAR1.5] The receivables FLAG is the bear's weakest leg: accruals are CLEAR at -5.5% of assets, the going-concern and negative-FCF-with-rising-debt checks are CLEAR, and the fundamental analyst lists a seasonal explanation as a reason to turn constructive [E:rpt:fundamental_analyst:summary]. A FLAG with clean accruals and negligible debt is a watch item, and the bear has offered no data showing collection stress.",
+            "text": "[C:BEAR1.5] The receivables FLAG is asserted as stress without support: accruals are CLEAR at -5.5% of assets, the going-concern and negative-FCF-with-rising-debt checks are CLEAR, and the fundamental analyst explicitly lists a seasonal explanation as a reason to turn constructive [E:rpt:fundamental_analyst:summary]. A working-capital flag with clean accruals and debt-to-equity at the 3rd percentile is a watch item, not a short catalyst.",
             "evidence_ids": [
-              "rpt:fundamental_analyst:summary"
+              "rpt:fundamental_analyst:summary",
+              "rpt:fundamental_analyst:sig:balance_sheet"
             ],
             "strength": 0.55
           },
           {
-            "text": "[C:BEAR2.3] The bear's technical rebuttal cuts both ways: the technical analyst's trend signal is LONG with timing NOW and a 4% stop, and the close holds +4.03% above the SMA50 and +10.72% above the SMA200 with ret_126d +14.13% (own 97) [E:rpt:technical_analyst:sig:trend][E:rpt:technical_analyst:summary]. A -1.51% gap below the SMA20 and a negative MACD histogram are a pullback inside an uptrend, not a broken trend, and the bear's own concession of BULL1.2 admits the longer uptrend is real.",
+            "text": "[C:BEAR1.2] The bear treats the Q1 miss as confirmation of deterioration, but the same print had revenue of $83.083B beating the $78.352B estimate, and the news analyst's event-risk read is FLAT with no earnings or ex-dividend event inside 30 days [E:rpt:news_analyst:summary][E:rpt:news_analyst:sig:event_risk]. A price-driven margin miss with a revenue beat and no near-dated catalyst gives the short no dated trigger to force the re-rating it needs.",
             "evidence_ids": [
-              "rpt:technical_analyst:sig:trend",
-              "rpt:technical_analyst:summary"
+              "rpt:news_analyst:summary",
+              "rpt:news_analyst:sig:event_risk"
             ],
-            "strength": 0.5
+            "strength": 0.55
           }
         ],
         "concessions": [],
         "questions_for_other_side": [
-          "If the contraction is commodity-driven, what in the data shows refining and gas margins keep falling rather than mean-reverting, given revenue beat the estimate?",
-          "You concede the balance sheet is strong and the longer uptrend is real — what single data item, not a percentile of own history, shows the earnings decline is structural rather than cyclical?"
+          "If the contraction is a commodity-price base effect rather than a franchise problem, what in the evidence tells you the next price move is down rather than the rebound the fundamental analyst names as his reason to turn constructive?",
+          "What is the dated catalyst inside the next 30 days that forces the P/E and P/S re-rating your valuation leg depends on, given the news analyst sees no earnings or ex-dividend event in that window?"
         ]
       },
       "low_quality": false,
@@ -301,53 +306,55 @@
         "speaker": "BULL",
         "claims": [
           {
-            "text": "[C:BEAR1.1] The contraction is a margin swing on a still cash-generative base, not a broken business: the same report shows TTM operating cash flow of USD 53.69B against capex of USD 21.58B, and the fundamental analyst's own stated trigger for turning constructive is a commodity-price rebound, not a structural fix [E:rpt:fundamental_analyst:summary]. The bear has never shown why refining and gas margins stay depressed rather than mean-reverting.",
+            "text": "[C:BEAR2.1] The bear's rebuttal that the Guyana, LNG and Pioneer items are 'optionality, not realized earnings' is contradicted by the same evidence: the news analyst records the Pioneer merger still expected to close in Q2 2024 and the Turkey LNG talks for 2.5M tonnes annually at $1.1B as POSITIVE catalysts, and the unchanged 11B barrels in Guyana as a material item — these are dated or near-dated portfolio events, not vague hopes [E:rpt:news_analyst:catalysts:5][E:rpt:news_analyst:catalysts:6][E:rpt:news_analyst:summary].",
             "evidence_ids": [
-              "rpt:fundamental_analyst:summary"
+              "rpt:news_analyst:catalysts:5",
+              "rpt:news_analyst:catalysts:6",
+              "rpt:news_analyst:summary"
             ],
             "strength": 0.6
           },
           {
-            "text": "[C:BEAR1.3] The valuation bear case is internally inconsistent: P/S 1.4 is at the 98th percentile of XOM's own history but below the Energy median of 2.2, the value composite is only at the 41st percentile, and FCF yield of 6.9% is roughly in line with its own median of 7.6% and the sector's 7.2% [E:rpt:fundamental_analyst:summary]. The own-history percentile is inflated by a revenue base that shrank 16.8%, so 'little cushion' is asserted, not shown.",
+            "text": "[C:BEAR2.2] The bear says a raised target after a miss is 'a price opinion, not evidence of improving realized margins' — but the bull case never rested on the targets as margin evidence; it rested on them as evidence that the sell-side, reading the same print, sees the revenue beat and portfolio news as outweighing the margin miss, which is why TD Cowen, Wells Fargo and HSBC all raised on 2024-04-30 [E:rpt:news_analyst:summary][E:rpt:news_analyst:sig:catalysts].",
             "evidence_ids": [
-              "rpt:fundamental_analyst:summary"
+              "rpt:news_analyst:summary",
+              "rpt:news_analyst:sig:catalysts"
             ],
             "strength": 0.55
           },
           {
-            "text": "[C:BEAR1.4] The quant SHORT cannot carry the bear case: its own inputs are confidence 0.50 and 0.44, with 72.9% of variance in the Energy factor and Energy contributing +54.8%, and the bear's BEAR2.5 already concedes it is 'corroboration of direction, not the core of the case' [E:rpt:quant_analyst:risk:1][E:rpt:quant_analyst:risk:2]. That is a sector bet, not a stock-specific short.",
+            "text": "[C:BEAR2.3] The bear's answer to the balance-sheet point — 'a strong balance sheet does not make an expensive, shrinking earnings stream cheap' — ignores that the value composite is 41st percentile and P/S 1.4 is below the Energy median of 2.2, so the 'expensive' label rests on range position within XOM's own history, not on peer-relative valuation [E:rpt:fundamental_analyst:summary][E:rpt:fundamental_analyst:sig:valuation].",
+            "evidence_ids": [
+              "rpt:fundamental_analyst:summary",
+              "rpt:fundamental_analyst:sig:valuation"
+            ],
+            "strength": 0.6
+          },
+          {
+            "text": "[C:BEAR2.4] The bear's 'both point the same way' does not raise either model's confidence: the quant analyst's own risk note states the composite is at confidence 0.50 and PEAD at 0.44, and 72.9% of variance is factor with Energy contributing +54.8%, so the short is a leveraged bet on the Energy factor, not a stock-specific verdict [E:rpt:quant_analyst:risk:1][E:rpt:quant_analyst:risk:2].",
             "evidence_ids": [
               "rpt:quant_analyst:risk:1",
               "rpt:quant_analyst:risk:2"
             ],
-            "strength": 0.6
+            "strength": 0.65
           },
           {
-            "text": "[C:BEAR1.5] The receivables FLAG is a watch item, not a thesis: accruals are CLEAR at -5.5% of assets, the going-concern and negative-FCF-with-rising-debt checks are CLEAR, and the fundamental analyst lists a seasonal explanation as a reason to turn constructive [E:rpt:fundamental_analyst:summary]. The bear has offered no data showing collection stress.",
+            "text": "[C:BEAR2.5] The bear's receivables point is a watch item, not a short catalyst: accruals are CLEAR at -5.5% of assets, the going-concern and negative-FCF-with-rising-debt checks are CLEAR, and the fundamental analyst explicitly names a seasonal explanation as a reason to turn constructive [E:rpt:fundamental_analyst:summary][E:rpt:fundamental_analyst:sig:balance_sheet].",
             "evidence_ids": [
-              "rpt:fundamental_analyst:summary"
+              "rpt:fundamental_analyst:summary",
+              "rpt:fundamental_analyst:sig:balance_sheet"
             ],
             "strength": 0.55
-          },
-          {
-            "text": "[C:BEAR2.3] The technical rebuttal cuts both ways: the technical analyst's trend signal is LONG with timing NOW and a 4% stop, and the close holds +4.03% above the SMA50 and +10.72% above the SMA200 with ret_126d +14.13% (own 97) [E:rpt:technical_analyst:sig:trend][E:rpt:technical_analyst:summary]. A -1.51% gap below the SMA20 and a negative MACD histogram are a pullback inside an uptrend, and the bear's own concession of BULL1.2 admits the longer uptrend is real.",
-            "evidence_ids": [
-              "rpt:technical_analyst:sig:trend",
-              "rpt:technical_analyst:summary"
-            ],
-            "strength": 0.5
           }
         ],
         "concessions": [
-          "[C:BEAR1.1] The growth trajectory is genuinely negative, with TTM revenue -16.8%, net income -46.8% and free cash flow -45.1%, and the growth composite at the 15th percentile of Energy peers.",
-          "[C:BEAR1.3] P/E 14.2 at the 68th percentile and P/B 2.3 at the 88th percentile of XOM's own history are fair points that the stock is not cheap on absolute multiples.",
-          "[C:BEAR2.1] Adjusted EPS of $2.06 missed the $2.20 estimate and net profit fell on refining margins and gas prices, with a -2.2% 3-session abnormal return on the print.",
-          "[C:BEAR2.2] HSBC's raise is to $120 while maintaining Hold, so the target cluster is an opinion about price rather than proof of improving fundamentals.",
-          "[C:BEAR2.4] The Guyana Block S8 decision is an unresolved binary, the two-week shutdowns can interrupt production, and the Turkey LNG talks are only 'reportedly' in progress."
+          "[C:BEAR2.1] The year-on-year contraction is real and large, and the Guyana, LNG and Pioneer items are optionality rather than realized earnings today.",
+          "[C:BEAR2.3] On absolute history the stock is not cheap: P/E at the 68th percentile, P/S at the 98th and P/B at the 88th percentile of its own range.",
+          "[C:BEAR2.5] The receivables FLAG is a genuine watch item: receivables +4.0% while TTM revenue fell 16.8% is an excess of 20.8 points."
         ],
         "questions_for_other_side": [
-          "You concede the balance sheet is strong and the longer uptrend is real — what single data item, not a percentile of own history, shows the earnings decline is structural rather than cyclical?",
-          "If the Q1 miss was refining and gas margins rather than volumes, what in the data shows those margins keep falling rather than mean-reverting, given revenue beat the estimate?"
+          "If the Q1 miss is a refining-margin and gas-price story rather than a volume or franchise problem, why did three brokers raise targets after the print?",
+          "With debt-to-equity at the 3rd percentile, cash of $33.32B and all dilution, going-concern and FCF-debt checks CLEAR, what is the actual mechanism by which the bear case loses money rather than just marking time?"
         ]
       },
       "low_quality": false,
@@ -360,50 +367,51 @@
         "speaker": "BEAR",
         "claims": [
           {
-            "text": "[C:RED.1] The red team's 'cycle artifact' framing does not answer the timing problem: the data show the decline is still in progress, not bottoming — quarterly net income fell from USD 11.43B in Q1 2023 to USD 8.22B in Q1 2024, TTM net income is -46.8% and the growth composite sits at the 15th percentile of Energy peers [E:rpt:fundamental_analyst:summary]. Nothing in the data shows refining and gas margins turning; the only cited offset is a three-year revenue CAGR that the analyst himself attributes to the 2022 commodity spike rather than current momentum [E:rpt:fundamental_analyst:summary].",
+            "text": "[C:RED.1] The red team's base-effect defence does not answer the bear case: the fundamental analyst's own growth signal is SHORT at strength 0.7 and the growth composite sits at the 15th percentile of Energy peers, so the contraction is the analyst's scored conclusion, not a bear invention [E:rpt:fundamental_analyst:sig:growth][E:rpt:fundamental_analyst:summary]. The red team asks for a view on the next price move; the honest answer is that the evidence does not give one, which is why the bear case is a relative-value and drift case, not a leveraged bet on a commodity collapse.",
             "evidence_ids": [
+              "rpt:fundamental_analyst:sig:growth",
               "rpt:fundamental_analyst:summary"
             ],
             "strength": 0.7
           },
           {
-            "text": "[C:RED.2] The valuation point survives the red team's rebuttal on the metric that matters for a cyclical: P/E 14.2 sits at the 68th percentile of XOM's own range and P/B 2.3 at the 88th, and the fundamental analyst's own valuation signal is SHORT at strength 0.5 [E:rpt:fundamental_analyst:summary][E:rpt:fundamental_analyst:sig:valuation]. The sector-median P/S comparison does not offset paying a high own-history multiple for earnings that are still falling.",
+            "text": "[C:RED.2] The valuation leg is not internally inconsistent: the fundamental analyst's own valuation signal is SHORT at strength 0.5, and the same report shows P/E 14.2 versus an Energy median of 12.9, so XOM is expensive on the multiple the market actually pays for earnings as well as at the 68th percentile of its own range [E:rpt:fundamental_analyst:sig:valuation][E:rpt:fundamental_analyst:summary]. The P/S comparison to a 2.2 sector median is the one metric that flatters XOM; the P/E comparison cuts the other way.",
             "evidence_ids": [
-              "rpt:fundamental_analyst:summary",
-              "rpt:fundamental_analyst:sig:valuation"
+              "rpt:fundamental_analyst:sig:valuation",
+              "rpt:fundamental_analyst:summary"
+            ],
+            "strength": 0.65
+          },
+          {
+            "text": "[C:RED.3] The red team is right that the quant short is factor-driven and moderately confident, and the bear does not need it to be more: the quant_score of -0.71 is the analyst's own deterministic output, and the PEAD CAR of -2.22% with expected abnormal drift of -6.00% a year is a post-earnings drift signal that operates over months, not a claim of a single-day catalyst [E:rpt:quant_analyst:sig:quant_score][E:rpt:quant_analyst:summary].",
+            "evidence_ids": [
+              "rpt:quant_analyst:sig:quant_score",
+              "rpt:quant_analyst:summary"
             ],
             "strength": 0.6
           },
           {
-            "text": "[C:RED.3] I accept the red team's correction on the quant leg: the quant SHORT is a factor-dominated, moderate-confidence signal, not a stock-specific call, and I do not rest the case on it [E:rpt:quant_analyst:risk:1][E:rpt:quant_analyst:risk:2]. It remains corroboration of direction only, consistent with my BEAR2.5.",
+            "text": "[C:RED.5] The revenue beat does not neutralise the miss: the news analyst records adj EPS of $2.06 versus a $2.20 estimate and net profit falling on refining margins and gas prices, and the stock's -2.2% three-session abnormal return shows the market read the print as a miss, not a beat [E:rpt:news_analyst:risk:1][E:rpt:news_analyst:summary]. The red team's own point that there is no dated catalyst inside 30 days cuts against the bull too: nothing in the window forces the earnings recovery the bull needs.",
             "evidence_ids": [
-              "rpt:quant_analyst:risk:1",
-              "rpt:quant_analyst:risk:2"
+              "rpt:news_analyst:risk:1",
+              "rpt:news_analyst:summary"
             ],
-            "strength": 0.55
+            "strength": 0.6
           },
           {
-            "text": "[C:RED.4] The receivables FLAG is a watch item, not the thesis, and I do not press it as proof of collection stress: accruals are CLEAR at -5.5% of assets and the analyst lists a seasonal explanation as a reason to turn constructive [E:rpt:fundamental_analyst:summary]. The bear case stands on the reported contraction and the own-history multiple, not on this flag.",
+            "text": "[C:RED.4] The receivables FLAG is not asserted as a short catalyst; it is a risk item the fundamental analyst himself lists, with receivables +4.0% against TTM revenue -16.8%, an excess of 20.8 points [E:rpt:fundamental_analyst:risk:2]. The bear concedes accruals are CLEAR and leverage is negligible, so this is a watch item that adds to the case for staying away rather than a standalone reason to short.",
             "evidence_ids": [
-              "rpt:fundamental_analyst:summary"
-            ],
-            "strength": 0.5
-          },
-          {
-            "text": "[C:RED.5] The technical picture is genuinely mixed rather than bearish: the trend signal is LONG with timing NOW, yet the close is -1.51% below the SMA20 120.09, ret_5d is -2.28% (own 22), the MACD histogram is negative at -0.65 (own 8) and the momentum signal is FLAT with timing AVOID [E:rpt:technical_analyst:summary][E:rpt:technical_analyst:sig:momentum]. That supports waiting rather than buying, but it is not a short signal, and I do not claim it as one.",
-            "evidence_ids": [
-              "rpt:technical_analyst:summary",
-              "rpt:technical_analyst:sig:momentum"
+              "rpt:fundamental_analyst:risk:2"
             ],
             "strength": 0.5
           }
         ],
         "concessions": [
-          "[C:BULL1.1] The balance sheet is genuinely strong: negligible debt, USD 33.32B of cash, debt-to-equity at the 3rd percentile and all dilution, going-concern and negative-FCF-with-rising-debt checks CLEAR.",
-          "[C:BULL1.2] The longer-term uptrend is real: the close holds +4.03% above the SMA50 and +10.72% above the SMA200 with ret_126d +14.13% (own 97).",
-          "[C:BULL1.3] Revenue of $83.083B did beat the $78.352B estimate, so the shortfall is a margin story rather than a volume collapse.",
-          "[C:BULL2.1] Even after the decline XOM generated TTM operating cash flow of USD 53.69B against capex of USD 21.58B, so the business is not cash-broken.",
-          "[C:BULL2.3] On cash yield the stock is not stretched: FCF yield of 6.9% is roughly in line with its own median of 7.6% and the sector's 7.2%."
+          "[C:RED.1] The year-on-year contraction is largely a comparison against the 2022-23 commodity spike, and the fundamental analyst names a realized-price rebound as what would turn him constructive.",
+          "[C:RED.2] P/S 1.4 is below the Energy median of 2.2, the value composite is 41st percentile and FCF yield of 6.9% is roughly in line with the sector's 7.2%.",
+          "[C:RED.3] The quant alpha models are only moderately confident (0.50 and 0.44), the crowding flag is OFF, and 72.9% of variance is factor with Energy contributing +54.8%.",
+          "[C:RED.4] Accruals are CLEAR at -5.5% of assets, the going-concern and negative-FCF-with-rising-debt checks are CLEAR, and the fundamental analyst lists a seasonal explanation for the receivables build.",
+          "[C:RED.5] Revenue of $83.083B beat the $78.352B estimate, and the news analyst sees no earnings or ex-dividend event inside 30 days."
         ],
         "questions_for_other_side": []
       },
@@ -413,9 +421,9 @@
   ],
   "red_team_target": "BEAR",
   "early_stop_round": null,
-  "bull_points": 4,
-  "bear_points": 4,
-  "balance": 0.0,
+  "bull_points": 8,
+  "bear_points": 3,
+  "balance": 0.45454545454545453,
   "evidence": [
     "rpt:fundamental_analyst:summary",
     "rpt:fundamental_analyst:sig:quality",
@@ -470,7 +478,5 @@
     "rpt:quant_analyst:risk:4",
     "rpt:quant_analyst:risk:5"
   ],
-  "discounted_inputs": [
-    "fundamental_analyst"
-  ]
+  "discounted_inputs": []
 }

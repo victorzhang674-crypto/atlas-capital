@@ -23,7 +23,7 @@ the live run's export) and the report or transcript it returned.
 
 **Recorded** 2026-12-06 with `Planning/stages/stage-36-research-director/artifacts/record_bundles.py`
 (steps `build`, `compare`, `live JPM p7-lexicon`, `caches`, `replay`) on the main lake read only,
-with the Loughran-McDonald dictionary: 17 LLM calls, USD 0.0457, 117.3 s; the
+with the Loughran-McDonald dictionary (analysts; the debate and the Director were recorded again, below): the team's 17 LLM calls, USD 0.0785 in all; the re-run took 144.8 s; the
 Director 1 call(s), status `ok`.
 
 **Faithful to the main lake.** Before recording, each analyst's first request on these slices was
@@ -31,9 +31,11 @@ byte-identical (same cache key) to the one on the main lake (`compare`); after i
 cache for every call at cost 0 and gives the live run's thesis and entry price (`replay`).
 
 **Pre-registered criterion** (stage `worklog.md`, D13): (a) True, (b) True (21 days,
-0 unknown), (c) True, (d) cost within `llm.budgets`. Thesis: LONG,
-p10 -7.0% / p50 +3.0% / p90 +10.0%, conviction
-0.40, debate balance +0.33, 3 kill criteria.
+0 unknown), (c) True, (d) cost within `llm.budgets`. Thesis: FLAT,
+p10 -10.0% / p50 +0.0% / p90 +10.0%, conviction
+0.25, debate balance +0.23, 2 kill criteria.
+
+**Recorded again** 2026-12-10 (Phase 4 checkpoint, Tier 3 (Codex A4/A5): the shared grounding check binds each number to its sign, unit, scale and metric label, reads quarter labels as periods, and names every number at fault in the repair turn) with `record_bundles.py rerecord JPM p4-a4a5`, on this bundle: the analysts news_analyst, sentiment_analyst replayed their first answers and made their new repair turn live, the other analysts replayed their recorded caches (all hits, cost 0), and the debate and the Director went live (12 live calls in all, USD 0.0785). Reports changed: fundamental_analyst, news_analyst. The transcript names the inputs it discounted: none.
 
 **Re-recording** gives another answer (the models are not deterministic); any change to a prompt,
 a tool or the evidence texts changes a request, so the replay fails with a `CacheMiss` until the

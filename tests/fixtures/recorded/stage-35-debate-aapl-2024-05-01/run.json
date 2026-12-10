@@ -1,7 +1,7 @@
 {
   "symbol": "AAPL",
   "as_of": "2024-05-01",
-  "recorded_on": "2026-12-03",
+  "recorded_on": "2026-12-10",
   "provider": "openai_compatible",
   "model": "deepseek-flash",
   "settings": {
@@ -104,7 +104,7 @@
       "status": "ok",
       "llm_calls": 1,
       "claims": 5,
-      "concessions": 8,
+      "concessions": 5,
       "low_quality": false,
       "dropped_ids": [],
       "problems": []
@@ -115,17 +115,17 @@
   "red_team_target": "BEAR",
   "early_stop_round": null,
   "bull_points": 8,
-  "bear_points": 1,
-  "balance": 0.7777777777777778,
+  "bear_points": 0,
+  "balance": 1.0,
   "usage": {
-    "input_tokens": 82181,
-    "cached_input_tokens": 4992,
     "cache_write_tokens": 0,
-    "output_tokens": 7410,
+    "cached_input_tokens": 27776,
+    "input_tokens": 56979,
+    "output_tokens": 6340,
     "reasoning_tokens": 0
   },
-  "cost_usd": 0.033576252,
-  "seconds": 44.4,
+  "cost_usd": 0.024868355999999998,
+  "seconds": null,
   "criterion": {
     "a_complete": true,
     "b_evidence_bound": true,
@@ -133,5 +133,6 @@
     "c_bear_contests_bull_opening": true,
     "c_red_team_contests_its_target": true,
     "met": true
-  }
+  },
+  "recorded_by": "record_bundles.py rerecord AAPL p4-a4a5 (Phase 4 checkpoint Tier 3, Codex A4/A5: inside the AAPL team run, on the re-recorded technical and sentiment reports)"
 }

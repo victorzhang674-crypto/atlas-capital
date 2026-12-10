@@ -1,0 +1,709 @@
+{
+  "symbol": "AAPL",
+  "as_of": "2024-05-01",
+  "recorded_on": "2026-12-10",
+  "seconds": 141.3,
+  "errors": [],
+  "integrity_errors": 0,
+  "agents": [
+    {
+      "agent": "quant_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "news_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "fundamental_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "sentiment_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cost_usd": 0.001883676
+    },
+    {
+      "agent": "technical_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cost_usd": 0.002487444
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cost_usd": 0.0026920079999999996
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cost_usd": 0.0026476079999999996
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cost_usd": 0.003541008
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cost_usd": 0.0032680079999999998
+    },
+    {
+      "agent": "red_team",
+      "status": "ok",
+      "llm_calls": 1,
+      "cost_usd": 0.003839808
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cost_usd": 0.004524108
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cost_usd": 0.004355808
+    },
+    {
+      "agent": "research_director",
+      "status": "ok",
+      "llm_calls": 1,
+      "cost_usd": 0.04273332800000001
+    }
+  ],
+  "cost_usd": 0.071972804,
+  "rerecorded": {
+    "why": "Phase 4 checkpoint, Tier 3 (Codex A4/A5): the shared grounding check binds each number to its sign, unit, scale and metric label, reads quarter labels as periods, and names every number at fault in the repair turn",
+    "command": "record_bundles.py rerecord AAPL p4-a4a5",
+    "analysts_live": [
+      "technical_analyst",
+      "sentiment_analyst"
+    ],
+    "analyst_calls": 8,
+    "live_calls": 10,
+    "live_cost_usd": 0.071972804,
+    "reports_changed": [
+      "technical_analyst",
+      "sentiment_analyst"
+    ],
+    "discounted_inputs": [],
+    "this_run": {
+      "agents": [
+        {
+          "agent": "quant_analyst",
+          "status": "ok",
+          "llm_calls": 2,
+          "cache_hits": 2,
+          "cost_usd": 0.0
+        },
+        {
+          "agent": "news_analyst",
+          "status": "ok",
+          "llm_calls": 1,
+          "cache_hits": 1,
+          "cost_usd": 0.0
+        },
+        {
+          "agent": "fundamental_analyst",
+          "status": "ok",
+          "llm_calls": 1,
+          "cache_hits": 1,
+          "cost_usd": 0.0
+        },
+        {
+          "agent": "sentiment_analyst",
+          "status": "ok",
+          "llm_calls": 2,
+          "cache_hits": 1,
+          "cost_usd": 0.001883676
+        },
+        {
+          "agent": "technical_analyst",
+          "status": "ok",
+          "llm_calls": 2,
+          "cache_hits": 1,
+          "cost_usd": 0.002487444
+        },
+        {
+          "agent": "bull_debater",
+          "status": "ok",
+          "llm_calls": 1,
+          "cache_hits": 0,
+          "cost_usd": 0.0026920079999999996
+        },
+        {
+          "agent": "bear_debater",
+          "status": "ok",
+          "llm_calls": 1,
+          "cache_hits": 0,
+          "cost_usd": 0.0026476079999999996
+        },
+        {
+          "agent": "bull_debater",
+          "status": "ok",
+          "llm_calls": 1,
+          "cache_hits": 0,
+          "cost_usd": 0.003541008
+        },
+        {
+          "agent": "bear_debater",
+          "status": "ok",
+          "llm_calls": 1,
+          "cache_hits": 0,
+          "cost_usd": 0.0032680079999999998
+        },
+        {
+          "agent": "red_team",
+          "status": "ok",
+          "llm_calls": 1,
+          "cache_hits": 0,
+          "cost_usd": 0.003839808
+        },
+        {
+          "agent": "bull_debater",
+          "status": "ok",
+          "llm_calls": 1,
+          "cache_hits": 0,
+          "cost_usd": 0.004524108
+        },
+        {
+          "agent": "bear_debater",
+          "status": "ok",
+          "llm_calls": 1,
+          "cache_hits": 0,
+          "cost_usd": 0.004355808
+        },
+        {
+          "agent": "research_director",
+          "status": "ok",
+          "llm_calls": 1,
+          "cache_hits": 0,
+          "cost_usd": 0.04273332800000001
+        }
+      ],
+      "llm_calls": 16,
+      "cache_hits": 6,
+      "cost_usd": 0.071972804
+    },
+    "checks": {
+      "r1_other_analysts": {
+        "fundamental_analyst": [
+          1,
+          1,
+          0.0
+        ],
+        "news_analyst": [
+          1,
+          1,
+          0.0
+        ],
+        "quant_analyst": [
+          2,
+          2,
+          0.0
+        ]
+      },
+      "r1_ok": true,
+      "r2_recalled": {
+        "technical_analyst": [
+          2,
+          1,
+          0.002487444
+        ],
+        "sentiment_analyst": [
+          2,
+          1,
+          0.001883676
+        ]
+      },
+      "r2_new_entries": {
+        "technical_analyst": [
+          "repair"
+        ],
+        "sentiment_analyst": [
+          "repair"
+        ]
+      },
+      "r2_ok": true,
+      "r3_reports_changed": [
+        "technical_analyst",
+        "sentiment_analyst"
+      ],
+      "r3_ok": true,
+      "statuses": {
+        "fundamental_analyst": "ok",
+        "technical_analyst": "ok",
+        "news_analyst": "ok",
+        "sentiment_analyst": "ok",
+        "quant_analyst": "ok"
+      },
+      "e1_discounted_inputs": [],
+      "e1_expected": [],
+      "e1_ok": true,
+      "e3_live_calls": 8,
+      "e3_live_hits": 0,
+      "e3_live_cost_usd": 0.06760168400000001,
+      "e3_ok": true
+    }
+  },
+  "criteria": {
+    "a_llm_calls": 1,
+    "a_status": "ok",
+    "a_ok": true,
+    "c_problems": [],
+    "c_ok": true,
+    "cost_usd": 0.04273332800000001,
+    "prompt_version": 1,
+    "tokens": {
+      "input_tokens": 15268,
+      "cached_input_tokens": 1792,
+      "cache_write_tokens": 0,
+      "output_tokens": 5682,
+      "reasoning_tokens": 5065
+    },
+    "d_live_cost_usd": 0.071972804,
+    "d_ok": true
+  },
+  "debate_balance": 1.0,
+  "walk": {
+    "days": 21,
+    "unknown": 0,
+    "b_ok": true,
+    "rows": [
+      {
+        "day": "2024-05-01",
+        "results": [
+          {
+            "criterion": "price_below(160)",
+            "status": "clear",
+            "observed": "last close 170.33"
+          },
+          {
+            "criterion": "drawdown_from_entry(0.15)",
+            "status": "clear",
+            "observed": "last close 170.33, adverse move -0.0% from the entry 170.33"
+          },
+          {
+            "criterion": "date_passed(2024-06-30)",
+            "status": "clear",
+            "observed": "evaluation day 2024-05-01"
+          }
+        ]
+      },
+      {
+        "day": "2024-05-02",
+        "results": [
+          {
+            "criterion": "price_below(160)",
+            "status": "clear",
+            "observed": "last close 169.30"
+          },
+          {
+            "criterion": "drawdown_from_entry(0.15)",
+            "status": "clear",
+            "observed": "last close 169.30, adverse move 0.6% from the entry 170.33"
+          },
+          {
+            "criterion": "date_passed(2024-06-30)",
+            "status": "clear",
+            "observed": "evaluation day 2024-05-02"
+          }
+        ]
+      },
+      {
+        "day": "2024-05-03",
+        "results": [
+          {
+            "criterion": "price_below(160)",
+            "status": "clear",
+            "observed": "last close 173.03"
+          },
+          {
+            "criterion": "drawdown_from_entry(0.15)",
+            "status": "clear",
+            "observed": "last close 173.03, adverse move -1.6% from the entry 170.33"
+          },
+          {
+            "criterion": "date_passed(2024-06-30)",
+            "status": "clear",
+            "observed": "evaluation day 2024-05-03"
+          }
+        ]
+      },
+      {
+        "day": "2024-05-06",
+        "results": [
+          {
+            "criterion": "price_below(160)",
+            "status": "clear",
+            "observed": "last close 183.38"
+          },
+          {
+            "criterion": "drawdown_from_entry(0.15)",
+            "status": "clear",
+            "observed": "last close 183.38, adverse move -7.7% from the entry 170.33"
+          },
+          {
+            "criterion": "date_passed(2024-06-30)",
+            "status": "clear",
+            "observed": "evaluation day 2024-05-06"
+          }
+        ]
+      },
+      {
+        "day": "2024-05-07",
+        "results": [
+          {
+            "criterion": "price_below(160)",
+            "status": "clear",
+            "observed": "last close 181.71"
+          },
+          {
+            "criterion": "drawdown_from_entry(0.15)",
+            "status": "clear",
+            "observed": "last close 181.71, adverse move -6.7% from the entry 170.33"
+          },
+          {
+            "criterion": "date_passed(2024-06-30)",
+            "status": "clear",
+            "observed": "evaluation day 2024-05-07"
+          }
+        ]
+      },
+      {
+        "day": "2024-05-08",
+        "results": [
+          {
+            "criterion": "price_below(160)",
+            "status": "clear",
+            "observed": "last close 182.40"
+          },
+          {
+            "criterion": "drawdown_from_entry(0.15)",
+            "status": "clear",
+            "observed": "last close 182.40, adverse move -7.1% from the entry 170.33"
+          },
+          {
+            "criterion": "date_passed(2024-06-30)",
+            "status": "clear",
+            "observed": "evaluation day 2024-05-08"
+          }
+        ]
+      },
+      {
+        "day": "2024-05-09",
+        "results": [
+          {
+            "criterion": "price_below(160)",
+            "status": "clear",
+            "observed": "last close 182.74"
+          },
+          {
+            "criterion": "drawdown_from_entry(0.15)",
+            "status": "clear",
+            "observed": "last close 182.74, adverse move -7.3% from the entry 170.33"
+          },
+          {
+            "criterion": "date_passed(2024-06-30)",
+            "status": "clear",
+            "observed": "evaluation day 2024-05-09"
+          }
+        ]
+      },
+      {
+        "day": "2024-05-10",
+        "results": [
+          {
+            "criterion": "price_below(160)",
+            "status": "clear",
+            "observed": "last close 184.57"
+          },
+          {
+            "criterion": "drawdown_from_entry(0.15)",
+            "status": "clear",
+            "observed": "last close 184.57, adverse move -8.4% from the entry 170.33"
+          },
+          {
+            "criterion": "date_passed(2024-06-30)",
+            "status": "clear",
+            "observed": "evaluation day 2024-05-10"
+          }
+        ]
+      },
+      {
+        "day": "2024-05-13",
+        "results": [
+          {
+            "criterion": "price_below(160)",
+            "status": "clear",
+            "observed": "last close 183.05"
+          },
+          {
+            "criterion": "drawdown_from_entry(0.15)",
+            "status": "clear",
+            "observed": "last close 183.05, adverse move -7.5% from the entry 170.33"
+          },
+          {
+            "criterion": "date_passed(2024-06-30)",
+            "status": "clear",
+            "observed": "evaluation day 2024-05-13"
+          }
+        ]
+      },
+      {
+        "day": "2024-05-14",
+        "results": [
+          {
+            "criterion": "price_below(160)",
+            "status": "clear",
+            "observed": "last close 186.28"
+          },
+          {
+            "criterion": "drawdown_from_entry(0.15)",
+            "status": "clear",
+            "observed": "last close 186.28, adverse move -9.4% from the entry 170.33"
+          },
+          {
+            "criterion": "date_passed(2024-06-30)",
+            "status": "clear",
+            "observed": "evaluation day 2024-05-14"
+          }
+        ]
+      },
+      {
+        "day": "2024-05-15",
+        "results": [
+          {
+            "criterion": "price_below(160)",
+            "status": "clear",
+            "observed": "last close 187.43"
+          },
+          {
+            "criterion": "drawdown_from_entry(0.15)",
+            "status": "clear",
+            "observed": "last close 187.43, adverse move -10.0% from the entry 170.33"
+          },
+          {
+            "criterion": "date_passed(2024-06-30)",
+            "status": "clear",
+            "observed": "evaluation day 2024-05-15"
+          }
+        ]
+      },
+      {
+        "day": "2024-05-16",
+        "results": [
+          {
+            "criterion": "price_below(160)",
+            "status": "clear",
+            "observed": "last close 189.72"
+          },
+          {
+            "criterion": "drawdown_from_entry(0.15)",
+            "status": "clear",
+            "observed": "last close 189.72, adverse move -11.4% from the entry 170.33"
+          },
+          {
+            "criterion": "date_passed(2024-06-30)",
+            "status": "clear",
+            "observed": "evaluation day 2024-05-16"
+          }
+        ]
+      },
+      {
+        "day": "2024-05-17",
+        "results": [
+          {
+            "criterion": "price_below(160)",
+            "status": "clear",
+            "observed": "last close 189.84"
+          },
+          {
+            "criterion": "drawdown_from_entry(0.15)",
+            "status": "clear",
+            "observed": "last close 189.84, adverse move -11.5% from the entry 170.33"
+          },
+          {
+            "criterion": "date_passed(2024-06-30)",
+            "status": "clear",
+            "observed": "evaluation day 2024-05-17"
+          }
+        ]
+      },
+      {
+        "day": "2024-05-20",
+        "results": [
+          {
+            "criterion": "price_below(160)",
+            "status": "clear",
+            "observed": "last close 189.87"
+          },
+          {
+            "criterion": "drawdown_from_entry(0.15)",
+            "status": "clear",
+            "observed": "last close 189.87, adverse move -11.5% from the entry 170.33"
+          },
+          {
+            "criterion": "date_passed(2024-06-30)",
+            "status": "clear",
+            "observed": "evaluation day 2024-05-20"
+          }
+        ]
+      },
+      {
+        "day": "2024-05-21",
+        "results": [
+          {
+            "criterion": "price_below(160)",
+            "status": "clear",
+            "observed": "last close 191.04"
+          },
+          {
+            "criterion": "drawdown_from_entry(0.15)",
+            "status": "clear",
+            "observed": "last close 191.04, adverse move -12.2% from the entry 170.33"
+          },
+          {
+            "criterion": "date_passed(2024-06-30)",
+            "status": "clear",
+            "observed": "evaluation day 2024-05-21"
+          }
+        ]
+      },
+      {
+        "day": "2024-05-22",
+        "results": [
+          {
+            "criterion": "price_below(160)",
+            "status": "clear",
+            "observed": "last close 192.35"
+          },
+          {
+            "criterion": "drawdown_from_entry(0.15)",
+            "status": "clear",
+            "observed": "last close 192.35, adverse move -12.9% from the entry 170.33"
+          },
+          {
+            "criterion": "date_passed(2024-06-30)",
+            "status": "clear",
+            "observed": "evaluation day 2024-05-22"
+          }
+        ]
+      },
+      {
+        "day": "2024-05-23",
+        "results": [
+          {
+            "criterion": "price_below(160)",
+            "status": "clear",
+            "observed": "last close 190.90"
+          },
+          {
+            "criterion": "drawdown_from_entry(0.15)",
+            "status": "clear",
+            "observed": "last close 190.90, adverse move -12.1% from the entry 170.33"
+          },
+          {
+            "criterion": "date_passed(2024-06-30)",
+            "status": "clear",
+            "observed": "evaluation day 2024-05-23"
+          }
+        ]
+      },
+      {
+        "day": "2024-05-24",
+        "results": [
+          {
+            "criterion": "price_below(160)",
+            "status": "clear",
+            "observed": "last close 186.88"
+          },
+          {
+            "criterion": "drawdown_from_entry(0.15)",
+            "status": "clear",
+            "observed": "last close 186.88, adverse move -9.7% from the entry 170.33"
+          },
+          {
+            "criterion": "date_passed(2024-06-30)",
+            "status": "clear",
+            "observed": "evaluation day 2024-05-24"
+          }
+        ]
+      },
+      {
+        "day": "2024-05-28",
+        "results": [
+          {
+            "criterion": "price_below(160)",
+            "status": "clear",
+            "observed": "last close 189.98"
+          },
+          {
+            "criterion": "drawdown_from_entry(0.15)",
+            "status": "clear",
+            "observed": "last close 189.98, adverse move -11.5% from the entry 170.33"
+          },
+          {
+            "criterion": "date_passed(2024-06-30)",
+            "status": "clear",
+            "observed": "evaluation day 2024-05-28"
+          }
+        ]
+      },
+      {
+        "day": "2024-05-29",
+        "results": [
+          {
+            "criterion": "price_below(160)",
+            "status": "clear",
+            "observed": "last close 189.99"
+          },
+          {
+            "criterion": "drawdown_from_entry(0.15)",
+            "status": "clear",
+            "observed": "last close 189.99, adverse move -11.5% from the entry 170.33"
+          },
+          {
+            "criterion": "date_passed(2024-06-30)",
+            "status": "clear",
+            "observed": "evaluation day 2024-05-29"
+          }
+        ]
+      },
+      {
+        "day": "2024-05-30",
+        "results": [
+          {
+            "criterion": "price_below(160)",
+            "status": "clear",
+            "observed": "last close 190.29"
+          },
+          {
+            "criterion": "drawdown_from_entry(0.15)",
+            "status": "clear",
+            "observed": "last close 190.29, adverse move -11.7% from the entry 170.33"
+          },
+          {
+            "criterion": "date_passed(2024-06-30)",
+            "status": "clear",
+            "observed": "evaluation day 2024-05-30"
+          }
+        ]
+      }
+    ]
+  }
+}

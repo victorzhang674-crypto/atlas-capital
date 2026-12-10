@@ -1,7 +1,8 @@
 {
   "symbol": "AAPL",
   "as_of": "2024-05-01",
-  "recorded_on": "2026-12-04",
+  "recorded_on": "2026-12-10",
+  "recorded_by": "Planning/stages/stage-36-research-director/artifacts/team-aapl-p4-a4a5",
   "provider": "openai_compatible",
   "model": "deepseek-v4-pro",
   "settings": {
@@ -19,28 +20,288 @@
     "rationale_max_chars": 1200,
     "review_sigmas": 2.0
   },
-  "debate_balance": 0.7777777777777778,
-  "seconds": 38.0,
+  "debate_balance": 1.0,
+  "seconds": 141.3,
+  "team": {
+    "agents": [
+      {
+        "agent": "quant_analyst",
+        "status": "ok",
+        "llm_calls": 2,
+        "cost_usd": 0.0
+      },
+      {
+        "agent": "news_analyst",
+        "status": "ok",
+        "llm_calls": 1,
+        "cost_usd": 0.0
+      },
+      {
+        "agent": "fundamental_analyst",
+        "status": "ok",
+        "llm_calls": 1,
+        "cost_usd": 0.0
+      },
+      {
+        "agent": "sentiment_analyst",
+        "status": "ok",
+        "llm_calls": 2,
+        "cost_usd": 0.001883676
+      },
+      {
+        "agent": "technical_analyst",
+        "status": "ok",
+        "llm_calls": 2,
+        "cost_usd": 0.002487444
+      },
+      {
+        "agent": "bull_debater",
+        "status": "ok",
+        "llm_calls": 1,
+        "cost_usd": 0.0026920079999999996
+      },
+      {
+        "agent": "bear_debater",
+        "status": "ok",
+        "llm_calls": 1,
+        "cost_usd": 0.0026476079999999996
+      },
+      {
+        "agent": "bull_debater",
+        "status": "ok",
+        "llm_calls": 1,
+        "cost_usd": 0.003541008
+      },
+      {
+        "agent": "bear_debater",
+        "status": "ok",
+        "llm_calls": 1,
+        "cost_usd": 0.0032680079999999998
+      },
+      {
+        "agent": "red_team",
+        "status": "ok",
+        "llm_calls": 1,
+        "cost_usd": 0.003839808
+      },
+      {
+        "agent": "bull_debater",
+        "status": "ok",
+        "llm_calls": 1,
+        "cost_usd": 0.004524108
+      },
+      {
+        "agent": "bear_debater",
+        "status": "ok",
+        "llm_calls": 1,
+        "cost_usd": 0.004355808
+      },
+      {
+        "agent": "research_director",
+        "status": "ok",
+        "llm_calls": 1,
+        "cost_usd": 0.04273332800000001
+      }
+    ],
+    "cost_usd": 0.071972804,
+    "integrity_errors": 0
+  },
   "criteria": {
     "a_llm_calls": 1,
     "a_status": "ok",
     "a_ok": true,
     "c_problems": [],
     "c_ok": true,
-    "cost_usd": 0.019911540000000002,
+    "cost_usd": 0.04273332800000001,
     "prompt_version": 1,
     "tokens": {
-      "input_tokens": 18097,
-      "cached_input_tokens": 0,
+      "input_tokens": 15268,
+      "cached_input_tokens": 1792,
       "cache_write_tokens": 0,
-      "output_tokens": 4024,
-      "reasoning_tokens": 3482
+      "output_tokens": 5682,
+      "reasoning_tokens": 5065
     },
+    "d_live_cost_usd": 0.071972804,
+    "d_ok": true,
     "b_days": 21,
     "b_unknown": 0,
     "b_ok": true,
-    "b_source": "record_director.py walk on the main lake, 2024-05-01 and the next 20 sessions"
+    "b_source": "record_director.py team: the walk on the main lake, 2024-05-01 and the next 20 sessions"
   },
   "entry_price": 170.3300018310547,
-  "review_due": "2024-05-02"
+  "review_due": "2024-05-02",
+  "rerecorded": {
+    "why": "Phase 4 checkpoint, Tier 3 (Codex A4/A5): the shared grounding check binds each number to its sign, unit, scale and metric label, reads quarter labels as periods, and names every number at fault in the repair turn",
+    "command": "record_bundles.py rerecord AAPL p4-a4a5",
+    "analysts_live": [
+      "technical_analyst",
+      "sentiment_analyst"
+    ],
+    "analyst_calls": 8,
+    "live_calls": 10,
+    "live_cost_usd": 0.071972804,
+    "reports_changed": [
+      "technical_analyst",
+      "sentiment_analyst"
+    ],
+    "discounted_inputs": [],
+    "this_run": {
+      "agents": [
+        {
+          "agent": "quant_analyst",
+          "status": "ok",
+          "llm_calls": 2,
+          "cache_hits": 2,
+          "cost_usd": 0.0
+        },
+        {
+          "agent": "news_analyst",
+          "status": "ok",
+          "llm_calls": 1,
+          "cache_hits": 1,
+          "cost_usd": 0.0
+        },
+        {
+          "agent": "fundamental_analyst",
+          "status": "ok",
+          "llm_calls": 1,
+          "cache_hits": 1,
+          "cost_usd": 0.0
+        },
+        {
+          "agent": "sentiment_analyst",
+          "status": "ok",
+          "llm_calls": 2,
+          "cache_hits": 1,
+          "cost_usd": 0.001883676
+        },
+        {
+          "agent": "technical_analyst",
+          "status": "ok",
+          "llm_calls": 2,
+          "cache_hits": 1,
+          "cost_usd": 0.002487444
+        },
+        {
+          "agent": "bull_debater",
+          "status": "ok",
+          "llm_calls": 1,
+          "cache_hits": 0,
+          "cost_usd": 0.0026920079999999996
+        },
+        {
+          "agent": "bear_debater",
+          "status": "ok",
+          "llm_calls": 1,
+          "cache_hits": 0,
+          "cost_usd": 0.0026476079999999996
+        },
+        {
+          "agent": "bull_debater",
+          "status": "ok",
+          "llm_calls": 1,
+          "cache_hits": 0,
+          "cost_usd": 0.003541008
+        },
+        {
+          "agent": "bear_debater",
+          "status": "ok",
+          "llm_calls": 1,
+          "cache_hits": 0,
+          "cost_usd": 0.0032680079999999998
+        },
+        {
+          "agent": "red_team",
+          "status": "ok",
+          "llm_calls": 1,
+          "cache_hits": 0,
+          "cost_usd": 0.003839808
+        },
+        {
+          "agent": "bull_debater",
+          "status": "ok",
+          "llm_calls": 1,
+          "cache_hits": 0,
+          "cost_usd": 0.004524108
+        },
+        {
+          "agent": "bear_debater",
+          "status": "ok",
+          "llm_calls": 1,
+          "cache_hits": 0,
+          "cost_usd": 0.004355808
+        },
+        {
+          "agent": "research_director",
+          "status": "ok",
+          "llm_calls": 1,
+          "cache_hits": 0,
+          "cost_usd": 0.04273332800000001
+        }
+      ],
+      "llm_calls": 16,
+      "cache_hits": 6,
+      "cost_usd": 0.071972804
+    },
+    "checks": {
+      "r1_other_analysts": {
+        "fundamental_analyst": [
+          1,
+          1,
+          0.0
+        ],
+        "news_analyst": [
+          1,
+          1,
+          0.0
+        ],
+        "quant_analyst": [
+          2,
+          2,
+          0.0
+        ]
+      },
+      "r1_ok": true,
+      "r2_recalled": {
+        "technical_analyst": [
+          2,
+          1,
+          0.002487444
+        ],
+        "sentiment_analyst": [
+          2,
+          1,
+          0.001883676
+        ]
+      },
+      "r2_new_entries": {
+        "technical_analyst": [
+          "repair"
+        ],
+        "sentiment_analyst": [
+          "repair"
+        ]
+      },
+      "r2_ok": true,
+      "r3_reports_changed": [
+        "technical_analyst",
+        "sentiment_analyst"
+      ],
+      "r3_ok": true,
+      "statuses": {
+        "fundamental_analyst": "ok",
+        "technical_analyst": "ok",
+        "news_analyst": "ok",
+        "sentiment_analyst": "ok",
+        "quant_analyst": "ok"
+      },
+      "e1_discounted_inputs": [],
+      "e1_expected": [],
+      "e1_ok": true,
+      "e3_live_calls": 8,
+      "e3_live_hits": 0,
+      "e3_live_cost_usd": 0.06760168400000001,
+      "e3_ok": true
+    }
+  }
 }

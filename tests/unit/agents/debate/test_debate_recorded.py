@@ -98,7 +98,11 @@ def test_uncited_claims_are_measurably_discounted_on_the_recorded_debate() -> No
     assert stood > 0
     assert after.bull_points == base.bull_points - stood
     assert after.bear_points == base.bear_points
-    assert after.balance < base.balance
+    # The balance falls whenever the bear holds points; when it holds none (the debate
+    # re-recorded 2026-12-10: bull 8, bear 0) both balances are +1.00 and the discount shows in
+    # the bull's points alone (asserted above).
+    assert after.balance < base.balance or base.bear_points == after.bear_points == 0
+    assert after.balance <= base.balance
     for old, new in zip(base.claims, after.claims, strict=True):
         if old.label.startswith("BULL1."):
             assert not new.counts and not new.cited
@@ -129,4 +133,5 @@ def test_uncited_claims_are_measurably_discounted_on_the_recorded_debate() -> No
     assert rescued == {"BULL1.4", "BULL1.5"}
     assert quiet.bull_points == base.bull_points + len(rescued)
     assert quiet.bear_points <= base.bear_points
-    assert quiet.balance > base.balance
+    # The balance rises unless it is already +1.00 (the bear holds no points; see above).
+    assert quiet.balance > base.balance or quiet.balance == base.balance == 1.0

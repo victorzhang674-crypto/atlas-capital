@@ -2,24 +2,45 @@
   "id": "th_4THP4H1881B59G5BXY52J3GXMA",
   "ticker": "XOM",
   "as_of": "2024-05-01",
-  "direction": "FLAT",
+  "direction": "LONG",
   "exp_return": {
-    "p10": -0.05,
-    "p50": 0.0,
-    "p90": 0.05
+    "p10": -0.07,
+    "p50": 0.02,
+    "p90": 0.14
   },
-  "horizon_days": 21,
-  "conviction": 0.15,
-  "catalysts": [],
+  "horizon_days": 63,
+  "conviction": 0.45,
+  "catalysts": [
+    {
+      "description": "Pioneer merger expected to close in Q2 2024, adding scale and free cash flow.",
+      "expected_date": "2024-06-30"
+    },
+    {
+      "description": "Guyana Block S8 award decision by Energy Ministry.",
+      "expected_date": null
+    },
+    {
+      "description": "Potential Turkey LNG agreement for 2.5M tonnes annually.",
+      "expected_date": null
+    }
+  ],
   "kill_criteria": [
     "price_below(113.69)",
-    "price_above(120.09)"
+    "drawdown_from_entry(0.08)",
+    "date_passed(2024-06-30)"
   ],
   "evidence": [
+    "rpt:fundamental_analyst:summary",
+    "rpt:fundamental_analyst:sig:balance_sheet",
+    "rpt:fundamental_analyst:sig:valuation",
     "rpt:technical_analyst:summary",
+    "rpt:technical_analyst:sig:trend",
     "rpt:news_analyst:summary",
-    "rpt:quant_analyst:summary",
-    "rpt:sentiment_analyst:summary"
+    "rpt:news_analyst:catalysts:5",
+    "rpt:news_analyst:catalysts:6",
+    "rpt:quant_analyst:risk:1",
+    "rpt:quant_analyst:sig:crowding_flag",
+    "rpt:news_analyst:sig:event_risk"
   ],
   "status": "ACTIVE"
 }

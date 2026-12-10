@@ -1,0 +1,104 @@
+{"symbol": "AAPL", "source": "Planning/stages/stage-36-research-director/artifacts/team-aapl-p4-a4a5", "entries": {"technical_analyst": 2, "sentiment_analyst": 2, "debate": 7, "director": 1}}
+{'day': '2024-05-01', 'symbols': ['NTAP'], 'event': 'factors.share_count_replaced', 'level': 'warning', 'logger': 'atlas.quant.factors.fundamental', 'timestamp': '2026-12-10T07:47:51.716498Z'}
+{
+  "symbol": "AAPL",
+  "errors": [],
+  "agents": [
+    {
+      "agent": "quant_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 2,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "news_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 1,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "sentiment_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 2,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "fundamental_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 1,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "technical_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 2,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 1,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 1,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 1,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 1,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "red_team",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 1,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 1,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 1,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "research_director",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 1,
+      "cost_usd": 0.0
+    }
+  ],
+  "llm_calls": 16,
+  "cache_hits": 16,
+  "cost_usd": 0.0,
+  "thesis_equals_live": true,
+  "no_lake_created": true
+}

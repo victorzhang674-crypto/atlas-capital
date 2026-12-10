@@ -179,3 +179,6 @@ Dated, in order. Branch `claude/stage-32-planning-audit-02f852` (worktree `.clau
 ## 2026-12-03 — Audit follow-up on divergence citations and missing baselines
 
 - `src/atlas/agents/research/sentiment.py` now checks structured citation IDs against every divergence sentence. A directional `sentiment_level` is neutralized when the baseline is missing, even if repair fails. `test_no_baseline_cannot_leave_a_directional_sentiment_level` reproduced the leak.
+
+## 2026-12-10 — Phase 4 checkpoint, Tier 3 (Codex A4/A5): this stage's AAPL fixture is recorded again (pre-registered BEFORE the run)
+- The shared grounding check now names every number at fault, so the recorded repair turn of `tests/fixtures/recorded/stage-32-sentiment-aapl-2024-05-01` no longer matches (the debate fixture: its input reports change). It is re-recorded as part of the AAPL bundle (`record_bundles.py rerecord AAPL`); the pass criterion, written before the run, is in the [Stage 36 worklog](../stage-36-research-director/worklog.md) (2026-12-10 pre-registration): one run, no re-roll.

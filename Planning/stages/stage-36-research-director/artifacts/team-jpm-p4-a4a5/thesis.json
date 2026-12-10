@@ -1,0 +1,33 @@
+{
+  "thesis": {
+    "id": "th_7M3M0MCV8M3032X73RSC2H811V",
+    "ticker": "JPM",
+    "as_of": "2024-05-01",
+    "direction": "FLAT",
+    "exp_return": {
+      "p10": -0.1,
+      "p50": 0.0,
+      "p90": 0.1
+    },
+    "horizon_days": 21,
+    "conviction": 0.25,
+    "catalysts": [],
+    "kill_criteria": [
+      "price_above(199.77)",
+      "price_below(179.2)"
+    ],
+    "evidence": [
+      "rpt:fundamental_analyst:sig:growth",
+      "rpt:technical_analyst:sig:trend",
+      "rpt:quant_analyst:summary",
+      "rpt:quant_analyst:risk:1",
+      "rpt:quant_analyst:risk:2",
+      "rpt:news_analyst:summary",
+      "rpt:fundamental_analyst:summary",
+      "rpt:fundamental_analyst:risk:1"
+    ],
+    "status": "ACTIVE"
+  },
+  "entry_price": 191.74000549316406,
+  "rationale": "Bull's growth and trend are real: TTM revenue +22.9%, EPS +34.2%, growth signal LONG 0.7 [E:rpt:fundamental_analyst:sig:growth]; price above SMA20/50/200, trend LONG 0.6 [E:rpt:technical_analyst:sig:trend]. Bear's deceleration and own-history valuation are also real: net income fell from $14.47B Q2 2023 to $9.31B Q4 2023 [E:rpt:fundamental_analyst:risk:1]; P/B at 98th own percentile [E:rpt:fundamental_analyst:summary]. Red team showed quant SHORT is decaying and low-confidence (composite confidence 0.50, z -0.67; PEAD decay 0.83) [E:rpt:quant_analyst:risk:1][E:rpt:quant_analyst:risk:2] and bear lacks a dated catalyst within 30 days [E:rpt:news_analyst:summary]. Technical timing is WAIT_FOR_PULLBACK, not buy [E:rpt:technical_analyst:summary]. No side has a tradable edge; FLAT."
+}

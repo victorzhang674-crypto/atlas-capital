@@ -1,0 +1,42 @@
+                                    XOM LONG thesis, 2024-05-01                                     
+Ticker         XOM (th_4THP4H1881B59G5BXY52J3GXMA)                                                  
+Status         ACTIVE, version 1, entered 2024-05-01                                                
+Direction      LONG                                                                                 
+Return         p10 -7.0% · p50 +2.0% · p90 +14.0% over 63 sessions                                  
+Conviction     0.45                                                                                 
+Horizon        63 sessions                                                                          
+Entry price    118.27                                                                               
+Catalysts      Pioneer merger expected to close in Q2 2024, adding scale and free cash flow.        
+               (2024-06-30)                                                                         
+               Guyana Block S8 award decision by Energy Ministry.                                   
+               Potential Turkey LNG agreement for 2.5M tonnes annually.                             
+Rationale      Debate ended +0.45 for bull and red team undercut bear: quantitative short is        
+               low-confidence and factor-driven [E:rpt:quant_analyst:risk:1], valuation is mixed    
+               rather than expensive vs peers [E:rpt:fundamental_analyst:summary]. Long rests on    
+               balance sheet strength (debt-to-equity 3rd pct, clean checks)                        
+               [E:rpt:fundamental_analyst:summary][E:rpt:fundamental_analyst:sig:balance_sheet],    
+               intact medium-term uptrend with pullback to support                                  
+               [E:rpt:technical_analyst:summary][E:rpt:technical_analyst:sig:trend], and            
+               constructive catalysts: Q1 revenue beat and analyst target raises, Pioneer close,    
+               Guyana/LNG optionality                                                               
+               [E:rpt:news_analyst:summary][E:rpt:news_analyst:catalysts:5][E:rpt:news_analyst:catal
+               ysts:6]. Bear conceded year-on-year contraction is commodity base effect and no      
+               near-dated downside trigger; red team asked for dated short trigger and bear had none
+               [E:rpt:news_analyst:sig:event_risk]. Conviction moderate because growth and sentiment
+               remain negative and absolute valuation history is high                               
+               [E:rpt:fundamental_analyst:summary][E:rpt:fundamental_analyst:sig:valuation].        
+               Position sized accordingly with hard stop below SMA50.                               
+Kill criteria  price_below(113.69): not evaluated                                                   
+               drawdown_from_entry(0.08): not evaluated                                             
+               date_passed(2024-06-30): not evaluated                                               
+Evidence       rpt:fundamental_analyst:summary — item not available                                 
+               rpt:fundamental_analyst:sig:balance_sheet — item not available                       
+               rpt:fundamental_analyst:sig:valuation — item not available                           
+               rpt:technical_analyst:summary — item not available                                   
+               rpt:technical_analyst:sig:trend — item not available                                 
+               rpt:news_analyst:summary — item not available                                        
+               rpt:news_analyst:catalysts:5 — item not available                                    
+               rpt:news_analyst:catalysts:6 — item not available                                    
+               rpt:quant_analyst:risk:1 — item not available                                        
+               rpt:quant_analyst:sig:crowding_flag — item not available                             
+               rpt:news_analyst:sig:event_risk — item not available                                 

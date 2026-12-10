@@ -1,0 +1,30 @@
+                                    JPM FLAT thesis, 2024-05-01                                     
+Ticker         JPM (th_7M3M0MCV8M3032X73RSC2H811V)                                                  
+Status         ACTIVE, version 1, entered 2024-05-01                                                
+Direction      FLAT                                                                                 
+Return         p10 -10.0% · p50 +0.0% · p90 +10.0% over 21 sessions                                 
+Conviction     0.25                                                                                 
+Horizon        21 sessions                                                                          
+Entry price    191.74                                                                               
+Catalysts      none                                                                                 
+Rationale      Bull's growth and trend are real: TTM revenue +22.9%, EPS +34.2%, growth signal LONG 
+               0.7 [E:rpt:fundamental_analyst:sig:growth]; price above SMA20/50/200, trend LONG 0.6 
+               [E:rpt:technical_analyst:sig:trend]. Bear's deceleration and own-history valuation   
+               are also real: net income fell from $14.47B Q2 2023 to $9.31B Q4 2023                
+               [E:rpt:fundamental_analyst:risk:1]; P/B at 98th own percentile                       
+               [E:rpt:fundamental_analyst:summary]. Red team showed quant SHORT is decaying and     
+               low-confidence (composite confidence 0.50, z -0.67; PEAD decay 0.83)                 
+               [E:rpt:quant_analyst:risk:1][E:rpt:quant_analyst:risk:2] and bear lacks a dated      
+               catalyst within 30 days [E:rpt:news_analyst:summary]. Technical timing is            
+               WAIT_FOR_PULLBACK, not buy [E:rpt:technical_analyst:summary]. No side has a tradable 
+               edge; FLAT.                                                                          
+Kill criteria  price_above(199.77): not evaluated                                                   
+               price_below(179.2): not evaluated                                                    
+Evidence       rpt:fundamental_analyst:sig:growth — item not available                              
+               rpt:technical_analyst:sig:trend — item not available                                 
+               rpt:quant_analyst:summary — item not available                                       
+               rpt:quant_analyst:risk:1 — item not available                                        
+               rpt:quant_analyst:risk:2 — item not available                                        
+               rpt:news_analyst:summary — item not available                                        
+               rpt:fundamental_analyst:summary — item not available                                 
+               rpt:fundamental_analyst:risk:1 — item not available                                  

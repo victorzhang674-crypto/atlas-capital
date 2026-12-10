@@ -82,12 +82,14 @@ def test_the_recorded_run_meets_the_pre_registered_criterion(symbol: str) -> Non
     assert (run["symbol"], run["as_of"]) == (symbol, DAY.isoformat())
 
 
-@pytest.mark.parametrize(("symbol", "failed"), [("JPM", ()), ("XOM", ("fundamental_analyst",))])
+@pytest.mark.parametrize(("symbol", "failed"), [("JPM", ()), ("XOM", ())])
 def test_the_recorded_debate_names_the_inputs_that_failed_their_checks(
     symbol: str, failed: tuple[str, ...]
 ) -> None:
     """Phase 4 checkpoint (Codex audit A8): the debate was told which reports ended
-    `low_quality` in the recorded run (XOM: the fundamental analyst; JPM: none)."""
+    `low_quality` in the recorded run. Since the Tier 3 re-recording (2026-12-10, Codex A4/A5)
+    no recorded analyst ends `low_quality` (XOM's fundamental analyst did before), so both
+    debates discount nothing; the flagged path is covered by the debate's own unit tests."""
     analysts = {cls.name for cls in ANALYST_CLASSES}
     statuses = {a["agent"]: a["status"] for a in recorded_run(symbol)["team"]["agents"]}
     assert {a for a in analysts if statuses[a] == "low_quality"} == set(failed)

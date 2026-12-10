@@ -1,0 +1,128 @@
+{'agent': 'sentiment_analyst', 'step': 'output_repair', 'key': 'fcdafe397477bb329435c7b58a182d5ee8ff311e22c7e00adc18bd0c0e6fad83', 'event': 'llm.cache_miss', 'level': 'warning', 'logger': 'atlas.llm.gateway', 'timestamp': '2026-12-10T07:37:56.559367Z'}
+{'node': 'sentiment_analyst', 'symbol': 'XOM', 'kind': 'CacheMiss', 'integrity': True, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T07:37:56.559649Z'}
+{'agent': 'fundamental_analyst', 'step': 'output_repair', 'key': '62abe85f38aab12bdec5d5c0b718fafb29634d613c0bf1a3e301961a7c869471', 'event': 'llm.cache_miss', 'level': 'warning', 'logger': 'atlas.llm.gateway', 'timestamp': '2026-12-10T07:37:56.879737Z'}
+{'node': 'fundamental_analyst', 'symbol': 'XOM', 'kind': 'CacheMiss', 'integrity': True, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T07:37:56.880421Z'}
+{
+  "symbol": "XOM",
+  "live": false,
+  "seconds": 5.7,
+  "errors": [
+    {
+      "node": "fundamental_analyst",
+      "symbol": "XOM",
+      "as_of": "2024-05-01",
+      "kind": "CacheMiss",
+      "message": "replay_only: no recorded answer for key 62abe85f38aab12bdec5d5c0b718fafb29634d613c0bf1a3e301961a7c869471 (agent='fundamental_analyst', step='output_repair'); the prompt or the data changed, or the call was never recorded (record it with llm.cache.mode read_write or record)",
+      "integrity": true
+    },
+    {
+      "node": "sentiment_analyst",
+      "symbol": "XOM",
+      "as_of": "2024-05-01",
+      "kind": "CacheMiss",
+      "message": "replay_only: no recorded answer for key fcdafe397477bb329435c7b58a182d5ee8ff311e22c7e00adc18bd0c0e6fad83 (agent='sentiment_analyst', step='output_repair'); the prompt or the data changed, or the call was never recorded (record it with llm.cache.mode read_write or record)",
+      "integrity": true
+    }
+  ],
+  "agents": [
+    {
+      "agent": "quant_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 2,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "news_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 2,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "sentiment_analyst",
+      "status": "failed",
+      "llm_calls": 1,
+      "cache_hits": 1,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "fundamental_analyst",
+      "status": "failed",
+      "llm_calls": 1,
+      "cache_hits": 1,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "technical_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 1,
+      "cost_usd": 0.0
+    }
+  ],
+  "llm_calls": 7,
+  "cache_hits": 7,
+  "cost_usd": 0.0,
+  "thesis_published": false,
+  "checks": {
+    "r1_other_analysts": {
+      "technical_analyst": [
+        1,
+        1,
+        0.0
+      ],
+      "news_analyst": [
+        2,
+        2,
+        0.0
+      ],
+      "quant_analyst": [
+        2,
+        2,
+        0.0
+      ]
+    },
+    "r1_ok": true,
+    "r2_recalled": {
+      "fundamental_analyst": [
+        1,
+        1,
+        0.0
+      ],
+      "sentiment_analyst": [
+        1,
+        1,
+        0.0
+      ]
+    },
+    "r2_new_entries": {
+      "fundamental_analyst": [],
+      "sentiment_analyst": []
+    },
+    "r2_ok": false,
+    "r3_reports_changed": [
+      "fundamental_analyst",
+      "technical_analyst",
+      "news_analyst",
+      "sentiment_analyst",
+      "quant_analyst"
+    ],
+    "r3_ok": false,
+    "statuses": {
+      "fundamental_analyst": "failed",
+      "technical_analyst": "ok",
+      "news_analyst": "ok",
+      "sentiment_analyst": "failed",
+      "quant_analyst": "ok"
+    },
+    "e1_discounted_inputs": null,
+    "e1_expected": [],
+    "e1_ok": false,
+    "e3_live_calls": 0,
+    "e3_live_hits": 0,
+    "e3_live_cost_usd": 0,
+    "e3_ok": false
+  }
+}
+dry run (no DEEPSEEK_API_KEY): nothing written

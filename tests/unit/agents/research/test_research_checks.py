@@ -84,9 +84,14 @@ EVIDENCE = {
             "Close 182.5 and revenue USD 385.7B [E:px].",
             ["Close 182.5 and revenue USD 385.7B [E:px]."],
         ),
-        # equal values with other formatting, and sign-insensitive matching
+        # equal values with other formatting; an unsigned number matches either sign, a
+        # signed one only its own (Codex A4: the evidence says +2.06%, so -2.06% is not stated)
         ("Growth was 30% [E:rev].", []),
-        ("Shares 1234 [E:px]; ret_5d -2.06% [E:px].", []),
+        ("Shares 1234 [E:px]; ret_5d 2.06% [E:px].", []),
+        (
+            "Shares 1234 [E:px]; ret_5d -2.06% [E:px].",
+            ["Shares 1234 [E:px]; ret_5d -2.06% [E:px]."],
+        ),
         ("Shares 1,234 [E:px].", []),
         # the model rounded the evidence further, never to another value
         ("SMA200 181.2 [E:px].", []),

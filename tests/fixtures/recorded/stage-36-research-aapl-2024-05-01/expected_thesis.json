@@ -4,32 +4,34 @@
   "as_of": "2024-05-01",
   "direction": "LONG",
   "exp_return": {
-    "p10": -0.09,
-    "p50": 0.02,
-    "p90": 0.13
+    "p10": -0.1,
+    "p50": 0.05,
+    "p90": 0.18
   },
-  "horizon_days": 20,
-  "conviction": 0.45,
+  "horizon_days": 21,
+  "conviction": 0.55,
   "catalysts": [
     {
-      "description": "AAPL earnings estimated for 2024-05-02 after the market close",
+      "description": "AAPL Q2 FY24 earnings release estimated for 2024-05-02 after market close; binary event with 7/8 past positive reactions and a -5.9% worst 3-session tail.",
       "expected_date": "2024-05-02"
     },
     {
-      "description": "Apple May 7 digital launch event, possible catalyst after a 12% decline in 2024",
+      "description": "Apple digital launch event on May 7, possibly new iPads/AI features; framed as a positive catalyst after a 12% 2024 decline.",
       "expected_date": "2024-05-07"
     }
   ],
   "kill_criteria": [
-    "price_below(163.44)",
-    "drawdown_from_entry(0.06)",
-    "date_passed(2024-05-31)"
+    "price_below(160)",
+    "drawdown_from_entry(0.15)",
+    "date_passed(2024-06-30)"
   ],
   "evidence": [
     "rpt:fundamental_analyst:summary",
     "rpt:quant_analyst:summary",
     "rpt:news_analyst:summary",
-    "rpt:technical_analyst:summary"
+    "rpt:news_analyst:catalysts:5",
+    "rpt:technical_analyst:summary",
+    "rpt:news_analyst:risk:2"
   ],
   "status": "ACTIVE"
 }

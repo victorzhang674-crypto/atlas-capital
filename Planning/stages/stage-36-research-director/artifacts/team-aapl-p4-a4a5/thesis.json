@@ -1,0 +1,41 @@
+{
+  "thesis": {
+    "id": "th_6SYYYP80208SFQ99BB7NKP6XBG",
+    "ticker": "AAPL",
+    "as_of": "2024-05-01",
+    "direction": "LONG",
+    "exp_return": {
+      "p10": -0.1,
+      "p50": 0.05,
+      "p90": 0.18
+    },
+    "horizon_days": 21,
+    "conviction": 0.55,
+    "catalysts": [
+      {
+        "description": "AAPL Q2 FY24 earnings release estimated for 2024-05-02 after market close; binary event with 7/8 past positive reactions and a -5.9% worst 3-session tail.",
+        "expected_date": "2024-05-02"
+      },
+      {
+        "description": "Apple digital launch event on May 7, possibly new iPads/AI features; framed as a positive catalyst after a 12% 2024 decline.",
+        "expected_date": "2024-05-07"
+      }
+    ],
+    "kill_criteria": [
+      "price_below(160)",
+      "drawdown_from_entry(0.15)",
+      "date_passed(2024-06-30)"
+    ],
+    "evidence": [
+      "rpt:fundamental_analyst:summary",
+      "rpt:quant_analyst:summary",
+      "rpt:news_analyst:summary",
+      "rpt:news_analyst:catalysts:5",
+      "rpt:technical_analyst:summary",
+      "rpt:news_analyst:risk:2"
+    ],
+    "status": "ACTIVE"
+  },
+  "entry_price": 170.3300018310547,
+  "rationale": "The fund goes LONG because the debate balance and red team leave the bull case intact: exceptional quality and cash generation [E:rpt:fundamental_analyst:summary], a quality-led quant composite at percentile 94.5 with crowding off [E:rpt:quant_analyst:summary], and positive catalysts (Bernstein upgrade, Zurich AI lab, May 7 launch) [E:rpt:news_analyst:summary] [E:rpt:news_analyst:catalysts:5]. The bear's strongest points\u2014weak medium-term trend and a binary 2024-05-02 print\u2014were conceded but were shown to be a trend signal and a tail: the technical bounce (ret_5d +2.06%, MACD improving) and the 7/8 positive earnings reactions with mean absolute move 2.1% support sizing for the -5.9% tail rather than avoiding the trade [E:rpt:technical_analyst:summary] [E:rpt:news_analyst:summary] [E:rpt:news_analyst:risk:2]. Revenue is flat but margin-led EPS/FCF growth continues, and valuation is only mid-range vs sector, so the edge is moderate; conviction 0.55."
+}
