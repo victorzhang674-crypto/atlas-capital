@@ -279,3 +279,9 @@ Operational reading fixed now, before the run (no number below is chosen after s
   - CI on `786c14f` success on both runs (48546815296 branch, 48546854518 `main`);
   - secrets scan of the changed files: 0 hits.
   - Not re-run, because only `Planning/` changed and no code, config, test or fixture did: `make test-integration` (48 passed on `983977e`), the stage Verify commands and the replays. No test reads the edited Planning records (`tests/unit/test_repo_docs.py` reads only `CLAUDE.md`, the pre-commit config and `docs/`).
+- **Git (Rule 6A):**
+  - The staged diff was reviewed: 11 files, all under `Planning/` (records, the probe script, check outputs, CI JSON), with no secrets, data or caches; the secrets scan found 0 hits. It was committed as **`57dae41`** "phase-4 checkpoint: Tier 4" on `786c14f`, and pre-commit passed.
+  - `origin/main` (`786c14f`) is an ancestor of HEAD. The branch was pushed (`786c14f..57dae41`) and `main` fast-forwarded on `origin` (`786c14f..57dae41`).
+  - CI on the full SHA `57dae41920f8b36ec46339542729b91f276cd876` succeeded on both runs: 48552915570 (branch) and 48552929881 (`main`) (`artifacts/phase4-checkpoint-tier4-ci-57dae41.json`).
+  - The main checkout's local `main` was fast-forwarded `30c9b88..57dae41` through the Terminal panel. It is clean and level with `origin/main`.
+  - The records commit that adds these lines is pushed the same way, and its CI is checked.
