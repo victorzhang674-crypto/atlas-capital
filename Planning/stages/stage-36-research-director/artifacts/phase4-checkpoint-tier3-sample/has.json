@@ -1,0 +1,91 @@
+{
+  "symbol": "HAS",
+  "bucket": "top",
+  "rank": 471,
+  "score": 1.7934867085396127,
+  "seconds": 7.2,
+  "agents": [
+    {
+      "agent": "quant_analyst",
+      "status": "failed",
+      "llm_calls": 0,
+      "cache_hits": 0,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "news_analyst",
+      "status": "failed",
+      "llm_calls": 0,
+      "cache_hits": 0,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "fundamental_analyst",
+      "status": "failed",
+      "llm_calls": 0,
+      "cache_hits": 0,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "technical_analyst",
+      "status": "failed",
+      "llm_calls": 0,
+      "cache_hits": 0,
+      "cost_usd": 0.0
+    },
+    {
+      "agent": "sentiment_analyst",
+      "status": "failed",
+      "llm_calls": 0,
+      "cache_hits": 0,
+      "cost_usd": 0.0
+    }
+  ],
+  "cost_usd": 0.0,
+  "errors": [
+    {
+      "node": "fundamental_analyst",
+      "symbol": "HAS",
+      "as_of": "2026-11-24",
+      "kind": "LLMError",
+      "message": "deepseek-flash: HTTP 402: {\"error\":{\"message\":\"Insufficient Balance (request_id: 9c22272c-5cb2-418d-86d8-b004196af7e6)\",\"type\":\"insufficient_balance_error\",\"param\":null,\"code\":\"insufficient_balance_error\"}}",
+      "integrity": false
+    },
+    {
+      "node": "news_analyst",
+      "symbol": "HAS",
+      "as_of": "2026-11-24",
+      "kind": "LLMError",
+      "message": "deepseek-flash: HTTP 402: {\"error\":{\"message\":\"Insufficient Balance (request_id: 7a3fb254-0ee4-4bb8-88c4-3a5714766d0f)\",\"type\":\"insufficient_balance_error\",\"param\":null,\"code\":\"insufficient_balance_error\"}}",
+      "integrity": false
+    },
+    {
+      "node": "quant_analyst",
+      "symbol": "HAS",
+      "as_of": "2026-11-24",
+      "kind": "LLMError",
+      "message": "deepseek-flash: HTTP 402: {\"error\":{\"message\":\"Insufficient Balance (request_id: db552b45-dab3-4729-a0e0-bbe63b53a9ed)\",\"type\":\"insufficient_balance_error\",\"param\":null,\"code\":\"insufficient_balance_error\"}}",
+      "integrity": false
+    },
+    {
+      "node": "sentiment_analyst",
+      "symbol": "HAS",
+      "as_of": "2026-11-24",
+      "kind": "LLMError",
+      "message": "deepseek-flash: HTTP 402: {\"error\":{\"message\":\"Insufficient Balance (request_id: fc6dc8ad-3e55-4653-961f-4864d0fb69bd)\",\"type\":\"insufficient_balance_error\",\"param\":null,\"code\":\"insufficient_balance_error\"}}",
+      "integrity": false
+    },
+    {
+      "node": "technical_analyst",
+      "symbol": "HAS",
+      "as_of": "2026-11-24",
+      "kind": "LLMError",
+      "message": "deepseek-flash: HTTP 402: {\"error\":{\"message\":\"Insufficient Balance (request_id: ab8be2c1-9f11-4966-84ea-9ad299c5096c)\",\"type\":\"insufficient_balance_error\",\"param\":null,\"code\":\"insufficient_balance_error\"}}",
+      "integrity": false
+    }
+  ],
+  "integrity_errors": 0,
+  "debate_balance": null,
+  "discounted_inputs": [],
+  "status": "no_thesis"
+}

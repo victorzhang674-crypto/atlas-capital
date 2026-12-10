@@ -1,0 +1,147 @@
+{
+  "symbol": "CL",
+  "bucket": "top",
+  "rank": 495,
+  "score": 3.3219742117943634,
+  "seconds": 160.4,
+  "agents": [
+    {
+      "agent": "quant_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0024426359999999993
+    },
+    {
+      "agent": "sentiment_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.004773228
+    },
+    {
+      "agent": "news_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.0060901919999999995
+    },
+    {
+      "agent": "fundamental_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.008044164
+    },
+    {
+      "agent": "technical_analyst",
+      "status": "low_quality",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.0055842719999999995
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.003320411999999999
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.0054681239999999996
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.004151412
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0045156120000000004
+    },
+    {
+      "agent": "red_team",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.00621096
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.005307012
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.005695812
+    },
+    {
+      "agent": "research_director",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.04463844
+    }
+  ],
+  "cost_usd": 0.106242276,
+  "errors": [],
+  "integrity_errors": 0,
+  "debate_balance": -0.2,
+  "discounted_inputs": [
+    "technical_analyst"
+  ],
+  "status": "thesis",
+  "direction": "FLAT",
+  "conviction": 0.25,
+  "p10": -0.12,
+  "p50": 0.0,
+  "p90": 0.12,
+  "band": 0.24,
+  "horizon_days": 63,
+  "kill_criteria": 2,
+  "entry_price": 97.93000030517578,
+  "rationale": "The fund goes FLAT: after the debate and red-team critique, no edge is sufficiently strong on either side. Quality and cash conversion are real [E:rpt:fundamental_analyst:summary][E:rpt:fundamental_analyst:sig:quality], and the quant composite is strong [E:rpt:quant_analyst:summary], but the valuation signal is SHORT at 0.7 with P/E 37.9 vs 24.5 and EV/EBITDA 22.1 vs 15.2 at the 17th percentile of peer value [E:rpt:fundamental_analyst:sig:valuation]. The bull conceded the multiple is stretched; the bear and red team showed the quant edge is largely the same quality factor, with confidence only 0.50 and a 17-session stale risk model [E:rpt:quant_analyst:risk:2][E:rpt:quant_analyst:risk:4]. Growth remains weak: operating margin 14.8% vs 21.3%, EPS growth at the 16th percentile, and the USD 1.088B recovery is one quarter [E:rpt:fundamental_analyst:risk:1][E:rpt:fundamental_analyst:summary]. The thin equity base (debt/equity 27.22) and mixed news/sentiment [E:rpt:fundamental_analyst:risk:2][E:rpt:news_analyst:summary] leave no durable edge. The debate balance of -0.20 favors the bear slightly, but quality and cash generation prevent an outright short.",
+  "thesis": {
+    "id": "th_1T794H1A4W88YV0WT83EMN7ME8",
+    "ticker": "CL",
+    "as_of": "2026-11-24",
+    "direction": "FLAT",
+    "exp_return": {
+      "p10": -0.12,
+      "p50": 0.0,
+      "p90": 0.12
+    },
+    "horizon_days": 63,
+    "conviction": 0.25,
+    "catalysts": [],
+    "kill_criteria": [
+      "price_below(90.47)",
+      "price_above(101.81)"
+    ],
+    "evidence": [
+      "rpt:fundamental_analyst:summary",
+      "rpt:fundamental_analyst:sig:valuation",
+      "rpt:quant_analyst:summary",
+      "rpt:quant_analyst:risk:2",
+      "rpt:quant_analyst:risk:4",
+      "rpt:fundamental_analyst:risk:1",
+      "rpt:fundamental_analyst:risk:2",
+      "rpt:news_analyst:summary"
+    ],
+    "status": "ACTIVE"
+  }
+}

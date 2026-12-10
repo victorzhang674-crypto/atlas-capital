@@ -1,0 +1,144 @@
+{
+  "symbol": "EVRG",
+  "bucket": "middle",
+  "rank": 238,
+  "score": -0.1886219208030174,
+  "seconds": 225.1,
+  "agents": [
+    {
+      "agent": "quant_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.002530536
+    },
+    {
+      "agent": "sentiment_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.002000508
+    },
+    {
+      "agent": "fundamental_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.00338832
+    },
+    {
+      "agent": "news_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.005719392
+    },
+    {
+      "agent": "technical_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.005402172
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.004734647999999999
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.004713179999999999
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.004210212
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.005520432
+    },
+    {
+      "agent": "red_team",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.004816211999999999
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.005765411999999999
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.005246112
+    },
+    {
+      "agent": "research_director",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.05310852800000001
+    }
+  ],
+  "cost_usd": 0.10715566400000001,
+  "errors": [],
+  "integrity_errors": 0,
+  "debate_balance": 0.3333333333333333,
+  "discounted_inputs": [],
+  "status": "thesis",
+  "direction": "FLAT",
+  "conviction": 0.15,
+  "p10": -0.06,
+  "p50": 0.0,
+  "p90": 0.06,
+  "band": 0.12,
+  "horizon_days": 21,
+  "kill_criteria": 2,
+  "entry_price": 87.0,
+  "rationale": "Mixed evidence leaves no tradeable edge. The bull rests on PEAD drift (+5.00% annual expected, CAR +3.91%) and the Q3 beat-and-raise with target hikes HSBC $96.50/BMO $94 [E:rpt:quant_analyst:summary][E:rpt:news_analyst:summary], along with an intact uptrend above SMAs [E:rpt:technical_analyst:summary]. The bear counters with P/E 22.7 vs 18.0 median (97th pct of history), diluted EPS -1.1%, TTM FCF -$1.098B funded by +10.5% debt [E:rpt:fundamental_analyst:summary]. Technical momentum is FLAT/AVOID, MACD below signal, volume thin, price at resistance [E:rpt:technical_analyst:summary][E:rpt:technical_analyst:sig:momentum]; sentiment is flat and coverage thin [E:rpt:sentiment_analyst:summary]. Red team showed the bear's short has no dated trigger or quant support [E:rpt:quant_analyst:summary][E:rpt:news_analyst:summary], but the bull conceded the near-term setup is not clean and rests on PEAD alone [E:rpt:quant_analyst:risk:1][E:rpt:technical_analyst:summary]. Net the fund stands flat.",
+  "thesis": {
+    "id": "th_32HPX9C48HW7ETCA86YSPTYKWP",
+    "ticker": "EVRG",
+    "as_of": "2026-11-24",
+    "direction": "FLAT",
+    "exp_return": {
+      "p10": -0.06,
+      "p50": 0.0,
+      "p90": 0.06
+    },
+    "horizon_days": 21,
+    "conviction": 0.15,
+    "catalysts": [],
+    "kill_criteria": [
+      "price_below(82.54)",
+      "price_above(88.95)"
+    ],
+    "evidence": [
+      "rpt:fundamental_analyst:summary",
+      "rpt:technical_analyst:summary",
+      "rpt:technical_analyst:sig:momentum",
+      "rpt:news_analyst:summary",
+      "rpt:quant_analyst:summary",
+      "rpt:quant_analyst:risk:1",
+      "rpt:sentiment_analyst:summary"
+    ],
+    "status": "ACTIVE"
+  }
+}

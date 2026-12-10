@@ -1,0 +1,153 @@
+{
+  "symbol": "ADI",
+  "bucket": "bottom",
+  "rank": 21,
+  "score": -1.4679231162354975,
+  "seconds": 176.4,
+  "agents": [
+    {
+      "agent": "sentiment_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0025640999999999997
+    },
+    {
+      "agent": "fundamental_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0041484
+    },
+    {
+      "agent": "news_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.006773052
+    },
+    {
+      "agent": "quant_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0025131
+    },
+    {
+      "agent": "technical_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0033332999999999995
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.0053134440000000005
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.00598728
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.004624212
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.004565412
+    },
+    {
+      "agent": "red_team",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.005534099999999999
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.005724012
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.005962212
+    },
+    {
+      "agent": "research_director",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.04534464
+    }
+  ],
+  "cost_usd": 0.10238726399999999,
+  "errors": [],
+  "integrity_errors": 0,
+  "debate_balance": -0.8,
+  "discounted_inputs": [],
+  "status": "thesis",
+  "direction": "SHORT",
+  "conviction": 0.6,
+  "p10": -0.18,
+  "p50": -0.05,
+  "p90": 0.08,
+  "band": 0.26,
+  "horizon_days": 30,
+  "kill_criteria": 3,
+  "entry_price": 378.75,
+  "rationale": "The bear case won the debate (balance -0.80) and the bull conceded the core points. Valuation is stretched: P/S 13.2 at 92nd own percentile vs sector 5.7, EV/EBITDA 27.6 vs 19.4, FCF yield 2.7% at 8th [E:rpt:fundamental_analyst:summary]; fundamental valuation signal SHORT 0.7 [E:rpt:fundamental_analyst:sig:valuation]. Quant composite z -1.47 rank 479/499, expected residual -4.60% [E:rpt:quant_analyst:summary]. Technical tape damaged: ret_126d -9.29%, MACD negative, vol extreme in CRISIS regime [E:rpt:technical_analyst:summary]. The beat is public, no earnings within 30 days, and last two prints produced -0.7% and -5.8% 3-session abnormal returns [E:rpt:news_analyst:summary][E:rpt:news_analyst:risk:2]. Red team correctly attacked the bull's 'already priced' base rate and missing catalyst. Quality rank percentile 14 and receivables flag add risk. The bull's positives (margins, balance sheet) are real but not catalysts for upside. Position short with stop above SMA20/50 cluster.",
+  "thesis": {
+    "id": "th_7ZMA3B5WJG66C74DXRBTN4D7DT",
+    "ticker": "ADI",
+    "as_of": "2026-11-24",
+    "direction": "SHORT",
+    "exp_return": {
+      "p10": -0.18,
+      "p50": -0.05,
+      "p90": 0.08
+    },
+    "horizon_days": 30,
+    "conviction": 0.6,
+    "catalysts": [
+      {
+        "description": "CFO Richard Puccio to present at UBS Global Technology and AI Conference (MIXED, date not specified); no earnings or ex-dividend event scheduled within 30 days, leaving post-print drift as the main driver.",
+        "expected_date": null
+      },
+      {
+        "description": "Further sell-side target revisions after the split tape: Cantor $575 vs Evercore $425; a cluster of target cuts could pressure the stock.",
+        "expected_date": null
+      }
+    ],
+    "kill_criteria": [
+      "price_above(396)",
+      "metric_above(sentiment_score, 0.5)",
+      "date_passed(2026-12-24)"
+    ],
+    "evidence": [
+      "rpt:fundamental_analyst:summary",
+      "rpt:quant_analyst:summary",
+      "rpt:technical_analyst:summary",
+      "rpt:news_analyst:summary",
+      "rpt:news_analyst:risk:2",
+      "rpt:fundamental_analyst:sig:valuation"
+    ],
+    "status": "ACTIVE"
+  }
+}

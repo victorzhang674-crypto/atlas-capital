@@ -1,0 +1,203 @@
+{"symbol": "ADI", "bucket": "bottom", "status": "thesis", "direction": "SHORT", "conviction": 0.6, "cost_usd": 0.10238726399999999, "seconds": 176.4}
+{'agent': 'technical_analyst', 'agent_run_id': '01M9FEZA57A99E9DYRER5W8XPV', 'unknown': [], 'uncited': [], 'problems': ['every number must be stated by an evidence item cited in the same sentence: put the [E:<id>] of the item that states each number in that sentence (several tags are fine), or drop the number. These sentences state a number that the evidence they cite does not hold: "RSI_14 at 55.4 (own 57) is neutral, and MACD 1.77 sits below its signal 2.07 with a negative histogram of -0.30 (own 14)" (not stated: 55.4, 57)'], 'event': 'agent.low_quality', 'level': 'warning', 'logger': 'atlas.agents.base', 'timestamp': '2026-12-10T07:51:49.309835Z'}
+{"symbol": "CL", "bucket": "top", "status": "thesis", "direction": "FLAT", "conviction": 0.25, "cost_usd": 0.106242276, "seconds": 160.4}
+{"symbol": "EVRG", "bucket": "middle", "status": "thesis", "direction": "FLAT", "conviction": 0.15, "cost_usd": 0.10715566400000001, "seconds": 225.1}
+{"symbol": "EXC", "bucket": "middle", "status": "thesis", "direction": "LONG", "conviction": 0.3, "cost_usd": 0.099285068, "seconds": 185.3}
+{'node': 'news_analyst', 'symbol': 'GD', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:01:04.265059Z'}
+{'node': 'fundamental_analyst', 'symbol': 'GD', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:01:05.361127Z'}
+{'node': 'sentiment_analyst', 'symbol': 'GD', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:01:05.452163Z'}
+{'node': 'technical_analyst', 'symbol': 'GD', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:01:07.829544Z'}
+{"symbol": "GD", "bucket": "middle", "status": "no_thesis", "direction": null, "conviction": null, "cost_usd": 0.002433636, "seconds": 8.3}
+{'node': 'quant_analyst', 'symbol': 'HAS', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:01:08.824810Z'}
+{'node': 'news_analyst', 'symbol': 'HAS', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:01:10.770496Z'}
+{'node': 'fundamental_analyst', 'symbol': 'HAS', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:01:13.118977Z'}
+{'node': 'technical_analyst', 'symbol': 'HAS', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:01:14.510658Z'}
+{'node': 'sentiment_analyst', 'symbol': 'HAS', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:01:14.998708Z'}
+{"symbol": "HAS", "bucket": "top", "status": "no_thesis", "direction": null, "conviction": null, "cost_usd": 0.0, "seconds": 7.2}
+{'node': 'quant_analyst', 'symbol': 'HBAN', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:01:15.963396Z'}
+{'node': 'news_analyst', 'symbol': 'HBAN', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:01:18.051075Z'}
+{'node': 'sentiment_analyst', 'symbol': 'HBAN', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:01:20.250791Z'}
+{'node': 'fundamental_analyst', 'symbol': 'HBAN', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:01:20.671333Z'}
+{'node': 'technical_analyst', 'symbol': 'HBAN', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:01:21.794705Z'}
+{"symbol": "HBAN", "bucket": "middle", "status": "no_thesis", "direction": null, "conviction": null, "cost_usd": 0.0, "seconds": 6.8}
+{'node': 'news_analyst', 'symbol': 'ILMN', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:01:24.344953Z'}
+{'node': 'fundamental_analyst', 'symbol': 'ILMN', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:01:25.516678Z'}
+{'node': 'sentiment_analyst', 'symbol': 'ILMN', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:01:28.004974Z'}
+{'node': 'technical_analyst', 'symbol': 'ILMN', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:01:28.231887Z'}
+{"symbol": "ILMN", "bucket": "top", "status": "no_thesis", "direction": null, "conviction": null, "cost_usd": 0.0025758359999999998, "seconds": 7.0}
+{'node': 'quant_analyst', 'symbol': 'IR', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:01:29.744832Z'}
+{'node': 'news_analyst', 'symbol': 'IR', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:01:32.028813Z'}
+{'node': 'fundamental_analyst', 'symbol': 'IR', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:01:32.546435Z'}
+{'node': 'sentiment_analyst', 'symbol': 'IR', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:01:33.580938Z'}
+{'node': 'technical_analyst', 'symbol': 'IR', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:01:34.810912Z'}
+{"symbol": "IR", "bucket": "bottom", "status": "no_thesis", "direction": null, "conviction": null, "cost_usd": 0.0, "seconds": 6.0}
+{'node': 'quant_analyst', 'symbol': 'ITW', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:01:35.938448Z'}
+{'node': 'news_analyst', 'symbol': 'ITW', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:01:38.198290Z'}
+{'node': 'fundamental_analyst', 'symbol': 'ITW', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:01:38.391234Z'}
+{'node': 'sentiment_analyst', 'symbol': 'ITW', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:01:39.226749Z'}
+{'node': 'technical_analyst', 'symbol': 'ITW', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:01:40.662218Z'}
+{"symbol": "ITW", "bucket": "top", "status": "no_thesis", "direction": null, "conviction": null, "cost_usd": 0.0, "seconds": 5.8}
+{'node': 'quant_analyst', 'symbol': 'KDP', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:01:41.670188Z'}
+{'node': 'news_analyst', 'symbol': 'KDP', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:01:43.479328Z'}
+{'node': 'fundamental_analyst', 'symbol': 'KDP', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:01:45.821741Z'}
+{'node': 'technical_analyst', 'symbol': 'KDP', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:01:47.396029Z'}
+{'node': 'sentiment_analyst', 'symbol': 'KDP', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:01:47.917234Z'}
+{"symbol": "KDP", "bucket": "bottom", "status": "no_thesis", "direction": null, "conviction": null, "cost_usd": 0.0, "seconds": 7.3}
+{'node': 'quant_analyst', 'symbol': 'MRNA', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:01:49.027390Z'}
+{'node': 'news_analyst', 'symbol': 'MRNA', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:01:51.176800Z'}
+{'node': 'fundamental_analyst', 'symbol': 'MRNA', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:01:51.657517Z'}
+{'node': 'sentiment_analyst', 'symbol': 'MRNA', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:01:52.802280Z'}
+{'node': 'technical_analyst', 'symbol': 'MRNA', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:01:53.968366Z'}
+{"symbol": "MRNA", "bucket": "bottom", "status": "no_thesis", "direction": null, "conviction": null, "cost_usd": 0.0, "seconds": 6.1}
+{'node': 'quant_analyst', 'symbol': 'NI', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:01:54.977040Z'}
+{'node': 'news_analyst', 'symbol': 'NI', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:01:56.610143Z'}
+{'node': 'fundamental_analyst', 'symbol': 'NI', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:01:58.227542Z'}
+{'node': 'technical_analyst', 'symbol': 'NI', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:01:59.977785Z'}
+{'node': 'sentiment_analyst', 'symbol': 'NI', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:02:02.079419Z'}
+{"symbol": "NI", "bucket": "middle", "status": "no_thesis", "direction": null, "conviction": null, "cost_usd": 0.0, "seconds": 8.1}
+{'node': 'quant_analyst', 'symbol': 'NVDA', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:02:03.168659Z'}
+{'node': 'news_analyst', 'symbol': 'NVDA', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:02:05.025936Z'}
+{'node': 'fundamental_analyst', 'symbol': 'NVDA', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:02:07.550680Z'}
+{'node': 'sentiment_analyst', 'symbol': 'NVDA', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:02:08.333762Z'}
+{'node': 'technical_analyst', 'symbol': 'NVDA', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:02:09.084441Z'}
+{"symbol": "NVDA", "bucket": "top", "status": "no_thesis", "direction": null, "conviction": null, "cost_usd": 0.0, "seconds": 7.0}
+{'node': 'quant_analyst', 'symbol': 'PM', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:02:10.100605Z'}
+{'node': 'news_analyst', 'symbol': 'PM', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:02:12.109764Z'}
+{'node': 'fundamental_analyst', 'symbol': 'PM', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:02:12.436324Z'}
+{'node': 'sentiment_analyst', 'symbol': 'PM', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:02:13.675727Z'}
+{'node': 'technical_analyst', 'symbol': 'PM', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:02:14.833850Z'}
+{"symbol": "PM", "bucket": "top", "status": "no_thesis", "direction": null, "conviction": null, "cost_usd": 0.0, "seconds": 5.7}
+{'node': 'quant_analyst', 'symbol': 'Q', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:02:15.826902Z'}
+{'node': 'news_analyst', 'symbol': 'Q', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:02:18.031084Z'}
+{'node': 'fundamental_analyst', 'symbol': 'Q', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:02:18.716700Z'}
+{'node': 'sentiment_analyst', 'symbol': 'Q', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:02:19.477679Z'}
+{'node': 'technical_analyst', 'symbol': 'Q', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:02:20.816155Z'}
+{"symbol": "Q", "bucket": "bottom", "status": "no_thesis", "direction": null, "conviction": null, "cost_usd": 0.0, "seconds": 6.0}
+{'node': 'quant_analyst', 'symbol': 'RSG', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:02:21.863190Z'}
+{'node': 'news_analyst', 'symbol': 'RSG', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:02:24.044180Z'}
+{'node': 'fundamental_analyst', 'symbol': 'RSG', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:02:24.545642Z'}
+{'node': 'sentiment_analyst', 'symbol': 'RSG', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:02:25.531380Z'}
+{'node': 'technical_analyst', 'symbol': 'RSG', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:02:26.762158Z'}
+{"symbol": "RSG", "bucket": "middle", "status": "no_thesis", "direction": null, "conviction": null, "cost_usd": 0.0, "seconds": 5.9}
+{'node': 'quant_analyst', 'symbol': 'WYNN', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:02:28.042682Z'}
+{'node': 'news_analyst', 'symbol': 'WYNN', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:02:29.411395Z'}
+{'node': 'fundamental_analyst', 'symbol': 'WYNN', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:02:31.056157Z'}
+{'node': 'technical_analyst', 'symbol': 'WYNN', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:02:32.876456Z'}
+{'node': 'sentiment_analyst', 'symbol': 'WYNN', 'kind': 'LLMError', 'integrity': False, 'exc_info': True, 'event': 'orchestration_node_failed', 'level': 'error', 'logger': 'atlas.orchestration.errors', 'timestamp': '2026-12-10T08:02:33.069206Z'}
+{"symbol": "WYNN", "bucket": "bottom", "status": "no_thesis", "direction": null, "conviction": null, "cost_usd": 0.0, "seconds": 6.3}
+{
+  "day": "2026-11-24",
+  "names_picked": 18,
+  "names_run": 18,
+  "theses": 4,
+  "direction_mix": {
+    "SHORT": 1,
+    "FLAT": 2,
+    "LONG": 1
+  },
+  "direction_by_bucket": {
+    "bottom": {
+      "LONG": 0,
+      "SHORT": 1,
+      "FLAT": 0
+    },
+    "middle": {
+      "LONG": 1,
+      "SHORT": 0,
+      "FLAT": 1
+    },
+    "top": {
+      "LONG": 0,
+      "SHORT": 0,
+      "FLAT": 1
+    }
+  },
+  "convictions": [
+    0.15,
+    0.25,
+    0.3,
+    0.6
+  ],
+  "at_or_above_threshold": 1,
+  "nonflat": 2,
+  "nonflat_at_or_above_threshold": 1,
+  "bands": [
+    0.12,
+    0.15,
+    0.24,
+    0.26
+  ],
+  "analyst_statuses": {
+    "fundamental_analyst": {
+      "ok": 4,
+      "failed": 14
+    },
+    "technical_analyst": {
+      "ok": 3,
+      "low_quality": 1,
+      "failed": 14
+    },
+    "news_analyst": {
+      "ok": 4,
+      "failed": 14
+    },
+    "sentiment_analyst": {
+      "ok": 4,
+      "failed": 14
+    },
+    "quant_analyst": {
+      "ok": 6,
+      "failed": 12
+    }
+  },
+  "analyst_low_quality_rate": {
+    "fundamental_analyst": 0.0,
+    "technical_analyst": 0.05555555555555555,
+    "news_analyst": 0.0,
+    "sentiment_analyst": 0.0,
+    "quant_analyst": 0.0
+  },
+  "cost_usd_total": 0.42007974400000003,
+  "cost_usd_per_name": [
+    0.10238726399999999,
+    0.106242276,
+    0.10715566400000001,
+    0.099285068,
+    0.002433636,
+    0.0,
+    0.0,
+    0.0025758359999999998,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "seconds_per_name": [
+    176.4,
+    160.4,
+    225.1,
+    185.3,
+    8.3,
+    7.2,
+    6.8,
+    7.0,
+    6.0,
+    5.8,
+    7.3,
+    6.1,
+    8.1,
+    7.0,
+    5.7,
+    6.0,
+    5.9,
+    6.3
+  ],
+  "integrity_errors": 0
+}
+exit=0
