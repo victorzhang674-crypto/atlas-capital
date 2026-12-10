@@ -1,6 +1,6 @@
 # Hand-off 7 — Phase 4 checkpoint (Stages 29–36), Tier 4 — 2026-12-10
 
-- **Original request (owner's words):** "Accept the 4 names; start Tier 4" (2026-12-10). This answers the Tier 3 report's question (1). Question (2), whether the sample theses become fixtures, was not answered, so no fixture is made.
+- **Original request (owner's words):** "Accept the 4 names; start Tier 4" (2026-12-10). This answers the Tier 3 report's question (1). Question (2), whether the sample theses become fixtures, is still open (Backlog); no fixture was made.
 - **Why a hand-off:** the context guard reached 60% in the chat that continued [hand-off 6](2026-12-10-phase4-checkpoint-6.md), right after Tier 3 was finished, pushed and green.
 - **Stage / status:** not a stage (Rule 7.3). The current stage stays **38 — Pod framework — `NOT STARTED`**. Tier 3 is done; its item 1 is closed with 4 of 18 names (owner's decision, Rule 1.4 waiver recorded). Tier 4: `NOT STARTED`.
 - **Branch / worktree / last commit:** `claude/musing-dewdney-1bcc3f` at `/Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/musing-dewdney-1bcc3f`. The last commit is the one that carries this file. It sits on `30c9b88` "phase-4 checkpoint: Tier 3 records (git, CI)", which sits on `983977e` "phase-4 checkpoint: Tier 3".
