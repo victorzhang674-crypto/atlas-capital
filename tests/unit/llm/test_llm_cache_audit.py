@@ -20,7 +20,7 @@ from atlas.llm import (
     ProviderResponse,
 )
 from atlas.llm.cache import LLMCache
-from atlas.llm.schemas import LLMResult, Usage
+from atlas.llm.schemas import LLMResult, Usage, serialized_prompt_bytes
 
 MakeGateway = Callable[..., LLMGateway]
 ASK = [Message.user("Rate AAPL.")]
@@ -34,6 +34,9 @@ class SlowFake:
 
     def __init__(self, fake: FakeLLM, delay: float = 0.05) -> None:
         self.fake, self.delay = fake, delay
+
+    def prompt_token_bound(self, request: ProviderRequest) -> int:
+        return serialized_prompt_bytes(request)
 
     def complete(self, request: ProviderRequest) -> ProviderResponse:
         time.sleep(self.delay)
@@ -199,6 +202,9 @@ class MeetingFake:
     def __init__(self, parties: int) -> None:
         self.barrier = threading.Barrier(parties, timeout=2.0)
         self.calls = 0
+
+    def prompt_token_bound(self, request: ProviderRequest) -> int:
+        return serialized_prompt_bytes(request)
 
     def complete(self, request: ProviderRequest) -> ProviderResponse:
         self.calls += 1

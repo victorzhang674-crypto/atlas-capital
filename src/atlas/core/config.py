@@ -957,18 +957,28 @@ def _default_prices() -> FrozenDict[str, ModelPrice]:
 _PriceMap = FrozenMap[str, ModelPrice]
 
 
+class PromptOverheadTokens(_Frozen):
+    """Prompt tokens a vendor may add to a request beyond its wire form, per provider (Codex
+    A12): chat-template tokens, the text of its tool-use and structured-output templates. Added
+    to the UTF-8 size of the request body in the pre-call upper bound."""
+
+    openai_compatible: Annotated[int, Field(ge=0)] = 1024
+    anthropic: Annotated[int, Field(ge=0)] = 2048
+
+
 class LLMBudgets(_Frozen):
     """LLM spend caps in USD (spec A8) and a per-call output token cap.
 
-    `daily_usd` is per UTC calendar day of the wall clock, `per_run_usd` per `run_id`.
-    `estimate_chars_per_token` turns a prompt's characters into a token estimate (a lower
-    value estimates more tokens) for the pre-call budget check.
+    `daily_usd` is per UTC calendar day of the wall clock, `per_run_usd` per `run_id`. Before
+    each provider attempt the gateway reserves an upper bound of its cost: the provider's bound
+    on the prompt tokens (the request body's UTF-8 bytes plus `prompt_overhead_tokens`) and
+    `max_tokens` output tokens, all at the model's highest rates (Codex A12).
     """
 
     daily_usd: Annotated[float, Field(gt=0)] = 5.0
     per_run_usd: Annotated[float, Field(gt=0)] = 25.0
     per_agent_call_max_tokens: Annotated[int, Field(gt=0)] = 32000
-    estimate_chars_per_token: Annotated[float, Field(gt=0)] = 3.0
+    prompt_overhead_tokens: PromptOverheadTokens = PromptOverheadTokens()
 
 
 LLMCacheMode = Literal["off", "read_write", "replay_only", "record"]

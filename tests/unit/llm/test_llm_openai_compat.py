@@ -288,18 +288,33 @@ def test_client_errors_are_fatal_and_never_show_the_key(status: int) -> None:
 @pytest.mark.parametrize(
     "body",
     [
-        {"choices": [{"message": {"content": "hi"}, "finish_reason": "stop"}]},  # no usage
         {"choices": [], "usage": {"prompt_tokens": 1, "completion_tokens": 1}},
         {"usage": {"prompt_tokens": 1, "completion_tokens": 1}},
-        {"choices": [{"message": {"content": "hi"}}], "usage": {"prompt_tokens": "many"}},
-        {"choices": [{"message": {"content": "hi"}}], "usage": {"completion_tokens": 1}},
         ["not", "an", "object"],
     ],
 )
-def test_answer_that_cannot_be_costed_or_read_is_an_error(body: object) -> None:  # review focus 2
+def test_answer_that_cannot_be_read_is_an_error(body: object) -> None:  # review focus 2
     respx.post(URL).mock(return_value=httpx.Response(200, json=body))
-    with pytest.raises(LLMError, match="unexpected answer"):
+    with pytest.raises(LLMError, match="unexpected answer") as excinfo:
         provider().complete(request())
+    assert excinfo.value.maybe_billed is True  # a 200 answer: the vendor may have billed it
+
+
+@respx.mock
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"choices": [{"message": {"content": "hi"}, "finish_reason": "stop"}]},  # no usage
+        {"choices": [{"message": {"content": "hi"}}], "usage": {"prompt_tokens": "many"}},
+        {"choices": [{"message": {"content": "hi"}}], "usage": {"completion_tokens": 1}},
+    ],
+)
+def test_answer_that_cannot_be_costed_has_unknown_usage(body: object) -> None:
+    # Phase 4 checkpoint Tier 3 (Codex A12): it used to be an error, which left a billed call
+    # out of the ledger; now the answer is kept and the gateway charges its reserved bound.
+    respx.post(URL).mock(return_value=httpx.Response(200, json=body))
+    response = provider().complete(request())
+    assert (response.content, response.usage) == ("hi", None)
 
 
 @respx.mock
@@ -378,8 +393,7 @@ def test_null_cache_and_reasoning_details_count_as_zero() -> None:
 def test_token_counts_must_be_whole_non_negative_numbers(bad: object) -> None:
     usage = {"prompt_tokens": 5, "completion_tokens": bad}
     respx.post(URL).mock(return_value=httpx.Response(200, json=answer(usage=usage)))
-    with pytest.raises(LLMError, match=r"unexpected answer.*completion_tokens"):
-        provider().complete(request())
+    assert provider().complete(request()).usage is None  # unreadable usage is unknown usage
 
 
 @respx.mock

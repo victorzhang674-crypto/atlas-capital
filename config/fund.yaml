@@ -458,7 +458,11 @@ llm:
     daily_usd: 5.0  # USD per UTC calendar day, live/paper (spec A8)
     per_run_usd: 25.0  # USD per run_id (one backtest run); provisional, revisit in Stage 56
     per_agent_call_max_tokens: 32000  # hard output token cap of one call (reasoning tokens included); DeepSeek allows 384K
-    estimate_chars_per_token: 3.0  # prompt characters per token in the pre-call cost estimate (lower = more cautious)
+    # Template tokens a vendor may add beyond the request body (chat template, tool-use and JSON-output text);
+    # the pre-call reservation is body UTF-8 bytes + this, plus max_tokens output, at the highest rates (Codex A12).
+    prompt_overhead_tokens:
+      openai_compatible: 1024  # DeepSeek: per-message template tokens and the tool-calling template text
+      anthropic: 2048  # Claude: tool-use system prompt (~350 tokens) and the structured-output instructions
   # Record/replay cache (Stage 25): identical requests return the stored answer at cost 0.
   cache:
     mode: read_write  # off | read_write (hit: replay, miss: call and store) | replay_only (a miss raises CacheMiss) | record (always call and store)

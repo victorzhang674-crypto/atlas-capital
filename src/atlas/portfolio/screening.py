@@ -408,13 +408,15 @@ class CostEstimate:
 
 
 def _first_call(record: UsageRecord, config: ScreeningCostConfig) -> bool:
-    """A paid first call of the counting agent: one researched name."""
+    """A paid first call of the counting agent: one researched name (an attempt lost after
+    delivery, status `no_answer`, is spend but not an answer: its retry is the name's call)."""
     return (
         record.run_id is not None
         and record.agent == config.count_agent
         and record.step == config.first_step
         and record.attempt == 1
         and not record.cache_hit
+        and record.status != "no_answer"
     )
 
 

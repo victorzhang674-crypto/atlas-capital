@@ -4,6 +4,7 @@ Token counts are whole tokens as the provider reports them. Costs are USD. Laten
 milliseconds of wall time.
 """
 
+import json
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Annotated, Any, Literal, Protocol, Self
@@ -176,13 +177,52 @@ class ProviderRequest:
     metadata: Mapping[str, str] = field(default_factory=lambda: FrozenDict({}))
 
 
+def serialized_prompt_bytes(request: ProviderRequest) -> int:
+    """UTF-8 bytes of everything `request` sends as prompt in a provider-neutral JSON form: every
+    message (role, text, tool calls and tool-call ids), the tools offered and the answer's
+    JSON Schema. A byte-level tokenizer never makes more tokens of a text than it has bytes, so
+    this bounds the billed prompt tokens of providers that send no more than this (the fakes);
+    real providers bound their own wire form (`LLMProvider.prompt_token_bound`)."""
+    body: dict[str, Any] = {
+        "messages": [
+            {
+                "role": m.role,
+                "content": m.content,
+                "tool_call_id": m.tool_call_id,
+                "tool_calls": [
+                    {"id": c.id, "name": c.name, "arguments": dict(c.arguments)}
+                    for c in m.tool_calls
+                ],
+            }
+            for m in request.messages
+        ],
+        "tools": [
+            {"name": t.name, "description": t.description, "parameters": dict(t.parameters)}
+            for t in request.tools
+        ],
+        "schema": request.schema.model_json_schema() if request.schema is not None else None,
+    }
+    return len(json.dumps(body, ensure_ascii=False, default=_plain).encode("utf-8"))
+
+
+def _plain(value: object) -> object:
+    """JSON form of the frozen containers inside tool parameters and arguments."""
+    if isinstance(value, Mapping):
+        return dict(value)
+    if isinstance(value, tuple | frozenset):
+        return list(value)
+    raise TypeError(f"not JSON serialisable: {type(value).__name__}")
+
+
 @dataclass(frozen=True)
 class ProviderResponse:
     """One provider answer: the text, any tool calls, the billed `usage`, the `model` that
-    answered and the provider's reason for stopping (`stop`, `length`, `tool_calls`, ...)."""
+    answered and the provider's reason for stopping (`stop`, `length`, `tool_calls`, ...).
+    `usage` is `None` when the provider reported none that could be read: the gateway then
+    charges the call's reserved upper bound (Codex A12)."""
 
     content: str
-    usage: Usage
+    usage: Usage | None
     model: str
     tool_calls: tuple[ToolCall, ...] = ()
     finish_reason: str = "stop"
@@ -192,8 +232,9 @@ class LLMProvider(Protocol):
     """A model vendor behind the gateway.
 
     `complete` makes exactly one attempt. It raises `LLMTransientError` for failures worth
-    retrying (rate limit, 5xx, timeout, dropped connection) and `LLMError` for the rest; the
-    gateway owns retries, budgets, validation and costing.
+    retrying (rate limit, 5xx, timeout, dropped connection) and `LLMError` for the rest, with
+    `maybe_billed` set when the request was delivered before it failed; the gateway owns
+    retries, budgets, validation and costing.
     """
 
     @property
@@ -203,4 +244,10 @@ class LLMProvider(Protocol):
 
     def complete(self, request: ProviderRequest) -> ProviderResponse:
         """Send `request` once and return the answer."""
+        ...
+
+    def prompt_token_bound(self, request: ProviderRequest) -> int:
+        """An upper bound on the prompt tokens the vendor can bill for `request` as this
+        provider sends it (its wire form, templates included). The gateway reserves this
+        plus `max_tokens` output tokens at the model's highest rates before each attempt."""
         ...

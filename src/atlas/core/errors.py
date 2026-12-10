@@ -25,7 +25,15 @@ class DataError(AtlasError):
 
 
 class LLMError(AtlasError):
-    """An LLM call failed, exceeded its budget or returned output that failed validation."""
+    """An LLM call failed, exceeded its budget or returned output that failed validation.
+
+    `maybe_billed` is true when the request reached the vendor and the failure came after it
+    (a read timeout, a cut connection, an answer that could not be read): the vendor may have
+    charged for it, so the gateway records the attempt at its reserved upper bound."""
+
+    def __init__(self, message: str = "", *, maybe_billed: bool = False) -> None:
+        super().__init__(message)
+        self.maybe_billed = maybe_billed
 
 
 class BudgetExceeded(LLMError):
@@ -43,10 +51,13 @@ class BudgetExceeded(LLMError):
 
 class LLMTransientError(LLMError):
     """An LLM call failed in a way worth retrying (rate limit, 5xx, timeout, dropped
-    connection). `retry_after` is the server's requested wait in seconds, if it gave one."""
+    connection). `retry_after` is the server's requested wait in seconds, if it gave one;
+    `maybe_billed` as for `LLMError`."""
 
-    def __init__(self, message: str, *, retry_after: float | None = None) -> None:
-        super().__init__(message)
+    def __init__(
+        self, message: str, *, retry_after: float | None = None, maybe_billed: bool = False
+    ) -> None:
+        super().__init__(message, maybe_billed=maybe_billed)
         self.retry_after = retry_after
 
 

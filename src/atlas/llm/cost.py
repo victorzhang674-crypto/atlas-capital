@@ -33,6 +33,33 @@ class Rates:
     cache_write: float
     output: float
 
+    @property
+    def prompt(self) -> float:
+        """The highest rate any prompt token can be charged: uncached, cache read or write."""
+        return max(self.input, self.cached_input, self.cache_write)
+
+
+def _rates(source: "ModelPrice | PriceWindow") -> Rates:
+    return Rates(
+        input=source.input,
+        cached_input=source.input if source.cached_input is None else source.cached_input,
+        cache_write=source.input if source.cache_write is None else source.cache_write,
+        output=source.output,
+    )
+
+
+def max_rates(price: ModelPrice) -> Rates:
+    """The highest of each rate of `price` over its base rates and every window: the rates no
+    bill can exceed, whenever the call is billed (a call may straddle a window boundary, and
+    its billing instant is only known after it returns)."""
+    every = [_rates(price), *(_rates(window) for window in price.windows)]
+    return Rates(
+        input=max(r.input for r in every),
+        cached_input=max(r.cached_input for r in every),
+        cache_write=max(r.cache_write for r in every),
+        output=max(r.output for r in every),
+    )
+
 
 def rates_at(price: ModelPrice, ts: datetime) -> Rates:
     """The rates of `price` at the timezone-aware instant `ts`.
@@ -49,12 +76,7 @@ def rates_at(price: ModelPrice, ts: datetime) -> Rates:
         if weekday in window.days and window.start <= clock_time < window.end:
             source = window
             break
-    return Rates(
-        input=source.input,
-        cached_input=source.input if source.cached_input is None else source.cached_input,
-        cache_write=source.input if source.cache_write is None else source.cache_write,
-        output=source.output,
-    )
+    return _rates(source)
 
 
 def cost_usd(usage: Usage, price: ModelPrice, ts: datetime) -> float:
@@ -71,6 +93,9 @@ def cost_usd(usage: Usage, price: ModelPrice, ts: datetime) -> float:
 
 _Count = Annotated[int, Field(ge=0)]
 
+UsageStatus = Literal["ok", "invalid_output", "usage_unknown", "no_answer"]
+"""What a `llm_usage` row records (see `UsageRecord`)."""
+
 
 class UsageRecord(AtlasModel):
     """One billed provider response, as stored in `llm_usage`.
@@ -80,7 +105,12 @@ class UsageRecord(AtlasModel):
     Token counts are whole tokens (`reasoning_tokens` are part of `output_tokens`);
     `cost_usd` is USD; `latency_ms` is milliseconds, retries of that response included.
     `attempt` is 1, or 2 for a repair retry. `status` is `ok`, or `invalid_output` when the
-    answer failed schema validation (it was billed all the same).
+    answer failed schema validation (it was billed all the same). Two statuses reconcile
+    calls whose bill is unknown (Codex A12), charged at the attempt's reserved upper bound
+    with no token counts: `usage_unknown`, an answer whose usage the provider did not report
+    readably (valid or not), and `no_answer`, an attempt that failed after the request was
+    delivered (a read timeout, a cut connection, an unreadable answer) and may have been
+    billed. A `no_answer` row is spend, not a paid answer: `paid` counts leave it out.
     """
 
     call_id: Annotated[str, Field(min_length=1)]
@@ -101,7 +131,13 @@ class UsageRecord(AtlasModel):
     latency_ms: Annotated[float, Field(ge=0)]
     cache_hit: bool = False
     attempt: Annotated[int, Field(ge=1)] = 1
-    status: Literal["ok", "invalid_output"] = "ok"
+    status: UsageStatus = "ok"
+
+
+def _paid(record: UsageRecord) -> bool:
+    """Whether `record` is the first provider answer of a call (not a hit, a repair retry or
+    an attempt lost after delivery)."""
+    return not record.cache_hit and record.attempt == 1 and record.status != "no_answer"
 
 
 UsageDimension = Literal["day", "run", "agent", "model"]
@@ -118,7 +154,8 @@ _USAGE_KEY_SQL: dict[UsageDimension, str] = {
 
 _USAGE_SUMS_SQL = (
     "count(*) AS calls, "
-    "coalesce(sum(CASE WHEN NOT cache_hit AND attempt = 1 THEN 1 ELSE 0 END), 0) AS paid, "
+    "coalesce(sum(CASE WHEN NOT cache_hit AND attempt = 1 AND status <> 'no_answer' "
+    "THEN 1 ELSE 0 END), 0) AS paid, "
     "coalesce(sum(CASE WHEN cache_hit THEN 1 ELSE 0 END), 0) AS hits, "
     "coalesce(sum(input_tokens + cached_input_tokens + cache_write_tokens), 0) AS input_tokens, "
     "coalesce(sum(output_tokens), 0) AS output_tokens, "
@@ -162,7 +199,7 @@ def _sum_usage(key: str | None, records: list[UsageRecord]) -> UsageGroup:
     return UsageGroup(
         key=key,
         calls=len(records),
-        paid=sum(not r.cache_hit and r.attempt == 1 for r in records),
+        paid=sum(_paid(r) for r in records),
         hits=sum(r.cache_hit for r in records),
         input_tokens=sum(
             r.input_tokens + r.cached_input_tokens + r.cache_write_tokens for r in records
@@ -230,13 +267,13 @@ class CostLedger:
         if self._database is not None:
             frame = self._database.query(
                 "SELECT coalesce(sum(CASE WHEN cache_hit THEN 1 ELSE 0 END), 0) AS hits, "
-                "coalesce(sum(CASE WHEN NOT cache_hit AND attempt = 1 THEN 1 ELSE 0 END), 0) "
-                "AS paid FROM llm_usage"
+                "coalesce(sum(CASE WHEN NOT cache_hit AND attempt = 1 "
+                "AND status <> 'no_answer' THEN 1 ELSE 0 END), 0) AS paid FROM llm_usage"
             )
             return int(frame["hits"].iloc[0]), int(frame["paid"].iloc[0])
         records = self.records()
         hits = sum(r.cache_hit for r in records)
-        return hits, sum(not r.cache_hit and r.attempt == 1 for r in records)
+        return hits, sum(_paid(r) for r in records)
 
     def spent_on(self, day: date) -> float:
         """USD spent on the UTC calendar day `day`."""

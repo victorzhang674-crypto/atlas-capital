@@ -6,7 +6,7 @@ import threading
 import time
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from datetime import UTC
 
 from pydantic import BaseModel, ValidationError
@@ -27,7 +27,7 @@ from atlas.core.storage import Lake, get_database
 from atlas.core.types.base import FrozenDict
 from atlas.llm.budget import BudgetGuard
 from atlas.llm.cache import CacheEntry, CacheMode, LLMCache, StoredResult, cache_key, request_json
-from atlas.llm.cost import CostLedger, UsageRecord, cost_usd
+from atlas.llm.cost import CostLedger, UsageRecord, UsageStatus, cost_usd
 from atlas.llm.hygiene import with_data_policy
 from atlas.llm.providers.offline import OfflineProvider
 from atlas.llm.schemas import (
@@ -461,76 +461,28 @@ class LLMGateway:
         )
 
     def _run(self, request: ProviderRequest, price: ModelPrice) -> LLMResult:
-        """Budget-check, send, validate, cost and record `request`; see `complete`."""
-        model, tier, schema = request.model, request.tier, request.schema
+        """Send, validate, cost and record `request` (one repair retry); see `complete`."""
+        model, schema = request.model, request.schema
         self._budget.check_max_tokens(request.max_tokens)
         run = current_run_context()
         run_id = run.run_id if run is not None else None
-        started = last = self._timer()
+        started = since = self._timer()
         usage, cost, attempts, parsed = Usage(), 0.0, 0, None
         while True:
-            now = self._clock.now().astimezone(UTC)
-            estimate = self._budget.estimate_usd(request, price, now)
-            failure: LLMError | None = None
-            with self._budget.reserve(estimate, day=now.date(), run_id=run_id):
-                response = self._send(request)
-                attempts += 1
-                billed_at = self._clock.now().astimezone(UTC)
-                response_cost = cost_usd(response.usage, price, billed_at)
+            attempts += 1
+            answer = self._send(request, price, run_id, attempts, since)
+            since = answer.finished
+            response, error = answer.response, answer.error
+            cost += answer.cost_usd
+            if response.usage is not None:
                 usage += response.usage
-                cost += response_cost
-                error: str | None = None
-                if schema is not None and not response.tool_calls:
-                    try:
-                        parsed = _parse(schema, response.content)
-                    except ValidationError as exc:
-                        error = _error_text(exc)
-                        if attempts > REPAIR_RETRIES:
-                            failure = LLMError(
-                                f"{model} output does not match schema {schema.__name__} after "
-                                f"{REPAIR_RETRIES} repair retry: {error}"
-                            )
-                            failure.__cause__ = exc
-                finished = self._timer()
-                record = UsageRecord(
-                    call_id=str(ULID()),
-                    ts=billed_at,
-                    day=billed_at.date(),
-                    run_id=run_id,
-                    agent=request.metadata.get("agent"),
-                    step=request.metadata.get("step"),
-                    tier=tier,
-                    provider=self._provider.name,
-                    model=model,
-                    input_tokens=response.usage.input_tokens,
-                    cached_input_tokens=response.usage.cached_input_tokens,
-                    cache_write_tokens=response.usage.cache_write_tokens,
-                    output_tokens=response.usage.output_tokens,
-                    reasoning_tokens=response.usage.reasoning_tokens,
-                    cost_usd=response_cost,
-                    latency_ms=(finished - last) * 1000.0,
-                    attempt=attempts,
-                    status="ok" if error is None else "invalid_output",
-                )
-                last = finished
-                self._ledger.record(record)
-                _log.info(
-                    "llm.call",
-                    agent=record.agent,
-                    step=record.step,
-                    tier=tier,
-                    provider=record.provider,
-                    model=model,
-                    input_tokens=record.input_tokens,
-                    cached_input_tokens=record.cached_input_tokens,
-                    output_tokens=record.output_tokens,
-                    cost_usd=record.cost_usd,
-                    latency_ms=record.latency_ms,
-                    attempt=attempts,
-                    status=record.status,
-                )
-            if failure is not None:
-                raise failure
+            if answer.parsed is not None:
+                parsed = answer.parsed
+            if error is not None and attempts > REPAIR_RETRIES:
+                raise LLMError(
+                    f"{model} output does not match schema {schema.__name__ if schema else ''} "
+                    f"after {REPAIR_RETRIES} repair retry: {error}"
+                ) from answer.validation
             if error is None or schema is None:
                 break
             request = replace(
@@ -542,14 +494,31 @@ class LLMGateway:
             usage=usage,
             cost_usd=cost,
             model=model,
-            latency_ms=(last - started) * 1000.0,
+            latency_ms=(answer.finished - started) * 1000.0,
             tool_calls=response.tool_calls,
             finish_reason=response.finish_reason,
             attempts=attempts,
         )
 
-    def _send(self, request: ProviderRequest) -> ProviderResponse:
-        """One provider answer, retrying transient failures with exponential backoff.
+    def _send(
+        self,
+        request: ProviderRequest,
+        price: ModelPrice,
+        run_id: str | None,
+        attempt: int,
+        since: float,
+    ) -> "_Answer":
+        """One costed, validated and recorded provider answer, retrying transient failures
+        with exponential backoff.
+
+        Every try first reserves its upper-bound cost (`BudgetGuard.bound_usd` of the
+        provider's `prompt_token_bound` and `max_tokens`) and is refused with
+        `BudgetExceeded` when that would cross a cap. Inside the reservation the outcome is
+        recorded, with its latency since the timer reading `since` (retries included)
+        (Codex A12): an answer at the cost its usage gives (`llm.reservation_overrun`
+        at error level when that exceeds the bound), an answer without usage at the bound
+        (`usage_unknown`), a failure after delivery (`maybe_billed`) at the bound
+        (`no_answer`); a failure before delivery costs nothing.
 
         Waits `backoff_seconds * 2**(n-1)` seconds (at most `max_backoff_seconds`, at least
         the server's `retry_after`) before retry `n`. After `max_retries` retries the last
@@ -559,33 +528,185 @@ class LLMGateway:
         retry = self._llm.retry
         tries = retry.max_retries + 1
         name = self._provider.name
-        for attempt in range(1, tries + 1):
+        for n in range(1, tries + 1):
             self._outage.check(name, request.model)
-            try:
-                response = self._provider.complete(request)
-            except LLMTransientError as exc:
-                if self._outage.failed(exc, name):
-                    self._outage.check(name, request.model)  # raises: no wait, no retry
-                if attempt == tries:
-                    raise LLMError(
-                        f"{self._provider.name} call to {request.model} failed after {tries} "
-                        f"attempt{'s' if tries > 1 else ''}: {exc}"
-                    ) from exc
-                wait = min(retry.backoff_seconds * 2 ** (attempt - 1), retry.max_backoff_seconds)
-                wait = max(wait, exc.retry_after or 0.0)
-                _log.warning(
-                    "llm.retry",
+            now = self._clock.now().astimezone(UTC)
+            bound_tokens = self._provider.prompt_token_bound(request)
+            bound = self._budget.bound_usd(bound_tokens, request.max_tokens, price)
+            with self._budget.reserve(bound, day=now.date(), run_id=run_id):
+                try:
+                    response = self._provider.complete(request)
+                except LLMError as exc:
+                    if exc.maybe_billed:
+                        since = self._record_lost(request, run_id, attempt, bound, since, exc)
+                    if not isinstance(exc, LLMTransientError):
+                        raise
+                    failure: LLMTransientError | None = exc
+                else:
+                    failure = None
+                    answer = self._answered(request, price, run_id, attempt, bound, since, response)
+            if failure is None:
+                self._outage.answered()
+                return answer
+            if self._outage.failed(failure, name):
+                self._outage.check(name, request.model)  # raises: no wait, no retry
+            if n == tries:
+                raise LLMError(
+                    f"{name} call to {request.model} failed after {tries} "
+                    f"attempt{'s' if tries > 1 else ''}: {failure}"
+                ) from failure
+            wait = min(retry.backoff_seconds * 2 ** (n - 1), retry.max_backoff_seconds)
+            wait = max(wait, failure.retry_after or 0.0)
+            _log.warning(
+                "llm.retry",
+                provider=name,
+                model=request.model,
+                attempt=n,
+                wait_seconds=wait,
+                error=str(failure),
+            )
+            self._sleep(wait)
+        raise AssertionError("unreachable: the loop returns or raises")  # pragma: no cover
+
+    def _answered(
+        self,
+        request: ProviderRequest,
+        price: ModelPrice,
+        run_id: str | None,
+        attempt: int,
+        bound: float,
+        since: float,
+        response: ProviderResponse,
+    ) -> "_Answer":
+        """Cost, validate and record one provider answer (inside its reservation)."""
+        billed_at = self._clock.now().astimezone(UTC)
+        known = response.usage
+        if known is None:
+            cost = bound
+            _log.warning(
+                "llm.usage_unknown",
+                agent=request.metadata.get("agent"),
+                step=request.metadata.get("step"),
+                model=request.model,
+                charged_usd=bound,
+            )
+        else:
+            cost = cost_usd(known, price, billed_at)
+            if cost > bound * (1 + 1e-9):
+                _log.error(
+                    "llm.reservation_overrun",
+                    agent=request.metadata.get("agent"),
+                    step=request.metadata.get("step"),
                     provider=self._provider.name,
                     model=request.model,
-                    attempt=attempt,
-                    wait_seconds=wait,
-                    error=str(exc),
+                    reserved_usd=bound,
+                    cost_usd=cost,
+                    excess_usd=cost - bound,
+                    input_tokens=known.prompt_tokens,
+                    output_tokens=known.output_tokens,
                 )
-                self._sleep(wait)
-            else:
-                self._outage.answered()
-                return response
-        raise AssertionError("unreachable: the loop returns or raises")  # pragma: no cover
+        schema = request.schema
+        parsed, error, validation = None, None, None
+        if schema is not None and not response.tool_calls:
+            try:
+                parsed = _parse(schema, response.content)
+            except ValidationError as exc:
+                error, validation = _error_text(exc), exc
+        status: UsageStatus = (
+            "usage_unknown" if known is None else "ok" if error is None else "invalid_output"
+        )
+        finished = self._timer()
+        record = UsageRecord(
+            call_id=str(ULID()),
+            ts=billed_at,
+            day=billed_at.date(),
+            run_id=run_id,
+            agent=request.metadata.get("agent"),
+            step=request.metadata.get("step"),
+            tier=request.tier,
+            provider=self._provider.name,
+            model=request.model,
+            input_tokens=known.input_tokens if known else 0,
+            cached_input_tokens=known.cached_input_tokens if known else 0,
+            cache_write_tokens=known.cache_write_tokens if known else 0,
+            output_tokens=known.output_tokens if known else 0,
+            reasoning_tokens=known.reasoning_tokens if known else 0,
+            cost_usd=cost,
+            latency_ms=(finished - since) * 1000.0,
+            attempt=attempt,
+            status=status,
+        )
+        self._ledger.record(record)
+        _log.info(
+            "llm.call",
+            agent=record.agent,
+            step=record.step,
+            tier=record.tier,
+            provider=record.provider,
+            model=record.model,
+            input_tokens=record.input_tokens,
+            cached_input_tokens=record.cached_input_tokens,
+            output_tokens=record.output_tokens,
+            cost_usd=record.cost_usd,
+            reserved_usd=bound,
+            latency_ms=record.latency_ms,
+            attempt=attempt,
+            status=record.status,
+        )
+        return _Answer(response, cost, parsed, error, validation, finished)
+
+    def _record_lost(
+        self,
+        request: ProviderRequest,
+        run_id: str | None,
+        attempt: int,
+        bound: float,
+        since: float,
+        exc: LLMError,
+    ) -> float:
+        """Record an attempt that failed after delivery at its reserved bound (`no_answer`);
+        return the timer reading it was recorded at."""
+        billed_at = self._clock.now().astimezone(UTC)
+        finished = self._timer()
+        record = UsageRecord(
+            call_id=str(ULID()),
+            ts=billed_at,
+            day=billed_at.date(),
+            run_id=run_id,
+            agent=request.metadata.get("agent"),
+            step=request.metadata.get("step"),
+            tier=request.tier,
+            provider=self._provider.name,
+            model=request.model,
+            cost_usd=bound,
+            latency_ms=(finished - since) * 1000.0,
+            attempt=attempt,
+            status="no_answer",
+        )
+        self._ledger.record(record)
+        _log.warning(
+            "llm.no_answer_charged",
+            agent=record.agent,
+            step=record.step,
+            provider=record.provider,
+            model=record.model,
+            charged_usd=bound,
+            error=str(exc),
+        )
+        return finished
+
+
+@dataclass(frozen=True)
+class _Answer:
+    """One recorded provider answer: its cost (USD), the parsed schema instance or the
+    validation error text (and exception), and the timer reading when it was recorded."""
+
+    response: ProviderResponse
+    cost_usd: float
+    parsed: BaseModel | None
+    error: str | None
+    validation: ValidationError | None
+    finished: float
 
 
 def build_provider(config: AtlasConfig) -> LLMProvider:
@@ -606,7 +727,10 @@ def build_provider(config: AtlasConfig) -> LLMProvider:
             raise ConfigError(
                 "llm.provider is 'anthropic' but ANTHROPIC_API_KEY is not set (env var or .env)"
             )
-        return AnthropicProvider(config.secrets.anthropic_api_key)
+        return AnthropicProvider(
+            config.secrets.anthropic_api_key,
+            prompt_overhead_tokens=config.llm.budgets.prompt_overhead_tokens.anthropic,
+        )
     from atlas.llm.providers.openai_compat import OpenAICompatibleProvider
 
     if config.secrets.deepseek_api_key is None:
@@ -615,7 +739,11 @@ def build_provider(config: AtlasConfig) -> LLMProvider:
         raise ConfigError(
             "llm.provider is 'openai_compatible' but DEEPSEEK_API_KEY is not set (env var or .env)"
         )
-    return OpenAICompatibleProvider(config.llm.base_url, config.secrets.deepseek_api_key)
+    return OpenAICompatibleProvider(
+        config.llm.base_url,
+        config.secrets.deepseek_api_key,
+        prompt_overhead_tokens=config.llm.budgets.prompt_overhead_tokens.openai_compatible,
+    )
 
 
 def build_gateway(config: AtlasConfig, *, lake: Lake | None = None) -> LLMGateway:

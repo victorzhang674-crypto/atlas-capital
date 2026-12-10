@@ -12,7 +12,9 @@ from typing import Any
 import httpx
 from pydantic import BaseModel, SecretStr
 
+from atlas.core.config import PromptOverheadTokens
 from atlas.core.errors import LLMError, LLMTransientError
+from atlas.llm.providers.delivery import maybe_billed
 from atlas.llm.schemas import (
     Message,
     ProviderRequest,
@@ -90,26 +92,31 @@ def _count(usage: Mapping[str, Any], key: str) -> int:
     return value
 
 
-def _usage(raw: object) -> Usage:
+def _usage(raw: object) -> Usage | None:
     """Map a chat-completions `usage` object: cache hits come from DeepSeek's
-    `prompt_cache_hit_tokens`, else OpenAI's `prompt_tokens_details.cached_tokens`."""
+    `prompt_cache_hit_tokens`, else OpenAI's `prompt_tokens_details.cached_tokens`. `None` when
+    the answer has no usage object or one that cannot be read (the gateway then charges the
+    call's reserved upper bound)."""
     if not isinstance(raw, Mapping):
-        raise ValueError("no usage object")
-    prompt, output = _count(raw, "prompt_tokens"), _count(raw, "completion_tokens")
-    cached = 0
-    if "prompt_cache_hit_tokens" in raw:
-        cached = _count(raw, "prompt_cache_hit_tokens")
-    elif isinstance(raw.get("prompt_tokens_details"), Mapping):
-        cached = int(raw["prompt_tokens_details"].get("cached_tokens") or 0)
-    reasoning = 0
-    if isinstance(raw.get("completion_tokens_details"), Mapping):
-        reasoning = int(raw["completion_tokens_details"].get("reasoning_tokens") or 0)
-    return Usage(
-        input_tokens=prompt - cached,
-        cached_input_tokens=cached,
-        output_tokens=output,
-        reasoning_tokens=min(reasoning, output),
-    )
+        return None
+    try:
+        prompt, output = _count(raw, "prompt_tokens"), _count(raw, "completion_tokens")
+        cached = 0
+        if "prompt_cache_hit_tokens" in raw:
+            cached = _count(raw, "prompt_cache_hit_tokens")
+        elif isinstance(raw.get("prompt_tokens_details"), Mapping):
+            cached = int(raw["prompt_tokens_details"].get("cached_tokens") or 0)
+        reasoning = 0
+        if isinstance(raw.get("completion_tokens_details"), Mapping):
+            reasoning = int(raw["completion_tokens_details"].get("reasoning_tokens") or 0)
+        return Usage(
+            input_tokens=prompt - cached,
+            cached_input_tokens=cached,
+            output_tokens=output,
+            reasoning_tokens=min(reasoning, output),
+        )
+    except (KeyError, TypeError, ValueError):  # pydantic's ValidationError is a ValueError
+        return None
 
 
 def _tool_calls(raw: object) -> tuple[ToolCall, ...]:
@@ -136,14 +143,24 @@ class OpenAICompatibleProvider:
     """Chat completions on an OpenAI-compatible server (`base_url`, bearer `api_key`).
 
     `http` is an optional `httpx.Client` (tests, proxies). The key is kept as a `SecretStr`
-    and never appears in a repr, a log line or an error message.
+    and never appears in a repr, a log line or an error message. `prompt_overhead_tokens`
+    are the template tokens the vendor may add beyond the request body
+    (`llm.budgets.prompt_overhead_tokens.openai_compatible`).
     """
 
     name = "openai_compatible"
 
     def __init__(
-        self, base_url: str, api_key: SecretStr, *, http: httpx.Client | None = None
+        self,
+        base_url: str,
+        api_key: SecretStr,
+        *,
+        http: httpx.Client | None = None,
+        prompt_overhead_tokens: int = PromptOverheadTokens().openai_compatible,
     ) -> None:
+        if prompt_overhead_tokens < 0:
+            raise ValueError(f"prompt_overhead_tokens must be >= 0, got {prompt_overhead_tokens}")
+        self._overhead = prompt_overhead_tokens
         if not api_key.get_secret_value():
             raise ValueError("the OpenAI-compatible provider needs an API key (DEEPSEEK_API_KEY)")
         self._endpoint = base_url.rstrip("/")
@@ -176,13 +193,23 @@ class OpenAICompatibleProvider:
             body["tools"] = [_wire_tool(tool) for tool in request.tools]
         return body
 
+    def prompt_token_bound(self, request: ProviderRequest) -> int:
+        """UTF-8 bytes of the JSON body this provider posts (messages with the JSON Schema
+        text, tools, every key) plus `prompt_overhead_tokens`. DeepSeek's tokenizer is
+        byte-level BPE: no text has more tokens than bytes; the chat template adds a few tokens
+        per message and the tool-calling text, which the overhead covers."""
+        body = json.dumps(self._body(request), ensure_ascii=False).encode("utf-8")
+        return len(body) + self._overhead
+
     def _scrub(self, text: str) -> str:
         return text.replace(self._api_key.get_secret_value(), "***")[:MAX_ERROR_BODY_CHARS]
 
     def complete(self, request: ProviderRequest) -> ProviderResponse:
         """Send `request` once. HTTP 408/409/429/5xx, timeouts and transport errors raise
-        `LLMTransientError`; any other failure, or an answer without readable choices and
-        usage (it could not be costed), raises `LLMError`."""
+        `LLMTransientError`; any other failure, or an HTTP 200 answer without readable
+        choices, raises `LLMError`. Failures after the request was delivered (read timeout,
+        read error, cut connection, an unreadable 200 answer) are `maybe_billed`. An answer
+        whose usage cannot be read has `usage=None`."""
         headers = {
             "Authorization": f"Bearer {self._api_key.get_secret_value()}",
             "Content-Type": "application/json",
@@ -196,7 +223,8 @@ class OpenAICompatibleProvider:
             )
         except httpx.TransportError as exc:  # timeouts, refused or dropped connections
             raise LLMTransientError(
-                f"{request.model}: {type(exc).__name__}: {self._scrub(str(exc))}"
+                f"{request.model}: {type(exc).__name__}: {self._scrub(str(exc))}",
+                maybe_billed=maybe_billed(exc),
             ) from exc
         status = response.status_code
         if status in _TRANSIENT_STATUS or status >= 500:
@@ -220,5 +248,6 @@ class OpenAICompatibleProvider:
         except (ValueError, KeyError, IndexError, TypeError, AttributeError) as exc:
             raise LLMError(
                 f"{request.model}: unexpected answer from the provider "
-                f"({type(exc).__name__}: {self._scrub(str(exc))})"
+                f"({type(exc).__name__}: {self._scrub(str(exc))})",
+                maybe_billed=True,
             ) from exc

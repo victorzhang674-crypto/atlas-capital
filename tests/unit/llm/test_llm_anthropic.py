@@ -261,10 +261,11 @@ def test_other_sdk_status_errors_are_fatal(
     assert not isinstance(excinfo.value, LLMTransientError)
 
 
-def test_answer_without_usage_is_an_error() -> None:
+def test_answer_without_usage_has_unknown_usage() -> None:
+    # Phase 4 checkpoint Tier 3 (Codex A12): the answer is kept and the gateway charges the
+    # call's reserved upper bound; it used to be an error, which left a billed call unrecorded.
     provider, _ = make(sdk_message(usage=None))
-    with pytest.raises(LLMError, match="unexpected answer"):
-        provider.complete(request())
+    assert provider.complete(request()).usage is None
 
 
 def test_real_client_is_built_without_sdk_retries() -> None:
@@ -367,8 +368,8 @@ def test_error_messages_name_the_failure() -> None:
     provider, _ = make(timeout)
     with pytest.raises(LLMTransientError, match=r"^claude-haiku-5-5: APITimeoutError$"):
         provider.complete(request())
-    provider, _ = make(sdk_message(usage=None))
-    with pytest.raises(LLMError, match=r"unexpected answer from the provider \(AttributeError\)"):
+    provider, _ = make(sdk_message(content=None))
+    with pytest.raises(LLMError, match=r"unexpected answer from the provider \(TypeError\)"):
         provider.complete(request())
     provider, _ = make(sdk_message(content=[], stop_reason="refusal", stop_details=None))
     with pytest.raises(LLMError, match=r"refused the request \(category: None\)"):

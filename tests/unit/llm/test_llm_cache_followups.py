@@ -20,6 +20,7 @@ from atlas.llm import (
 )
 from atlas.llm.cache import CacheEntry, LLMCache, StoredResult, cache_key
 from atlas.llm.providers.openai_compat import OpenAICompatibleProvider
+from atlas.llm.schemas import serialized_prompt_bytes
 
 MakeGateway = Callable[..., LLMGateway]
 ASK = [Message.user("Rate AAPL.")]
@@ -34,6 +35,9 @@ class Interleaving:
 
     def __init__(self, answer: str, meanwhile: Callable[[], object]) -> None:
         self.answer, self.meanwhile, self.calls = answer, meanwhile, 0
+
+    def prompt_token_bound(self, request: ProviderRequest) -> int:
+        return serialized_prompt_bytes(request)
 
     def complete(self, request: ProviderRequest) -> ProviderResponse:
         self.calls += 1

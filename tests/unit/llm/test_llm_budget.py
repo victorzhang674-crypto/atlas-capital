@@ -7,19 +7,38 @@ from datetime import UTC, date, datetime
 import pytest
 from llm_helpers import OFF_PEAK, FixedClock
 
-from atlas.core.config import AtlasConfig, LLMBudgets, LLMConfig, LLMOutputTokens
+from atlas.core.config import AtlasConfig, LLMBudgets, LLMConfig, LLMOutputTokens, ModelPrice
 from atlas.core.errors import BudgetExceeded, LLMError, LLMTransientError
 from atlas.core.run_context import run_context
 from atlas.core.storage import Lake
 from atlas.llm import FakeLLM, FakeReply, LLMGateway
 from atlas.llm.budget import BudgetGuard
 from atlas.llm.cost import CostLedger
-from atlas.llm.schemas import Message, ProviderRequest, ProviderResponse, Usage
+from atlas.llm.schemas import (
+    Message,
+    ProviderRequest,
+    ProviderResponse,
+    Usage,
+    serialized_prompt_bytes,
+)
 
 MakeGateway = Callable[..., LLMGateway]
 
 # Off-peak deepseek-flash: 1M input tokens = 0.15 USD, 1M output tokens = 0.60 USD.
 ONE_DOLLAR = FakeReply(content="ok", usage=Usage(input_tokens=2_000_000, output_tokens=1_166_667))
+
+
+# A model whose 8000 output tokens cost exactly 1 USD (and whose prompt is free), and a reply
+# that bills exactly that: a call that may cost 1 USD and does (Codex A12).
+DOLLAR_REPLY = FakeReply(content="ok", usage=Usage(input_tokens=5, output_tokens=8000))
+
+
+def dollar_config(**budgets: float) -> AtlasConfig:
+    values = {"daily_usd": 5.0, "per_run_usd": 25.0, **budgets}
+    prices = {**LLMConfig().prices, "deepseek-flash": ModelPrice(input=0.0, output=125.0)}
+    return AtlasConfig(
+        llm=LLMConfig(budgets=LLMBudgets(**values), prices=prices)  # type: ignore[arg-type]
+    )
 
 
 def config(**budgets: float) -> AtlasConfig:
@@ -61,21 +80,22 @@ def test_budget_exceeded_is_an_llm_error_so_callers_fail_safe(make_gateway: Make
 def test_daily_budget_stops_calls_and_resets_next_utc_day(
     make_gateway: MakeGateway, clock: FixedClock
 ) -> None:
-    fake = FakeLLM(default=ONE_DOLLAR)
-    gateway = make_gateway(fake, config(daily_usd=2.5))
+    # Codex A12: the reservation is an upper bound, so calls that may cost 1 USD each stop
+    # before the cap is crossed (it used to let a third 1 USD call reach 3 USD on a 2.5 cap).
+    fake = FakeLLM(default=DOLLAR_REPLY)
+    gateway = make_gateway(fake, dollar_config(daily_usd=2.5))
     gateway.complete([Message.user("hi")])
     gateway.complete([Message.user("hi")])
-    gateway.complete([Message.user("hi")])  # 2 USD spent + a tiny estimate is still under 2.5
     with pytest.raises(BudgetExceeded, match="daily_usd") as excinfo:
-        gateway.complete([Message.user("hi")])  # 3 USD spent
+        gateway.complete([Message.user("hi")])  # 2 USD spent + up to 1 USD more > 2.5
     assert excinfo.value.scope == "daily_usd"
     assert excinfo.value.limit == 2.5
-    assert excinfo.value.spent == pytest.approx(3.0, abs=1e-5)
-    assert len(fake.calls) == 3  # the refused call never reached the provider
+    assert excinfo.value.spent == pytest.approx(2.0, abs=1e-9)
+    assert len(fake.calls) == 2  # the refused call never reached the provider
     clock.ts = datetime(2026, 11, 8, 0, 0, 1, tzinfo=UTC)  # the next UTC day
     assert gateway.complete([Message.user("hi")]).content == "ok"
-    assert gateway.ledger.spent_on(date(2026, 11, 7)) == pytest.approx(3.0, abs=1e-5)
-    assert gateway.ledger.spent_on(date(2026, 11, 8)) == pytest.approx(1.0, abs=1e-5)
+    assert gateway.ledger.spent_on(date(2026, 11, 7)) == pytest.approx(2.0, abs=1e-9)
+    assert gateway.ledger.spent_on(date(2026, 11, 8)) == pytest.approx(1.0, abs=1e-9)
 
 
 def test_daily_budget_uses_the_utc_day_of_the_wall_clock(
@@ -119,38 +139,15 @@ def test_calls_without_a_run_share_one_bucket(make_gateway: MakeGateway) -> None
     assert gateway.ledger.spent_in_run(None) == pytest.approx(2.0, abs=1e-5)
 
 
-def test_the_estimate_alone_can_refuse_a_call(make_gateway: MakeGateway) -> None:
-    # deep tier off-peak: output 1.98 USD per 1M tokens; 8000 tokens = 0.01584 USD worst case.
+def test_the_bound_alone_can_refuse_a_call(make_gateway: MakeGateway) -> None:
+    # deep tier: output at most 3.96 USD per 1M tokens (peak); 8000 tokens = 0.03168 USD bound.
     fake = FakeLLM(default="ok")
-    gateway = make_gateway(fake, config(daily_usd=0.01))
+    gateway = make_gateway(fake, config(daily_usd=0.03))
     with pytest.raises(BudgetExceeded, match="daily_usd") as excinfo:
         gateway.complete([Message.user("hi")], tier="deep")
-    assert excinfo.value.spent == 0.0  # nothing spent: the worst case alone does not fit
+    assert excinfo.value.spent == 0.0  # nothing spent: the bound alone does not fit
     assert fake.calls == []
     assert gateway.complete([Message.user("hi")], tier="deep", max_tokens=1000).content == "ok"
-
-
-def test_estimate_counts_prompt_characters() -> None:
-    guard = BudgetGuard(LLMBudgets(estimate_chars_per_token=3.0), CostLedger())
-    request = ProviderRequest(
-        model="deepseek-flash",
-        tier="quick",
-        messages=(Message.system("x" * 2999), Message.user("y" * 1)),
-        max_tokens=2000,
-        timeout_seconds=1.0,
-    )
-    rates = LLMConfig().prices["deepseek-flash"]
-    # 3000 characters / 3 = 1000 prompt tokens x 0.15 + 2000 output tokens x 0.6 = 1350 per 1M
-    assert guard.estimate_usd(request, rates, OFF_PEAK) == pytest.approx(1350e-6, rel=1e-12)
-    longer = ProviderRequest(
-        model="deepseek-flash",
-        tier="quick",
-        messages=(Message.user("y" * 3001),),
-        max_tokens=2000,
-        timeout_seconds=1.0,
-    )
-    # 3001 characters round up to 1001 tokens
-    assert guard.estimate_usd(longer, rates, OFF_PEAK) == pytest.approx(1350.15e-6, rel=1e-12)
 
 
 class BlockingProvider:
@@ -163,6 +160,9 @@ class BlockingProvider:
         self.release = threading.Event()
         self.calls = 0
 
+    def prompt_token_bound(self, request: ProviderRequest) -> int:
+        return serialized_prompt_bytes(request)
+
     def complete(self, request: ProviderRequest) -> ProviderResponse:
         self.calls += 1
         self.entered.release()
@@ -171,9 +171,10 @@ class BlockingProvider:
 
 
 def test_in_flight_calls_reserve_budget(make_gateway: MakeGateway) -> None:  # review focus 5
-    # Each deep call reserves about 0.01584 USD (8000 output tokens); the cap fits two.
+    # Each deep call reserves about 0.0322 USD (8000 output tokens at the peak 3.96 per 1M and
+    # its prompt at 1.32); the cap fits two.
     provider = BlockingProvider()
-    gateway = make_gateway(provider, config(daily_usd=0.04))
+    gateway = make_gateway(provider, config(daily_usd=0.07))
     outcomes: list[str] = []
 
     def call() -> None:
@@ -203,12 +204,12 @@ def test_two_gateways_on_one_database_share_the_in_flight_reserve(
     make_gateway: MakeGateway, tmp_lake: Lake
 ) -> None:
     # build_gateway gives each gateway its own CostLedger on the lake's database.
-    # Their reservations must still share one cap: one in-flight deep call fills 0.02 USD.
+    # Their reservations must still share one cap: one in-flight deep call fills 0.04 USD.
     from atlas.core.storage import get_database
 
     database = get_database(tmp_lake)
     holding = BlockingProvider()
-    cfg = config(daily_usd=0.02)
+    cfg = config(daily_usd=0.04)
     first = make_gateway(holding, cfg, ledger=CostLedger(database))
     second = make_gateway(FakeLLM(default="ok"), cfg, ledger=CostLedger(database))
     started = threading.Thread(target=lambda: first.complete([Message.user("hi")], tier="deep"))
@@ -224,7 +225,7 @@ def test_two_gateways_on_one_database_share_the_in_flight_reserve(
 def test_reservation_is_released_when_the_call_fails(make_gateway: MakeGateway) -> None:
     fake = FakeLLM()
     fake.add(None, None, LLMError("401"), *[LLMTransientError("503")] * 4, "ok", "ok")
-    gateway = make_gateway(fake, config(daily_usd=0.02))  # fits one deep reservation only
+    gateway = make_gateway(fake, config(daily_usd=0.04))  # fits one deep reservation only
     with pytest.raises(LLMError, match="401"):
         gateway.complete([Message.user("hi")], tier="deep")
     with pytest.raises(LLMError, match="failed after 4 attempts"):

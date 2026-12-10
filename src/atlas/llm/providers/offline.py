@@ -8,7 +8,7 @@ one: same `name` and `endpoint`, and a `complete` that refuses.
 """
 
 from atlas.core.errors import LLMError
-from atlas.llm.schemas import ProviderRequest, ProviderResponse
+from atlas.llm.schemas import ProviderRequest, ProviderResponse, serialized_prompt_bytes
 
 
 class OfflineProvider:
@@ -34,6 +34,10 @@ class OfflineProvider:
 
     def __repr__(self) -> str:
         return f"OfflineProvider(name={self._name!r}, endpoint={self._endpoint!r})"
+
+    def prompt_token_bound(self, request: ProviderRequest) -> int:
+        """The provider-neutral bound (no call is ever made, so nothing is reserved for real)."""
+        return serialized_prompt_bytes(request)
 
     def complete(self, request: ProviderRequest) -> ProviderResponse:
         """Always raises `LLMError`: an offline provider never calls a model."""

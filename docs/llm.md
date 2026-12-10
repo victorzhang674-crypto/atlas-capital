@@ -97,15 +97,35 @@ Hard caps in USD (spec A8), checked before anything is sent, under `budgets`:
 | `daily_usd` | 5.0 (`dev` profile: 1.0) | spend per UTC calendar day of the wall clock |
 | `per_run_usd` | 25.0 | spend per `run_id`; calls outside a run share one bucket |
 | `per_agent_call_max_tokens` | 32000 | output tokens of one provider response, reasoning included (the hard cap) |
-| `estimate_chars_per_token` | 3.0 | prompt characters per token in the pre-call estimate (lower = more cautious) |
+| `prompt_overhead_tokens` | `openai_compatible` 1024, `anthropic` 2048 | template tokens a vendor may add beyond the request body (chat template, tool-use and JSON-output text) |
 
-Before each attempt the gateway estimates the call's worst case: `max_tokens` output tokens
-plus the prompt (its characters divided by `estimate_chars_per_token`, rounded up) at the
-uncached input rate. The call is refused with `BudgetExceeded` (`scope` `daily_usd` or
-`per_run_usd`) when spend so far + reservations of calls in flight + this estimate would
-exceed a cap, so parallel calls cannot overshoot together. The reservation is released once
-the real cost is in the ledger. A `max_tokens` above `per_agent_call_max_tokens` is refused
-with scope `per_agent_call_max_tokens`. Cache hits are free and check no budget.
+**The reservation is an upper bound** (Phase 4 checkpoint Tier 3, Codex A12). Before each
+provider attempt (each retry and each repair turn too) the gateway reserves the most that
+attempt can cost: the provider's `prompt_token_bound` (the UTF-8 bytes of the request exactly as
+that provider sends it, JSON Schema text, tools and every key included, plus
+`prompt_overhead_tokens`) at the model's highest prompt rate, and `max_tokens` output tokens at
+its highest output rate, both over the base rates and every price window (the billing instant is
+only known after the call, and a call can straddle a window boundary). A byte-level BPE
+tokenizer (DeepSeek's) never makes more tokens of a text than it has bytes. The attempt is
+refused with `BudgetExceeded` (`scope` `daily_usd` or `per_run_usd`) when spend so far +
+reservations of attempts in flight + this bound would exceed a cap, so parallel calls cannot
+overshoot together. The reservation is released once the attempt is in the ledger. A
+`max_tokens` above `per_agent_call_max_tokens` is refused with scope `per_agent_call_max_tokens`.
+Cache hits are free and check no budget.
+
+**Reconciliation.** Each attempt is recorded inside its reservation:
+
+| Outcome | Ledger row | Cost charged |
+|---|---|---|
+| an answer with usage | `ok` or `invalid_output` | the usage at the rates of the billing instant; above the bound it is still charged as reported and logged as `llm.reservation_overrun` (error level, with `reserved_usd` and `excess_usd`) |
+| an answer whose usage the provider did not report readably | `usage_unknown` (no token counts) | the bound (`llm.usage_unknown` warning) |
+| a failure after the request was delivered (read timeout, read error, connection cut mid-answer, an unreadable HTTP 200 answer, a Claude refusal) | `no_answer` (no token counts) | the bound (`llm.no_answer_charged` warning) |
+| a failure before delivery (connect error or timeout, HTTP 429 or 5xx, a pool or write timeout) | none | nothing |
+
+So the ledger never under-states spend: an unknown bill is charged at its upper bound. A cap is
+crossed only when a vendor bills more than the bound, which the overrun log makes visible.
+`no_answer` rows are spend but not answers: `cache_counts`, the usage summary's `paid` and the
+Stage 37 screen's names-researched count leave them out.
 
 `per_run_usd` and `per_agent_call_max_tokens` are provisional: they are revisited with the
 first real agent prompts (Stage 29) and the first LLM backtest (Stage 56).

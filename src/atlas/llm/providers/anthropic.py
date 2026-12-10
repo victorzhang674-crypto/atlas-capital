@@ -11,7 +11,9 @@ from typing import Any
 
 from pydantic import SecretStr
 
+from atlas.core.config import PromptOverheadTokens
 from atlas.core.errors import ConfigError, LLMError, LLMTransientError
+from atlas.llm.providers.delivery import maybe_billed
 from atlas.llm.schemas import Message, ProviderRequest, ProviderResponse, ToolCall, Usage
 
 _FINISH = {
@@ -85,17 +87,41 @@ def _retry_after(exc: Any) -> float | None:
     return seconds if seconds >= 0 else None
 
 
+def _usage(message: Any) -> Usage | None:
+    """The answer's billed tokens, or `None` when its usage cannot be read."""
+    try:
+        usage = message.usage
+        return Usage(
+            input_tokens=usage.input_tokens,
+            cached_input_tokens=usage.cache_read_input_tokens or 0,
+            cache_write_tokens=usage.cache_creation_input_tokens or 0,
+            output_tokens=usage.output_tokens,
+        )
+    except (AttributeError, TypeError, ValueError):
+        return None
+
+
 class AnthropicProvider:
     """Claude through the Messages API.
 
     `api_key` comes from `ANTHROPIC_API_KEY` (`None` lets the SDK resolve its own
     credentials); `client` replaces the SDK client (tests). The key never appears in a repr,
-    a log line or an error message.
+    a log line or an error message. `prompt_overhead_tokens` are the template tokens the API
+    may add beyond the request (`llm.budgets.prompt_overhead_tokens.anthropic`).
     """
 
     name = "anthropic"
 
-    def __init__(self, api_key: SecretStr | None = None, *, client: Any | None = None) -> None:
+    def __init__(
+        self,
+        api_key: SecretStr | None = None,
+        *,
+        client: Any | None = None,
+        prompt_overhead_tokens: int = PromptOverheadTokens().anthropic,
+    ) -> None:
+        if prompt_overhead_tokens < 0:
+            raise ValueError(f"prompt_overhead_tokens must be >= 0, got {prompt_overhead_tokens}")
+        self._overhead = prompt_overhead_tokens
         if client is None:
             key = api_key.get_secret_value() if api_key is not None else None
             client = _sdk().Anthropic(api_key=key, max_retries=0)
@@ -126,10 +152,18 @@ class AnthropicProvider:
         kwargs["timeout"] = request.timeout_seconds
         return kwargs
 
+    def prompt_token_bound(self, request: ProviderRequest) -> int:
+        """UTF-8 bytes of the request as sent (system text, messages, tools and the output
+        format's JSON Schema, every key) plus `prompt_overhead_tokens` (the tool-use system
+        prompt and the structured-output instructions the API adds)."""
+        kwargs = {k: v for k, v in self._kwargs(request).items() if k != "timeout"}
+        return len(json.dumps(kwargs, ensure_ascii=False).encode("utf-8")) + self._overhead
+
     def complete(self, request: ProviderRequest) -> ProviderResponse:
         """Send `request` once. Rate limits, 5xx, timeouts and connection errors raise
-        `LLMTransientError`; other API errors, a refusal, or an answer without usage raise
-        `LLMError`."""
+        `LLMTransientError` (`maybe_billed` after a read timeout or a cut connection); other
+        API errors or a refusal raise `LLMError`, an unreadable answer one that is
+        `maybe_billed`. An answer whose usage cannot be read has `usage=None`."""
         sdk = _sdk()
         try:
             message = self._client.messages.create(**self._kwargs(request))
@@ -140,17 +174,15 @@ class AnthropicProvider:
                 raise LLMTransientError(text, retry_after=_retry_after(exc)) from exc
             raise LLMError(text) from exc
         except sdk.APIConnectionError as exc:  # includes APITimeoutError
-            raise LLMTransientError(f"{request.model}: {type(exc).__name__}") from exc
+            raise LLMTransientError(
+                f"{request.model}: {type(exc).__name__}", maybe_billed=maybe_billed(exc)
+            ) from exc
         if message.stop_reason == "refusal":
             category = getattr(message.stop_details, "category", None)
-            raise LLMError(f"{request.model} refused the request (category: {category})")
-        try:
-            usage = Usage(
-                input_tokens=message.usage.input_tokens,
-                cached_input_tokens=message.usage.cache_read_input_tokens or 0,
-                cache_write_tokens=message.usage.cache_creation_input_tokens or 0,
-                output_tokens=message.usage.output_tokens,
+            raise LLMError(  # a refusal is an answer, billed: charged at the bound
+                f"{request.model} refused the request (category: {category})", maybe_billed=True
             )
+        try:
             text_parts = [b.text for b in message.content if b.type == "text"]
             calls = tuple(
                 ToolCall(id=b.id, name=b.name, arguments=dict(b.input))
@@ -159,11 +191,12 @@ class AnthropicProvider:
             )
         except (AttributeError, TypeError, ValueError) as exc:
             raise LLMError(
-                f"{request.model}: unexpected answer from the provider ({type(exc).__name__})"
+                f"{request.model}: unexpected answer from the provider ({type(exc).__name__})",
+                maybe_billed=True,
             ) from exc
         return ProviderResponse(
             content="".join(text_parts),
-            usage=usage,
+            usage=_usage(message),
             model=str(message.model or request.model),
             tool_calls=calls,
             finish_reason=_FINISH.get(message.stop_reason, str(message.stop_reason)),

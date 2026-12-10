@@ -10,7 +10,13 @@ from typing import cast
 from pydantic import BaseModel
 
 from atlas.core.errors import LLMError
-from atlas.llm.schemas import ProviderRequest, ProviderResponse, ToolCall, Usage
+from atlas.llm.schemas import (
+    ProviderRequest,
+    ProviderResponse,
+    ToolCall,
+    Usage,
+    serialized_prompt_bytes,
+)
 
 CHARS_PER_TOKEN = 4
 """FakeLLM's token count: one token per 4 characters, rounded up."""
@@ -19,12 +25,14 @@ CHARS_PER_TOKEN = 4
 @dataclass(frozen=True)
 class FakeReply:
     """A scripted answer with full control: text, tool calls, and the usage to report
-    (`None` = counted from the text lengths)."""
+    (`None` = counted from the text lengths; `usage_unknown=True` reports none, like a vendor
+    answer without a readable usage object)."""
 
     content: str = ""
     tool_calls: tuple[ToolCall, ...] = ()
     usage: Usage | None = None
     finish_reason: str | None = None
+    usage_unknown: bool = False
 
 
 Reply = str | BaseModel | Mapping[str, object] | Exception | FakeReply
@@ -111,6 +119,10 @@ class FakeLLM:
             return self._default
         raise LLMError(f"FakeLLM has no scripted response for agent={agent!r} step={step!r}")
 
+    def prompt_token_bound(self, request: ProviderRequest) -> int:
+        """The provider-neutral bound `serialized_prompt_bytes` (a fake sends nothing else)."""
+        return serialized_prompt_bytes(request)
+
     def complete(self, request: ProviderRequest) -> ProviderResponse:
         """Answer `request` from the script (see the class docstring)."""
         with self._lock:
@@ -133,9 +145,14 @@ class FakeLLM:
             reply = FakeReply(content=scripted)
         else:
             reply = FakeReply(content=json.dumps(dict(scripted)))
-        usage = reply.usage or Usage(
-            input_tokens=_tokens(sum(len(m.content) for m in request.messages)),
-            output_tokens=_tokens(len(reply.content)),
+        usage = (
+            None
+            if reply.usage_unknown
+            else reply.usage
+            or Usage(
+                input_tokens=_tokens(sum(len(m.content) for m in request.messages)),
+                output_tokens=_tokens(len(reply.content)),
+            )
         )
         finish = reply.finish_reason or ("tool_calls" if reply.tool_calls else "stop")
         return ProviderResponse(

@@ -1,25 +1,24 @@
 """Hard LLM budgets (spec A8): a per-call output token cap, a daily cap and a per-run cap.
 
-A call is refused before it reaches the provider when its worst case would cross a cap.
+An attempt is refused before it reaches the provider when its upper-bound cost would cross a
+cap (Codex A12: the bound is provider-specific and covers the whole request).
 Callers treat `BudgetExceeded` like any `LLMError`: fail safe, no new research.
 """
 
 import fcntl
-import math
 import os
 import threading
 import weakref
 from collections import defaultdict
 from collections.abc import Iterator
 from contextlib import contextmanager
-from datetime import date, datetime
+from datetime import date
 from pathlib import Path
 from typing import BinaryIO
 
 from atlas.core.config import LLMBudgets, ModelPrice
 from atlas.core.errors import BudgetExceeded, LLMError
-from atlas.llm.cost import TOKENS_PER_PRICE_UNIT, CostLedger, rates_at
-from atlas.llm.schemas import ProviderRequest
+from atlas.llm.cost import TOKENS_PER_PRICE_UNIT, CostLedger, max_rates
 
 
 class _ReservationBook:
@@ -106,8 +105,9 @@ def _reservation_book(ledger: CostLedger) -> _ReservationBook:
 class BudgetGuard:
     """Enforces `budgets` against the spend in `ledger` plus the calls still in flight.
 
-    `reserve` holds a call's estimated worst-case cost (USD) until the call has been
-    recorded, so parallel calls cannot jointly overshoot a cap. Guards that share a
+    `reserve` holds an attempt's upper-bound cost (USD, `bound_usd`) until the attempt has
+    been recorded, so parallel calls cannot jointly overshoot a cap. A cap is crossed only if
+    a vendor bills more than the bound (logged as `llm.reservation_overrun`). Guards that share a
     database, or one in-memory ledger, share those in-flight holds. A database admits one
     process at a time, with parallel calls within that process.
     """
@@ -127,25 +127,23 @@ class BudgetGuard:
                 spent=max_tokens,
             )
 
-    def estimate_usd(self, request: ProviderRequest, price: ModelPrice, ts: datetime) -> float:
-        """Worst-case cost in USD of one response to `request` at the rates of instant `ts`:
-        `max_tokens` output tokens plus the prompt, estimated as its characters divided by
-        `estimate_chars_per_token` (rounded up) and charged at the uncached input rate."""
-        rates = rates_at(price, ts)
-        chars = sum(len(m.content) for m in request.messages)
-        prompt_tokens = math.ceil(chars / self._budgets.estimate_chars_per_token)
-        return (
-            prompt_tokens * rates.input + request.max_tokens * rates.output
-        ) / TOKENS_PER_PRICE_UNIT
+    def bound_usd(self, prompt_tokens: int, max_tokens: int, price: ModelPrice) -> float:
+        """The most one provider attempt can cost in USD: `prompt_tokens` (the provider's
+        upper bound on the prompt it sends) at the highest prompt rate and `max_tokens`
+        output tokens at the highest output rate, over the base rates and every window of
+        `price` (Codex A12). Independent of the hour: the bill's instant is only known after
+        the call."""
+        rates = max_rates(price)
+        return (prompt_tokens * rates.prompt + max_tokens * rates.output) / TOKENS_PER_PRICE_UNIT
 
     @contextmanager
     def reserve(self, estimate_usd: float, *, day: date, run_id: str | None) -> Iterator[None]:
-        """Hold `estimate_usd` against the budgets of UTC day `day` and run `run_id` for the
-        duration of the block.
+        """Hold `estimate_usd` (an attempt's `bound_usd`) against the budgets of UTC day `day`
+        and run `run_id` for the duration of the block.
 
         Raises `BudgetExceeded` (scope `daily_usd` or `per_run_usd`) without holding anything
-        when spend + reservations in flight + this estimate would exceed a cap. Record the
-        call's real cost in the ledger before leaving the block.
+        when spend + reservations in flight + this amount would exceed a cap. Record the
+        attempt's cost in the ledger before leaving the block.
         """
         book = _reservation_book(self._ledger)
         with book.process_lease():

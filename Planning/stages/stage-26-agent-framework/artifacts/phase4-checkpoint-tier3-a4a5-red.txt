@@ -1,0 +1,22 @@
+E       AttributeError: module 'atlas.agents.research.checks' has no attribute 'quantities'
+tests/unit/agents/research/test_research_checks_binding.py:93: AttributeError
+FAILED tests/unit/agents/research/test_research_checks_binding.py::test_a_number_with_another_sign_unit_scale_or_label_is_not_grounded[Revenue grew +0.5% [E:growth].]
+FAILED tests/unit/agents/research/test_research_checks_binding.py::test_a_number_with_another_sign_unit_scale_or_label_is_not_grounded[Operating income fell -4.1% [E:growth].]
+FAILED tests/unit/agents/research/test_research_checks_binding.py::test_a_number_with_another_sign_unit_scale_or_label_is_not_grounded[Net income moved \u22126.0% [E:growth].]
+FAILED tests/unit/agents/research/test_research_checks_binding.py::test_a_number_with_another_sign_unit_scale_or_label_is_not_grounded[The close sits +1.45% from SMA50 [E:ma].]
+FAILED tests/unit/agents/research/test_research_checks_binding.py::test_a_number_with_another_sign_unit_scale_or_label_is_not_grounded[Growth ranks at percentile 25% [E:frank].]
+FAILED tests/unit/agents/research/test_research_checks_binding.py::test_a_number_with_another_sign_unit_scale_or_label_is_not_grounded[The yield rose 25% [E:bp].]
+FAILED tests/unit/agents/research/test_research_checks_binding.py::test_a_number_with_another_sign_unit_scale_or_label_is_not_grounded[The yield rose 0.3% [E:bp].]
+FAILED tests/unit/agents/research/test_research_checks_binding.py::test_a_number_with_another_sign_unit_scale_or_label_is_not_grounded[The yield rose 4.20 bp [E:bp].]
+FAILED tests/unit/agents/research/test_research_checks_binding.py::test_a_number_with_another_sign_unit_scale_or_label_is_not_grounded[Free cash flow was USD 106.9M [E:cap].]
+FAILED tests/unit/agents/research/test_research_checks_binding.py::test_a_number_with_another_sign_unit_scale_or_label_is_not_grounded[Market cap is $2.63B [E:cap].]
+FAILED tests/unit/agents/research/test_research_checks_binding.py::test_a_number_with_another_sign_unit_scale_or_label_is_not_grounded[Volume was 50.9B shares [E:cap].]
+FAILED tests/unit/agents/research/test_research_checks_binding.py::test_a_number_with_another_sign_unit_scale_or_label_is_not_grounded[The hedge ratio is 0.50 [E:pair].]
+FAILED tests/unit/agents/research/test_research_checks_binding.py::test_a_number_with_another_sign_unit_scale_or_label_is_not_grounded[The hurst exponent of 0.25 says trending [E:pair].]
+FAILED tests/unit/agents/research/test_research_checks_binding.py::test_a_number_with_another_sign_unit_scale_or_label_is_not_grounded[SMA200 172.84 caps the price [E:ma].]
+FAILED tests/unit/agents/research/test_research_checks_binding.py::test_quantities_read_sign_unit_and_scale_as_written
+FAILED tests/unit/agents/research/test_research_checks_binding.py::test_the_repair_names_the_number_even_when_the_excerpt_shows_it
+FAILED tests/unit/agents/research/test_research_checks_binding.py::test_the_repair_says_how_the_cited_items_write_a_mismatched_number
+FAILED tests/unit/agents/research/test_research_checks_binding.py::test_the_repair_cuts_a_long_sentence_when_the_number_is_in_the_excerpt
+FAILED tests/unit/agents/research/test_research_checks_binding.py::test_labelled_texts_keep_their_label_in_the_repair
+19 failed, 20 passed in 0.49s

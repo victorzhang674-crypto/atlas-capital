@@ -38,6 +38,7 @@ def usage(
     attempt: int = 1,
     hit: bool = False,
     day: date | None = None,
+    status: str = "ok",
 ) -> UsageRecord:
     ts = T0 + timedelta(minutes=minutes)
     return UsageRecord(
@@ -54,6 +55,7 @@ def usage(
         latency_ms=1.0,
         cache_hit=hit,
         attempt=attempt,
+        status=status,  # type: ignore[arg-type]
     )
 
 
@@ -103,6 +105,17 @@ def test_repair_calls_and_later_rounds_are_spend_but_not_names(ledger: CostLedge
     est = estimate_cost_per_name(ledger, CONFIG)
     assert est.names == 5
     assert est.usd == pytest.approx((5 * 9 * 0.01 + 0.10) / 5 * 1.25)
+
+
+def test_an_attempt_lost_after_delivery_is_spend_but_not_a_name(ledger: CostLedger) -> None:
+    # Phase 4 checkpoint Tier 3 (Codex A12): a Director first call that timed out after
+    # delivery is charged at its bound (`no_answer`); its retry is the name's call.
+    for n in range(5):
+        research_name(ledger, "r1", minutes=n * 10, per_agent=0.01)
+    ledger.record(usage("r1", "research_director", 0.04, minutes=60, status="no_answer"))
+    est = estimate_cost_per_name(ledger, CONFIG)
+    assert est.names == 5
+    assert est.usd == pytest.approx((5 * 9 * 0.01 + 0.04) / 5 * 1.25)
 
 
 def test_cache_hits_are_neither_names_nor_spend(ledger: CostLedger) -> None:

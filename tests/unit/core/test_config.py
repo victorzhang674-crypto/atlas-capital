@@ -1516,7 +1516,8 @@ def test_llm_defaults() -> None:  # Stage 24 D6
     assert (llm.thinking.quick, llm.thinking.deep) == ("disabled", "enabled")
     assert llm.budgets.per_run_usd == 25.0
     assert llm.budgets.per_agent_call_max_tokens == 32000
-    assert llm.budgets.estimate_chars_per_token == 3.0
+    assert llm.budgets.prompt_overhead_tokens.openai_compatible == 1024
+    assert llm.budgets.prompt_overhead_tokens.anthropic == 2048
 
 
 def test_llm_per_tier_call_limits() -> None:  # Stage 33 D16
@@ -1648,7 +1649,10 @@ def test_repo_yaml_llm_equals_defaults(repo_root: Path, tmp_path: Path) -> None:
         ),
         ({"llm": {"base_url": "ftp://example.com"}}, "base_url"),
         ({"llm": {"thinking": {"quick": "maybe"}}}, "thinking"),
-        ({"llm": {"budgets": {"estimate_chars_per_token": 0}}}, "estimate_chars_per_token"),
+        (
+            {"llm": {"budgets": {"prompt_overhead_tokens": {"anthropic": -1}}}},
+            "prompt_overhead_tokens",
+        ),
     ],
 )
 def test_llm_validation(tmp_path: Path, overrides: dict[str, object], pattern: str) -> None:
