@@ -71,3 +71,6 @@ Tier 4 has not started. The report's §4 defines it: "Backlog lines that name Co
 
 ## Not yet verified (re-run before any DONE claim)
 CI on the commit carrying this file; the gate suite on it.
+
+## Note added 2026-12-10, during Tier 4
+The fixtures question is answered: "Accept the 4 names, no fixtures" (owner, relayed through the sessions of this checkpoint). The lines above that call it open or unanswered are the state when this file was written. The records are in the Stage 36 worklog (Tier 4 entry) and report §9.

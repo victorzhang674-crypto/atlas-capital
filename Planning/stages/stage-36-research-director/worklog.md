@@ -243,5 +243,39 @@ Operational reading fixed now, before the run (no number below is chosen after s
 - Owner: "Accept the 4 names; start Tier 4". Tier 3 item 1 is closed with the 4 completed names (ADI SHORT 0.60, CL FLAT 0.25, EVRG FLAT 0.15, EXC LONG 0.30). The 14 failed names are not run: no top-up and no further spend. The status moves from `BLOCKED` to closed by the owner's decision, which is recorded as a Rule 1.4 waiver of the 15–20-name size.
 - Pre-registered threshold rule: 1 of 2 non-FLAT theses reach 0.55 (50%, between 20% and 80%), so the Stage 38 note stands. With n = 2 this is evidence, not a calibration, and Stage 38 still asks the owner (brief note 1 updated). Limits, stated plainly: n = 4 (2 non-FLAT) cannot judge the 0.55 threshold or the direction mix; the bottom decile is covered by one name only (ADI, the one SHORT; IR, KDP, MRNA, Q and WYNN failed), the top decile by one (CL), the middle by two (EVRG, EXC).
 - Rule 1.4 waiver: criterion "pre-registered sample of 15–20 theses on one date"; 4 of 18 completed, the other 14 failed with DeepSeek HTTP 402 (no credit); owner's words "Accept the 4 names; start Tier 4" (relayed the same day by the Tier 3 session in the owner's words: "Accept 4 names"); 2026-12-10. Also in `verification.md` and the PROGRESS Decisions log.
-- The fixtures question (whether ADI, CL, EVRG or EXC become fixtures) is **still open**; no fixture was made.
+- The fixtures question (whether ADI, CL, EVRG or EXC become fixtures) was answered later the same day: "Accept the 4 names, no fixtures" (owner, relayed the same day through the sessions of this checkpoint). None becomes a fixture (recorded in the Tier 4 entry below).
 - Tier 4 continues in a new chat ([hand-off 7](../../handoffs/2026-12-10-phase4-checkpoint-7.md); the context guard reached 60%).
+
+## 2026-12-10 — Phase 4 checkpoint, Tier 4: Backlog lines of Codex A1/A7/A8/A9–A10 (continuation chat of [hand-off 7](../../handoffs/2026-12-10-phase4-checkpoint-7.md))
+- **Rule 7.6.** Branch `claude/musing-dewdney-1bcc3f`, clean tree.
+  - The hand-off expected `ce9d24a`. HEAD was `786c14f`: the Tier 3 session committed and pushed it after writing the hand-off (records only: the Rule 1.4 waiver in full, the fixtures question as a Backlog item). That session confirmed in a message that it would make no further edits here, and Tier 4 starts from `786c14f`.
+  - CI on `ce9d24a` (runs 48546565834 and 48546587832) was **cancelled** by the concurrency rule ("Canceling since a higher priority waiting request … exists"): `786c14f` superseded it, so it is not a failure.
+  - Gate `uv run pytest -q` in the background: result in the verification bullet below.
+- **Owner's words:** "Accept the 4 names; start Tier 4". Records only: no code, config, test or fixture changed.
+- **New evidence: a read-only probe** ([`artifacts/phase4-checkpoint-tier4-fixture-news-stamps.py`](artifacts/phase4-checkpoint-tier4-fixture-news-stamps.py), output `.txt`) of the 9 recorded fixture lakes that hold news, for Codex A1:
+  - 6,366 of 9,332 rows are stamped available before their vendor update;
+  - 2 rows cross their recorded cutoff once re-timed. `alpaca-38582364` (Stage 31) is in no recorded request. `alpaca-38540657` (JPM news, a Mastercard preview headline) is in JPM's recorded news requests and cited by neither answer.
+  - Trade-off: re-time and re-record now, or record it and re-time at the next planned news re-record. Chosen: the latter. A re-record needs live spend (the DeepSeek balance is empty, and the owner approved none for Tier 4). The row reaches no report, debate or thesis, so the replays stay honest copies of what was recorded.
+- **Checked against the sample and the code:**
+  - A7 fired live once: ADI's inferred catalyst date was repaired to null.
+  - A8 transport held live: CL's `discounted_inputs` is `["technical_analyst"]`.
+  - `MacroEconomist.cap_low_quality` keeps view directions and every sector tilt. Consumers: Stage 38 (sector tilts) and Stage 40 (asset views).
+  - No commit after Tier 1 (`60c1fa6`) touches the macro cache or `QuantInputs`.
+- **Records:**
+  - `PROGRESS.md` Backlog: the A1, A7, A8 and A9/A10 lines each have a dated Tier 4 note, with the residual pointed at its stage (A1 fixtures → 31/36; A7 → 31; A8 → 38/40; A9/A10 → 55/56). The "next re-record of the news fixtures" item now includes re-timing the news slice.
+  - Also in `PROGRESS.md`: Last updated, and a Decisions-log row.
+  - Report: §4 Tier 4 marked done, and a new §9.
+  - Stage 38's brief is not edited (Rule 2A.1). No Stage 38 working file was created (Rule 4).
+- **Owner's decision, relayed during Tier 4** (the Tier 3 session passed on the owner's words given to session `local_f4ddfda9`): "Accept the 4 names, no fixtures". Folded into this commit, because the Tier 3 session left the files to this chat:
+  - the Backlog item is closed with the quote;
+  - the 2026-12-10 Decisions row, report §8, `verification.md` (Tier 3 waivers line) and the owner-decision entry above now say the question is answered;
+  - hand-off 7 gets a dated note at its end, and its text is left as it was.
+
+  No fixture is made, and there is no top-up and no re-run.
+- **Checks** (keys unset; output in `artifacts/phase4-checkpoint-tier4-*.txt`):
+  - Rule 7.6 gate: `uv run pytest -q` **8307 passed**, 87 deselected, exit 0. It ran on `ce9d24a`, whose code is the same as `786c14f`'s.
+  - On the Tier 4 tree: `uv run pytest -q` **8307 passed**, 87 deselected, exit 0;
+  - `make check` exit 0 (ruff clean, 671 files formatted, mypy no issues in 228 source files, 8304 + 3 timing passed);
+  - CI on `786c14f` success on both runs (48546815296 branch, 48546854518 `main`);
+  - secrets scan of the changed files: 0 hits.
+  - Not re-run, because only `Planning/` changed and no code, config, test or fixture did: `make test-integration` (48 passed on `983977e`), the stage Verify commands and the replays. No test reads the edited Planning records (`tests/unit/test_repo_docs.py` reads only `CLAUDE.md`, the pre-commit config and `docs/`).
