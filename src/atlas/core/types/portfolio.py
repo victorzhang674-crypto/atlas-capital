@@ -47,14 +47,29 @@ class View(AtlasModel):
 
 class PodProposal(AtlasModel):
     """What a pod wants to hold on `as_of`: views for the optimiser and/or direct
-    `target_weights` (fractions of NAV; the stat-arb pod sends weights instead of views)."""
+    `target_weights` (fractions of NAV; the stat-arb pod sends weights instead of views), and
+    `exits`, the names it closes (Stage 38: each named once, none also in a view or weight)."""
 
     id: ProposalId
     pod: NonEmptyStr
     as_of: date
     views: tuple[View, ...] = ()
     target_weights: SymbolWeights | None = None
+    exits: tuple[Symbol, ...] = ()
     rationale: NonEmptyStr
+
+    @model_validator(mode="after")
+    def _exits_are_distinct(self) -> Self:
+        seen: set[str] = set()
+        for ticker in self.exits:
+            if ticker in seen:
+                raise ValueError(f"exit {ticker} is named more than once")
+            seen.add(ticker)
+        held = {v.ticker for v in self.views} | set(self.target_weights or {})
+        both = sorted(held & seen)
+        if both:
+            raise ValueError(f"{', '.join(both)}: both exited and held in views or weights")
+        return self
 
 
 class CapitalAllocation(AtlasModel):

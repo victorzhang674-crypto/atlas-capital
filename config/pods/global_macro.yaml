@@ -8,3 +8,11 @@ enabled: true  # set false to switch the pod off
 risk_budget: 0.20  # 20% of the fund risk budget (initial; the CIO reallocates later)
 rebalance: weekly  # weekly regime and trend review: daily | weekly | event
 universe: macro_etfs  # universe id from universe.yaml
+mandate:  # what the pod may propose (Stage 38); proposals outside it are clipped and the clip is logged
+  long_allowed: true  # may hold longs
+  short_allowed: true  # may hold shorts
+  max_names: 30  # at most this many names (initial)
+  max_gross: 2.0  # sum of |weights| of its proposal, fraction of fund NAV (the clip also applies limits.max_gross)
+  min_horizon_days: 5  # spec §8: weeks-months, in trading days
+  max_horizon_days: 126  # longest view horizon, trading days
+open_rules: null  # set only for thesis-driven pods (Stage 38: fundamental_ls)

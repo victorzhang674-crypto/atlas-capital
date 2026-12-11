@@ -16,6 +16,7 @@ from atlas.core.errors import (
     LLMTransientError,
     LookAheadError,
     OrchestrationError,
+    PodError,
     RiskLimitError,
     ThesisError,
 )
@@ -30,6 +31,7 @@ SUBCLASSES = [
     RiskLimitError,
     ComplianceError,
     ThesisError,
+    PodError,
 ]
 
 

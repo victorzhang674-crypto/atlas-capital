@@ -157,34 +157,117 @@ class LimitsConfig(_Frozen):
         return self
 
 
+_Probability = Annotated[float, BeforeValidator(reject_bool), Field(ge=0, le=1)]
+
+
+class PodMandate(_Frozen):
+    """What a pod may hold (Stage 38, plan D1): the sides it may take, at most `max_names`
+    names, a gross exposure of at most `max_gross` (sum of |weights|, a fraction of fund NAV;
+    the mandate clip uses the smaller of it and `limits.max_gross`) and views over
+    `min_horizon_days`..`max_horizon_days` trading days. The universe is
+    `PodConfig.universe`. The defaults are the generic mandate of a pod file that states none;
+    each shipped pod file states its own."""
+
+    long_allowed: bool = True
+    short_allowed: bool = True
+    max_names: Annotated[int, BeforeValidator(reject_bool), Field(ge=1)] = 50
+    max_gross: Annotated[float, BeforeValidator(reject_bool), Field(gt=0, le=5)] = 2.0
+    min_horizon_days: Annotated[int, BeforeValidator(reject_bool), Field(ge=1)] = 1
+    max_horizon_days: Annotated[int, BeforeValidator(reject_bool), Field(ge=1)] = 252
+
+    @model_validator(mode="after")
+    def _check(self) -> Self:
+        if not (self.long_allowed or self.short_allowed):
+            raise ValueError(
+                "a mandate must allow at least one side (long_allowed or short_allowed)"
+            )
+        if self.min_horizon_days > self.max_horizon_days:
+            raise ValueError(
+                f"min_horizon_days {self.min_horizon_days} is above max_horizon_days "
+                f"{self.max_horizon_days}"
+            )
+        return self
+
+
+class OpenRules(_Frozen):
+    """Deterministic open rules of a thesis-driven pod (Stage 38, plan D2, D4).
+
+    `min_conviction`: a thesis opens a position only when its conviction (the thesis's own
+    `conviction`, not conviction x trust) is at least this. Calibrated in Stage 38 task 1 on a
+    pre-registered live sample (see `config/pods/fundamental_ls.yaml`). `pair_within_sector`:
+    when the name cap binds, a long and a short in one sector are preferred (a tie-break, never
+    a reason to open below the threshold). `agent_trust`: the PM's trust weight in [0, 1], the
+    factor from conviction to view confidence, until the learning loop sets it (spec §10)."""
+
+    min_conviction: _Probability
+    pair_within_sector: bool = True
+    agent_trust: _Probability = 1.0
+
+
 class PodConfig(_Frozen):
     """One strategy pod (spec §8). `risk_budget` is a fraction of the fund's risk budget;
-    `universe` is a key of `DataConfig.universes`."""
+    `universe` is a key of `DataConfig.universes`; `mandate` bounds what it may propose;
+    `open_rules` is set for thesis-driven pods only."""
 
     name: str
     enabled: bool = True
     risk_budget: Annotated[float, Field(ge=0, le=1)]
     rebalance: Literal["daily", "weekly", "event"]
     universe: str
+    mandate: PodMandate = Field(default_factory=PodMandate)
+    open_rules: OpenRules | None = None
 
 
 # Read-only `Mapping` fields: validated into a `FrozenDict`, dumped as a plain dict.
 _PodMap = FrozenMap[str, PodConfig]
 
+FUNDAMENTAL_MIN_CONVICTION = 0.55
+"""Mirror of `config/pods/fundamental_ls.yaml` `open_rules.min_conviction` (a test keeps them
+equal); the value and its calibration are recorded there."""
+
 
 def _default_pods() -> FrozenDict[str, PodConfig]:
-    def pod(name: str, budget: float, rebalance: str, universe: str) -> PodConfig:
+    def pod(
+        name: str,
+        budget: float,
+        rebalance: str,
+        universe: str,
+        mandate: dict[str, Any],
+        open_rules: dict[str, Any] | None = None,
+    ) -> PodConfig:
         return PodConfig.model_validate(
-            {"name": name, "risk_budget": budget, "rebalance": rebalance, "universe": universe}
+            {
+                "name": name,
+                "risk_budget": budget,
+                "rebalance": rebalance,
+                "universe": universe,
+                "mandate": mandate,
+                "open_rules": open_rules,
+            }
         )
+
+    def mandate(names: int, low: int, high: int) -> dict[str, Any]:
+        return {"max_names": names, "max_gross": 2.0, "min_horizon_days": low,
+                "max_horizon_days": high}  # fmt: skip
 
     return FrozenDict(
         {
-            "fundamental_ls": pod("Fundamental L/S", 0.30, "weekly", "sp500"),
-            "systematic": pod("Systematic Factor", 0.25, "weekly", "sp500"),
-            "statarb": pod("Stat-Arb", 0.15, "daily", "sp500"),
-            "global_macro": pod("Global Macro", 0.20, "weekly", "macro_etfs"),
-            "event_driven": pod("Event-Driven", 0.10, "event", "sp500"),
+            "fundamental_ls": pod(
+                "Fundamental L/S",
+                0.30,
+                "weekly",
+                "sp500",
+                mandate(30, 21, 126),
+                {
+                    "min_conviction": FUNDAMENTAL_MIN_CONVICTION,
+                    "pair_within_sector": True,
+                    "agent_trust": 1.0,
+                },
+            ),
+            "systematic": pod("Systematic Factor", 0.25, "weekly", "sp500", mandate(100, 21, 63)),
+            "statarb": pod("Stat-Arb", 0.15, "daily", "sp500", mandate(40, 1, 21)),
+            "global_macro": pod("Global Macro", 0.20, "weekly", "macro_etfs", mandate(30, 5, 126)),
+            "event_driven": pod("Event-Driven", 0.10, "event", "sp500", mandate(20, 1, 10)),
         }
     )
 

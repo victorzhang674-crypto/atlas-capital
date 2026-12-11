@@ -18,6 +18,8 @@ None found. The brief's "min conviction to open (0.55)" is not in the roadmap or
 - **D6 — Pod base and registry.** `Pod` (abstract): `pod_id`, `config`, `mandate`, `risk_budget`, `rebalance`, `book: PodBook` (positions attributed to the pod, weights in fractions of NAV), `propose(ctx) -> PodProposal` (template method: `_propose` then the mandate clip), `pnl() -> PodPnL`. `PodRegistry.from_config(config, factories)` builds the enabled pods from `config.pods` (disabled ones are listed but not built); an enabled pod with no implementation is an error naming it (only `fundamental_ls` exists in this stage; the others arrive in Stages 39–41: the registry takes the factories it is given, so the fund config's other enabled pods are skipped explicitly by the caller, not silently).
 - **D7 — P&L hooks.** `PodPnL{as_of, nav_contribution, cumulative_return, high_water_mark, drawdown}` with `PodPnLTracker.record(day, daily_return)` computing the drawdown from its high-water mark; the daily return comes through a `PnLSource` protocol that accounting fills in Stage 52. Until then a pod with no source reports zero P&L and no drawdown (stated in the docstring, tested).
 
+- **D8 — `PodProposal.exits`.** The brief's `PodProposal{views, exits[], rationale}` needs an exits field the core contract lacks: `exits: tuple[Symbol, ...] = ()`, each named once, none also in a view or weight (spec §7 does not list it; an optional addition, not a conflict). Added 2026-12-11 during task 5.
+
 ## Tasks (execute in order; tick only after the task's tests have run and passed in this chat)
 
 ### Task 1 — Calibrate the open threshold on a pre-registered live sample (brief note 1)

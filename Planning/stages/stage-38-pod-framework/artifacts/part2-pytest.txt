@@ -1,0 +1,1847 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  0%]
+........................................................................ [  1%]
+........................................................................ [  2%]
+........................................................................ [  3%]
+........................................................................ [  4%]
+........................................................................ [  5%]
+........................................................................ [  5%]
+........................................................................ [  6%]
+........................................................................ [  7%]
+........................................................................ [  8%]
+........................................................................ [  9%]
+........................................................................ [ 10%]
+........................................................................ [ 11%]
+........................................................................ [ 11%]
+........................................................................ [ 12%]
+........................................................................ [ 13%]
+........................................................................ [ 14%]
+........................................................................ [ 15%]
+........................................................................ [ 16%]
+........................................................................ [ 16%]
+........................................................................ [ 17%]
+........................................................................ [ 18%]
+........................................................................ [ 19%]
+........................................................................ [ 20%]
+........................................................................ [ 21%]
+........................................................................ [ 22%]
+........................................................................ [ 22%]
+........................................................................ [ 23%]
+........................................................................ [ 24%]
+........................................................................ [ 25%]
+........................................................................ [ 26%]
+........................................................................ [ 27%]
+........................................................................ [ 28%]
+........................................................................ [ 28%]
+..........................................F............................. [ 29%]
+........................................................................ [ 30%]
+........................................................................ [ 31%]
+........................................................................ [ 32%]
+........................................................................ [ 33%]
+........................................................................ [ 33%]
+........................................................................ [ 34%]
+........................................................................ [ 35%]
+........................................................................ [ 36%]
+........................................................................ [ 37%]
+........................................................................ [ 38%]
+........................................................................ [ 39%]
+........................................................................ [ 39%]
+........................................................................ [ 40%]
+........................................................................ [ 41%]
+........................................................................ [ 42%]
+........................................................................ [ 43%]
+........................................................................ [ 44%]
+........................................................................ [ 45%]
+........................................................................ [ 45%]
+........................................................................ [ 46%]
+........................................................................ [ 47%]
+........................................................................ [ 48%]
+........................................................................ [ 49%]
+........................................................................ [ 50%]
+........................................................................ [ 50%]
+........................................................................ [ 51%]
+........................................................................ [ 52%]
+........................................................................ [ 53%]
+........................................................................ [ 54%]
+........................................................................ [ 55%]
+........................................................................ [ 56%]
+........................................................................ [ 56%]
+........................................................................ [ 57%]
+........................................................................ [ 58%]
+........................................................................ [ 59%]
+........................................................................ [ 60%]
+........................................................................ [ 61%]
+........................................................................ [ 62%]
+........................................................................ [ 62%]
+........................................................................ [ 63%]
+........................................................................ [ 64%]
+........................................................................ [ 65%]
+........................................................................ [ 66%]
+........................................................................ [ 67%]
+........................................................................ [ 67%]
+........................................................................ [ 68%]
+........................................................................ [ 69%]
+........................................................................ [ 70%]
+........................................................................ [ 71%]
+........................................................................ [ 72%]
+........................................................................ [ 73%]
+........................................................................ [ 73%]
+........................................................................ [ 74%]
+........................................................................ [ 75%]
+........................................................................ [ 76%]
+........................................................................ [ 77%]
+........................................................................ [ 78%]
+........................................................................ [ 79%]
+........................................................................ [ 79%]
+........................................................................ [ 80%]
+........................................................................ [ 81%]
+........................................................................ [ 82%]
+........................................................................ [ 83%]
+........................................................................ [ 84%]
+........................................................................ [ 84%]
+........................................................................ [ 85%]
+........................................................................ [ 86%]
+........................................................................ [ 87%]
+........................................................................ [ 88%]
+........................................................................ [ 89%]
+........................................................................ [ 90%]
+........................................................................ [ 90%]
+........................................................................ [ 91%]
+........................................................................ [ 92%]
+........................................................................ [ 93%]
+........................................................................ [ 94%]
+........................................................................ [ 95%]
+........................................................................ [ 96%]
+............................ssssss...................................... [ 96%]
+........................................................................ [ 97%]
+..sssss.............................................ssss................ [ 98%]
+.................FsFs.............................ss.................... [ 99%]
+.......ss.F...s........Fssssssss.F..Fss.........                         [100%]nanobind: leaked 27 instances!
+nanobind: leaked 6 types!
+ - leaked type "_duckdb._sqltypes.DuckDBPyType"
+ - leaked type "FunctionNullHandling"
+ - leaked type "PythonExceptionHandling"
+ - leaked type "PythonUDFType"
+ - leaked type "_duckdb.DuckDBPyConnection"
+ - leaked type "ExplainType"
+nanobind: leaked 84 functions!
+ - leaked function "close"
+ - leaked function "rollback"
+ - leaked function "__init__"
+ - leaked function "__enter__"
+ - leaked function "execute"
+ - leaked function "list_type"
+ - leaked function "_check_text"
+ - leaked function "map_type"
+ - leaked function "complete"
+ - leaked function "union_type"
+ - ... skipped remainder
+nanobind: this is likely caused by a reference counting issue in the binding code.
+See https://nanobind.readthedocs.io/en/latest/refleaks.htmlnanobind: leaked 27 instances!
+nanobind: leaked 6 types!
+ - leaked type "_duckdb._sqltypes.DuckDBPyType"
+ - leaked type "FunctionNullHandling"
+ - leaked type "PythonExceptionHandling"
+ - leaked type "PythonUDFType"
+ - leaked type "_duckdb.DuckDBPyConnection"
+ - leaked type "ExplainType"
+nanobind: leaked 84 functions!
+ - leaked function "interrupt"
+ - leaked function "_table_kind"
+ - leaked function "_register_source"
+ - leaked function "__new__"
+ - leaked function "_own_sources"
+ - leaked function "filesystem_is_registered"
+ - leaked function "create_function"
+ - leaked function "_register_arrow_source"
+ - leaked function "close"
+ - leaked function ""
+ - ... skipped remainder
+nanobind: this is likely caused by a reference counting issue in the binding code.
+See https://nanobind.readthedocs.io/en/latest/refleaks.htmlnanobind: leaked 27 instances!
+nanobind: leaked 6 types!
+ - leaked type "_duckdb._sqltypes.DuckDBPyType"
+ - leaked type "FunctionNullHandling"
+ - leaked type "PythonExceptionHandling"
+ - leaked type "PythonUDFType"
+ - leaked type "_duckdb.DuckDBPyConnection"
+ - leaked type "ExplainType"
+nanobind: leaked 84 functions!
+ - leaked function "query_progress"
+ - leaked function "__enter__"
+ - leaked function "query_appender"
+ - leaked function "checkpoint"
+ - leaked function "load_extension"
+ - leaked function "row_type"
+ - leaked function "extract_statements"
+ - leaked function "_register_filelike"
+ - leaked function "_register_collection"
+ - leaked function "union_type"
+ - ... skipped remainder
+nanobind: this is likely caused by a reference counting issue in the binding code.
+See https://nanobind.readthedocs.io/en/latest/refleaks.htmlnanobind: leaked 27 instances!
+nanobind: leaked 6 types!
+ - leaked type "_duckdb._sqltypes.DuckDBPyType"
+ - leaked type "FunctionNullHandling"
+ - leaked type "PythonExceptionHandling"
+ - leaked type "PythonUDFType"
+ - leaked type "_duckdb.DuckDBPyConnection"
+ - leaked type "ExplainType"
+nanobind: leaked 84 functions!
+ - leaked function "register_filesystem"
+ - leaked function "__init__"
+ - leaked function "fetch_df"
+ - leaked function "load_extension"
+ - leaked function "commit"
+ - leaked function "rollback"
+ - leaked function "append"
+ - leaked function "tf"
+ - leaked function "fetchnumpy"
+ - leaked function "_result_as_arrow"
+ - ... skipped remainder
+nanobind: this is likely caused by a reference counting issue in the binding code.
+See https://nanobind.readthedocs.io/en/latest/refleaks.html
+=================================== FAILURES ===================================
+_______________________ test_live_wikipedia_pages_parse ________________________
+[gw1] darwin -- Python 3.12.13 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/musing-dewdney-1bcc3f/.venv/bin/python
+
+    @contextlib.contextmanager
+    def map_httpcore_exceptions() -> typing.Iterator[None]:
+        global HTTPCORE_EXC_MAP
+        if len(HTTPCORE_EXC_MAP) == 0:
+            HTTPCORE_EXC_MAP = _load_httpcore_exceptions()
+        try:
+>           yield
+
+.venv/lib/python3.12/site-packages/httpx/_transports/default.py:101: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.12/site-packages/httpx/_transports/default.py:250: in handle_request
+    resp = self._pool.handle_request(req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/httpcore/_sync/connection_pool.py:256: in handle_request
+    raise exc from None
+.venv/lib/python3.12/site-packages/httpcore/_sync/connection_pool.py:236: in handle_request
+    response = connection.handle_request(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <TunnelHTTPConnection ['http://127.0.0.1:52372', HTTP/1.1, CLOSED, Request Count: 1]>
+request = <Request [b'GET']>
+
+    def handle_request(self, request: Request) -> Response:
+        timeouts = request.extensions.get("timeout", {})
+        timeout = timeouts.get("connect", None)
+    
+        with self._connect_lock:
+            if not self._connected:
+                target = b"%b:%d" % (self._remote_origin.host, self._remote_origin.port)
+    
+                connect_url = URL(
+                    scheme=self._proxy_origin.scheme,
+                    host=self._proxy_origin.host,
+                    port=self._proxy_origin.port,
+                    target=target,
+                )
+                connect_headers = merge_headers(
+                    [(b"Host", target), (b"Accept", b"*/*")], self._proxy_headers
+                )
+                connect_request = Request(
+                    method=b"CONNECT",
+                    url=connect_url,
+                    headers=connect_headers,
+                    extensions=request.extensions,
+                )
+                connect_response = self._connection.handle_request(
+                    connect_request
+                )
+    
+                if connect_response.status < 200 or connect_response.status > 299:
+                    reason_bytes = connect_response.extensions.get("reason_phrase", b"")
+                    reason_str = reason_bytes.decode("ascii", errors="ignore")
+                    msg = "%d %s" % (connect_response.status, reason_str)
+                    self._connection.close()
+>                   raise ProxyError(msg)
+E                   httpcore.ProxyError: 403 not in this command's allowed_domains ? re-run the command with this host listed if it needs it
+
+.venv/lib/python3.12/site-packages/httpcore/_sync/http_proxy.py:297: ProxyError
+
+The above exception was the direct cause of the following exception:
+
+config = ReferenceDataConfig(sp500_constituents_url='https://en.wikipedia.org/wiki/List_of_S%26P_500_companies', sp500_changes_...malies_file=PosixPath('config/membership_anomalies.yaml'), former_sectors_file=PosixPath('config/former_sectors.yaml'))
+
+    def fetch_sp500_pages(config: ReferenceDataConfig) -> tuple[str, str]:
+        """Fetch the live constituents and change-log pages: `(constituents_html, changes_html)`.
+    
+        One request per page with `config.user_agent` and `config.request_timeout_seconds` (no
+        shared connection: on 2026-10-27 Wikimedia answered a second request on one connection
+        with 403). A non-200 answer or a transport error raises `DataError` (chained).
+        """
+        pages = []
+        for url in (config.sp500_constituents_url, config.sp500_changes_url):
+            try:
+>               resp = httpx.get(
+                    url,
+                    headers={"User-Agent": config.user_agent},
+                    timeout=config.request_timeout_seconds,
+                    follow_redirects=True,
+                )
+
+src/atlas/data/reference.py:489: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.12/site-packages/httpx/_api.py:195: in get
+    return request(
+.venv/lib/python3.12/site-packages/httpx/_api.py:109: in request
+    return client.request(
+.venv/lib/python3.12/site-packages/httpx/_client.py:825: in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/httpx/_client.py:914: in send
+    response = self._send_handling_auth(
+.venv/lib/python3.12/site-packages/httpx/_client.py:942: in _send_handling_auth
+    response = self._send_handling_redirects(
+.venv/lib/python3.12/site-packages/httpx/_client.py:979: in _send_handling_redirects
+    response = self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/httpx/_client.py:1014: in _send_single_request
+    response = transport.handle_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/httpx/_transports/default.py:249: in handle_request
+    with map_httpcore_exceptions():
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/contextlib.py:158: in __exit__
+    self.gen.throw(value)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    @contextlib.contextmanager
+    def map_httpcore_exceptions() -> typing.Iterator[None]:
+        global HTTPCORE_EXC_MAP
+        if len(HTTPCORE_EXC_MAP) == 0:
+            HTTPCORE_EXC_MAP = _load_httpcore_exceptions()
+        try:
+            yield
+        except Exception as exc:
+            mapped_exc = None
+    
+            for from_exc, to_exc in HTTPCORE_EXC_MAP.items():
+                if not isinstance(exc, from_exc):
+                    continue
+                # We want to map to the most specific exception we can find.
+                # Eg if `exc` is an `httpcore.ReadTimeout`, we want to map to
+                # `httpx.ReadTimeout`, not just `httpx.TimeoutException`.
+                if mapped_exc is None or issubclass(to_exc, mapped_exc):
+                    mapped_exc = to_exc
+    
+            if mapped_exc is None:  # pragma: no cover
+                raise
+    
+            message = str(exc)
+>           raise mapped_exc(message) from exc
+E           httpx.ProxyError: 403 not in this command's allowed_domains ? re-run the command with this host listed if it needs it
+
+.venv/lib/python3.12/site-packages/httpx/_transports/default.py:118: ProxyError
+
+The above exception was the direct cause of the following exception:
+
+    @pytest.mark.live
+    def test_live_wikipedia_pages_parse() -> None:
+>       constituents_page, changes_page = fetch_sp500_pages(REF)
+                                          ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/data/test_universe.py:671: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+config = ReferenceDataConfig(sp500_constituents_url='https://en.wikipedia.org/wiki/List_of_S%26P_500_companies', sp500_changes_...malies_file=PosixPath('config/membership_anomalies.yaml'), former_sectors_file=PosixPath('config/former_sectors.yaml'))
+
+    def fetch_sp500_pages(config: ReferenceDataConfig) -> tuple[str, str]:
+        """Fetch the live constituents and change-log pages: `(constituents_html, changes_html)`.
+    
+        One request per page with `config.user_agent` and `config.request_timeout_seconds` (no
+        shared connection: on 2026-10-27 Wikimedia answered a second request on one connection
+        with 403). A non-200 answer or a transport error raises `DataError` (chained).
+        """
+        pages = []
+        for url in (config.sp500_constituents_url, config.sp500_changes_url):
+            try:
+                resp = httpx.get(
+                    url,
+                    headers={"User-Agent": config.user_agent},
+                    timeout=config.request_timeout_seconds,
+                    follow_redirects=True,
+                )
+            except httpx.HTTPError as exc:
+>               raise DataError(f"GET {url} failed: {exc}") from exc
+E               atlas.core.errors.DataError: GET https://en.wikipedia.org/wiki/List_of_S%26P_500_companies failed: 403 not in this command's allowed_domains ? re-run the command with this host listed if it needs it
+
+src/atlas/data/reference.py:496: DataError
+___________________________ test_yfinance_live_smoke ___________________________
+[gw3] darwin -- Python 3.12.13 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/musing-dewdney-1bcc3f/.venv/bin/python
+
+    def test_yfinance_live_smoke() -> None:
+>       _check_spy_week(YFinanceProvider())
+
+tests/unit/data/test_price_live.py:34: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+provider = <atlas.data.providers.yfinance_provider.YFinanceProvider object at 0x12dd7e690>
+
+    def _check_spy_week(provider: PriceProvider) -> None:
+        out = provider.fetch_daily(["SPY"], START, END)
+        assert tuple(out.columns) == DAILY_COLUMNS
+>       assert list(out["date"]) == [date(2024, 3, d) for d in (4, 5, 6, 7, 8)]
+E       assert [] == [datetime.dat...e(2024, 3, 8)]
+E         
+E         Right contains 5 more items, first extra item: datetime.date(2024, 3, 4)
+E         Use -v to get more diff
+
+tests/unit/data/test_price_live.py:26: AssertionError
+------------------------------ Captured log call -------------------------------
+INFO     yfinance:cache.py:132 Failed to create TzCache, reason: Cannot read and write in TzCache folder: '/Users/zzjsmacbookair/Library/Caches/py-yfinance'. TzCache will not be used. Tip: You can direct cache to use a different location with 'set_tz_cache_location(mylocation)'
+INFO     yfinance:cache.py:338 Failed to create CookieCache, reason: Cannot read and write in CookieCache folder: '/Users/zzjsmacbookair/Library/Caches/py-yfinance'. CookieCache will not be used. Tip: You can direct cache to use a different location with 'set_tz_cache_location(mylocation)'
+WARNING  yfinance:data.py:251 Cookie fetch from fc.yahoo.com failed (ConnectionError), continuing without it
+WARNING  yfinance:data.py:450 Cookie/crumb fetch failed (ConnectionError), continuing without crumb
+ERROR    yfinance:base.py:190 Failed to get ticker 'SPY' reason: Failed to perform, curl: (7) CONNECT tunnel failed, response 403. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.
+WARNING  yfinance:data.py:450 Cookie/crumb fetch failed (ConnectionError), continuing without crumb
+ERROR    yfinance:multi.py:192 
+1 Failed download:
+ERROR    yfinance:multi.py:200 ['SPY']: ConnectionError('Failed to perform, curl: (7) CONNECT tunnel failed, response 403. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.')
+INFO     atlas.data.providers.yfinance_provider:yfinance_provider.py:204 {'vendor': 'yfinance', 'symbol': 'SPY', 'event': 'prices.no_data', 'level': 'info', 'logger': 'atlas.data.providers.yfinance_provider', 'timestamp': '2026-12-11T13:48:10.096713Z'}
+__________________________ test_yfinance_live_actions __________________________
+[gw3] darwin -- Python 3.12.13 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/musing-dewdney-1bcc3f/.venv/bin/python
+
+    def test_yfinance_live_actions() -> None:
+>       _check_aapl_split(YFinanceProvider())
+
+tests/unit/data/test_price_live.py:58: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+provider = <atlas.data.providers.yfinance_provider.YFinanceProvider object at 0x119e62210>
+
+    def _check_aapl_split(provider: PriceProvider) -> None:
+        # Phase 1 checkpoint: `fetch_actions` had no live test (Alpaca's only on a built fixture).
+        out = provider.fetch_actions(["AAPL"], date(2020, 8, 24), date(2020, 9, 4))
+        assert tuple(out.columns) == ACTION_COLUMNS
+        splits = out[out["type"] == "split"]
+>       assert list(splits["ex_date"]) == [date(2020, 8, 31)]
+E       assert [] == [datetime.date(2020, 8, 31)]
+E         
+E         Right contains one more item: datetime.date(2020, 8, 31)
+E         Use -v to get more diff
+
+tests/unit/data/test_price_live.py:52: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  yfinance:data.py:450 Cookie/crumb fetch failed (ConnectionError), continuing without crumb
+ERROR    yfinance:base.py:190 Failed to get ticker 'AAPL' reason: Failed to perform, curl: (7) CONNECT tunnel failed, response 403. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.
+WARNING  yfinance:data.py:450 Cookie/crumb fetch failed (ConnectionError), continuing without crumb
+ERROR    yfinance:multi.py:192 
+1 Failed download:
+ERROR    yfinance:multi.py:200 ['AAPL']: ConnectionError('Failed to perform, curl: (7) CONNECT tunnel failed, response 403. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.')
+INFO     atlas.data.providers.yfinance_provider:yfinance_provider.py:204 {'vendor': 'yfinance', 'symbol': 'AAPL', 'event': 'prices.no_data', 'level': 'info', 'logger': 'atlas.data.providers.yfinance_provider', 'timestamp': '2026-12-11T13:48:10.701310Z'}
+___________________________ test_live_yahoo_calendar ___________________________
+[gw3] darwin -- Python 3.12.13 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/musing-dewdney-1bcc3f/.venv/bin/python
+
+self = <curl_cffi.requests.session.Session object at 0x119e60860>
+method = 'GET'
+url = 'https://query2.finance.yahoo.com/v10/finance/quoteSummary/AAPL'
+params = {'modules': 'calendarEvents', 'corsDomain': 'finance.yahoo.com', 'formatted': 'false', 'symbol': 'AAPL', ...}
+data = None, content = None, json = None, headers = None, cookies = None
+files = None, auth = None, timeout = 30, allow_redirects = None
+max_redirects = None, proxies = None, proxy = None, proxy_auth = None
+verify = None, referer = None, accept_encoding = 'gzip, deflate, br'
+content_callback = None, impersonate = None, ja3 = None, akamai = None
+perk = None, extra_fp = None, default_headers = None, default_encoding = 'utf-8'
+quote = '', http_version = None, interface = None, dns = None, doh_url = None
+cert = None, stream = None, max_recv_speed = 0, multipart = None
+discard_cookies = False
+
+    def _request_once(
+        self,
+        method: HttpMethod,
+        url: str,
+        params: Optional[
+            Union[dict[str, object], list[object], tuple[object, ...]]
+        ] = None,
+        data: Optional[RequestData] = None,
+        content: Optional[SyncRequestContent] = None,
+        json: Optional[dict | list] = None,
+        headers: Optional[HeaderTypes] = None,
+        cookies: Optional[CookieTypes] = None,
+        files: Optional[dict] = None,
+        auth: Optional[tuple[str, str]] = None,
+        timeout: Optional[Union[float, tuple[float, float], object]] = NOT_SET,
+        allow_redirects: Optional[Union[bool, CurlFollow, str]] = None,
+        max_redirects: Optional[int] = None,
+        proxies: Optional[ProxySpec] = None,
+        proxy: Optional[str] = None,
+        proxy_auth: Optional[tuple[str, str]] = None,
+        verify: Optional[bool] = None,
+        referer: Optional[str] = None,
+        accept_encoding: Optional[str] = "gzip, deflate, br",
+        content_callback: Optional[Callable[..., object]] = None,
+        impersonate: Optional[Union[BrowserTypeLiteral, str, Fingerprint]] = None,
+        ja3: Optional[str] = None,
+        akamai: Optional[str] = None,
+        perk: Optional[str] = None,
+        extra_fp: Optional[Union[ExtraFingerprints, ExtraFpDict]] = None,
+        default_headers: Optional[bool] = None,
+        default_encoding: Union[str, Callable[[bytes], str]] = "utf-8",
+        quote: Union[str, Literal[False]] = "",
+        http_version: CurlHttpVersion | HttpVersionLiteral | None = None,
+        interface: Optional[str] = None,
+        dns: Optional[Union[str, list[str]]] = None,
+        doh_url: Optional[str] = None,
+        cert: Optional[Union[str, tuple[str, str]]] = None,
+        stream: Optional[bool] = None,
+        max_recv_speed: int = 0,
+        multipart: Optional[CurlMime] = None,
+        discard_cookies: bool = False,
+    ) -> R:
+        # clone a new curl instance for streaming response
+        if stream:
+            c = self.curl.duphandle()
+            _ = self.curl.reset()
+        else:
+            c = self.curl
+    
+        stream_response: Optional[R] = None
+    
+        def parse_stream_response() -> None:
+            nonlocal stream_response
+            stream_response = self._parse_response(
+                c, buffer, header_buffer, default_encoding, discard_cookies
+            )
+    
+        req, buffer, header_buffer, q, header_recved, quit_now = set_curl_options(
+            c,
+            method=method,
+            url=url,
+            params_list=[self.params, params],
+            base_url=self.base_url,
+            data=data,
+            content=content,
+            json=json,
+            headers_list=[self.headers, headers],
+            cookies_list=[self._cookies, cookies],
+            files=files,
+            auth=auth or self.auth,
+            timeout=self.timeout if timeout is NOT_SET else timeout,
+            allow_redirects=(
+                self.allow_redirects if allow_redirects is None else allow_redirects
+            ),
+            max_redirects=(
+                self.max_redirects if max_redirects is None else max_redirects
+            ),
+            proxies_list=[self.proxies, proxies],
+            proxy=proxy,
+            proxy_auth=proxy_auth or self.proxy_auth,
+            trust_env=self.trust_env,
+            verify_list=[self.verify, verify],
+            referer=referer,
+            accept_encoding=accept_encoding,
+            content_callback=content_callback,
+            impersonate=impersonate or self.impersonate,
+            ja3=ja3 or self.ja3,
+            akamai=akamai or self.akamai,
+            perk=perk or self.perk,
+            extra_fp=extra_fp or self.extra_fp,
+            default_headers=(
+                self.default_headers if default_headers is None else default_headers
+            ),
+            quote=quote,
+            http_version=http_version or self.http_version,
+            interface=interface or self.interface,
+            dns=self.dns if dns is None else dns,
+            doh_url=doh_url or self.doh_url,
+            stream=stream,
+            stream_response_callback=parse_stream_response if stream else None,
+            max_recv_speed=max_recv_speed,
+            multipart=multipart,
+            cert=cert or self.cert,
+            curl_options=self.curl_options,
+            queue_class=queue.Queue,
+            event_class=threading.Event,
+        )
+    
+        if self._cache_enabled(req, stream=stream, content_callback=content_callback):
+            cached_response = self._cache.get(
+                req,
+                response_class=self.response_class,
+            )  # type: ignore[union-attr]
+            if cached_response is not None:
+                if not (discard_cookies or self.discard_cookies):
+                    self._cookies.update(cached_response.cookies)
+                if self.raise_for_status:
+                    cached_response.raise_for_status()
+                c.reset()
+                return cast(R, cached_response)
+    
+        if stream:
+    
+            def perform():
+                try:
+                    c.perform()
+                except CurlError as e:
+                    rsp = self._parse_response(
+                        c, buffer, header_buffer, default_encoding, discard_cookies
+                    )
+                    rsp.request = req
+                    error = code2error(e.code, str(e))
+                    q.put_nowait(error(str(e), e.code, rsp))  # type: ignore
+                finally:
+                    try:
+                        if stream_response is None:
+                            parse_stream_response()
+                    finally:
+                        cast(threading.Event, header_recved).set()
+                        q.put(STREAM_END)  # type: ignore
+    
+            stream_task = self.executor.submit(perform)
+    
+            # Metadata is captured in the transfer thread before waking the caller.
+            header_recved.wait()  # type: ignore
+            if stream_response is None:
+                try:
+                    stream_task.result()
+                finally:
+                    c.close()
+            rsp = cast(R, stream_response)
+    
+            # Raise the exception if something wrong happens when receiving the header.
+            first_element = _peek_queue(q)  # type: ignore
+            if isinstance(first_element, RequestException):
+                if quit_now:
+                    quit_now.set()
+                stream_task.result()
+                c.close()
+                raise first_element
+    
+            rsp.request = req
+            rsp.stream_task = stream_task
+            rsp.quit_now = quit_now
+            rsp.queue = q
+            if self.raise_for_status:
+                rsp.raise_for_status()
+            return rsp
+        else:
+            try:
+                if self._thread == "eventlet":
+                    # see: https://eventlet.net/doc/threading.html
+                    import eventlet.tpool
+    
+                    eventlet.tpool.execute(c.perform)  # type: ignore
+                elif self._thread == "gevent":
+                    # see: https://www.gevent.org/api/gevent.threadpool.html
+                    import gevent
+    
+                    gevent.get_hub().threadpool.spawn(c.perform).get()  # type: ignore
+                else:
+>                   c.perform()
+
+.venv/lib/python3.12/site-packages/curl_cffi/requests/session.py:1043: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.12/site-packages/curl_cffi/curl.py:633: in perform
+    self._check_error(ret, "perform")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <curl_cffi.curl.Curl object at 0x119e61370>, errcode = 7
+args = ('perform',)
+
+    def _check_error(self, errcode: int, *args: Any) -> None:
+        if errcode == 0:
+            return
+    
+        error = self._get_error(errcode, *args)
+        if error is not None:
+            try:
+>               raise error
+E               curl_cffi.curl.CurlError: Failed to perform, curl: (7) CONNECT tunnel failed, response 403. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.
+
+.venv/lib/python3.12/site-packages/curl_cffi/curl.py:353: CurlError
+
+The above exception was the direct cause of the following exception:
+
+self = <atlas.data.events.earnings.YahooEarningsCalendar object at 0x12dbb78f0>
+ticker = 'AAPL'
+
+    def _call(self, ticker: str) -> Mapping[str, Any]:
+        try:
+>           return self._fn(ticker)
+                   ^^^^^^^^^^^^^^^^
+
+src/atlas/data/events/earnings.py:330: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/atlas/data/events/earnings.py:368: in _yahoo_calendar
+    answer: Mapping[str, Any] = yf.Ticker(ticker).calendar
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/yfinance/ticker.py:174: in calendar
+    return self.get_calendar()
+           ^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/yfinance/base.py:235: in get_calendar
+    return self._quote.calendar
+           ^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/yfinance/scrapers/quote.py:588: in calendar
+    self._fetch_calendar()
+.venv/lib/python3.12/site-packages/yfinance/scrapers/quote.py:890: in _fetch_calendar
+    result = self._fetch(modules=['calendarEvents'])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/yfinance/scrapers/quote.py:660: in _fetch
+    result = self._data.get_raw_json(_QUOTE_SUMMARY_URL_ + f"/{self._symbol}", params=params_dict)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/yfinance/data.py:517: in get_raw_json
+    response = self.get(url, params=params, timeout=timeout)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/yfinance/utils.py:124: in wrapper
+    result = func(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/yfinance/data.py:404: in get
+    response = self._make_request(url, request_method = self._session.get, params=params, timeout=timeout)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/yfinance/utils.py:124: in wrapper
+    result = func(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/yfinance/data.py:475: in _make_request
+    response = request_method(**request_args)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/curl_cffi/requests/session.py:1167: in get
+    return self.request(method="GET", url=url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/curl_cffi/requests/session.py:1117: in request
+    return self._request_once(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <curl_cffi.requests.session.Session object at 0x119e60860>
+method = 'GET'
+url = 'https://query2.finance.yahoo.com/v10/finance/quoteSummary/AAPL'
+params = {'modules': 'calendarEvents', 'corsDomain': 'finance.yahoo.com', 'formatted': 'false', 'symbol': 'AAPL', ...}
+data = None, content = None, json = None, headers = None, cookies = None
+files = None, auth = None, timeout = 30, allow_redirects = None
+max_redirects = None, proxies = None, proxy = None, proxy_auth = None
+verify = None, referer = None, accept_encoding = 'gzip, deflate, br'
+content_callback = None, impersonate = None, ja3 = None, akamai = None
+perk = None, extra_fp = None, default_headers = None, default_encoding = 'utf-8'
+quote = '', http_version = None, interface = None, dns = None, doh_url = None
+cert = None, stream = None, max_recv_speed = 0, multipart = None
+discard_cookies = False
+
+    def _request_once(
+        self,
+        method: HttpMethod,
+        url: str,
+        params: Optional[
+            Union[dict[str, object], list[object], tuple[object, ...]]
+        ] = None,
+        data: Optional[RequestData] = None,
+        content: Optional[SyncRequestContent] = None,
+        json: Optional[dict | list] = None,
+        headers: Optional[HeaderTypes] = None,
+        cookies: Optional[CookieTypes] = None,
+        files: Optional[dict] = None,
+        auth: Optional[tuple[str, str]] = None,
+        timeout: Optional[Union[float, tuple[float, float], object]] = NOT_SET,
+        allow_redirects: Optional[Union[bool, CurlFollow, str]] = None,
+        max_redirects: Optional[int] = None,
+        proxies: Optional[ProxySpec] = None,
+        proxy: Optional[str] = None,
+        proxy_auth: Optional[tuple[str, str]] = None,
+        verify: Optional[bool] = None,
+        referer: Optional[str] = None,
+        accept_encoding: Optional[str] = "gzip, deflate, br",
+        content_callback: Optional[Callable[..., object]] = None,
+        impersonate: Optional[Union[BrowserTypeLiteral, str, Fingerprint]] = None,
+        ja3: Optional[str] = None,
+        akamai: Optional[str] = None,
+        perk: Optional[str] = None,
+        extra_fp: Optional[Union[ExtraFingerprints, ExtraFpDict]] = None,
+        default_headers: Optional[bool] = None,
+        default_encoding: Union[str, Callable[[bytes], str]] = "utf-8",
+        quote: Union[str, Literal[False]] = "",
+        http_version: CurlHttpVersion | HttpVersionLiteral | None = None,
+        interface: Optional[str] = None,
+        dns: Optional[Union[str, list[str]]] = None,
+        doh_url: Optional[str] = None,
+        cert: Optional[Union[str, tuple[str, str]]] = None,
+        stream: Optional[bool] = None,
+        max_recv_speed: int = 0,
+        multipart: Optional[CurlMime] = None,
+        discard_cookies: bool = False,
+    ) -> R:
+        # clone a new curl instance for streaming response
+        if stream:
+            c = self.curl.duphandle()
+            _ = self.curl.reset()
+        else:
+            c = self.curl
+    
+        stream_response: Optional[R] = None
+    
+        def parse_stream_response() -> None:
+            nonlocal stream_response
+            stream_response = self._parse_response(
+                c, buffer, header_buffer, default_encoding, discard_cookies
+            )
+    
+        req, buffer, header_buffer, q, header_recved, quit_now = set_curl_options(
+            c,
+            method=method,
+            url=url,
+            params_list=[self.params, params],
+            base_url=self.base_url,
+            data=data,
+            content=content,
+            json=json,
+            headers_list=[self.headers, headers],
+            cookies_list=[self._cookies, cookies],
+            files=files,
+            auth=auth or self.auth,
+            timeout=self.timeout if timeout is NOT_SET else timeout,
+            allow_redirects=(
+                self.allow_redirects if allow_redirects is None else allow_redirects
+            ),
+            max_redirects=(
+                self.max_redirects if max_redirects is None else max_redirects
+            ),
+            proxies_list=[self.proxies, proxies],
+            proxy=proxy,
+            proxy_auth=proxy_auth or self.proxy_auth,
+            trust_env=self.trust_env,
+            verify_list=[self.verify, verify],
+            referer=referer,
+            accept_encoding=accept_encoding,
+            content_callback=content_callback,
+            impersonate=impersonate or self.impersonate,
+            ja3=ja3 or self.ja3,
+            akamai=akamai or self.akamai,
+            perk=perk or self.perk,
+            extra_fp=extra_fp or self.extra_fp,
+            default_headers=(
+                self.default_headers if default_headers is None else default_headers
+            ),
+            quote=quote,
+            http_version=http_version or self.http_version,
+            interface=interface or self.interface,
+            dns=self.dns if dns is None else dns,
+            doh_url=doh_url or self.doh_url,
+            stream=stream,
+            stream_response_callback=parse_stream_response if stream else None,
+            max_recv_speed=max_recv_speed,
+            multipart=multipart,
+            cert=cert or self.cert,
+            curl_options=self.curl_options,
+            queue_class=queue.Queue,
+            event_class=threading.Event,
+        )
+    
+        if self._cache_enabled(req, stream=stream, content_callback=content_callback):
+            cached_response = self._cache.get(
+                req,
+                response_class=self.response_class,
+            )  # type: ignore[union-attr]
+            if cached_response is not None:
+                if not (discard_cookies or self.discard_cookies):
+                    self._cookies.update(cached_response.cookies)
+                if self.raise_for_status:
+                    cached_response.raise_for_status()
+                c.reset()
+                return cast(R, cached_response)
+    
+        if stream:
+    
+            def perform():
+                try:
+                    c.perform()
+                except CurlError as e:
+                    rsp = self._parse_response(
+                        c, buffer, header_buffer, default_encoding, discard_cookies
+                    )
+                    rsp.request = req
+                    error = code2error(e.code, str(e))
+                    q.put_nowait(error(str(e), e.code, rsp))  # type: ignore
+                finally:
+                    try:
+                        if stream_response is None:
+                            parse_stream_response()
+                    finally:
+                        cast(threading.Event, header_recved).set()
+                        q.put(STREAM_END)  # type: ignore
+    
+            stream_task = self.executor.submit(perform)
+    
+            # Metadata is captured in the transfer thread before waking the caller.
+            header_recved.wait()  # type: ignore
+            if stream_response is None:
+                try:
+                    stream_task.result()
+                finally:
+                    c.close()
+            rsp = cast(R, stream_response)
+    
+            # Raise the exception if something wrong happens when receiving the header.
+            first_element = _peek_queue(q)  # type: ignore
+            if isinstance(first_element, RequestException):
+                if quit_now:
+                    quit_now.set()
+                stream_task.result()
+                c.close()
+                raise first_element
+    
+            rsp.request = req
+            rsp.stream_task = stream_task
+            rsp.quit_now = quit_now
+            rsp.queue = q
+            if self.raise_for_status:
+                rsp.raise_for_status()
+            return rsp
+        else:
+            try:
+                if self._thread == "eventlet":
+                    # see: https://eventlet.net/doc/threading.html
+                    import eventlet.tpool
+    
+                    eventlet.tpool.execute(c.perform)  # type: ignore
+                elif self._thread == "gevent":
+                    # see: https://www.gevent.org/api/gevent.threadpool.html
+                    import gevent
+    
+                    gevent.get_hub().threadpool.spawn(c.perform).get()  # type: ignore
+                else:
+                    c.perform()
+            except CurlError as e:
+                rsp = self._parse_response(
+                    c, buffer, header_buffer, default_encoding, discard_cookies
+                )
+                rsp.request = req
+                error = code2error(e.code, str(e))
+>               raise error(str(e), e.code, rsp) from e
+E               curl_cffi.requests.exceptions.ConnectionError: Failed to perform, curl: (7) CONNECT tunnel failed, response 403. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.
+
+.venv/lib/python3.12/site-packages/curl_cffi/requests/session.py:1050: ConnectionError
+
+The above exception was the direct cause of the following exception:
+
+fn = <function YahooEarningsCalendar.fetch_upcoming.<locals>.<lambda> at 0x12eb92de0>
+policy = RetryPolicy(max_retries=3, backoff_seconds=1.0, min_interval_seconds=0.5)
+sleep = <built-in function sleep>, what = 'yahoo calendar AAPL'
+retry_on = (<class 'atlas.data.events.earnings._VendorError'>,)
+event = 'events.request_failed'
+
+    def call_with_retry[T](
+        fn: Callable[[], T],
+        policy: RetryPolicy,
+        sleep: Callable[[float], None],
+        what: str,
+        retry_on: tuple[type[BaseException], ...],
+        *,
+        event: str = "prices.request_failed",
+    ) -> T:
+        """Call `fn`, retrying up to `policy.max_retries` times on the `retry_on` exceptions.
+    
+        Waits `backoff_seconds * 2**i` before retry `i + 1`; each failure is logged as a warning
+        named `event`. When every attempt failed, raises `DataError` naming `what`, chained to the
+        last error. Any other exception propagates at once (a bug is not a vendor outage).
+        """
+        attempts = policy.max_retries + 1
+        for attempt in range(attempts):
+            try:
+>               return fn()
+                       ^^^^
+
+src/atlas/data/providers/base.py:201: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/atlas/data/events/earnings.py:343: in <lambda>
+    lambda t=ticker: self._call(t),  # type: ignore[misc]
+                     ^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <atlas.data.events.earnings.YahooEarningsCalendar object at 0x12dbb78f0>
+ticker = 'AAPL'
+
+    def _call(self, ticker: str) -> Mapping[str, Any]:
+        try:
+            return self._fn(ticker)
+        except PROGRAMMING_ERRORS:
+            raise
+        except Exception as exc:
+>           raise _VendorError(f"{type(exc).__name__}: {exc}") from exc
+E           atlas.data.events.earnings._VendorError: ConnectionError: Failed to perform, curl: (7) CONNECT tunnel failed, response 403. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.
+
+src/atlas/data/events/earnings.py:334: _VendorError
+
+The above exception was the direct cause of the following exception:
+
+    def test_live_yahoo_calendar() -> None:
+>       out = YahooEarningsCalendar().fetch_upcoming(["AAPL", "MSFT"])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/data/events/test_events_live.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/atlas/data/events/earnings.py:342: in fetch_upcoming
+    answer = call_with_retry(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fn = <function YahooEarningsCalendar.fetch_upcoming.<locals>.<lambda> at 0x12eb92de0>
+policy = RetryPolicy(max_retries=3, backoff_seconds=1.0, min_interval_seconds=0.5)
+sleep = <built-in function sleep>, what = 'yahoo calendar AAPL'
+retry_on = (<class 'atlas.data.events.earnings._VendorError'>,)
+event = 'events.request_failed'
+
+    def call_with_retry[T](
+        fn: Callable[[], T],
+        policy: RetryPolicy,
+        sleep: Callable[[float], None],
+        what: str,
+        retry_on: tuple[type[BaseException], ...],
+        *,
+        event: str = "prices.request_failed",
+    ) -> T:
+        """Call `fn`, retrying up to `policy.max_retries` times on the `retry_on` exceptions.
+    
+        Waits `backoff_seconds * 2**i` before retry `i + 1`; each failure is logged as a warning
+        named `event`. When every attempt failed, raises `DataError` naming `what`, chained to the
+        last error. Any other exception propagates at once (a bug is not a vendor outage).
+        """
+        attempts = policy.max_retries + 1
+        for attempt in range(attempts):
+            try:
+                return fn()
+            except retry_on as exc:
+                _log.warning(event, what=what, attempt=attempt + 1, error=str(exc))
+                if attempt + 1 == attempts:
+>                   raise DataError(f"{what} failed after {attempts} attempt(s): {exc}") from exc
+E                   atlas.core.errors.DataError: yahoo calendar AAPL failed after 4 attempt(s): ConnectionError: Failed to perform, curl: (7) CONNECT tunnel failed, response 403. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.
+
+src/atlas/data/providers/base.py:205: DataError
+------------------------------ Captured log call -------------------------------
+WARNING  yfinance:data.py:450 Cookie/crumb fetch failed (ConnectionError), continuing without crumb
+WARNING  atlas.data.providers.base:base.py:203 {'what': 'yahoo calendar AAPL', 'attempt': 1, 'error': 'ConnectionError: Failed to perform, curl: (7) CONNECT tunnel failed, response 403. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.', 'event': 'events.request_failed', 'level': 'warning', 'logger': 'atlas.data.providers.base', 'timestamp': '2026-12-11T13:48:13.175675Z'}
+WARNING  yfinance:data.py:450 Cookie/crumb fetch failed (ConnectionError), continuing without crumb
+WARNING  atlas.data.providers.base:base.py:203 {'what': 'yahoo calendar AAPL', 'attempt': 2, 'error': 'ConnectionError: Failed to perform, curl: (7) CONNECT tunnel failed, response 403. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.', 'event': 'events.request_failed', 'level': 'warning', 'logger': 'atlas.data.providers.base', 'timestamp': '2026-12-11T13:48:14.188691Z'}
+WARNING  yfinance:data.py:450 Cookie/crumb fetch failed (ConnectionError), continuing without crumb
+WARNING  atlas.data.providers.base:base.py:203 {'what': 'yahoo calendar AAPL', 'attempt': 3, 'error': 'ConnectionError: Failed to perform, curl: (7) CONNECT tunnel failed, response 403. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.', 'event': 'events.request_failed', 'level': 'warning', 'logger': 'atlas.data.providers.base', 'timestamp': '2026-12-11T13:48:16.200295Z'}
+WARNING  yfinance:data.py:450 Cookie/crumb fetch failed (ConnectionError), continuing without crumb
+WARNING  atlas.data.providers.base:base.py:203 {'what': 'yahoo calendar AAPL', 'attempt': 4, 'error': 'ConnectionError: Failed to perform, curl: (7) CONNECT tunnel failed, response 403. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.', 'event': 'events.request_failed', 'level': 'warning', 'logger': 'atlas.data.providers.base', 'timestamp': '2026-12-11T13:48:20.212609Z'}
+_____________________________ test_live_yahoo_news _____________________________
+[gw3] darwin -- Python 3.12.13 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/musing-dewdney-1bcc3f/.venv/bin/python
+
+self = <curl_cffi.requests.session.Session object at 0x119e60860>
+method = 'GET', url = 'https://query2.finance.yahoo.com/v1/finance/search'
+params = {'q': 'AAPL', 'quotesCount': 1, 'enableFuzzyQuery': False, 'newsCount': 20, ...}
+data = None, content = None, json = None, headers = None, cookies = None
+files = None, auth = None, timeout = 30, allow_redirects = None
+max_redirects = None, proxies = None, proxy = None, proxy_auth = None
+verify = None, referer = None, accept_encoding = 'gzip, deflate, br'
+content_callback = None, impersonate = None, ja3 = None, akamai = None
+perk = None, extra_fp = None, default_headers = None, default_encoding = 'utf-8'
+quote = '', http_version = None, interface = None, dns = None, doh_url = None
+cert = None, stream = None, max_recv_speed = 0, multipart = None
+discard_cookies = False
+
+    def _request_once(
+        self,
+        method: HttpMethod,
+        url: str,
+        params: Optional[
+            Union[dict[str, object], list[object], tuple[object, ...]]
+        ] = None,
+        data: Optional[RequestData] = None,
+        content: Optional[SyncRequestContent] = None,
+        json: Optional[dict | list] = None,
+        headers: Optional[HeaderTypes] = None,
+        cookies: Optional[CookieTypes] = None,
+        files: Optional[dict] = None,
+        auth: Optional[tuple[str, str]] = None,
+        timeout: Optional[Union[float, tuple[float, float], object]] = NOT_SET,
+        allow_redirects: Optional[Union[bool, CurlFollow, str]] = None,
+        max_redirects: Optional[int] = None,
+        proxies: Optional[ProxySpec] = None,
+        proxy: Optional[str] = None,
+        proxy_auth: Optional[tuple[str, str]] = None,
+        verify: Optional[bool] = None,
+        referer: Optional[str] = None,
+        accept_encoding: Optional[str] = "gzip, deflate, br",
+        content_callback: Optional[Callable[..., object]] = None,
+        impersonate: Optional[Union[BrowserTypeLiteral, str, Fingerprint]] = None,
+        ja3: Optional[str] = None,
+        akamai: Optional[str] = None,
+        perk: Optional[str] = None,
+        extra_fp: Optional[Union[ExtraFingerprints, ExtraFpDict]] = None,
+        default_headers: Optional[bool] = None,
+        default_encoding: Union[str, Callable[[bytes], str]] = "utf-8",
+        quote: Union[str, Literal[False]] = "",
+        http_version: CurlHttpVersion | HttpVersionLiteral | None = None,
+        interface: Optional[str] = None,
+        dns: Optional[Union[str, list[str]]] = None,
+        doh_url: Optional[str] = None,
+        cert: Optional[Union[str, tuple[str, str]]] = None,
+        stream: Optional[bool] = None,
+        max_recv_speed: int = 0,
+        multipart: Optional[CurlMime] = None,
+        discard_cookies: bool = False,
+    ) -> R:
+        # clone a new curl instance for streaming response
+        if stream:
+            c = self.curl.duphandle()
+            _ = self.curl.reset()
+        else:
+            c = self.curl
+    
+        stream_response: Optional[R] = None
+    
+        def parse_stream_response() -> None:
+            nonlocal stream_response
+            stream_response = self._parse_response(
+                c, buffer, header_buffer, default_encoding, discard_cookies
+            )
+    
+        req, buffer, header_buffer, q, header_recved, quit_now = set_curl_options(
+            c,
+            method=method,
+            url=url,
+            params_list=[self.params, params],
+            base_url=self.base_url,
+            data=data,
+            content=content,
+            json=json,
+            headers_list=[self.headers, headers],
+            cookies_list=[self._cookies, cookies],
+            files=files,
+            auth=auth or self.auth,
+            timeout=self.timeout if timeout is NOT_SET else timeout,
+            allow_redirects=(
+                self.allow_redirects if allow_redirects is None else allow_redirects
+            ),
+            max_redirects=(
+                self.max_redirects if max_redirects is None else max_redirects
+            ),
+            proxies_list=[self.proxies, proxies],
+            proxy=proxy,
+            proxy_auth=proxy_auth or self.proxy_auth,
+            trust_env=self.trust_env,
+            verify_list=[self.verify, verify],
+            referer=referer,
+            accept_encoding=accept_encoding,
+            content_callback=content_callback,
+            impersonate=impersonate or self.impersonate,
+            ja3=ja3 or self.ja3,
+            akamai=akamai or self.akamai,
+            perk=perk or self.perk,
+            extra_fp=extra_fp or self.extra_fp,
+            default_headers=(
+                self.default_headers if default_headers is None else default_headers
+            ),
+            quote=quote,
+            http_version=http_version or self.http_version,
+            interface=interface or self.interface,
+            dns=self.dns if dns is None else dns,
+            doh_url=doh_url or self.doh_url,
+            stream=stream,
+            stream_response_callback=parse_stream_response if stream else None,
+            max_recv_speed=max_recv_speed,
+            multipart=multipart,
+            cert=cert or self.cert,
+            curl_options=self.curl_options,
+            queue_class=queue.Queue,
+            event_class=threading.Event,
+        )
+    
+        if self._cache_enabled(req, stream=stream, content_callback=content_callback):
+            cached_response = self._cache.get(
+                req,
+                response_class=self.response_class,
+            )  # type: ignore[union-attr]
+            if cached_response is not None:
+                if not (discard_cookies or self.discard_cookies):
+                    self._cookies.update(cached_response.cookies)
+                if self.raise_for_status:
+                    cached_response.raise_for_status()
+                c.reset()
+                return cast(R, cached_response)
+    
+        if stream:
+    
+            def perform():
+                try:
+                    c.perform()
+                except CurlError as e:
+                    rsp = self._parse_response(
+                        c, buffer, header_buffer, default_encoding, discard_cookies
+                    )
+                    rsp.request = req
+                    error = code2error(e.code, str(e))
+                    q.put_nowait(error(str(e), e.code, rsp))  # type: ignore
+                finally:
+                    try:
+                        if stream_response is None:
+                            parse_stream_response()
+                    finally:
+                        cast(threading.Event, header_recved).set()
+                        q.put(STREAM_END)  # type: ignore
+    
+            stream_task = self.executor.submit(perform)
+    
+            # Metadata is captured in the transfer thread before waking the caller.
+            header_recved.wait()  # type: ignore
+            if stream_response is None:
+                try:
+                    stream_task.result()
+                finally:
+                    c.close()
+            rsp = cast(R, stream_response)
+    
+            # Raise the exception if something wrong happens when receiving the header.
+            first_element = _peek_queue(q)  # type: ignore
+            if isinstance(first_element, RequestException):
+                if quit_now:
+                    quit_now.set()
+                stream_task.result()
+                c.close()
+                raise first_element
+    
+            rsp.request = req
+            rsp.stream_task = stream_task
+            rsp.quit_now = quit_now
+            rsp.queue = q
+            if self.raise_for_status:
+                rsp.raise_for_status()
+            return rsp
+        else:
+            try:
+                if self._thread == "eventlet":
+                    # see: https://eventlet.net/doc/threading.html
+                    import eventlet.tpool
+    
+                    eventlet.tpool.execute(c.perform)  # type: ignore
+                elif self._thread == "gevent":
+                    # see: https://www.gevent.org/api/gevent.threadpool.html
+                    import gevent
+    
+                    gevent.get_hub().threadpool.spawn(c.perform).get()  # type: ignore
+                else:
+>                   c.perform()
+
+.venv/lib/python3.12/site-packages/curl_cffi/requests/session.py:1043: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.12/site-packages/curl_cffi/curl.py:633: in perform
+    self._check_error(ret, "perform")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <curl_cffi.curl.Curl object at 0x119e61370>, errcode = 7
+args = ('perform',)
+
+    def _check_error(self, errcode: int, *args: Any) -> None:
+        if errcode == 0:
+            return
+    
+        error = self._get_error(errcode, *args)
+        if error is not None:
+            try:
+>               raise error
+E               curl_cffi.curl.CurlError: Failed to perform, curl: (7) CONNECT tunnel failed, response 403. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.
+
+.venv/lib/python3.12/site-packages/curl_cffi/curl.py:353: CurlError
+
+The above exception was the direct cause of the following exception:
+
+self = <atlas.data.news.yahoo_news.YahooNewsProvider object at 0x12f3adc40>
+ticker = 'AAPL'
+
+    def _call(self, ticker: str) -> list[Any]:
+        try:
+>           return self._news_fn(ticker)
+                   ^^^^^^^^^^^^^^^^^^^^^
+
+src/atlas/data/news/yahoo_news.py:100: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/atlas/data/news/yahoo_news.py:60: in _search
+    news: list[dict[str, Any]] = yf.Search(
+.venv/lib/python3.12/site-packages/yfinance/search.py:80: in __init__
+    self.search()
+.venv/lib/python3.12/site-packages/yfinance/search.py:102: in search
+    data = self._data.cache_get(url=url, params=params, timeout=self.timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/yfinance/data.py:51: in wrapped
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/yfinance/data.py:513: in cache_get
+    return self.get(url, params, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/yfinance/utils.py:124: in wrapper
+    result = func(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/yfinance/data.py:404: in get
+    response = self._make_request(url, request_method = self._session.get, params=params, timeout=timeout)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/yfinance/utils.py:124: in wrapper
+    result = func(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/yfinance/data.py:475: in _make_request
+    response = request_method(**request_args)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/curl_cffi/requests/session.py:1167: in get
+    return self.request(method="GET", url=url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/curl_cffi/requests/session.py:1117: in request
+    return self._request_once(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <curl_cffi.requests.session.Session object at 0x119e60860>
+method = 'GET', url = 'https://query2.finance.yahoo.com/v1/finance/search'
+params = {'q': 'AAPL', 'quotesCount': 1, 'enableFuzzyQuery': False, 'newsCount': 20, ...}
+data = None, content = None, json = None, headers = None, cookies = None
+files = None, auth = None, timeout = 30, allow_redirects = None
+max_redirects = None, proxies = None, proxy = None, proxy_auth = None
+verify = None, referer = None, accept_encoding = 'gzip, deflate, br'
+content_callback = None, impersonate = None, ja3 = None, akamai = None
+perk = None, extra_fp = None, default_headers = None, default_encoding = 'utf-8'
+quote = '', http_version = None, interface = None, dns = None, doh_url = None
+cert = None, stream = None, max_recv_speed = 0, multipart = None
+discard_cookies = False
+
+    def _request_once(
+        self,
+        method: HttpMethod,
+        url: str,
+        params: Optional[
+            Union[dict[str, object], list[object], tuple[object, ...]]
+        ] = None,
+        data: Optional[RequestData] = None,
+        content: Optional[SyncRequestContent] = None,
+        json: Optional[dict | list] = None,
+        headers: Optional[HeaderTypes] = None,
+        cookies: Optional[CookieTypes] = None,
+        files: Optional[dict] = None,
+        auth: Optional[tuple[str, str]] = None,
+        timeout: Optional[Union[float, tuple[float, float], object]] = NOT_SET,
+        allow_redirects: Optional[Union[bool, CurlFollow, str]] = None,
+        max_redirects: Optional[int] = None,
+        proxies: Optional[ProxySpec] = None,
+        proxy: Optional[str] = None,
+        proxy_auth: Optional[tuple[str, str]] = None,
+        verify: Optional[bool] = None,
+        referer: Optional[str] = None,
+        accept_encoding: Optional[str] = "gzip, deflate, br",
+        content_callback: Optional[Callable[..., object]] = None,
+        impersonate: Optional[Union[BrowserTypeLiteral, str, Fingerprint]] = None,
+        ja3: Optional[str] = None,
+        akamai: Optional[str] = None,
+        perk: Optional[str] = None,
+        extra_fp: Optional[Union[ExtraFingerprints, ExtraFpDict]] = None,
+        default_headers: Optional[bool] = None,
+        default_encoding: Union[str, Callable[[bytes], str]] = "utf-8",
+        quote: Union[str, Literal[False]] = "",
+        http_version: CurlHttpVersion | HttpVersionLiteral | None = None,
+        interface: Optional[str] = None,
+        dns: Optional[Union[str, list[str]]] = None,
+        doh_url: Optional[str] = None,
+        cert: Optional[Union[str, tuple[str, str]]] = None,
+        stream: Optional[bool] = None,
+        max_recv_speed: int = 0,
+        multipart: Optional[CurlMime] = None,
+        discard_cookies: bool = False,
+    ) -> R:
+        # clone a new curl instance for streaming response
+        if stream:
+            c = self.curl.duphandle()
+            _ = self.curl.reset()
+        else:
+            c = self.curl
+    
+        stream_response: Optional[R] = None
+    
+        def parse_stream_response() -> None:
+            nonlocal stream_response
+            stream_response = self._parse_response(
+                c, buffer, header_buffer, default_encoding, discard_cookies
+            )
+    
+        req, buffer, header_buffer, q, header_recved, quit_now = set_curl_options(
+            c,
+            method=method,
+            url=url,
+            params_list=[self.params, params],
+            base_url=self.base_url,
+            data=data,
+            content=content,
+            json=json,
+            headers_list=[self.headers, headers],
+            cookies_list=[self._cookies, cookies],
+            files=files,
+            auth=auth or self.auth,
+            timeout=self.timeout if timeout is NOT_SET else timeout,
+            allow_redirects=(
+                self.allow_redirects if allow_redirects is None else allow_redirects
+            ),
+            max_redirects=(
+                self.max_redirects if max_redirects is None else max_redirects
+            ),
+            proxies_list=[self.proxies, proxies],
+            proxy=proxy,
+            proxy_auth=proxy_auth or self.proxy_auth,
+            trust_env=self.trust_env,
+            verify_list=[self.verify, verify],
+            referer=referer,
+            accept_encoding=accept_encoding,
+            content_callback=content_callback,
+            impersonate=impersonate or self.impersonate,
+            ja3=ja3 or self.ja3,
+            akamai=akamai or self.akamai,
+            perk=perk or self.perk,
+            extra_fp=extra_fp or self.extra_fp,
+            default_headers=(
+                self.default_headers if default_headers is None else default_headers
+            ),
+            quote=quote,
+            http_version=http_version or self.http_version,
+            interface=interface or self.interface,
+            dns=self.dns if dns is None else dns,
+            doh_url=doh_url or self.doh_url,
+            stream=stream,
+            stream_response_callback=parse_stream_response if stream else None,
+            max_recv_speed=max_recv_speed,
+            multipart=multipart,
+            cert=cert or self.cert,
+            curl_options=self.curl_options,
+            queue_class=queue.Queue,
+            event_class=threading.Event,
+        )
+    
+        if self._cache_enabled(req, stream=stream, content_callback=content_callback):
+            cached_response = self._cache.get(
+                req,
+                response_class=self.response_class,
+            )  # type: ignore[union-attr]
+            if cached_response is not None:
+                if not (discard_cookies or self.discard_cookies):
+                    self._cookies.update(cached_response.cookies)
+                if self.raise_for_status:
+                    cached_response.raise_for_status()
+                c.reset()
+                return cast(R, cached_response)
+    
+        if stream:
+    
+            def perform():
+                try:
+                    c.perform()
+                except CurlError as e:
+                    rsp = self._parse_response(
+                        c, buffer, header_buffer, default_encoding, discard_cookies
+                    )
+                    rsp.request = req
+                    error = code2error(e.code, str(e))
+                    q.put_nowait(error(str(e), e.code, rsp))  # type: ignore
+                finally:
+                    try:
+                        if stream_response is None:
+                            parse_stream_response()
+                    finally:
+                        cast(threading.Event, header_recved).set()
+                        q.put(STREAM_END)  # type: ignore
+    
+            stream_task = self.executor.submit(perform)
+    
+            # Metadata is captured in the transfer thread before waking the caller.
+            header_recved.wait()  # type: ignore
+            if stream_response is None:
+                try:
+                    stream_task.result()
+                finally:
+                    c.close()
+            rsp = cast(R, stream_response)
+    
+            # Raise the exception if something wrong happens when receiving the header.
+            first_element = _peek_queue(q)  # type: ignore
+            if isinstance(first_element, RequestException):
+                if quit_now:
+                    quit_now.set()
+                stream_task.result()
+                c.close()
+                raise first_element
+    
+            rsp.request = req
+            rsp.stream_task = stream_task
+            rsp.quit_now = quit_now
+            rsp.queue = q
+            if self.raise_for_status:
+                rsp.raise_for_status()
+            return rsp
+        else:
+            try:
+                if self._thread == "eventlet":
+                    # see: https://eventlet.net/doc/threading.html
+                    import eventlet.tpool
+    
+                    eventlet.tpool.execute(c.perform)  # type: ignore
+                elif self._thread == "gevent":
+                    # see: https://www.gevent.org/api/gevent.threadpool.html
+                    import gevent
+    
+                    gevent.get_hub().threadpool.spawn(c.perform).get()  # type: ignore
+                else:
+                    c.perform()
+            except CurlError as e:
+                rsp = self._parse_response(
+                    c, buffer, header_buffer, default_encoding, discard_cookies
+                )
+                rsp.request = req
+                error = code2error(e.code, str(e))
+>               raise error(str(e), e.code, rsp) from e
+E               curl_cffi.requests.exceptions.ConnectionError: Failed to perform, curl: (7) CONNECT tunnel failed, response 403. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.
+
+.venv/lib/python3.12/site-packages/curl_cffi/requests/session.py:1050: ConnectionError
+
+The above exception was the direct cause of the following exception:
+
+fn = <function YahooNewsProvider._items.<locals>.<lambda> at 0x12ebc7240>
+policy = RetryPolicy(max_retries=3, backoff_seconds=1.0, min_interval_seconds=0.3)
+sleep = <built-in function sleep>, what = 'yahoo news AAPL'
+retry_on = (<class 'atlas.data.news.yahoo_news._VendorError'>,)
+event = 'news.request_failed'
+
+    def call_with_retry[T](
+        fn: Callable[[], T],
+        policy: RetryPolicy,
+        sleep: Callable[[float], None],
+        what: str,
+        retry_on: tuple[type[BaseException], ...],
+        *,
+        event: str = "prices.request_failed",
+    ) -> T:
+        """Call `fn`, retrying up to `policy.max_retries` times on the `retry_on` exceptions.
+    
+        Waits `backoff_seconds * 2**i` before retry `i + 1`; each failure is logged as a warning
+        named `event`. When every attempt failed, raises `DataError` naming `what`, chained to the
+        last error. Any other exception propagates at once (a bug is not a vendor outage).
+        """
+        attempts = policy.max_retries + 1
+        for attempt in range(attempts):
+            try:
+>               return fn()
+                       ^^^^
+
+src/atlas/data/providers/base.py:201: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/atlas/data/news/yahoo_news.py:87: in <lambda>
+    lambda: self._call(ticker),
+            ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <atlas.data.news.yahoo_news.YahooNewsProvider object at 0x12f3adc40>
+ticker = 'AAPL'
+
+    def _call(self, ticker: str) -> list[Any]:
+        try:
+            return self._news_fn(ticker)
+        except PROGRAMMING_ERRORS:
+            raise
+        except Exception as exc:
+>           raise _VendorError(f"{type(exc).__name__}: {exc}") from exc
+E           atlas.data.news.yahoo_news._VendorError: ConnectionError: Failed to perform, curl: (7) CONNECT tunnel failed, response 403. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.
+
+src/atlas/data/news/yahoo_news.py:104: _VendorError
+
+The above exception was the direct cause of the following exception:
+
+    def test_live_yahoo_news() -> None:
+        with use_clock(LiveClock()):
+            end = get_clock().now() + timedelta(minutes=1)
+>       out = YahooNewsProvider().fetch_news(["AAPL"], end - timedelta(days=30), end)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/data/news/test_news_live.py:36: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/atlas/data/news/yahoo_news.py:74: in fetch_news
+    rows.extend(r for item in self._items(symbol) if (r := _row(item)) is not None)
+                              ^^^^^^^^^^^^^^^^^^^
+src/atlas/data/news/yahoo_news.py:86: in _items
+    items = call_with_retry(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fn = <function YahooNewsProvider._items.<locals>.<lambda> at 0x12ebc7240>
+policy = RetryPolicy(max_retries=3, backoff_seconds=1.0, min_interval_seconds=0.3)
+sleep = <built-in function sleep>, what = 'yahoo news AAPL'
+retry_on = (<class 'atlas.data.news.yahoo_news._VendorError'>,)
+event = 'news.request_failed'
+
+    def call_with_retry[T](
+        fn: Callable[[], T],
+        policy: RetryPolicy,
+        sleep: Callable[[float], None],
+        what: str,
+        retry_on: tuple[type[BaseException], ...],
+        *,
+        event: str = "prices.request_failed",
+    ) -> T:
+        """Call `fn`, retrying up to `policy.max_retries` times on the `retry_on` exceptions.
+    
+        Waits `backoff_seconds * 2**i` before retry `i + 1`; each failure is logged as a warning
+        named `event`. When every attempt failed, raises `DataError` naming `what`, chained to the
+        last error. Any other exception propagates at once (a bug is not a vendor outage).
+        """
+        attempts = policy.max_retries + 1
+        for attempt in range(attempts):
+            try:
+                return fn()
+            except retry_on as exc:
+                _log.warning(event, what=what, attempt=attempt + 1, error=str(exc))
+                if attempt + 1 == attempts:
+>                   raise DataError(f"{what} failed after {attempts} attempt(s): {exc}") from exc
+E                   atlas.core.errors.DataError: yahoo news AAPL failed after 4 attempt(s): ConnectionError: Failed to perform, curl: (7) CONNECT tunnel failed, response 403. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.
+
+src/atlas/data/providers/base.py:205: DataError
+------------------------------ Captured log call -------------------------------
+WARNING  yfinance:data.py:450 Cookie/crumb fetch failed (ConnectionError), continuing without crumb
+WARNING  atlas.data.providers.base:base.py:203 {'what': 'yahoo news AAPL', 'attempt': 1, 'error': 'ConnectionError: Failed to perform, curl: (7) CONNECT tunnel failed, response 403. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.', 'event': 'news.request_failed', 'level': 'warning', 'logger': 'atlas.data.providers.base', 'timestamp': '2026-12-11T13:48:20.586237Z'}
+WARNING  yfinance:data.py:450 Cookie/crumb fetch failed (ConnectionError), continuing without crumb
+WARNING  atlas.data.providers.base:base.py:203 {'what': 'yahoo news AAPL', 'attempt': 2, 'error': 'ConnectionError: Failed to perform, curl: (7) CONNECT tunnel failed, response 403. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.', 'event': 'news.request_failed', 'level': 'warning', 'logger': 'atlas.data.providers.base', 'timestamp': '2026-12-11T13:48:21.589150Z'}
+WARNING  yfinance:data.py:450 Cookie/crumb fetch failed (ConnectionError), continuing without crumb
+WARNING  atlas.data.providers.base:base.py:203 {'what': 'yahoo news AAPL', 'attempt': 3, 'error': 'ConnectionError: Failed to perform, curl: (7) CONNECT tunnel failed, response 403. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.', 'event': 'news.request_failed', 'level': 'warning', 'logger': 'atlas.data.providers.base', 'timestamp': '2026-12-11T13:48:23.601848Z'}
+WARNING  yfinance:data.py:450 Cookie/crumb fetch failed (ConnectionError), continuing without crumb
+WARNING  atlas.data.providers.base:base.py:203 {'what': 'yahoo news AAPL', 'attempt': 4, 'error': 'ConnectionError: Failed to perform, curl: (7) CONNECT tunnel failed, response 403. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.', 'event': 'news.request_failed', 'level': 'warning', 'logger': 'atlas.data.providers.base', 'timestamp': '2026-12-11T13:48:27.612385Z'}
+________________________ test_live_download_lm_lexicon _________________________
+[gw3] darwin -- Python 3.12.13 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/musing-dewdney-1bcc3f/.venv/bin/python
+
+    @contextlib.contextmanager
+    def map_httpcore_exceptions() -> typing.Iterator[None]:
+        global HTTPCORE_EXC_MAP
+        if len(HTTPCORE_EXC_MAP) == 0:
+            HTTPCORE_EXC_MAP = _load_httpcore_exceptions()
+        try:
+>           yield
+
+.venv/lib/python3.12/site-packages/httpx/_transports/default.py:101: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.12/site-packages/httpx/_transports/default.py:250: in handle_request
+    resp = self._pool.handle_request(req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/httpcore/_sync/connection_pool.py:256: in handle_request
+    raise exc from None
+.venv/lib/python3.12/site-packages/httpcore/_sync/connection_pool.py:236: in handle_request
+    response = connection.handle_request(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <TunnelHTTPConnection ['http://127.0.0.1:52372', HTTP/1.1, CLOSED, Request Count: 1]>
+request = <Request [b'GET']>
+
+    def handle_request(self, request: Request) -> Response:
+        timeouts = request.extensions.get("timeout", {})
+        timeout = timeouts.get("connect", None)
+    
+        with self._connect_lock:
+            if not self._connected:
+                target = b"%b:%d" % (self._remote_origin.host, self._remote_origin.port)
+    
+                connect_url = URL(
+                    scheme=self._proxy_origin.scheme,
+                    host=self._proxy_origin.host,
+                    port=self._proxy_origin.port,
+                    target=target,
+                )
+                connect_headers = merge_headers(
+                    [(b"Host", target), (b"Accept", b"*/*")], self._proxy_headers
+                )
+                connect_request = Request(
+                    method=b"CONNECT",
+                    url=connect_url,
+                    headers=connect_headers,
+                    extensions=request.extensions,
+                )
+                connect_response = self._connection.handle_request(
+                    connect_request
+                )
+    
+                if connect_response.status < 200 or connect_response.status > 299:
+                    reason_bytes = connect_response.extensions.get("reason_phrase", b"")
+                    reason_str = reason_bytes.decode("ascii", errors="ignore")
+                    msg = "%d %s" % (connect_response.status, reason_str)
+                    self._connection.close()
+>                   raise ProxyError(msg)
+E                   httpcore.ProxyError: 403 not in this command's allowed_domains ? re-run the command with this host listed if it needs it
+
+.venv/lib/python3.12/site-packages/httpcore/_sync/http_proxy.py:297: ProxyError
+
+The above exception was the direct cause of the following exception:
+
+config = SentimentConfig(lexicon_file=PosixPath('/private/tmp/claude-501/pytest-of-zzjsmacbookair/pytest-7475/popen-gw3/test_li...erval_seconds=1.0, request_timeout_seconds=30.0, user_agent='AtlasCapital/0.1 (research and paper-trading simulator)'))
+http = None
+
+    def download_lm_lexicon(config: SentimentConfig, *, http: httpx.Client | None = None) -> Path:
+        """Download the master dictionary from `config.lexicon_url`, convert it with
+        `build_lm_lexicon` and write it atomically to `config.lexicon_file` (relative to the
+        working directory); returns that path. HTTP or format errors raise `DataError`."""
+        client = http if http is not None else httpx.Client(timeout=120, follow_redirects=True)
+        try:
+            try:
+>               resp = client.get(config.lexicon_url)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+src/atlas/data/sentiment/lexicon.py:182: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.12/site-packages/httpx/_client.py:1053: in get
+    return self.request(
+.venv/lib/python3.12/site-packages/httpx/_client.py:825: in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/httpx/_client.py:914: in send
+    response = self._send_handling_auth(
+.venv/lib/python3.12/site-packages/httpx/_client.py:942: in _send_handling_auth
+    response = self._send_handling_redirects(
+.venv/lib/python3.12/site-packages/httpx/_client.py:979: in _send_handling_redirects
+    response = self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/httpx/_client.py:1014: in _send_single_request
+    response = transport.handle_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/httpx/_transports/default.py:249: in handle_request
+    with map_httpcore_exceptions():
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/contextlib.py:158: in __exit__
+    self.gen.throw(value)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    @contextlib.contextmanager
+    def map_httpcore_exceptions() -> typing.Iterator[None]:
+        global HTTPCORE_EXC_MAP
+        if len(HTTPCORE_EXC_MAP) == 0:
+            HTTPCORE_EXC_MAP = _load_httpcore_exceptions()
+        try:
+            yield
+        except Exception as exc:
+            mapped_exc = None
+    
+            for from_exc, to_exc in HTTPCORE_EXC_MAP.items():
+                if not isinstance(exc, from_exc):
+                    continue
+                # We want to map to the most specific exception we can find.
+                # Eg if `exc` is an `httpcore.ReadTimeout`, we want to map to
+                # `httpx.ReadTimeout`, not just `httpx.TimeoutException`.
+                if mapped_exc is None or issubclass(to_exc, mapped_exc):
+                    mapped_exc = to_exc
+    
+            if mapped_exc is None:  # pragma: no cover
+                raise
+    
+            message = str(exc)
+>           raise mapped_exc(message) from exc
+E           httpx.ProxyError: 403 not in this command's allowed_domains ? re-run the command with this host listed if it needs it
+
+.venv/lib/python3.12/site-packages/httpx/_transports/default.py:118: ProxyError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-zzjsmacbookair/pytest-7475/popen-gw3/test_live_download_lm_lexicon0')
+
+    def test_live_download_lm_lexicon(tmp_path: Path) -> None:
+        settings = SentimentConfig(lexicon_file=tmp_path / "lm_lexicon.csv")
+>       lexicon = load_lexicon(download_lm_lexicon(settings))
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/data/sentiment/test_sentiment_live.py:15: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+config = SentimentConfig(lexicon_file=PosixPath('/private/tmp/claude-501/pytest-of-zzjsmacbookair/pytest-7475/popen-gw3/test_li...erval_seconds=1.0, request_timeout_seconds=30.0, user_agent='AtlasCapital/0.1 (research and paper-trading simulator)'))
+http = None
+
+    def download_lm_lexicon(config: SentimentConfig, *, http: httpx.Client | None = None) -> Path:
+        """Download the master dictionary from `config.lexicon_url`, convert it with
+        `build_lm_lexicon` and write it atomically to `config.lexicon_file` (relative to the
+        working directory); returns that path. HTTP or format errors raise `DataError`."""
+        client = http if http is not None else httpx.Client(timeout=120, follow_redirects=True)
+        try:
+            try:
+                resp = client.get(config.lexicon_url)
+            except httpx.TransportError as exc:
+>               raise DataError(f"LM lexicon download failed: {exc}") from exc
+E               atlas.core.errors.DataError: LM lexicon download failed: 403 not in this command's allowed_domains ? re-run the command with this host listed if it needs it
+
+src/atlas/data/sentiment/lexicon.py:184: DataError
+____________ test_minilm_recalls_relevant_memories_from_paraphrases ____________
+[gw0] darwin -- Python 3.12.13 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/musing-dewdney-1bcc3f/.venv/bin/python
+
+repo_root = PosixPath('/Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/musing-dewdney-1bcc3f')
+
+    def test_minilm_recalls_relevant_memories_from_paraphrases(repo_root: Path) -> None:
+        cfg = load_config("dev", config_dir=repo_root / "config")
+        embedder = make_embedder(cfg.agents.memory)
+        assert isinstance(embedder, MiniLMEmbedder)
+        floor = cfg.agents.memory.min_similarity
+        # Measure with no floor, to see the whole spread of similarities.
+        open_memory = cfg.agents.memory.model_copy(update={"min_similarity": -1.0})
+        measured = cfg.model_copy(
+            update={"agents": cfg.agents.model_copy(update={"memory": open_memory})}
+        )
+>       memory, seeds = build_memory(embedder=embedder, config=measured)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/agents/memory/test_memory_live_minilm.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/agents/memory/memory_world.py:132: in build_memory
+    ep = memory.record_episode(
+src/atlas/agents/memory/retrieval.py:191: in record_episode
+    vector = self._vector(episode.situation_text)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/atlas/agents/memory/retrieval.py:165: in _vector
+    return self._embedder.embed([text])[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/atlas/agents/memory/embedder.py:193: in embed
+    rows = model(list(texts))
+           ^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/chromadb/api/types.py:865: in __call__
+    result = call(self, input)
+             ^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/chromadb/utils/embedding_functions/onnx_mini_lm_l6_v2.py:270: in __call__
+    self._download_model_if_not_exists()
+.venv/lib/python3.12/site-packages/chromadb/utils/embedding_functions/onnx_mini_lm_l6_v2.py:301: in _download_model_if_not_exists
+    os.makedirs(self.DOWNLOAD_PATH, exist_ok=True)
+<frozen os>:215: in makedirs
+    ???
+<frozen os>:215: in makedirs
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = '/Users/zzjsmacbookair/.cache/atlas', mode = 511, exist_ok = True
+
+>   ???
+E   PermissionError: [Errno 1] Operation not permitted: '/Users/zzjsmacbookair/.cache/atlas'
+
+<frozen os>:225: PermissionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-11 08:48:26.269 Python[81402:50800112] 2026-12-11 08:48:26.269576 [W:onnxruntime:Default, telemetry_1ds.cc:613 operator()] Failed to persist telemetry device ID; using an in-memory identifier
+=========================== short test summary info ============================
+SKIPPED [1] tests/integration/test_regime_real_lake.py:59: ATLAS__DATA__LAKE_PATH does not point at a populated lake
+SKIPPED [1] tests/integration/test_regime_real_lake.py:65: ATLAS__DATA__LAKE_PATH does not point at a populated lake
+SKIPPED [1] tests/integration/test_regime_real_lake.py:75: ATLAS__DATA__LAKE_PATH does not point at a populated lake
+SKIPPED [1] tests/integration/test_regime_real_lake.py:82: ATLAS__DATA__LAKE_PATH does not point at a populated lake
+SKIPPED [1] tests/integration/test_regime_real_lake.py:110: ATLAS__DATA__LAKE_PATH does not point at a populated lake
+SKIPPED [1] tests/integration/test_regime_real_lake.py:123: ATLAS__DATA__LAKE_PATH does not point at a populated lake
+SKIPPED [1] tests/integration/test_risk_model_real_lake.py:86: ATLAS__DATA__LAKE_PATH does not point at a populated lake
+SKIPPED [1] tests/integration/test_risk_model_real_lake.py:96: ATLAS__DATA__LAKE_PATH does not point at a populated lake
+SKIPPED [1] tests/integration/test_risk_model_real_lake.py:116: ATLAS__DATA__LAKE_PATH does not point at a populated lake
+SKIPPED [1] tests/integration/test_risk_model_real_lake.py:129: ATLAS__DATA__LAKE_PATH does not point at a populated lake
+SKIPPED [1] tests/integration/test_risk_model_real_lake.py:153: set ATLAS_RISK_MODEL_FULL=1 for the 2018-2024 calibration
+SKIPPED [1] tests/integration/test_metrics_real_lake.py:61: ATLAS__DATA__LAKE_PATH does not point at a populated lake
+SKIPPED [1] tests/integration/test_metrics_real_lake.py:76: ATLAS__DATA__LAKE_PATH does not point at a populated lake
+SKIPPED [1] tests/integration/test_metrics_real_lake.py:91: ATLAS__DATA__LAKE_PATH does not point at a populated lake
+SKIPPED [1] tests/integration/test_metrics_real_lake.py:119: ATLAS__DATA__LAKE_PATH does not point at a populated lake
+SKIPPED [1] tests/unit/data/test_price_live.py:40: ALPACA_API_KEY_ID / ALPACA_API_SECRET_KEY not set
+SKIPPED [1] tests/unit/data/test_price_live.py:64: ALPACA_API_KEY_ID / ALPACA_API_SECRET_KEY not set
+SKIPPED [1] tests/unit/data/events/test_events_live.py:20: SEC_USER_AGENT not set
+SKIPPED [1] tests/unit/data/events/test_events_live.py:33: FRED_API_KEY not set
+SKIPPED [2] tests/unit/agents/test_agents_live_deepseek.py:33: DEEPSEEK_API_KEY is not set
+SKIPPED [1] tests/unit/data/news/test_news_live.py:18: ALPACA_API_KEY_ID / ALPACA_API_SECRET_KEY not set
+SKIPPED [2] tests/unit/llm/test_llm_live_deepseek.py:28: DEEPSEEK_API_KEY is not set
+SKIPPED [1] tests/unit/agents/research/test_news_analyst_live.py:42: DEEPSEEK_API_KEY is not set
+SKIPPED [1] tests/unit/agents/research/test_quant_live.py:43: DEEPSEEK_API_KEY is not set
+SKIPPED [1] tests/unit/agents/research/test_sentiment_analyst_live.py:43: DEEPSEEK_API_KEY is not set
+SKIPPED [1] tests/unit/agents/research/test_technical_live.py:42: DEEPSEEK_API_KEY is not set
+SKIPPED [1] tests/unit/data/fundamentals/test_fundamentals_live.py:24: SEC_USER_AGENT is not set (.env): EDGAR needs a contact User-Agent
+SKIPPED [1] tests/unit/data/macro/test_macro_live.py:19: FRED_API_KEY is not set (.env): the FRED API needs a key
+SKIPPED [1] tests/unit/agents/research/test_fundamental_live.py:40: DEEPSEEK_API_KEY is not set
+SKIPPED [1] tests/unit/agents/research/test_macro_economist_live.py:44: DEEPSEEK_API_KEY is not set
+FAILED tests/unit/data/test_universe.py::test_live_wikipedia_pages_parse - at...
+FAILED tests/unit/data/test_price_live.py::test_yfinance_live_smoke - assert ...
+FAILED tests/unit/data/test_price_live.py::test_yfinance_live_actions - asser...
+FAILED tests/unit/data/events/test_events_live.py::test_live_yahoo_calendar
+FAILED tests/unit/data/news/test_news_live.py::test_live_yahoo_news - atlas.c...
+FAILED tests/unit/data/sentiment/test_sentiment_live.py::test_live_download_lm_lexicon
+FAILED tests/unit/agents/memory/test_memory_live_minilm.py::test_minilm_recalls_relevant_memories_from_paraphrases
+7 failed, 8433 passed, 32 skipped in 345.82s (0:05:45)

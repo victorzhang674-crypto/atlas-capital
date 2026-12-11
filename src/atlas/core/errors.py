@@ -94,3 +94,9 @@ class ThesisError(AtlasError):
     """An investment thesis, a kill criterion or a registry transition is invalid: a criterion
     that does not parse (unknown predicate, wrong arity, bad number or date), a lifecycle
     change out of a terminal state, or a publish that contradicts the stored thesis."""
+
+
+class PodError(AtlasError):
+    """A strategy pod is misused or misconfigured: a proposal for another pod or day, an
+    enabled pod with no implementation, a book weight that is not finite, or an impossible
+    P&L record."""
