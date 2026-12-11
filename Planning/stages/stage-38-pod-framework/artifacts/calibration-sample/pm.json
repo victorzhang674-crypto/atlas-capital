@@ -1,0 +1,154 @@
+{
+  "symbol": "PM",
+  "bucket": "top",
+  "rank": 463,
+  "score": 1.6665996896011803,
+  "seconds": 112.0,
+  "agents": [
+    {
+      "agent": "quant_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0010359179999999998
+    },
+    {
+      "agent": "fundamental_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.00171201
+    },
+    {
+      "agent": "news_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0016303199999999998
+    },
+    {
+      "agent": "sentiment_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.0023867639999999996
+    },
+    {
+      "agent": "technical_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.0030370859999999996
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0017017559999999998
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.0023923919999999997
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.002138706
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0021838559999999996
+    },
+    {
+      "agent": "red_team",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.002459856
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0028215059999999997
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0041589899999999996
+    },
+    {
+      "agent": "research_director",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.020478304
+    }
+  ],
+  "cost_usd": 0.048137464,
+  "errors": [],
+  "integrity_errors": 0,
+  "debate_balance": 0.42857142857142855,
+  "discounted_inputs": [],
+  "status": "thesis",
+  "direction": "LONG",
+  "conviction": 0.45,
+  "p10": -0.1,
+  "p50": 0.03,
+  "p90": 0.15,
+  "band": 0.25,
+  "horizon_days": 63,
+  "kill_criteria": 4,
+  "entry_price": 182.5,
+  "rationale": "Quality and growth are unambiguous: 67.7/38.6/24.8 margins, 31.5% FCF margin, TTM revenue +7.9%, FCF +34.3%, all red flags clear [E:rpt:fundamental_analyst:summary]. Quant composite +1.67 at 92.8 percentile with expected residual +4.96% annual, though confidence modest [E:rpt:quant_analyst:summary]. The bear's valuation case was narrowed by the red team: EV/EBITDA 17.4 at 46th pct and FCF yield 4.8% vs 4.9% sector are not extreme; negative equity is capital structure not solvency; debt falling [E:rpt:fundamental_analyst:summary]. Technical is oversold at support 181.38-181.44 and RSI 31.3, and the technical report itself names mean-reversion risk to short [E:rpt:technical_analyst:risk:2][E:rpt:technical_analyst:summary]. Sell-side targets $225 and $232 sit above the $200 Hold initiation [E:rpt:news_analyst:catalysts:1][E:rpt:news_analyst:catalysts:2]. We accept short-term downtrend and high P/E, so we hold with a stop below 179.47 and no chasing.",
+  "thesis": {
+    "id": "th_0DVCAJMFCXS03MTND7Z3QQY4PN",
+    "ticker": "PM",
+    "as_of": "2026-11-24",
+    "direction": "LONG",
+    "exp_return": {
+      "p10": -0.1,
+      "p50": 0.03,
+      "p90": 0.15
+    },
+    "horizon_days": 63,
+    "conviction": 0.45,
+    "catalysts": [
+      {
+        "description": "PM's next earnings release; last 8 reports produced a mean absolute 3-session abnormal return of 4.6%, making the event a two-sided catalyst",
+        "expected_date": null
+      },
+      {
+        "description": "Outcome of the Newfoundland and Labrador Bill 35 vapour flavour ban consultation",
+        "expected_date": null
+      }
+    ],
+    "kill_criteria": [
+      "price_below(179.47)",
+      "metric_below(operating_margin, 0.35)",
+      "metric_below(revenue_ttm, 42000000000)",
+      "date_passed(2027-02-24)"
+    ],
+    "evidence": [
+      "rpt:fundamental_analyst:summary",
+      "rpt:quant_analyst:summary",
+      "rpt:technical_analyst:summary",
+      "rpt:technical_analyst:risk:2",
+      "rpt:news_analyst:catalysts:1",
+      "rpt:news_analyst:catalysts:2"
+    ],
+    "status": "ACTIVE"
+  }
+}

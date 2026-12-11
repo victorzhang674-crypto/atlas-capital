@@ -1,0 +1,145 @@
+{
+  "symbol": "ILMN",
+  "bucket": "top",
+  "rank": 479,
+  "score": 1.9978778272800406,
+  "seconds": 142.0,
+  "agents": [
+    {
+      "agent": "quant_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.000856734
+    },
+    {
+      "agent": "sentiment_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.001053804
+    },
+    {
+      "agent": "fundamental_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.00178416
+    },
+    {
+      "agent": "news_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.002785896
+    },
+    {
+      "agent": "technical_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.001373028
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.001689756
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.0027896279999999997
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.002238156
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0023415059999999997
+    },
+    {
+      "agent": "red_team",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0024853559999999998
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.002758206
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.002888706
+    },
+    {
+      "agent": "research_director",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.026422924
+    }
+  ],
+  "cost_usd": 0.05146786,
+  "errors": [],
+  "integrity_errors": 0,
+  "debate_balance": 1.0,
+  "discounted_inputs": [],
+  "status": "thesis",
+  "direction": "FLAT",
+  "conviction": 0.25,
+  "p10": -0.2,
+  "p50": 0.0,
+  "p90": 0.2,
+  "band": 0.4,
+  "horizon_days": 21,
+  "kill_criteria": 2,
+  "entry_price": 205.27999877929688,
+  "rationale": "With the debate balance positive but no current entry edge: fundamental quality/balance are strong [E:rpt:fundamental_analyst:sig:quality][E:rpt:fundamental_analyst:sig:balance_sheet], but valuation is rich on own-history P/S 74th and P/B 88th percentiles [E:rpt:fundamental_analyst:sig:valuation] and growth signal is FLAT at 0.35 with 3-yr revenue CAGR 0.5% [E:rpt:fundamental_analyst:sig:growth]. Technical desk says avoid now: trend FLAT, momentum and volatility SHORT, timing AVOID; a long needs a pullback to 191.25 or close above 224.07 [E:rpt:technical_analyst:sig:trend][E:rpt:technical_analyst:sig:momentum][E:rpt:technical_analyst:sig:volatility]. Quant long is only +0.20 strength and conflicts with PEAD -4.6% drift at confidence 0.77, with risk data stale and no hedge [E:rpt:quant_analyst:sig:quant_score][E:rpt:quant_analyst:risk:1]. News/sentiment provide no dated catalyst; royalty unsized, insider sale, last earnings -15.9% abnormal [E:rpt:news_analyst:risk:2]. Debate settled that bear lacks a catalyst and bull lacks current entry; red team showed PEAD/valuation issues but no trigger. Therefore FLAT until price proves a direction through the listed levels.",
+  "thesis": {
+    "id": "th_62QT0RT2S7Q53WY2X3M5XAPEZY",
+    "ticker": "ILMN",
+    "as_of": "2026-11-24",
+    "direction": "FLAT",
+    "exp_return": {
+      "p10": -0.2,
+      "p50": 0.0,
+      "p90": 0.2
+    },
+    "horizon_days": 21,
+    "conviction": 0.25,
+    "catalysts": [],
+    "kill_criteria": [
+      "price_above(224.07)",
+      "price_below(181.52)"
+    ],
+    "evidence": [
+      "rpt:fundamental_analyst:sig:valuation",
+      "rpt:fundamental_analyst:sig:growth",
+      "rpt:technical_analyst:sig:trend",
+      "rpt:technical_analyst:sig:momentum",
+      "rpt:technical_analyst:sig:volatility",
+      "rpt:quant_analyst:sig:quant_score",
+      "rpt:quant_analyst:risk:1",
+      "rpt:news_analyst:risk:2"
+    ],
+    "status": "ACTIVE"
+  }
+}

@@ -1,0 +1,152 @@
+{
+  "symbol": "Q",
+  "bucket": "bottom",
+  "rank": 5,
+  "score": -1.964783852472499,
+  "seconds": 134.0,
+  "agents": [
+    {
+      "agent": "quant_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0011569679999999998
+    },
+    {
+      "agent": "fundamental_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.00164256
+    },
+    {
+      "agent": "sentiment_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.0021446639999999997
+    },
+    {
+      "agent": "news_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.0032909460000000003
+    },
+    {
+      "agent": "technical_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.003054786
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.00274668
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.002461878
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.002186556
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0022636559999999997
+    },
+    {
+      "agent": "red_team",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.002537856
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.002706156
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.002786556
+    },
+    {
+      "agent": "research_director",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.025331944000000002
+    }
+  ],
+  "cost_usd": 0.054311206,
+  "errors": [],
+  "integrity_errors": 0,
+  "debate_balance": 0.2857142857142857,
+  "discounted_inputs": [],
+  "status": "thesis",
+  "direction": "FLAT",
+  "conviction": 0.25,
+  "p10": -0.2,
+  "p50": 0.0,
+  "p90": 0.2,
+  "band": 0.4,
+  "horizon_days": 21,
+  "kill_criteria": 3,
+  "entry_price": 114.68000030517578,
+  "rationale": "Mixed evidence leaves no reliable edge. Bullish cash conversion (TTM OCF $1.138B vs net income $631M) and revenue growth +17.7% [E:rpt:fundamental_analyst:summary] are offset by TTM net income -25.9%, EPS -31.0%, 38.0x P/E vs 28.3x sector, and receivables +54.2% vs revenue +17.7% [E:rpt:fundamental_analyst:summary][E:rpt:fundamental_analyst:risk:1]. Technical trend is SHORT but washed out (RSI 47.3, -35.27% from 52-week high, bounce off $102.62), with invalidation only at close above SMA50 $120.33 [E:rpt:technical_analyst:summary]. Quant model is strongly negative (rank 495/499) but confidence 0.50, risk data 17 sessions stale, and PEAD opposes [E:rpt:quant_analyst:summary]. News is mixed: beat-and-raise vs Meridian $840M integration risk and wide analyst dispersion [E:rpt:news_analyst:summary]. Sentiment is thin (2 articles) and fragile [E:rpt:sentiment_analyst:summary]. Debate showed bull and bear each conceded core points; no side has a durable, falsifiable edge. FLAT until price breaks below $102.62 or above $120.33.",
+  "thesis": {
+    "id": "th_04WQ824WPEFC607RASQPQDQ2M0",
+    "ticker": "Q",
+    "as_of": "2026-11-24",
+    "direction": "FLAT",
+    "exp_return": {
+      "p10": -0.2,
+      "p50": 0.0,
+      "p90": 0.2
+    },
+    "horizon_days": 21,
+    "conviction": 0.25,
+    "catalysts": [
+      {
+        "description": "Q goes ex-dividend on 2026-11-29, a scheduled mechanical event that may cause a small price adjustment.",
+        "expected_date": "2026-11-29"
+      },
+      {
+        "description": "Meridian Adhesives Group electronics business acquisition closing and integration milestones; no closing date provided.",
+        "expected_date": null
+      }
+    ],
+    "kill_criteria": [
+      "price_below(102.62)",
+      "price_above(120.33)",
+      "date_passed(2026-12-24)"
+    ],
+    "evidence": [
+      "rpt:fundamental_analyst:summary",
+      "rpt:technical_analyst:summary",
+      "rpt:quant_analyst:summary",
+      "rpt:news_analyst:summary",
+      "rpt:sentiment_analyst:summary"
+    ],
+    "status": "ACTIVE"
+  }
+}

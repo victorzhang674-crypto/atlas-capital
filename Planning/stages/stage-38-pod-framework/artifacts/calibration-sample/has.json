@@ -1,0 +1,141 @@
+{
+  "symbol": "HAS",
+  "bucket": "top",
+  "rank": 471,
+  "score": 1.7934867085396127,
+  "seconds": 160.6,
+  "agents": [
+    {
+      "agent": "quant_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.001251168
+    },
+    {
+      "agent": "technical_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.001247028
+    },
+    {
+      "agent": "fundamental_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0018153599999999996
+    },
+    {
+      "agent": "sentiment_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.0025136639999999997
+    },
+    {
+      "agent": "news_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.0036717959999999997
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0017352059999999998
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.00266298
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0022098059999999995
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.002196756
+    },
+    {
+      "agent": "red_team",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0025830059999999997
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0027513060000000002
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0027553559999999996
+    },
+    {
+      "agent": "research_director",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.027905284
+    }
+  ],
+  "cost_usd": 0.055298716,
+  "errors": [],
+  "integrity_errors": 0,
+  "debate_balance": -0.4,
+  "discounted_inputs": [],
+  "status": "thesis",
+  "direction": "FLAT",
+  "conviction": 0.3,
+  "p10": -0.08,
+  "p50": 0.001,
+  "p90": 0.1,
+  "band": 0.18,
+  "horizon_days": 21,
+  "kill_criteria": 2,
+  "entry_price": 113.52999877929688,
+  "rationale": "Current 113.53 offers no edge. Fundamental recovery is cash-backed (TTM OCF 1.31B vs net income 955.4M, CLEAR red flags) and quant composite is positive [E:rpt:fundamental_analyst:summary][E:rpt:quant_analyst:summary]. But the same fundamental report shows P/S at 98th own percentile, debt/equity 3.74, and unranked margin stability [E:rpt:fundamental_analyst:summary]. Technical has rolled over inside a crisis regime with ATR 92nd percentile, MACD histogram 0th percentile, and close only 1.27% above the 20-session low [E:rpt:technical_analyst:summary]. No earnings/ex-div event within 30 days to confirm the re-rating [E:rpt:news_analyst:summary]. The debate settled cash conversion and valuation but the red team correctly showed PEAD decay, 0.50 quant confidence, and unverified durability [E:rpt:quant_analyst:summary][E:rpt:fundamental_analyst:summary]. FLAT until a pullback near SMA50 or stabilization above 118.41.",
+  "thesis": {
+    "id": "th_4V0AVA1F0BSHKS47JBTPTPYB9S",
+    "ticker": "HAS",
+    "as_of": "2026-11-24",
+    "direction": "FLAT",
+    "exp_return": {
+      "p10": -0.08,
+      "p50": 0.001,
+      "p90": 0.1
+    },
+    "horizon_days": 21,
+    "conviction": 0.3,
+    "catalysts": [],
+    "kill_criteria": [
+      "price_below(104.12)",
+      "price_above(118.41)"
+    ],
+    "evidence": [
+      "rpt:fundamental_analyst:summary",
+      "rpt:quant_analyst:summary",
+      "rpt:news_analyst:summary",
+      "rpt:technical_analyst:summary"
+    ],
+    "status": "ACTIVE"
+  }
+}

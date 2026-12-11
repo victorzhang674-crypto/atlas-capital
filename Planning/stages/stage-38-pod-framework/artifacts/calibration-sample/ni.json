@@ -1,0 +1,150 @@
+{
+  "symbol": "NI",
+  "bucket": "middle",
+  "rank": 254,
+  "score": -0.15144880853733486,
+  "seconds": 119.6,
+  "agents": [
+    {
+      "agent": "quant_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.001169118
+    },
+    {
+      "agent": "sentiment_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.0018061140000000002
+    },
+    {
+      "agent": "fundamental_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.00175881
+    },
+    {
+      "agent": "technical_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0013374779999999998
+    },
+    {
+      "agent": "news_analyst",
+      "status": "low_quality",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.0031179959999999996
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.0022975079999999998
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.0023983919999999996
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.002169906
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.002131206
+    },
+    {
+      "agent": "red_team",
+      "status": "low_quality",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.002923128
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.002598756
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.002725506
+    },
+    {
+      "agent": "research_director",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.020686204000000003
+    }
+  ],
+  "cost_usd": 0.047120122,
+  "errors": [],
+  "integrity_errors": 0,
+  "debate_balance": 0.23076923076923078,
+  "discounted_inputs": [
+    "news_analyst"
+  ],
+  "status": "thesis",
+  "direction": "LONG",
+  "conviction": 0.35,
+  "p10": -0.08,
+  "p50": 0.015,
+  "p90": 0.1,
+  "band": 0.18,
+  "horizon_days": 42,
+  "kill_criteria": 3,
+  "entry_price": 44.9900016784668,
+  "rationale": "LONG with moderate conviction. The debate settled in favour of the bull after the red team showed the bear's financing-gap and 'already priced' arguments lacked data [E:rpt:fundamental_analyst:sig:balance_sheet][E:rpt:news_analyst:summary]. Revenue growth is best-in-class and the balance sheet is underlevered, funding the capex gap without solvency risk; technical setup is repairing above SMA20/200 but not extended, with defined invalidation at 42.99 [E:rpt:fundamental_analyst:sig:growth][E:rpt:technical_analyst:sig:levels]. Quant PEAD is positive and crowding is off [E:rpt:quant_analyst:sig:quant_score]. Risks: P/E is elevated, FCF is negative, and there is no near-term dated catalyst, so position sizing is moderate and entry should favour pullbacks toward 44.43-44.78.",
+  "thesis": {
+    "id": "th_5QZQFTDW8N0FE96D61727KJDZ0",
+    "ticker": "NI",
+    "as_of": "2026-11-24",
+    "direction": "LONG",
+    "exp_return": {
+      "p10": -0.08,
+      "p50": 0.015,
+      "p90": 0.1
+    },
+    "horizon_days": 42,
+    "conviction": 0.35,
+    "catalysts": [
+      {
+        "description": "Next quarterly earnings release (date not yet known)",
+        "expected_date": null
+      }
+    ],
+    "kill_criteria": [
+      "price_below(42.99)",
+      "drawdown_from_entry(0.07)",
+      "date_passed(2027-02-28)"
+    ],
+    "evidence": [
+      "rpt:fundamental_analyst:summary",
+      "rpt:fundamental_analyst:sig:balance_sheet",
+      "rpt:fundamental_analyst:sig:growth",
+      "rpt:technical_analyst:sig:levels",
+      "rpt:quant_analyst:sig:quant_score"
+    ],
+    "status": "ACTIVE"
+  }
+}

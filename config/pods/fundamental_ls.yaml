@@ -17,7 +17,9 @@ mandate:  # what the pod may propose (Stage 38); proposals outside it are clippe
   max_horizon_days: 126  # longest view horizon, trading days
 open_rules:  # deterministic rules on the PM's choices (Stage 38, plan D2/D4)
   # A thesis opens a position only if its conviction (the thesis's own conviction, not
-  # conviction x agent trust) is at least this. CALIBRATION PENDING (Stage 38 task 1).
-  min_conviction: 0.55
+  # conviction x agent trust) is at least this. Calibrated 2026-12-11 (Stage 38 task 1,
+  # pre-registered rule: median conviction of the non-FLAT theses of the 18-name live sample
+  # of 2026-11-24, rounded up to 0.05; median 0.40). Not tuned on returns.
+  min_conviction: 0.40
   pair_within_sector: true  # when the name cap binds, prefer a long and a short in one sector
   agent_trust: 1.0  # view confidence = conviction x trust; 1.0 until the learning loop (spec §10)

@@ -45,3 +45,7 @@
 
 ## Not yet verified (must be re-run in the new chat before any DONE claim)
 Everything for the stage's `DONE`: the full `uv run pytest -q`, `make check`, `make test-integration`, the brief's Verify command, every acceptance criterion.
+
+## Update 2026-12-11 (same chat, after the run finished; the continuation chat had not started yet)
+- **Steps 2–5 are DONE** in commit `stage-38 (part 3): calibration sample and threshold` (the commit carrying this update). The run finished `exit 0`: 14/14 theses, USD 0.7326. `derive` → 10 non-FLAT of 18, median 0.40 → **`min_conviction` 0.40** in `config/pods/fundamental_ls.yaml` and `FUNDAMENTAL_MIN_CONVICTION`; test added; worklog, Decisions log (2026-12-11 row) and a Backlog item (long skew) written. Core + pods tests 1186 passed.
+- **The continuation chat starts at step 6** (task 6, the PM agent). Rule 7.6 check: HEAD is the part-3 commit, tree clean; `uv run pytest tests/unit/agents/pods tests/unit/core -q` → 1186 passed. Nothing is running in the background any more.

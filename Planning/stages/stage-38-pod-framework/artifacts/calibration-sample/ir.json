@@ -1,0 +1,152 @@
+{
+  "symbol": "IR",
+  "bucket": "bottom",
+  "rank": 37,
+  "score": -1.2548291287092321,
+  "seconds": 124.3,
+  "agents": [
+    {
+      "agent": "quant_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0012546179999999999
+    },
+    {
+      "agent": "sentiment_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.001056954
+    },
+    {
+      "agent": "fundamental_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0018306599999999998
+    },
+    {
+      "agent": "news_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.003103146
+    },
+    {
+      "agent": "technical_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.0031425359999999996
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.002576646
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.0023075939999999996
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.002224506
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0021388559999999997
+    },
+    {
+      "agent": "red_team",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.002522256
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.002827506
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.002879406
+    },
+    {
+      "agent": "research_director",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.022363264000000004
+    }
+  ],
+  "cost_usd": 0.050227948,
+  "errors": [],
+  "integrity_errors": 0,
+  "debate_balance": 0.23076923076923078,
+  "discounted_inputs": [],
+  "status": "thesis",
+  "direction": "LONG",
+  "conviction": 0.4,
+  "p10": -0.1,
+  "p50": 0.03,
+  "p90": 0.18,
+  "band": 0.28,
+  "horizon_days": 60,
+  "kill_criteria": 3,
+  "entry_price": 82.94000244140625,
+  "rationale": "The thesis is a modest LONG: IR trades at a valuation discount (P/E percentile 7, FCF yield percentile 93) with clean accounting and positive cash flow [E:rpt:fundamental_analyst:summary]. The latest analyst action is constructive (Melius upgrade to buy, PT $113) [E:rpt:news_analyst:catalysts:1], while quant PEAD supports post-earnings drift (+0.77 score, confidence 0.77) despite negative multi-factor [E:rpt:quant_analyst:summary]. Technically, price holds above SMA20/50/200 and the trend signal is LONG, but momentum is unconfirmed and volatility is CRISIS, so position sizing must be small [E:rpt:technical_analyst:summary]. Sentiment readings are thin and muted but the analyst interprets the broker notes as mildly constructive [E:rpt:sentiment_analyst:summary]. The bear conceded the cheap multiple, clean balance sheet, and positive price structure; the red team showed the bear did not prove one-off earnings or a downside target [E:rpt:fundamental_analyst:summary][E:rpt:technical_analyst:summary]. Remaining risks are the one-off operating income jump and weak quality percentile, so conviction is capped and stop at 80.61.",
+  "thesis": {
+    "id": "th_1Z5RDG8ZJQWMVKGRZ3H5QA0CEN",
+    "ticker": "IR",
+    "as_of": "2026-11-24",
+    "direction": "LONG",
+    "exp_return": {
+      "p10": -0.1,
+      "p50": 0.03,
+      "p90": 0.18
+    },
+    "horizon_days": 60,
+    "conviction": 0.4,
+    "catalysts": [
+      {
+        "description": "Next quarterly earnings report; date not yet scheduled, expected after 30 days.",
+        "expected_date": null
+      },
+      {
+        "description": "Technical breakout above 20/63-session high 87.70 if pullback holds above SMA200 80.61.",
+        "expected_date": null
+      }
+    ],
+    "kill_criteria": [
+      "price_below(80.61)",
+      "metric_below(fcf_ttm, 1)",
+      "date_passed(2027-02-28)"
+    ],
+    "evidence": [
+      "rpt:fundamental_analyst:summary",
+      "rpt:news_analyst:catalysts:1",
+      "rpt:quant_analyst:summary",
+      "rpt:technical_analyst:summary",
+      "rpt:sentiment_analyst:summary"
+    ],
+    "status": "ACTIVE"
+  }
+}

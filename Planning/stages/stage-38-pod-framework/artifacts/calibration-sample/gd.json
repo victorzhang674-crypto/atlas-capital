@@ -1,0 +1,156 @@
+{
+  "symbol": "GD",
+  "bucket": "middle",
+  "rank": 270,
+  "score": -0.1292321287628443,
+  "seconds": 158.9,
+  "agents": [
+    {
+      "agent": "news_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.00174042
+    },
+    {
+      "agent": "sentiment_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.002482764
+    },
+    {
+      "agent": "fundamental_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.0033026819999999995
+    },
+    {
+      "agent": "quant_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0007748340000000001
+    },
+    {
+      "agent": "technical_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.001339278
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0017838059999999998
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0019386059999999998
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0022003559999999997
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0024493559999999998
+    },
+    {
+      "agent": "red_team",
+      "status": "low_quality",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.0034977179999999995
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.002884806
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.003020406
+    },
+    {
+      "agent": "research_director",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.024910204000000002
+    }
+  ],
+  "cost_usd": 0.052325236,
+  "errors": [],
+  "integrity_errors": 0,
+  "debate_balance": 0.45454545454545453,
+  "discounted_inputs": [],
+  "status": "thesis",
+  "direction": "LONG",
+  "conviction": 0.4,
+  "p10": -0.1,
+  "p50": 0.02,
+  "p90": 0.18,
+  "band": 0.28,
+  "horizon_days": 63,
+  "kill_criteria": 4,
+  "entry_price": 347.8399963378906,
+  "rationale": "LONG with modest size. Fundamental work shows valuation support: P/E 20.2 vs sector 25.7, FCF yield 6.1% above own 5.2% median, value composite at 85, revenue +9.7%, balance sheet low leverage and all red flags clear [E:rpt:fundamental_analyst:summary]. News supports a broadening order book via Stryker $332.5M award, GMLRS test, and SIG Buy $455, though no dated catalyst exists [E:rpt:news_analyst:summary]. Quant sums to LONG +0.40, driven by PEAD +0.77, with crowding OFF [E:rpt:quant_analyst:summary]. Debate: bear conceded absolute FCF yield support and balance-sheet strength; red team showed the short has poor risk/reward, no crowding edge, and no dated catalyst cuts both ways. Technical trend remains down and we do not chase; defined stop at 340.69 and small size [E:rpt:technical_analyst:summary].",
+  "thesis": {
+    "id": "th_6J3F7FRQSVASY5R0HDCNTJ4JJW",
+    "ticker": "GD",
+    "as_of": "2026-11-24",
+    "direction": "LONG",
+    "exp_return": {
+      "p10": -0.1,
+      "p50": 0.02,
+      "p90": 0.18
+    },
+    "horizon_days": 63,
+    "conviction": 0.4,
+    "catalysts": [
+      {
+        "description": "Next quarterly earnings release (date not yet announced; recent prints have produced 3-session abnormal moves up to \u00b19% [E:rpt:news_analyst:summary]).",
+        "expected_date": null
+      },
+      {
+        "description": "Further U.S. Army contract awards, such as additional Stryker sustainment task orders following the $332.5M award [E:rpt:news_analyst:catalysts:1].",
+        "expected_date": null
+      },
+      {
+        "description": "Progress on the GMLRS solid rocket motor program with Lockheed Martin after the first successful test [E:rpt:news_analyst:catalysts:2].",
+        "expected_date": null
+      }
+    ],
+    "kill_criteria": [
+      "price_below(340.69)",
+      "drawdown_from_entry(0.08)",
+      "metric_below(operating_margin, 0.08)",
+      "date_passed(2027-03-31)"
+    ],
+    "evidence": [
+      "rpt:fundamental_analyst:summary",
+      "rpt:news_analyst:summary",
+      "rpt:quant_analyst:summary",
+      "rpt:technical_analyst:summary"
+    ],
+    "status": "ACTIVE"
+  }
+}

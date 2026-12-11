@@ -1,0 +1,153 @@
+{
+  "symbol": "RSG",
+  "bucket": "middle",
+  "rank": 246,
+  "score": -0.16491367744228078,
+  "seconds": 126.7,
+  "agents": [
+    {
+      "agent": "quant_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0012948179999999999
+    },
+    {
+      "agent": "fundamental_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0017318099999999999
+    },
+    {
+      "agent": "technical_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.001326828
+    },
+    {
+      "agent": "sentiment_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.002633514
+    },
+    {
+      "agent": "news_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.0033672959999999997
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.00255033
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.0030704820000000002
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0023254559999999996
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.002563806
+    },
+    {
+      "agent": "red_team",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.002716656
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.003041406
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.003091656
+    },
+    {
+      "agent": "research_director",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.022682044000000002
+    }
+  ],
+  "cost_usd": 0.052396102,
+  "errors": [],
+  "integrity_errors": 0,
+  "debate_balance": 1.0,
+  "discounted_inputs": [],
+  "status": "thesis",
+  "direction": "LONG",
+  "conviction": 0.55,
+  "p10": -0.08,
+  "p50": 0.015,
+  "p90": 0.12,
+  "band": 0.2,
+  "horizon_days": 60,
+  "kill_criteria": 2,
+  "entry_price": 247.69000244140625,
+  "rationale": "RSG combines a durable cash-generative franchise [E:rpt:fundamental_analyst:summary] with an intact intermediate uptrend [E:rpt:technical_analyst:sig:trend]. The bear's de-rating case was weakened by the red team: EV/EBITDA of 16.7 is in line with the Industrials median 16.9, and no dated catalyst exists [E:rpt:fundamental_analyst:summary][E:rpt:news_analyst:summary]. The $21.9M verdict is small vs $4.5B operating cash flow and the underride-guard item is unsized tail risk [E:rpt:news_analyst:summary]. Sell-side upgrades at $275/$295 support the path to resistance [E:rpt:news_analyst:catalysts:3][E:rpt:news_analyst:catalysts:4], sentiment at percentile 1 is a contrarian long [E:rpt:sentiment_analyst:sig:contrarian], and quant PEAD is positive [E:rpt:quant_analyst:sig:quant_score]. Valuation vs own history caps upside, so we size modestly and use a hard technical stop.",
+  "thesis": {
+    "id": "th_2Z4PKF1J7RBVWXAH9CCWGRWBPK",
+    "ticker": "RSG",
+    "as_of": "2026-11-24",
+    "direction": "LONG",
+    "exp_return": {
+      "p10": -0.08,
+      "p50": 0.015,
+      "p90": 0.12
+    },
+    "horizon_days": 60,
+    "conviction": 0.55,
+    "catalysts": [
+      {
+        "description": "Next quarterly earnings release (date not yet scheduled; past reports average 2.1% absolute 3-session abnormal move)",
+        "expected_date": null
+      },
+      {
+        "description": "Continued positive sell-side response following Argus $275 and JPMorgan $295 upgrades",
+        "expected_date": null
+      }
+    ],
+    "kill_criteria": [
+      "price_below(230.88)",
+      "date_passed(2027-03-31)"
+    ],
+    "evidence": [
+      "rpt:fundamental_analyst:summary",
+      "rpt:technical_analyst:sig:trend",
+      "rpt:news_analyst:summary",
+      "rpt:news_analyst:catalysts:3",
+      "rpt:news_analyst:catalysts:4",
+      "rpt:sentiment_analyst:sig:contrarian",
+      "rpt:quant_analyst:sig:quant_score"
+    ],
+    "status": "ACTIVE"
+  }
+}

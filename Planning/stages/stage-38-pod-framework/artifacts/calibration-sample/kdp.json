@@ -1,0 +1,142 @@
+{
+  "symbol": "KDP",
+  "bucket": "bottom",
+  "rank": 13,
+  "score": -1.6354906002105727,
+  "seconds": 117.4,
+  "agents": [
+    {
+      "agent": "quant_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.001352718
+    },
+    {
+      "agent": "fundamental_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0017952599999999997
+    },
+    {
+      "agent": "sentiment_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.001257954
+    },
+    {
+      "agent": "news_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.003187596
+    },
+    {
+      "agent": "technical_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.0027591359999999997
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.002380878
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.001998756
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0021649559999999996
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0023388059999999997
+    },
+    {
+      "agent": "red_team",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.003572268
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.002784606
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0029067060000000002
+    },
+    {
+      "agent": "research_director",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.020352244
+    }
+  ],
+  "cost_usd": 0.048851884,
+  "errors": [],
+  "integrity_errors": 0,
+  "debate_balance": 0.3333333333333333,
+  "discounted_inputs": [],
+  "status": "thesis",
+  "direction": "FLAT",
+  "conviction": 0.2,
+  "p10": -0.12,
+  "p50": 0.0,
+  "p90": 0.12,
+  "band": 0.24,
+  "horizon_days": 21,
+  "kill_criteria": 2,
+  "entry_price": 35.43000030517578,
+  "rationale": "Debate settled no edge: the bull's deleveraging and target-hike story is directionally positive, but the bear conceded no post-paydown leverage figure exists and the bull conceded margin and leverage weakness [E:rpt:fundamental_analyst:summary][E:rpt:news_analyst:summary]. The red team correctly showed the quant blend is FLAT (multifactor -1.64 offset by PEAD +0.80) and the momentum trade is not crowded, so systematic flows provide no edge [E:rpt:quant_analyst:summary]. Technical trend is up but the analyst says WAIT_FOR_PULLBACK, with momentum FLAT/AVOID and volatility SHORT, so an immediate long is poorly timed [E:rpt:technical_analyst:summary]. Sentiment is neutral and source quality routine [E:rpt:sentiment_analyst:summary]. The unresolved receivables gap, acquisition-driven revenue quality, and pre-paydown 5.07 net debt/EBITDA keep both upside and downside plausible; with no event catalyst in 30 days, no falsifiable edge justifies positioning at 35.43 [E:rpt:news_analyst:summary].",
+  "thesis": {
+    "id": "th_6GKBNHA7APNJS6DFMST64A8Q1B",
+    "ticker": "KDP",
+    "as_of": "2026-11-24",
+    "direction": "FLAT",
+    "exp_return": {
+      "p10": -0.12,
+      "p50": 0.0,
+      "p90": 0.12
+    },
+    "horizon_days": 21,
+    "conviction": 0.2,
+    "catalysts": [],
+    "kill_criteria": [
+      "price_below(34.09)",
+      "price_above(38.29)"
+    ],
+    "evidence": [
+      "rpt:fundamental_analyst:summary",
+      "rpt:technical_analyst:summary",
+      "rpt:news_analyst:summary",
+      "rpt:quant_analyst:summary",
+      "rpt:sentiment_analyst:summary"
+    ],
+    "status": "ACTIVE"
+  }
+}

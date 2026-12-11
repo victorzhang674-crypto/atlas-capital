@@ -1,0 +1,145 @@
+{
+  "symbol": "ITW",
+  "bucket": "top",
+  "rank": 455,
+  "score": 1.452964925027293,
+  "seconds": 124.2,
+  "agents": [
+    {
+      "agent": "quant_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0012060179999999999
+    },
+    {
+      "agent": "fundamental_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0017556599999999998
+    },
+    {
+      "agent": "news_analyst",
+      "status": "low_quality",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.0024257459999999995
+    },
+    {
+      "agent": "sentiment_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.001800564
+    },
+    {
+      "agent": "technical_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0013382280000000001
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.001613406
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.002512224
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.002012856
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0020263559999999996
+    },
+    {
+      "agent": "red_team",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.0027774419999999998
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.002393256
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0026880059999999997
+    },
+    {
+      "agent": "research_director",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.022154044
+    }
+  ],
+  "cost_usd": 0.046703806,
+  "errors": [],
+  "integrity_errors": 0,
+  "debate_balance": 0.16666666666666666,
+  "discounted_inputs": [
+    "news_analyst"
+  ],
+  "status": "thesis",
+  "direction": "LONG",
+  "conviction": 0.4,
+  "p10": -0.08,
+  "p50": 0.01,
+  "p90": 0.12,
+  "band": 0.2,
+  "horizon_days": 63,
+  "kill_criteria": 4,
+  "entry_price": 281.0799865722656,
+  "rationale": "The fund takes a modest LONG: ITW combines top-decile quality with real cash conversion\u201426.6% operating margin and FCF $2.868B vs net income $3.228B [E:rpt:fundamental_analyst:summary]. The independent quant composite is LONG at the 91st percentile with crowding OFF [E:rpt:quant_analyst:summary]. The medium-term trend is intact above SMA50/SMA200 at 91st percentile returns [E:rpt:technical_analyst:summary]. The debate settled the bear's de-rating thesis: red team showed no trigger and bear conceded leverage is serviced, not distressed, no evidence quality factor reversing, and no event to force de-rating [E:rpt:fundamental_analyst:summary][E:rpt:quant_analyst:summary]. However growth is bottom-quartile, valuation not cheap, short-term momentum soft, and crisis regime requires entry discipline, so conviction is moderate with a hard stop below the 20-session low.",
+  "thesis": {
+    "id": "th_75C8S65WKFZ0GKZZYZ7XE4202Q",
+    "ticker": "ITW",
+    "as_of": "2026-11-24",
+    "direction": "LONG",
+    "exp_return": {
+      "p10": -0.08,
+      "p50": 0.01,
+      "p90": 0.12
+    },
+    "horizon_days": 63,
+    "conviction": 0.4,
+    "catalysts": [],
+    "kill_criteria": [
+      "price_below(267.9)",
+      "metric_above(debt_to_equity, 3.5)",
+      "metric_below(operating_margin, 0.23)",
+      "date_passed(2027-02-24)"
+    ],
+    "evidence": [
+      "rpt:fundamental_analyst:summary",
+      "rpt:quant_analyst:summary",
+      "rpt:technical_analyst:summary",
+      "rpt:fundamental_analyst:sig:quality"
+    ],
+    "status": "ACTIVE"
+  }
+}

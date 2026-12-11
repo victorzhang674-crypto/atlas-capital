@@ -1,0 +1,161 @@
+{
+  "symbol": "NVDA",
+  "bucket": "top",
+  "rank": 487,
+  "score": 2.4300939347370867,
+  "seconds": 135.0,
+  "agents": [
+    {
+      "agent": "quant_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0013879679999999998
+    },
+    {
+      "agent": "fundamental_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0017844599999999999
+    },
+    {
+      "agent": "sentiment_analyst",
+      "status": "low_quality",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.0024422639999999995
+    },
+    {
+      "agent": "technical_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.0032143859999999996
+    },
+    {
+      "agent": "news_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.004533545999999999
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.002668968
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.0028220519999999994
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0023838059999999996
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.002373306
+    },
+    {
+      "agent": "red_team",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.002760756
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.002903256
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.003234306
+    },
+    {
+      "agent": "research_director",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.025987324
+    }
+  ],
+  "cost_usd": 0.058496398,
+  "errors": [],
+  "integrity_errors": 0,
+  "debate_balance": 0.6,
+  "discounted_inputs": [
+    "sentiment_analyst"
+  ],
+  "status": "thesis",
+  "direction": "LONG",
+  "conviction": 0.55,
+  "p10": -0.4,
+  "p50": 0.05,
+  "p90": 0.5,
+  "band": 0.9,
+  "horizon_days": 63,
+  "kill_criteria": 4,
+  "entry_price": 165.0500030517578,
+  "rationale": "Debate balance strongly favours the bull; the bear's most aggressive points were weakened by the red team. Fundamental engine is exceptional [E:rpt:fundamental_analyst:summary], growth percentile 95 and valuation at P/E 20.6 vs 28.3 sector median [E:rpt:fundamental_analyst:sig:valuation]. Governance shock reversed: board reinstated Huang effective immediately [E:rpt:news_analyst:catalysts:1], making the -13.4% reaction a repricing of resignation-era discount rather than earnings deterioration [E:rpt:news_analyst:summary]. Technicals remain broken and volatility extreme, so we do not chase the gap [E:rpt:technical_analyst:summary]; but technical analyst's own risk list flags a V-shaped squeeze toward SMA20 [E:rpt:technical_analyst:risk:1]. Quant net SHORT is weak 0.14 strength, positive multifactor +2.43 is stronger absolute signal [E:rpt:quant_analyst:summary]. Bear conceded exceptional growth, solvency CLEAR, and that short timing is coin-flip. Legal tail persists (SEC, AG, Congressional) and accounting flags are watch items, so position modest with hard stop.",
+  "thesis": {
+    "id": "th_09TDARD24AGWFQN0P1CGN2B1Z3",
+    "ticker": "NVDA",
+    "as_of": "2026-11-24",
+    "direction": "LONG",
+    "exp_return": {
+      "p10": -0.4,
+      "p50": 0.05,
+      "p90": 0.5
+    },
+    "horizon_days": 63,
+    "conviction": 0.55,
+    "catalysts": [
+      {
+        "description": "NVIDIA presents at the UBS Global Technology and AI Conference; management can reset the narrative after the governance shock.",
+        "expected_date": "2026-12-01"
+      },
+      {
+        "description": "Compute Exchange live auction for NVIDIA B200/B300 GPU capacity during GTC DC event; demand signals for next-gen chips.",
+        "expected_date": "2026-12-02"
+      },
+      {
+        "description": "Jensen Huang's public Senate testimony on recent controversies; binary headline risk.",
+        "expected_date": null
+      }
+    ],
+    "kill_criteria": [
+      "drawdown_from_entry(0.25)",
+      "price_below(124.5)",
+      "metric_below(gross_margin, 0.65)",
+      "event_occurred(restatement)"
+    ],
+    "evidence": [
+      "rpt:fundamental_analyst:summary",
+      "rpt:fundamental_analyst:sig:valuation",
+      "rpt:news_analyst:catalysts:1",
+      "rpt:news_analyst:summary",
+      "rpt:technical_analyst:summary",
+      "rpt:technical_analyst:risk:1",
+      "rpt:quant_analyst:summary"
+    ],
+    "status": "ACTIVE"
+  }
+}

@@ -221,7 +221,7 @@ class PodConfig(_Frozen):
 # Read-only `Mapping` fields: validated into a `FrozenDict`, dumped as a plain dict.
 _PodMap = FrozenMap[str, PodConfig]
 
-FUNDAMENTAL_MIN_CONVICTION = 0.55
+FUNDAMENTAL_MIN_CONVICTION = 0.40
 """Mirror of `config/pods/fundamental_ls.yaml` `open_rules.min_conviction` (a test keeps them
 equal); the value and its calibration are recorded there."""
 

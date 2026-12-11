@@ -1,0 +1,147 @@
+{
+  "symbol": "HBAN",
+  "bucket": "middle",
+  "rank": 230,
+  "score": -0.21214179513054818,
+  "seconds": 130.2,
+  "agents": [
+    {
+      "agent": "quant_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.002498226
+    },
+    {
+      "agent": "sentiment_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0011696039999999999
+    },
+    {
+      "agent": "fundamental_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.00161031
+    },
+    {
+      "agent": "news_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0017249699999999997
+    },
+    {
+      "agent": "technical_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.0031774859999999998
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.0026596799999999998
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.0026850959999999997
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0024195059999999997
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0023421059999999996
+    },
+    {
+      "agent": "red_team",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.0033933359999999994
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.003031506
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.002953506
+    },
+    {
+      "agent": "research_director",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.021705244000000002
+    }
+  ],
+  "cost_usd": 0.051370576,
+  "errors": [],
+  "integrity_errors": 0,
+  "debate_balance": 0.23076923076923078,
+  "discounted_inputs": [],
+  "status": "thesis",
+  "direction": "FLAT",
+  "conviction": 0.2,
+  "p10": -0.15,
+  "p50": 0.0,
+  "p90": 0.15,
+  "band": 0.3,
+  "horizon_days": 42,
+  "kill_criteria": 2,
+  "entry_price": 14.720000267028809,
+  "rationale": "Valuation is cheap (P/B 0.9 vs sector 2.0, FCF yield 9.8%) but quality is weak (ROE 7.7%, ROA 0.9%, shares +38.1%, EPS -15.4%) [E:rpt:fundamental_analyst:summary]. Technical trend is down (below SMA20/50/200, MACD negative) but oversold bounce risk and crisis volatility make shorting near the 52-week low unattractive; the analyst says do not chase the bounce and a short is better near 15.51-15.54 [E:rpt:technical_analyst:summary]. Quant is flat (+0.09, crowding off) [E:rpt:quant_analyst:summary]. News catalysts are minor and earnings risk unhedged; sentiment is weak and partly unrelated to HBAN [E:rpt:news_analyst:summary][E:rpt:sentiment_analyst:summary]. The debate showed the bull won on valuation and execution critiques, but the bear conceded only avoidance; neither side identified a dated re-rating catalyst. Net: no edge, stay flat.",
+  "thesis": {
+    "id": "th_1NN992208TV4TEAR36MRW5KBT1",
+    "ticker": "HBAN",
+    "as_of": "2026-11-24",
+    "direction": "FLAT",
+    "exp_return": {
+      "p10": -0.15,
+      "p50": 0.0,
+      "p90": 0.15
+    },
+    "horizon_days": 42,
+    "conviction": 0.2,
+    "catalysts": [
+      {
+        "description": "HBAN ex-dividend date; not expected to materially re-rate shares",
+        "expected_date": "2026-12-17"
+      }
+    ],
+    "kill_criteria": [
+      "price_below(14.23)",
+      "price_above(15.54)"
+    ],
+    "evidence": [
+      "rpt:fundamental_analyst:summary",
+      "rpt:technical_analyst:summary",
+      "rpt:quant_analyst:summary",
+      "rpt:news_analyst:summary",
+      "rpt:sentiment_analyst:summary"
+    ],
+    "status": "ACTIVE"
+  }
+}

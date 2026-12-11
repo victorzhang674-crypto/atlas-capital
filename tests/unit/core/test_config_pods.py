@@ -114,3 +114,10 @@ def test_invalid_open_rules_are_refused(tmp_path: Path, override: dict, match: s
         load_config(
             "dev", config_dir=d, overrides={"pods": {"fundamental_ls": {"open_rules": override}}}
         )
+
+
+def test_fundamental_open_threshold_is_the_calibrated_value() -> None:
+    # Stage 38 task 1: median non-FLAT conviction of the pre-registered 2026-11-24 sample
+    # (10 non-FLAT of 18 theses), rounded up to 0.05 -> 0.40; replaces the brief's 0.55.
+    rules = AtlasConfig().pods["fundamental_ls"].open_rules
+    assert rules is not None and rules.min_conviction == 0.40
