@@ -85,3 +85,26 @@ def test_bad_filters_rejected(
     with pytest.raises(ValueError, match=error):
         lake.delete_rows("prices_daily", filters)
     assert len(lake.read_table("prices_daily")) == 4
+
+
+def test_not_in_filter_keeps_rows_with_unknown_values(
+    tmp_path: Path, prices_frame: PricesFrame
+) -> None:
+    schema = make_prices_schema(
+        columns=(
+            *make_prices_schema().columns,
+            Column(name="note", dtype=ColumnType.STRING, nullable=True),
+        )
+    )
+    lake = Lake(tmp_path / "lake", registry=SchemaRegistry([schema]))
+    frame = prices_frame().assign(note=pd.Series(["keep", None, "drop", None], dtype="object"))
+    lake.write_table(schema.name, frame)
+
+    filters = [("note", "not in", ["keep"])]
+    assert lake.read_table(schema.name, filters=filters)["note"].tolist() == ["drop"]
+    assert lake.delete_rows(schema.name, filters) == 1
+    assert sorted(lake.read_table(schema.name)["note"].fillna("<null>")) == [
+        "<null>",
+        "<null>",
+        "keep",
+    ]
