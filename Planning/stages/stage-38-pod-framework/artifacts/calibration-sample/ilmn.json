@@ -1,0 +1,154 @@
+{
+  "symbol": "ILMN",
+  "bucket": "top",
+  "rank": 479,
+  "score": 1.9978778272800406,
+  "seconds": 109.5,
+  "agents": [
+    {
+      "agent": "quant_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.000881934
+    },
+    {
+      "agent": "sentiment_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.00069222
+    },
+    {
+      "agent": "news_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.000932526
+    },
+    {
+      "agent": "fundamental_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0010138319999999999
+    },
+    {
+      "agent": "technical_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0010309079999999999
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0017571899999999998
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.0024690779999999996
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0022236899999999995
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0022610399999999998
+    },
+    {
+      "agent": "red_team",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.00252114
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0038206079999999996
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.00273084
+    },
+    {
+      "agent": "research_director",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.027541624000000004
+    }
+  ],
+  "cost_usd": 0.049876630000000005,
+  "errors": [],
+  "integrity_errors": 0,
+  "debate_balance": 0.8,
+  "discounted_inputs": [],
+  "status": "thesis",
+  "direction": "LONG",
+  "conviction": 0.5,
+  "p10": -0.2,
+  "p50": 0.03,
+  "p90": 0.25,
+  "band": 0.45,
+  "horizon_days": 20,
+  "kill_criteria": 4,
+  "entry_price": 205.27999877929688,
+  "rationale": "ILMN combines high profitability and clean accounting [E:rpt:fundamental_analyst:summary] with washed-out sentiment at percentile 1 [E:rpt:sentiment_analyst:summary] and a quant multi-factor composite in the top 4% [E:rpt:quant_analyst:summary]. The debate settled that the bear lacked a dated downside catalyst and the red team showed the short case faces a violent bounce squeeze [E:rpt:technical_analyst:risk:1]. The technical level signal is LONG with support at 191.25 and resistance at SMA20 224.07 [E:rpt:technical_analyst:sig:levels]. We accept the bear's points on margin-led growth and rich P/B, but they are levels without triggers; we size small because the tape is broken and volatility is extreme [E:rpt:technical_analyst:summary].",
+  "thesis": {
+    "id": "th_62QT0RT2S7Q53WY2X3M5XAPEZY",
+    "ticker": "ILMN",
+    "as_of": "2026-11-24",
+    "direction": "LONG",
+    "exp_return": {
+      "p10": -0.2,
+      "p50": 0.03,
+      "p90": 0.25
+    },
+    "horizon_days": 20,
+    "conviction": 0.5,
+    "catalysts": [
+      {
+        "description": "Next quarterly earnings release; historically violent with mean absolute 3-session abnormal move 8.6% and most recent -15.9%",
+        "expected_date": null
+      },
+      {
+        "description": "MRD early-access program progress or additional customer adoption",
+        "expected_date": null
+      }
+    ],
+    "kill_criteria": [
+      "price_below(191.25)",
+      "drawdown_from_entry(0.15)",
+      "metric_below(gross_margin, 0.65)",
+      "date_passed(2027-01-31)"
+    ],
+    "evidence": [
+      "rpt:fundamental_analyst:summary",
+      "rpt:quant_analyst:summary",
+      "rpt:technical_analyst:summary",
+      "rpt:news_analyst:summary",
+      "rpt:sentiment_analyst:summary",
+      "rpt:technical_analyst:sig:levels"
+    ],
+    "status": "ACTIVE"
+  }
+}

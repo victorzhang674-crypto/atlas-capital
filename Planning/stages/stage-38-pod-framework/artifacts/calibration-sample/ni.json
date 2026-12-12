@@ -1,0 +1,147 @@
+{
+  "symbol": "NI",
+  "bucket": "middle",
+  "rank": 254,
+  "score": -0.15144880853733486,
+  "seconds": 85.8,
+  "agents": [
+    {
+      "agent": "quant_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.001922808
+    },
+    {
+      "agent": "fundamental_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0010260659999999997
+    },
+    {
+      "agent": "sentiment_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.001089804
+    },
+    {
+      "agent": "news_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.002100096
+    },
+    {
+      "agent": "technical_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.000962358
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0016650899999999997
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0018372899999999999
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.00215139
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.00220629
+    },
+    {
+      "agent": "red_team",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0024546899999999994
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0028913399999999996
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0027963899999999997
+    },
+    {
+      "agent": "research_director",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.022660484000000005
+    }
+  ],
+  "cost_usd": 0.045764096000000004,
+  "errors": [],
+  "integrity_errors": 0,
+  "debate_balance": 0.42857142857142855,
+  "discounted_inputs": [],
+  "status": "thesis",
+  "direction": "LONG",
+  "conviction": 0.35,
+  "p10": -0.07,
+  "p50": 0.02,
+  "p90": 0.12,
+  "band": 0.19,
+  "horizon_days": 30,
+  "kill_criteria": 2,
+  "entry_price": 44.9900016784668,
+  "rationale": "Debate was +0.43; red team showed bear's objections lack evidence. Balance sheet strong: debt -38.1% YoY, D/E 0.08, net debt/EBITDA 0.23, all red-flag checks CLEAR, so negative FCF not forced raise [E:rpt:fundamental_analyst:summary][E:rpt:fundamental_analyst:sig:balance_sheet]. Revenue growth top-decile (+15.3% TTM, 26.3% CAGR) [E:rpt:fundamental_analyst:summary][E:rpt:fundamental_analyst:sig:growth]. P/S 1.9 at own 12th pct and EV/EBITDA 7.0 vs 10.8 median support cheaper valuation [E:rpt:fundamental_analyst:summary]. News flow LONG with $48/$53 targets above 44.99 [E:rpt:news_analyst:sig:news_flow]. Quant LONG +0.49 on PEAD [E:rpt:quant_analyst:sig:quant_score]. Conceded: negative FCF -13.7%, EPS growth 2.6% vs 15.3%, no dated catalyst, CRISIS regime. Take small LONG, stop below 42.99 or 2026-12-24 if no follow-through.",
+  "thesis": {
+    "id": "th_5QZQFTDW8N0FE96D61727KJDZ0",
+    "ticker": "NI",
+    "as_of": "2026-11-24",
+    "direction": "LONG",
+    "exp_return": {
+      "p10": -0.07,
+      "p50": 0.02,
+      "p90": 0.12
+    },
+    "horizon_days": 30,
+    "conviction": 0.35,
+    "catalysts": [
+      {
+        "description": "JPMorgan Overweight initiation with $53 target and BofA price target raise to $48 from $45 on 2026-11-19 continue to circulate and may draw incremental buyers",
+        "expected_date": null
+      }
+    ],
+    "kill_criteria": [
+      "price_below(42.99)",
+      "date_passed(2026-12-24)"
+    ],
+    "evidence": [
+      "rpt:fundamental_analyst:summary",
+      "rpt:fundamental_analyst:sig:balance_sheet",
+      "rpt:fundamental_analyst:sig:growth",
+      "rpt:news_analyst:sig:news_flow",
+      "rpt:quant_analyst:sig:quant_score"
+    ],
+    "status": "ACTIVE"
+  }
+}

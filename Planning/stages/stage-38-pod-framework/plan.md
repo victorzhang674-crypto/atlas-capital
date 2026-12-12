@@ -48,7 +48,7 @@ None. Spec §7 lists `PodProposal{pod, as_of, views[…], target_weights?, ratio
   - `PodMandate` fields: `long_allowed`, `short_allowed` (not both false), `max_names` ≥ 1, `max_gross` in (0, 4], `min_horizon_days` ≤ `max_horizon_days`;
   - `PodConfig.pm: PodPMConfig | None = None`: the LLM PM's settings, for the Fundamental, Macro and Event pods (spec §6);
   - `PodPMConfig` fields:
-    - `min_conviction_open` 0.55 (in [0, 1], R4, D11);
+    - `min_conviction_open` 0.40 (in [0, 1], R4; calibrated by D11 on 2026-12-12, was 0.55);
     - `max_open_age_days` 5 (sessions; a thesis older than this does not open: the PM opens on fresh research, and an older name comes back through the screen's rotation);
     - `pair_within_sector` true;
     - `default_trust` 1.0 (in (0, 2]);
@@ -142,10 +142,11 @@ None. Spec §7 lists `PodProposal{pod, as_of, views[…], target_weights?, ratio
 ### Task 1 — Calibration sample: pre-registration and run (D11)
 - Files: `artifacts/calibration-sample.py` (steps `run`, `pool`, reusing the Stage 36 script's functions by path), `artifacts/calibration-sample/`
 - [x] Pre-registration written in `worklog.md` (D11 verbatim) and committed before any live call (commit `stage-38 (part 1)`)
-- [ ] Balance query; if below 11.5 CNY, record it and continue with Task 2 (return here when topped up)
-- [ ] Dry check offline (no key): the script lists the 14 names and the stop settings, and refuses to start without the lexicon
-- [ ] Run in the background, the main lake read only; log `artifacts/calibration-sample-run.txt`
-- [ ] `pool`: the 18-thesis summary, the rule's inputs and result; the value into `config/pods/fundamental_ls.yaml`; Decisions log; `worklog.md`
+- [x] Balance query; if below 11.5 CNY, record it and continue with Task 2 (return here when topped up) — 4.84 CNY in chat 1; 14.84 CNY in chat 2 after the top-up
+- [x] Dry check offline (no key): the script lists the 14 names and the stop settings, and refuses to start without the lexicon
+- [x] Run in the background, the main lake read only; log `artifacts/calibration-sample-run.txt` — 14/14 theses, 0 failures, USD 0.69
+- [x] `pool`: the 18-thesis summary, the rule's inputs and result (2 of 11 non-FLAT reach 0.55 = 18% → median → **0.40**); Decisions log; `worklog.md`
+- [ ] The value 0.40 into `config/pods/fundamental_ls.yaml` and the mirrored default (done with Task 3, which creates the `pm` block)
 
 ### Task 2 — Contract: `PodProposal.exits` (D1)
 - Files: modify `src/atlas/core/types/portfolio.py` · test `tests/unit/agents/pods/test_pod_contract.py`

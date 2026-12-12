@@ -1,0 +1,144 @@
+{
+  "symbol": "PM",
+  "bucket": "top",
+  "rank": 463,
+  "score": 1.6665996896011803,
+  "seconds": 83.9,
+  "agents": [
+    {
+      "agent": "quant_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.000690534
+    },
+    {
+      "agent": "sentiment_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0007422720000000001
+    },
+    {
+      "agent": "news_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.001024776
+    },
+    {
+      "agent": "technical_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0009497579999999999
+    },
+    {
+      "agent": "fundamental_analyst",
+      "status": "low_quality",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.0031439880000000003
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0017943899999999999
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.0022873439999999997
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.00217389
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.00221754
+    },
+    {
+      "agent": "red_team",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0026307059999999996
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.00280104
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.00282489
+    },
+    {
+      "agent": "research_director",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.021358744
+    }
+  ],
+  "cost_usd": 0.044639872,
+  "errors": [],
+  "integrity_errors": 0,
+  "debate_balance": -0.2,
+  "discounted_inputs": [
+    "fundamental_analyst"
+  ],
+  "status": "thesis",
+  "direction": "FLAT",
+  "conviction": 0.25,
+  "p10": -0.1,
+  "p50": 0.0,
+  "p90": 0.1,
+  "band": 0.2,
+  "horizon_days": 21,
+  "kill_criteria": 2,
+  "entry_price": 182.5,
+  "rationale": "The fund stays FLAT: no edge survives scrutiny. Quant is positive (+0.95 LONG) but rests on quality and reversal at 0.50 confidence with a 0.13 PEAD leg and a 17-session-stale risk model [E:rpt:quant_analyst:summary]. Technicals are short-term broken: price is below SMA20/50, RSI at yearly low, MACD negative, and the market is in a CRISIS regime, yet the price sits on the SMA200/20-session-low shelf and a short is late [E:rpt:technical_analyst:summary]. News is mixed: two target raises against a $200 Hold, a binary Canadian flavour-ban consultation, and no earnings within 30 days [E:rpt:news_analyst:summary]. Sentiment is neutral and not extreme, so no contrarian cushion [E:rpt:sentiment_analyst:summary]. The debate settled the bear's points\u2014P/E 26.6x vs 18.8x median and margin-led growth [E:rpt:fundamental_analyst:sig:valuation]\u2014while the bull conceded the quant edge is timing, not value; the red team showed the reversal call is a stale-model mean-reversion bet. Expected return over 21 trading days is roughly zero with two-sided risk. Kill criteria mark a close above 196.03 or below 179.47 as evidence an edge has emerged.",
+  "thesis": {
+    "id": "th_0DVCAJMFCXS03MTND7Z3QQY4PN",
+    "ticker": "PM",
+    "as_of": "2026-11-24",
+    "direction": "FLAT",
+    "exp_return": {
+      "p10": -0.1,
+      "p50": 0.0,
+      "p90": 0.1
+    },
+    "horizon_days": 21,
+    "conviction": 0.25,
+    "catalysts": [],
+    "kill_criteria": [
+      "price_above(196.03)",
+      "price_below(179.47)"
+    ],
+    "evidence": [
+      "rpt:quant_analyst:summary",
+      "rpt:technical_analyst:summary",
+      "rpt:news_analyst:summary",
+      "rpt:sentiment_analyst:summary",
+      "rpt:fundamental_analyst:sig:valuation"
+    ],
+    "status": "ACTIVE"
+  }
+}

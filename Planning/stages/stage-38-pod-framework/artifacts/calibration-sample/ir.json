@@ -1,0 +1,146 @@
+{
+  "symbol": "IR",
+  "bucket": "bottom",
+  "rank": 37,
+  "score": -1.2548291287092321,
+  "seconds": 92.0,
+  "agents": [
+    {
+      "agent": "quant_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.000779634
+    },
+    {
+      "agent": "sentiment_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.000749754
+    },
+    {
+      "agent": "fundamental_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.001137516
+    },
+    {
+      "agent": "news_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.0018768959999999999
+    },
+    {
+      "agent": "technical_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.002118564
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.00280083
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.0022125599999999997
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.00223584
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0021617399999999997
+    },
+    {
+      "agent": "red_team",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0025544400000000003
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.00297129
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.00278769
+    },
+    {
+      "agent": "research_director",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.021639904
+    }
+  ],
+  "cost_usd": 0.046026658,
+  "errors": [],
+  "integrity_errors": 0,
+  "debate_balance": 0.3333333333333333,
+  "discounted_inputs": [],
+  "status": "thesis",
+  "direction": "LONG",
+  "conviction": 0.35,
+  "p10": -0.18,
+  "p50": 0.03,
+  "p90": 0.25,
+  "band": 0.43,
+  "horizon_days": 60,
+  "kill_criteria": 5,
+  "entry_price": 82.94000244140625,
+  "rationale": "LONG on cheap cash-backed valuation [E:rpt:fundamental_analyst:sig:valuation], clean earnings quality and FCF generation [E:rpt:fundamental_analyst:summary], a constructive sell-side turn [E:rpt:news_analyst:catalysts:1], and quant PEAD support [E:rpt:quant_analyst:summary]. The debate settled that all five deterministic red-flag checks are CLEAR, FCF yield is 4.8% at percentile 93, and leverage is manageable [E:rpt:fundamental_analyst:sig:balance_sheet]. The bear conceded no normalized multiple was computed and offered no near-term negative catalyst. The red team showed the bear's spike normalization was unquantified and PEAD decay is slow erosion, while trend/levels signals are LONG and crowding is off [E:rpt:technical_analyst:sig:trend]. Risks remain: the 2026-09-30 operating income spike may not repeat, peer-relative quality is weak, and the CRISIS volatility regime demands tight stops. Position is modest conviction with hard stop below 74.20.",
+  "thesis": {
+    "id": "th_1Z5RDG8ZJQWMVKGRZ3H5QA0CEN",
+    "ticker": "IR",
+    "as_of": "2026-11-24",
+    "direction": "LONG",
+    "exp_return": {
+      "p10": -0.18,
+      "p50": 0.03,
+      "p90": 0.25
+    },
+    "horizon_days": 60,
+    "conviction": 0.35,
+    "catalysts": [],
+    "kill_criteria": [
+      "price_below(80.61)",
+      "price_below(74.2)",
+      "metric_below(operating_margin, 0.15)",
+      "metric_below(roe, 0.08)",
+      "date_passed(2027-02-28)"
+    ],
+    "evidence": [
+      "rpt:fundamental_analyst:sig:valuation",
+      "rpt:fundamental_analyst:summary",
+      "rpt:fundamental_analyst:sig:balance_sheet",
+      "rpt:news_analyst:catalysts:1",
+      "rpt:quant_analyst:summary",
+      "rpt:technical_analyst:sig:trend"
+    ],
+    "status": "ACTIVE"
+  }
+}

@@ -1,0 +1,152 @@
+{
+  "symbol": "Q",
+  "bucket": "bottom",
+  "rank": 5,
+  "score": -1.964783852472499,
+  "seconds": 107.2,
+  "agents": [
+    {
+      "agent": "quant_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0007449840000000001
+    },
+    {
+      "agent": "sentiment_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.00154572
+    },
+    {
+      "agent": "news_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.0021054119999999996
+    },
+    {
+      "agent": "fundamental_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.002840268
+    },
+    {
+      "agent": "technical_analyst",
+      "status": "low_quality",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.00226728
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.0025594619999999993
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0016974899999999998
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0021482399999999996
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0022608899999999998
+    },
+    {
+      "agent": "red_team",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0024696899999999996
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0027314399999999995
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0028713899999999997
+    },
+    {
+      "agent": "research_director",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.026251324
+    }
+  ],
+  "cost_usd": 0.05249359,
+  "errors": [],
+  "integrity_errors": 0,
+  "debate_balance": 0.4,
+  "discounted_inputs": [
+    "technical_analyst"
+  ],
+  "status": "thesis",
+  "direction": "FLAT",
+  "conviction": 0.2,
+  "p10": -0.12,
+  "p50": 0.0,
+  "p90": 0.1,
+  "band": 0.22,
+  "horizon_days": 21,
+  "kill_criteria": 2,
+  "entry_price": 114.68000030517578,
+  "rationale": "The bear's earnings deterioration is real: TTM net margin 11.5% from 18.3%, EPS -31.0%, receivables +54.2% vs revenue +17.7% [E:rpt:fundamental_analyst:summary]. However that is not enough for a short: OCF 1.138B vs NI 631M with accruals clear [E:rpt:fundamental_analyst:summary], P/S and P/B sit below sector medians [E:rpt:fundamental_analyst:sig:valuation], and quant's negative composite carries only 0.50 confidence with PEAD opposite [E:rpt:quant_analyst:risk:1]. News is mixed: catalysts LONG but event_risk SHORT and target cuts vs raised guidance [E:rpt:news_analyst:summary]. Thus no reliable edge; expect zero mean with wide uncertainty.",
+  "thesis": {
+    "id": "th_04WQ824WPEFC607RASQPQDQ2M0",
+    "ticker": "Q",
+    "as_of": "2026-11-24",
+    "direction": "FLAT",
+    "exp_return": {
+      "p10": -0.12,
+      "p50": 0.0,
+      "p90": 0.1
+    },
+    "horizon_days": 21,
+    "conviction": 0.2,
+    "catalysts": [
+      {
+        "description": "Q trades ex-dividend on 2026-11-29",
+        "expected_date": "2026-11-29"
+      },
+      {
+        "description": "Next earnings report or Meridian integration update",
+        "expected_date": null
+      }
+    ],
+    "kill_criteria": [
+      "price_above(120.33)",
+      "price_below(102.62)"
+    ],
+    "evidence": [
+      "rpt:fundamental_analyst:summary",
+      "rpt:fundamental_analyst:sig:valuation",
+      "rpt:quant_analyst:risk:1",
+      "rpt:news_analyst:summary"
+    ],
+    "status": "ACTIVE"
+  }
+}

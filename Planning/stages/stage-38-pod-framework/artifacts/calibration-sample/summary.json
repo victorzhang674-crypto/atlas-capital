@@ -1,0 +1,124 @@
+{
+  "day": "2026-11-24",
+  "names_picked": 14,
+  "names_run": 14,
+  "theses": 14,
+  "direction_mix": {
+    "FLAT": 5,
+    "LONG": 7,
+    "SHORT": 2
+  },
+  "direction_by_bucket": {
+    "bottom": {
+      "LONG": 2,
+      "SHORT": 2,
+      "FLAT": 1
+    },
+    "middle": {
+      "LONG": 2,
+      "SHORT": 0,
+      "FLAT": 2
+    },
+    "top": {
+      "LONG": 3,
+      "SHORT": 0,
+      "FLAT": 2
+    }
+  },
+  "convictions": [
+    0.2,
+    0.25,
+    0.25,
+    0.25,
+    0.25,
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.4,
+    0.45,
+    0.45,
+    0.5,
+    0.55
+  ],
+  "at_or_above_threshold": 1,
+  "nonflat": 9,
+  "nonflat_at_or_above_threshold": 1,
+  "bands": [
+    0.13,
+    0.16,
+    0.19,
+    0.2,
+    0.2,
+    0.22,
+    0.24,
+    0.25,
+    0.3,
+    0.32,
+    0.43,
+    0.45,
+    0.65,
+    0.85
+  ],
+  "analyst_statuses": {
+    "fundamental_analyst": {
+      "ok": 13,
+      "low_quality": 1
+    },
+    "technical_analyst": {
+      "ok": 13,
+      "low_quality": 1
+    },
+    "news_analyst": {
+      "ok": 14
+    },
+    "sentiment_analyst": {
+      "ok": 12,
+      "low_quality": 2
+    },
+    "quant_analyst": {
+      "ok": 14
+    }
+  },
+  "analyst_low_quality_rate": {
+    "fundamental_analyst": 0.07142857142857142,
+    "technical_analyst": 0.07142857142857142,
+    "news_analyst": 0.0,
+    "sentiment_analyst": 0.14285714285714285,
+    "quant_analyst": 0.0
+  },
+  "cost_usd_total": 0.691287433,
+  "cost_usd_per_name": [
+    0.046805320000000004,
+    0.045571768,
+    0.051989907999999994,
+    0.049876630000000005,
+    0.046026658,
+    0.043267372,
+    0.049949068,
+    0.050472382,
+    0.045764096000000004,
+    0.058782841999999995,
+    0.044639872,
+    0.05249359,
+    0.057013695999999996,
+    0.048634231
+  ],
+  "seconds_per_name": [
+    119.7,
+    87.2,
+    116.3,
+    109.5,
+    92.0,
+    86.1,
+    107.2,
+    103.3,
+    85.8,
+    112.0,
+    83.9,
+    107.2,
+    130.3,
+    94.9
+  ],
+  "integrity_errors": 0
+}

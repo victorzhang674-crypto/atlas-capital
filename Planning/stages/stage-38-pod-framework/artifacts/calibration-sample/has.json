@@ -1,0 +1,159 @@
+{
+  "symbol": "HAS",
+  "bucket": "top",
+  "rank": 471,
+  "score": 1.7934867085396127,
+  "seconds": 87.2,
+  "agents": [
+    {
+      "agent": "quant_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.001991358
+    },
+    {
+      "agent": "fundamental_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.001234032
+    },
+    {
+      "agent": "sentiment_analyst",
+      "status": "low_quality",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.001765578
+    },
+    {
+      "agent": "news_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.0022108379999999997
+    },
+    {
+      "agent": "technical_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.0022310159999999997
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.0024360119999999996
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.002332662
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.00227484
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.00209484
+    },
+    {
+      "agent": "red_team",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.003188598
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0028478399999999995
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.00280839
+    },
+    {
+      "agent": "research_director",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.018155763999999998
+    }
+  ],
+  "cost_usd": 0.045571768,
+  "errors": [],
+  "integrity_errors": 0,
+  "debate_balance": 0.3333333333333333,
+  "discounted_inputs": [
+    "sentiment_analyst"
+  ],
+  "status": "thesis",
+  "direction": "LONG",
+  "conviction": 0.45,
+  "p10": -0.08,
+  "p50": 0.03,
+  "p90": 0.16,
+  "band": 0.24,
+  "horizon_days": 30,
+  "kill_criteria": 4,
+  "entry_price": 113.52999877929688,
+  "rationale": "The debate balance (+0.33) supports a LONG view, and the red team corrected the bear's timing error: the 2026-10-20 earnings reaction predates the 2026-11-20 guidance raise, so it could not have absorbed the positive announcement [E:rpt:news_analyst:catalysts:1][E:rpt:news_analyst:risk:3]. Quant is the strongest signal: composite +1.79 (percentile 94.4) and PEAD drift +3.80% with crowding OFF [E:rpt:quant_analyst:summary][E:rpt:quant_analyst:sig:quant_score]. Fundamentals show a genuine margin-repair story\u2014TTM operating margin 21.9%, FCF margin 20.1%, all five red-flag checks CLEAR [E:rpt:fundamental_analyst:summary]. Valuation is supportive on earnings-based measures (P/E 16.6 vs 22.8 median, FCF yield 7.7%) despite high P/S and P/B [E:rpt:fundamental_analyst:sig:valuation]. The technical tape is mixed but the long-term uptrend remains intact with close above SMA50 and SMA200; short-term weakness is a defined-risk entry near support [E:rpt:technical_analyst:summary]. Risks include high leverage, no post-raise price data, and elevated volatility, but the fund can size the position with a hard stop below 112.09.",
+  "thesis": {
+    "id": "th_4V0AVA1F0BSHKS47JBTPTPYB9S",
+    "ticker": "HAS",
+    "as_of": "2026-11-24",
+    "direction": "LONG",
+    "exp_return": {
+      "p10": -0.08,
+      "p50": 0.03,
+      "p90": 0.16
+    },
+    "horizon_days": 30,
+    "conviction": 0.45,
+    "catalysts": [
+      {
+        "description": "Next quarterly earnings report (date not yet known as of 2026-11-24)",
+        "expected_date": null
+      },
+      {
+        "description": "Further sell-side target revisions following Seaport Global's raise to $130",
+        "expected_date": null
+      },
+      {
+        "description": "Netflix/Wizards of the Coast 'PLANESWALKER' series production or trailer announcements",
+        "expected_date": null
+      }
+    ],
+    "kill_criteria": [
+      "price_below(112.09)",
+      "drawdown_from_entry(0.1)",
+      "metric_below(operating_margin, 0.18)",
+      "date_passed(2027-01-31)"
+    ],
+    "evidence": [
+      "rpt:fundamental_analyst:summary",
+      "rpt:quant_analyst:summary",
+      "rpt:news_analyst:catalysts:1",
+      "rpt:technical_analyst:summary",
+      "rpt:fundamental_analyst:sig:valuation"
+    ],
+    "status": "ACTIVE"
+  }
+}

@@ -1,0 +1,161 @@
+{
+  "symbol": "WYNN",
+  "bucket": "bottom",
+  "rank": 45,
+  "score": -1.158064987119286,
+  "seconds": 94.9,
+  "agents": [
+    {
+      "agent": "quant_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.000860859
+    },
+    {
+      "agent": "news_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.001137114
+    },
+    {
+      "agent": "sentiment_analyst",
+      "status": "low_quality",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.0015263579999999998
+    },
+    {
+      "agent": "fundamental_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.00264261
+    },
+    {
+      "agent": "technical_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.0020526299999999997
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.00243438
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.00190029
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0021360899999999998
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0023079899999999998
+    },
+    {
+      "agent": "red_team",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0026104559999999997
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.00279219
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0028100399999999998
+    },
+    {
+      "agent": "research_director",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.023423224000000003
+    }
+  ],
+  "cost_usd": 0.048634231,
+  "errors": [],
+  "integrity_errors": 0,
+  "debate_balance": -0.2727272727272727,
+  "discounted_inputs": [
+    "sentiment_analyst"
+  ],
+  "status": "thesis",
+  "direction": "SHORT",
+  "conviction": 0.4,
+  "p10": -0.22,
+  "p50": -0.06,
+  "p90": 0.1,
+  "band": 0.32,
+  "horizon_days": 21,
+  "kill_criteria": 4,
+  "entry_price": 83.33999633789062,
+  "rationale": "Bear thesis: WYNN's earnings engine is compressing ([E:rpt:fundamental_analyst:summary] shows TTM revenue +2.2%, operating income -14.7%, net income -25.1%; latest quarter net income only 17.32M), and the cheap P/S 1.2 is not a floor because the fundamental analyst flags it as a value trap if margins stay near 14.2% [E:rpt:fundamental_analyst:risk:4]. The sell-side is eroding: Argus downgrade to Hold and a wave of target cuts [E:rpt:news_analyst:sig:news_flow], and the tape is a bounce into resistance in a CRISIS regime with 12-1 momentum -37.46% and weak volume [E:rpt:technical_analyst:summary]. The multi-factor quant composite is negative (z -1.16, rank 455/499) and the positive PEAD is decaying [E:rpt:quant_analyst:summary][E:rpt:quant_analyst:risk:1][E:rpt:quant_analyst:risk:2]. Red team showed bull's core cheapness is a base-rate trap without margin reversion, and the bull conceded no such reversion item exists. This is a modest, stop-defined short, not a high-conviction call.",
+  "thesis": {
+    "id": "th_44S8A48BCPD9WNEB55ZFMYWW1J",
+    "ticker": "WYNN",
+    "as_of": "2026-11-24",
+    "direction": "SHORT",
+    "exp_return": {
+      "p10": -0.22,
+      "p50": -0.06,
+      "p90": 0.1
+    },
+    "horizon_days": 21,
+    "conviction": 0.4,
+    "catalysts": [
+      {
+        "description": "Further sell-side target cuts or downgrades following the Q3 2026 print, with Goldman at $93 and Susquehanna at $92",
+        "expected_date": null
+      },
+      {
+        "description": "Texas gaming legislation developments, subject to voter approval",
+        "expected_date": null
+      },
+      {
+        "description": "Next earnings release (date not yet known, historically large 3-session abnormal moves)",
+        "expected_date": null
+      }
+    ],
+    "kill_criteria": [
+      "price_above(87.76)",
+      "metric_above(operating_margin, 0.17)",
+      "date_passed(2026-12-31)",
+      "event_occurred(earnings)"
+    ],
+    "evidence": [
+      "rpt:fundamental_analyst:summary",
+      "rpt:fundamental_analyst:risk:4",
+      "rpt:news_analyst:sig:news_flow",
+      "rpt:technical_analyst:summary",
+      "rpt:quant_analyst:summary",
+      "rpt:quant_analyst:risk:1",
+      "rpt:quant_analyst:risk:2"
+    ],
+    "status": "ACTIVE"
+  }
+}

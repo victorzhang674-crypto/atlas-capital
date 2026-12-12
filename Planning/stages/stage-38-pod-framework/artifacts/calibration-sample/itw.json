@@ -1,0 +1,150 @@
+{
+  "symbol": "ITW",
+  "bucket": "top",
+  "rank": 455,
+  "score": 1.452964925027293,
+  "seconds": 86.1,
+  "agents": [
+    {
+      "agent": "quant_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.000831234
+    },
+    {
+      "agent": "fundamental_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.001003548
+    },
+    {
+      "agent": "news_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0009139739999999999
+    },
+    {
+      "agent": "sentiment_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.001232136
+    },
+    {
+      "agent": "technical_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.002466066
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.001620924
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.002482776
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0022167239999999998
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.002104224
+    },
+    {
+      "agent": "red_team",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0025470239999999997
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.002942724
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0027979739999999995
+    },
+    {
+      "agent": "research_director",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.020108044000000002
+    }
+  ],
+  "cost_usd": 0.043267372,
+  "errors": [],
+  "integrity_errors": 0,
+  "debate_balance": 0.7777777777777778,
+  "discounted_inputs": [],
+  "status": "thesis",
+  "direction": "LONG",
+  "conviction": 0.45,
+  "p10": -0.06,
+  "p50": 0.01,
+  "p90": 0.07,
+  "band": 0.13,
+  "horizon_days": 63,
+  "kill_criteria": 4,
+  "entry_price": 281.0799865722656,
+  "rationale": "ITW is a top-quality compounder: TTM operating margin 26.6%, net margin 19.4%, ROE 102.7%, quality composite 96th percentile, and all five red-flag checks CLEAR [E:rpt:fundamental_analyst:summary][E:rpt:fundamental_analyst:sig:quality]. The quant composite is +1.45 (percentile 91.2), with quality +1.74 and pull +1.08, quant_score LONG at 0.69, and crowding flag OFF [E:rpt:quant_analyst:summary][E:rpt:quant_analyst:sig:quant_score]. The primary trend is intact above SMA50/SMA200, though short-term momentum is stalling and the technical signal is WAIT_FOR_PULLBACK [E:rpt:technical_analyst:summary]. The debate balance favored the bull: bear conceded quality strength and the red team showed the short lacks a positive catalyst, while the earnings vacuum is symmetric [E:rpt:news_analyst:summary]. We go LONG with modest size expecting low positive return; rich valuation (P/E 24.7 at own 79th percentile), high debt-to-equity 2.98, CRISIS volatility and unscheduled earnings risk keep conviction moderate. Exit if price breaks 267.90, leverage exceeds 3.5, operating margin falls below 24%, or the thesis has not played out by 2027-03-31.",
+  "thesis": {
+    "id": "th_75C8S65WKFZ0GKZZYZ7XE4202Q",
+    "ticker": "ITW",
+    "as_of": "2026-11-24",
+    "direction": "LONG",
+    "exp_return": {
+      "p10": -0.06,
+      "p50": 0.01,
+      "p90": 0.07
+    },
+    "horizon_days": 63,
+    "conviction": 0.45,
+    "catalysts": [
+      {
+        "description": "Next quarterly earnings report (date unscheduled; last report 2026-10-27) historically moves ITW by a mean absolute 3-session abnormal return of 3.7%",
+        "expected_date": null
+      }
+    ],
+    "kill_criteria": [
+      "price_below(267.9)",
+      "metric_above(debt_to_equity, 3.5)",
+      "metric_below(operating_margin, 0.24)",
+      "date_passed(2027-03-31)"
+    ],
+    "evidence": [
+      "rpt:fundamental_analyst:summary",
+      "rpt:fundamental_analyst:sig:quality",
+      "rpt:quant_analyst:summary",
+      "rpt:quant_analyst:sig:quant_score",
+      "rpt:technical_analyst:summary",
+      "rpt:news_analyst:summary"
+    ],
+    "status": "ACTIVE"
+  }
+}

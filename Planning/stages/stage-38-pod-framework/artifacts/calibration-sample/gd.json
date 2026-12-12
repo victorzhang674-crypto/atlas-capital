@@ -1,0 +1,145 @@
+{
+  "symbol": "GD",
+  "bucket": "middle",
+  "rank": 270,
+  "score": -0.1292321287628443,
+  "seconds": 119.7,
+  "agents": [
+    {
+      "agent": "fundamental_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.001022298
+    },
+    {
+      "agent": "news_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.002382336
+    },
+    {
+      "agent": "sentiment_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.001579524
+    },
+    {
+      "agent": "quant_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0007388340000000001
+    },
+    {
+      "agent": "technical_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.0027045660000000003
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.0024241439999999996
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.002549178
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0020780399999999997
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.00220164
+    },
+    {
+      "agent": "red_team",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0025047059999999998
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.00256284
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0027195899999999996
+    },
+    {
+      "agent": "research_director",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.021337624000000003
+    }
+  ],
+  "cost_usd": 0.046805320000000004,
+  "errors": [],
+  "integrity_errors": 0,
+  "debate_balance": -0.5555555555555556,
+  "discounted_inputs": [],
+  "status": "thesis",
+  "direction": "FLAT",
+  "conviction": 0.25,
+  "p10": -0.08,
+  "p50": 0.0,
+  "p90": 0.08,
+  "band": 0.16,
+  "horizon_days": 21,
+  "kill_criteria": 2,
+  "entry_price": 347.8399963378906,
+  "rationale": "The reports are mutually offsetting. Fundamental valuation, growth and balance sheet are clearly positive [E:rpt:fundamental_analyst:summary], but the technical setup is SHORT on trend/momentum with timing AVOID and price below the SMA20 and SMA200 [E:rpt:technical_analyst:summary][E:rpt:technical_analyst:sig:trend][E:rpt:technical_analyst:sig:momentum]. No earnings or ex-dividend catalyst is known within 30 days [E:rpt:news_analyst:risk:3], insider supply remains [E:rpt:news_analyst:risk:1], sentiment is cooling [E:rpt:sentiment_analyst:sig:sentiment_trend], and the quant case is internally split with a negative multi-factor composite [E:rpt:quant_analyst:risk:1]. The debate balance is -0.56: the bear and red team showed the peer discount is relative rather than a mispricing, and the bull conceded the entry timing and missing scheduled catalyst. The technical analyst's own guidance is to wait for either a reclaim of 352.36 or a hold of the 340.69 low before acting; at this close neither edge is dependable.",
+  "thesis": {
+    "id": "th_6J3F7FRQSVASY5R0HDCNTJ4JJW",
+    "ticker": "GD",
+    "as_of": "2026-11-24",
+    "direction": "FLAT",
+    "exp_return": {
+      "p10": -0.08,
+      "p50": 0.0,
+      "p90": 0.08
+    },
+    "horizon_days": 21,
+    "conviction": 0.25,
+    "catalysts": [],
+    "kill_criteria": [
+      "price_below(340.69)",
+      "price_above(352.36)"
+    ],
+    "evidence": [
+      "rpt:technical_analyst:summary",
+      "rpt:technical_analyst:sig:trend",
+      "rpt:technical_analyst:sig:momentum",
+      "rpt:technical_analyst:sig:volatility",
+      "rpt:news_analyst:risk:3",
+      "rpt:sentiment_analyst:sig:sentiment_trend",
+      "rpt:quant_analyst:risk:1",
+      "rpt:fundamental_analyst:risk:3"
+    ],
+    "status": "ACTIVE"
+  }
+}

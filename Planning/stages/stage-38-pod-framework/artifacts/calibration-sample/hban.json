@@ -1,0 +1,147 @@
+{
+  "symbol": "HBAN",
+  "bucket": "middle",
+  "rank": 230,
+  "score": -0.21214179513054818,
+  "seconds": 116.3,
+  "agents": [
+    {
+      "agent": "quant_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.000763584
+    },
+    {
+      "agent": "fundamental_analyst",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0010398299999999998
+    },
+    {
+      "agent": "sentiment_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.0018199980000000002
+    },
+    {
+      "agent": "news_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.002322486
+    },
+    {
+      "agent": "technical_analyst",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.00197958
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.0022530420000000002
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.0021451079999999997
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0019731899999999997
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0019643399999999997
+    },
+    {
+      "agent": "red_team",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.0030296099999999994
+    },
+    {
+      "agent": "bull_debater",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.0024090899999999996
+    },
+    {
+      "agent": "bear_debater",
+      "status": "ok",
+      "llm_calls": 2,
+      "cache_hits": 0,
+      "cost_usd": 0.003397866
+    },
+    {
+      "agent": "research_director",
+      "status": "ok",
+      "llm_calls": 1,
+      "cache_hits": 0,
+      "cost_usd": 0.026892184
+    }
+  ],
+  "cost_usd": 0.051989907999999994,
+  "errors": [],
+  "integrity_errors": 0,
+  "debate_balance": 0.23076923076923078,
+  "discounted_inputs": [],
+  "status": "thesis",
+  "direction": "FLAT",
+  "conviction": 0.25,
+  "p10": -0.1,
+  "p50": 0.0,
+  "p90": 0.1,
+  "band": 0.2,
+  "horizon_days": 20,
+  "kill_criteria": 2,
+  "entry_price": 14.720000267028809,
+  "rationale": "HBAN has no investable edge today. The technical read is bearish but explicitly says do not act here: close 14.72 is below SMA20/SMA50/SMA200, yet the analyst's timing is WAIT_FOR_PULLBACK and levels are FLAT 0.4, with shorting into the 14.23 triple floor only 3.33% away called poor reward [E:rpt:technical_analyst:summary][E:rpt:technical_analyst:sig:levels]. Quant is FLAT 0.09; multifactor -0.52%/yr at confidence 0.50 and PEAD +4%/yr at confidence 0.14 cancel [E:rpt:quant_analyst:summary]. Fundamentals are mixed: valuation is cheap (P/B 0.9 vs sector 2.0, P/E 11.9 vs 13.0) and revenue +30.6%, but EPS -15.4%, shares +38.1%, ROE 7.7% and net margin 24.0% are real drags [E:rpt:fundamental_analyst:summary]. News flow is flat; event risk only SHORT 0.35, no dated earnings, ex-div 2026-12-17 is MIXED [E:rpt:news_analyst:summary]. The debate settled that the bear overreached on a short-now and the bull lacked a near-term catalyst; red team showed the short thesis is a wait-for-pullback setup, not a position at 14.72 [E:rpt:technical_analyst:sig:levels]. Net: no edge.",
+  "thesis": {
+    "id": "th_1NN992208TV4TEAR36MRW5KBT1",
+    "ticker": "HBAN",
+    "as_of": "2026-11-24",
+    "direction": "FLAT",
+    "exp_return": {
+      "p10": -0.1,
+      "p50": 0.0,
+      "p90": 0.1
+    },
+    "horizon_days": 20,
+    "conviction": 0.25,
+    "catalysts": [
+      {
+        "description": "HBAN goes ex-dividend; scheduled event with MIXED expected impact, not a directional catalyst.",
+        "expected_date": "2026-12-17"
+      }
+    ],
+    "kill_criteria": [
+      "price_below(14.23)",
+      "price_above(15.54)"
+    ],
+    "evidence": [
+      "rpt:technical_analyst:summary",
+      "rpt:technical_analyst:sig:levels",
+      "rpt:quant_analyst:summary",
+      "rpt:fundamental_analyst:summary",
+      "rpt:news_analyst:summary"
+    ],
+    "status": "ACTIVE"
+  }
+}
