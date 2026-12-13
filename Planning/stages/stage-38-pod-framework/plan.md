@@ -146,60 +146,60 @@ None. Spec §7 lists `PodProposal{pod, as_of, views[…], target_weights?, ratio
 - [x] Dry check offline (no key): the script lists the 14 names and the stop settings, and refuses to start without the lexicon
 - [x] Run in the background, the main lake read only; log `artifacts/calibration-sample-run.txt` — 14/14 theses, 0 failures, USD 0.69
 - [x] `pool`: the 18-thesis summary, the rule's inputs and result (2 of 11 non-FLAT reach 0.55 = 18% → median → **0.40**); Decisions log; `worklog.md`
-- [ ] The value 0.40 into `config/pods/fundamental_ls.yaml` and the mirrored default (done with Task 3, which creates the `pm` block)
+- [x] The value 0.40 into `config/pods/fundamental_ls.yaml` and the mirrored default (done with Task 3, chat 3)
 
 ### Task 2 — Contract: `PodProposal.exits` (D1)
 - Files: modify `src/atlas/core/types/portfolio.py` · test `tests/unit/agents/pods/test_pod_contract.py`
-- [ ] Failing tests: default `exits` (); round-trip; each validator refuses (duplicate view ticker, duplicate exit, view and exit on one ticker, target weight on an exit) → FAIL
-- [ ] Implement → PASS; `tests/unit/core` types tests still pass
+- [x] Failing tests: default `exits` (); round-trip; each validator refuses (duplicate view ticker, duplicate exit, view and exit on one ticker, target weight on an exit) → FAIL
+- [x] Implement → PASS; `tests/unit/core` types tests still pass
 
 ### Task 3 — Config: mandate and PM settings (D2)
 - Files: modify `src/atlas/core/config.py`, `config/pods/fundamental_ls.yaml` · test `tests/unit/agents/pods/test_pod_config.py`
-- [ ] Failing tests: defaults; each bound (both sides off, max_names 0, max_gross 0 / > 4, min > max horizon, conviction outside [0, 1], trust 0); the shipped file loads with the D2 values; every key commented; other pod files load with default mandates and no `pm` → FAIL
-- [ ] Implement → PASS; config tests that list keys updated
+- [x] Failing tests: defaults; each bound (both sides off, max_names 0, max_gross 0 / > 4, min > max horizon, conviction outside [0, 1], trust 0); the shipped file loads with the D2 values; every key commented; other pod files load with default mandates and no `pm` → FAIL
+- [x] Implement → PASS; config tests that list keys updated
 
 ### Task 4 — Pod base: book, P&L tracker, schedule, template method (D3, D9)
 - Files: create `src/atlas/agents/pods/{__init__.py,base.py}` · test `tests/unit/agents/pods/test_pod_base.py`
-- [ ] Failing tests:
+- [x] Failing tests:
   - `PodBook` validation (NaN, zero, inf weights refused), `held` / `side` / `gross` / `net`;
   - `from_positions` (positions of other pods ignored; Decimal maths; missing price → `DataError`; NAV ≤ 0 refused);
   - tracker P&L, HWM and drawdown on a path; a day not later than the last refused; a mark ≤ 0 refused;
   - `is_due` for daily / weekly (first session of the ISO week, a holiday Monday → Tuesday) / event, and `triggered`;
   - `propose` applies the mandate and records `PROPOSAL` with the clips; the id is stable for a pod and day → FAIL
-- [ ] Implement → PASS
+- [x] Implement → PASS
 
 ### Task 5 — Mandate validator (D4)
 - Files: create `src/atlas/agents/pods/mandate.py` · test `tests/unit/agents/pods/test_mandate.py`
-- [ ] Failing tests:
+- [x] Failing tests:
   - one test per rule (1–8), each with its logged clip;
   - order and ties;
   - an already valid proposal comes back unchanged with no clips;
   - the hypothesis property `mandate_violations(apply(p)) == ()`, plus idempotence (`apply(apply(p)) == apply(p)`) → FAIL
-- [ ] Implement → PASS
+- [x] Implement → PASS
 
 ### Task 6 — Registry (D8)
 - Files: create `src/atlas/agents/pods/registry.py` · test `tests/unit/agents/pods/test_pod_registry.py`
-- [ ] Failing tests:
+- [x] Failing tests:
   - the shipped config gives `fundamental_ls` built and four unimplemented;
   - a disabled pod is not built and is listed;
   - a profile override (`enabled: false`) is honoured;
   - a `fundamental_ls` with no `pm` is a `ConfigError`;
   - the factory receives the pod id and config;
   - order follows the config → FAIL
-- [ ] Implement → PASS
+- [x] Implement → PASS
 
 ### Task 7 — Fundamental L/S deterministic rules (D5, R3–R8)
 - Files: create `src/atlas/agents/pods/fundamental_ls.py` (rules part) · test `tests/unit/agents/pods/test_fundamental_rules.py`
-- [ ] Failing tests:
+- [x] Failing tests:
   - `annualised` (21-day +5% → 1.05^12 − 1; negative p50; 252-day identity);
   - confidence = conviction × trust, capped at 1, default trust;
   - slate: INVALIDATED / EXPIRED / CLOSED / missing thesis on a held name → forced exit; FLAT held → exit; FLAT not held → not a candidate; flip → candidate (or exit when it cannot open); below the threshold, at exactly 0.55, stale, outside the universe, disallowed side → ineligible with a reason;
   - `select_opens`: max names with holds; pairing (a pair beats a stronger single only when both fit; pairing with a hold; off switch; ties); `decide` with a `low_quality` draft (no opens, exits kept) and with no draft (failed PM) → FAIL
-- [ ] Implement → PASS
+- [x] Implement → PASS
 
 ### Task 8 — Fundamental PM agent with FakeLLM (D6, D7, R5, R7)
 - Files: create `src/atlas/agents/prompts/pod_fundamental_ls.j2`; extend `fundamental_ls.py` (`PMDraft`, `FundamentalPM`, `FundamentalLSPod`) · tests `tests/unit/agents/pods/test_fundamental_pm.py`, `test_fundamental_pod.py`
-- [ ] Failing tests:
+- [x] Failing tests:
   - prompt content (candidates and holds with their evidence ids, forced exits listed as information, tilts shown or withheld when `low_quality`, P&L, lessons recalled point in time, limits);
   - `check_output` problems and the repair turn;
   - unknown / duplicate / missing decisions;
@@ -208,11 +208,11 @@ None. Spec §7 lists `PodProposal{pod, as_of, views[…], target_weights?, ratio
   - a `BudgetExceeded` from the gateway → proposal with holds and forced exits, status `failed`, logged and audited;
   - a `ValueError` (a bug) propagates;
   - prompt version in the cache key → FAIL
-- [ ] Implement → PASS
+- [x] Implement → PASS
 
 ### Task 9 — Integration: theses from fixture → proposal (brief Task 3, note 2)
 - Files: test `tests/integration/test_fundamental_pod_fixture.py` (marked `integration`) and `tests/unit/agents/pods/test_fundamental_scenarios.py`
-- [ ] The recorded Stage 36 theses (AAPL LONG 0.55, JPM FLAT 0.25, XOM LONG 0.45, from the fixture bundles) through a registry and a FakeLLM PM → AAPL opens, JPM and XOM do not (with 0.55; the test reads the configured value)
+- [ ] The recorded Stage 36 theses (AAPL LONG 0.55, JPM FLAT 0.25, XOM LONG 0.45, from the fixture bundles) through a registry and a FakeLLM PM → AAPL opens, JPM and XOM do not (with 0.55; the test reads the configured value). Since D11 (0.40): AAPL and XOM open, JPM (FLAT) does not
 - [ ] Synthetic theses (brief note 2), each through the whole pod:
   - a SHORT above and below the threshold;
   - an INVALIDATED SHORT that is held (exits);

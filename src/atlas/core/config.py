@@ -157,15 +157,74 @@ class LimitsConfig(_Frozen):
         return self
 
 
+class PodMandate(_Frozen):
+    """What a pod may propose (Stage 38, `atlas.agents.pods.mandate`); a proposal outside it is
+    clipped and the clip is logged.
+
+    `long_allowed` / `short_allowed`: the sides the pod may hold (at least one). `max_names`:
+    the most names a proposal may carry (views and target weights together). `max_gross`: the
+    most gross of a proposal's target weights, a fraction of fund NAV (0.60 = 60%).
+    `min_horizon_days` / `max_horizon_days`: the band of view horizons in trading days (a view
+    outside it gets the nearest bound, its annual expected return unchanged). The defaults are
+    permissive: a pod whose stage has not set its mandate yet is not clipped by it.
+    """
+
+    long_allowed: bool = True
+    short_allowed: bool = True
+    max_names: Annotated[int, BeforeValidator(reject_bool), Field(ge=1, le=500)] = 50
+    max_gross: Annotated[float, BeforeValidator(reject_bool), Field(gt=0, le=4)] = 2.0
+    min_horizon_days: Annotated[int, BeforeValidator(reject_bool), Field(ge=1, le=504)] = 1
+    max_horizon_days: Annotated[int, BeforeValidator(reject_bool), Field(ge=1, le=504)] = 504
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if not (self.long_allowed or self.short_allowed):
+            raise ValueError(
+                "a mandate must allow at least one side (long_allowed or short_allowed)"
+            )
+        if self.min_horizon_days > self.max_horizon_days:
+            raise ValueError(
+                f"need min_horizon_days ({self.min_horizon_days}) <= max_horizon_days "
+                f"({self.max_horizon_days})"
+            )
+        return self
+
+
+class PodPMConfig(_Frozen):
+    """The LLM portfolio manager of a pod (Stage 38: the Fundamental L/S pod; spec §6).
+
+    `min_conviction_open`: the least thesis conviction (before agent trust) on which the pod
+    opens a new position; calibrated 2026-12-12, Stage 38 plan D11 (a pre-registered live
+    sample of 18 theses: 2 of 11 non-FLAT reached 0.55, so the median, 0.40, applies).
+    `max_open_age_days`: a thesis older than this many sessions does not open a position.
+    `pair_within_sector`: when slots are short, same-sector long/short pairs go first.
+    `default_trust`: the trust weight of the thesis author when no trust is known (Stage 54
+    fills the real ones); view confidence = conviction x trust, capped at 1. `memory_k`:
+    lessons and own episodes the PM recalls (0: none). `rationale_max_chars`: the longest
+    rationale kept.
+    """
+
+    min_conviction_open: Annotated[float, BeforeValidator(reject_bool), Field(ge=0, le=1)] = 0.40
+    max_open_age_days: Annotated[int, BeforeValidator(reject_bool), Field(ge=0, le=63)] = 5
+    pair_within_sector: bool = True
+    default_trust: Annotated[float, BeforeValidator(reject_bool), Field(gt=0, le=2)] = 1.0
+    memory_k: Annotated[int, BeforeValidator(reject_bool), Field(ge=0, le=20)] = 3
+    rationale_max_chars: Annotated[int, BeforeValidator(reject_bool), Field(ge=100)] = 1500
+
+
 class PodConfig(_Frozen):
     """One strategy pod (spec §8). `risk_budget` is a fraction of the fund's risk budget;
-    `universe` is a key of `DataConfig.universes`."""
+    `universe` is a key of `DataConfig.universes`. `mandate`: what the pod may propose
+    (Stage 38). `pm`: the settings of the pod's LLM portfolio manager, for the pods that
+    have one (Fundamental L/S since Stage 38; None for the others)."""
 
     name: str
     enabled: bool = True
     risk_budget: Annotated[float, Field(ge=0, le=1)]
     rebalance: Literal["daily", "weekly", "event"]
     universe: str
+    mandate: PodMandate = Field(default_factory=PodMandate)
+    pm: PodPMConfig | None = None
 
 
 # Read-only `Mapping` fields: validated into a `FrozenDict`, dumped as a plain dict.
@@ -173,14 +232,31 @@ _PodMap = FrozenMap[str, PodConfig]
 
 
 def _default_pods() -> FrozenDict[str, PodConfig]:
-    def pod(name: str, budget: float, rebalance: str, universe: str) -> PodConfig:
+    def pod(name: str, budget: float, rebalance: str, universe: str, **extra: Any) -> PodConfig:
         return PodConfig.model_validate(
-            {"name": name, "risk_budget": budget, "rebalance": rebalance, "universe": universe}
+            {
+                "name": name,
+                "risk_budget": budget,
+                "rebalance": rebalance,
+                "universe": universe,
+                **extra,
+            }
         )
 
     return FrozenDict(
         {
-            "fundamental_ls": pod("Fundamental L/S", 0.30, "weekly", "sp500"),
+            "fundamental_ls": pod(
+                "Fundamental L/S",
+                0.30,
+                "weekly",
+                "sp500",
+                # Spec §8: 1-6 months; 0.60 gross = the 30% risk budget x the 200% fund gross
+                # limit (Stage 38 plan D2).
+                mandate=PodMandate(
+                    max_names=30, max_gross=0.60, min_horizon_days=21, max_horizon_days=126
+                ),
+                pm=PodPMConfig(),
+            ),
             "systematic": pod("Systematic Factor", 0.25, "weekly", "sp500"),
             "statarb": pod("Stat-Arb", 0.15, "daily", "sp500"),
             "global_macro": pod("Global Macro", 0.20, "weekly", "macro_etfs"),

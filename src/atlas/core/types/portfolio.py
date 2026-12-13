@@ -6,6 +6,7 @@ annualised unless a field says otherwise; horizons are in trading days.
 """
 
 import math
+from collections.abc import Iterable
 from datetime import date
 from enum import StrEnum
 from itertools import pairwise
@@ -36,7 +37,8 @@ class View(AtlasModel):
 
     Not the same unit as `InvestmentThesis.exp_return` (a distribution of the simple return
     over the whole horizon, spec §7 uses one name for both): a horizon return `r` becomes
-    `(1 + r) ** (252 / horizon_days) - 1` here.
+    `(1 + r) ** (252 / horizon_days) - 1` here, where 252 is the configured sessions per year
+    (`quant.features.sessions_per_year`).
     """
 
     ticker: Symbol
@@ -47,14 +49,49 @@ class View(AtlasModel):
 
 class PodProposal(AtlasModel):
     """What a pod wants to hold on `as_of`: views for the optimiser and/or direct
-    `target_weights` (fractions of NAV; the stat-arb pod sends weights instead of views)."""
+    `target_weights` (fractions of NAV; the stat-arb pod sends weights instead of views),
+    and `exits`, the names it wants at zero.
+
+    Views and weights together state the whole book the pod wants: a held name that is in
+    neither is closed, and `exits` names those closes explicitly. A ticker appears at most
+    once in the views and at most once in the exits, and never in both, nor in both the
+    target weights and the exits.
+    """
 
     id: ProposalId
     pod: NonEmptyStr
     as_of: date
     views: tuple[View, ...] = ()
     target_weights: SymbolWeights | None = None
+    exits: tuple[Symbol, ...] = ()
     rationale: NonEmptyStr
+
+    @model_validator(mode="after")
+    def _tickers_are_consistent(self) -> Self:
+        viewed = _first_duplicate(view.ticker for view in self.views)
+        if viewed is not None:
+            raise ValueError(f"views name {viewed} more than once")
+        exited = _first_duplicate(self.exits)
+        if exited is not None:
+            raise ValueError(f"exits name {exited} more than once")
+        exits = set(self.exits)
+        both = sorted(exits.intersection(view.ticker for view in self.views))
+        if both:
+            raise ValueError(f"both a view and an exit: {', '.join(both)}")
+        weighted = sorted(exits.intersection(self.target_weights or ()))
+        if weighted:
+            raise ValueError(f"both a target weight and an exit: {', '.join(weighted)}")
+        return self
+
+
+def _first_duplicate(symbols: Iterable[str]) -> str | None:
+    """The first symbol that occurs a second time, or None."""
+    seen: set[str] = set()
+    for symbol in symbols:
+        if symbol in seen:
+            return symbol
+        seen.add(symbol)
+    return None
 
 
 class CapitalAllocation(AtlasModel):

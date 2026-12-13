@@ -8,3 +8,22 @@ enabled: true  # set false to switch the pod off
 risk_budget: 0.30  # 30% of the fund risk budget (initial; the CIO reallocates later)
 rebalance: weekly  # weekly, plus event triggers (spec §8): daily | weekly | event
 universe: sp500  # universe id from universe.yaml
+
+# What the pod may propose (Stage 38, atlas.agents.pods.mandate); a proposal outside it is
+# clipped and every clip is logged.
+mandate:
+  long_allowed: true  # the pod may hold longs
+  short_allowed: true  # the pod may hold shorts
+  max_names: 30  # most names in one proposal (views and target weights together)
+  max_gross: 0.60  # most gross of the target weights, fraction of fund NAV (30% budget x 200% fund gross)
+  min_horizon_days: 21  # view horizons below this get this bound (spec §8: 1-6 months), trading days
+  max_horizon_days: 126  # view horizons above this get this bound, trading days
+
+# The pod's LLM portfolio manager (Stage 38, atlas.agents.pods.fundamental_ls).
+pm:
+  min_conviction_open: 0.40  # least thesis conviction (before trust) to open; calibrated 2026-12-12 (Stage 38 plan D11)
+  max_open_age_days: 5  # a thesis older than this many sessions does not open a position
+  pair_within_sector: true  # when slots are short, same-sector long/short pairs go first
+  default_trust: 1.0  # trust of the thesis author when none is known (Stage 54 fills it); in (0, 2]
+  memory_k: 3  # lessons and own episodes the PM recalls (0 = none)
+  rationale_max_chars: 1500  # the longest rationale kept, characters
