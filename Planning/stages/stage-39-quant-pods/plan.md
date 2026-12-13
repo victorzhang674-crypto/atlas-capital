@@ -64,19 +64,19 @@ None. Spec §6 says the Systematic and Stat-Arb pods are deterministic (no model
 
 ### Task 5 — `SystematicFactorPod`
 - Files: `systematic.py` · test `tests/unit/agents/pods/test_systematic_pod.py` (the Stage 22 equity world, `min_names` 5)
-- [ ] Failing tests: views equal the model's frame for the selected names (exp_return, confidence, horizon 21); proposal inside the mandate (`mandate_violations == ()`); deterministic (two pods, same view → equal proposals; re-draft same day → equal, journal unchanged); held names not selected exit; confidence from the journal's IC t-stat once enough ICs are known, prior before; signal off when the trailing IC ≤ 0 (seeded); refuses a view with other settings and a universe mismatch; `diagnostics()` and the report details; audit event with an `AuditLog`
-- [ ] Run → FAIL; implement; run → PASS
+- [x] Failing tests: views equal the model's frame for the selected names (exp_return, confidence, horizon 21); proposal inside the mandate (`mandate_violations == ()`); deterministic (two pods, same view → equal proposals; re-draft same day → equal, journal unchanged); held names not selected exit; confidence from the journal's IC t-stat once enough ICs are known, prior before; signal off when the trailing IC ≤ 0 (seeded); refuses a view with other settings and a universe mismatch; `diagnostics()` and the report details; audit event with an `AuditLog`
+- [x] Run → FAIL; implement; run → PASS
 
 ### Task 6 — Pair book engine
 - Files: create `src/atlas/agents/pods/statarb.py` · test `tests/unit/agents/pods/test_statarb_engine.py`
-- [ ] Failing tests: formation only on a month's first session; deselect closes an open pair; reselected open pair keeps its parameters until flat; breakdown re-test schedule; entry/exit/stop/time-stop via the Stage 23 `step`; left-universe and no-data closes lock the pair; serialise round trip; fingerprint mismatch refused
-- [ ] Equivalence (R7): replaying the planted-pairs lake over three formations gives, session by session, the open pairs and legs of `pairs_backtest` and its targets × the size ratio
-- [ ] Run → FAIL; implement; run → PASS
+- [x] Failing tests: formation only on a month's first session; deselect closes an open pair; reselected open pair keeps its parameters until flat; breakdown re-test schedule; entry/exit/stop/time-stop via the Stage 23 `step`; left-universe and no-data closes lock the pair; serialise round trip; fingerprint mismatch refused
+- [x] Equivalence (R7): replaying the planted-pairs lake over three formations gives, session by session, the open pairs and legs of `pairs_backtest` and its targets × the size ratio
+- [x] Run → FAIL; implement; run → PASS
 
 ### Task 7 — `StatArbPod`
 - Files: `statarb.py` · test `tests/unit/agents/pods/test_statarb_pod.py`
-- [ ] Failing tests: target weights only (no views), dollar-neutral per pair (each pair's legs `±g/2`, weights = sum of pair legs, net 0) on every session of a run (acceptance); held names without a weight exit; deterministic: two cold pods → equal; a pod advanced daily from the warm start = a cold pod; re-draft same day = same; a gap of sessions is replayed; a book dated after the day is refused; config guards (sides, `max_names`, `pair_gross × max_pairs`, universe, settings mismatch); `diagnostics()`, details, audit
-- [ ] Run → FAIL; implement; run → PASS
+- [x] Failing tests: target weights only (no views), dollar-neutral per pair (each pair's legs `±g/2`, weights = sum of pair legs, net 0) on every session of a run (acceptance); held names without a weight exit; deterministic: two cold pods → equal; a pod advanced daily from the warm start = a cold pod; re-draft same day = same; a gap of sessions is replayed; a book dated after the day is refused; config guards (sides, `max_names`, `pair_gross × max_pairs`, universe, settings mismatch); `diagnostics()`, details, audit
+- [x] Run → FAIL; implement; run → PASS
 
 ### Task 8 — Registry, package API, docs
 - Files: `registry.py`, `__init__.py`, `docs/pods.md` · tests `test_pod_registry.py`, `test_pods_package.py`

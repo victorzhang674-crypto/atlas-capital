@@ -3,7 +3,7 @@
 - Stage / status: 39 — Systematic & Stat-Arb pods — IN PROGRESS (part 2 done; continue as part 3)
 - Branch / worktree / last commit: `claude/eloquent-nash-85e90f` · `/Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/eloquent-nash-85e90f` · the commit "stage-39 (part 2): config, diagnostics, selection rules, signal journal" (check `git log -1`)
 - Written by: session local_c63bf9fb-8181-432a-a50f-a13de65251c4 (part 2), which continued hand-off 1.
-- Continued by: (filled in by the chat that starts the continuation)
+- Continued by: Claude Code session 3637b7e1-de34-4686-8057-8a5eb5a5eba5 ("Continue Stage 39 (part 3)", started by local_c63bf9fb-8181-432a-a50f-a13de65251c4), 2026-12-13.
 - Done so far (with evidence; details in `worklog.md` "Chat 2"):
   - Task 1 (config, D1): `SystematicPodConfig`, `StatArbPodConfig`, `PodConfig.systematic/.statarb`, mandates in `_default_pods()` and `config/pods/*.yaml`.
   - Task 2 (D8): `Pod.diagnostics()` (empty `FrozenDict` in the base).

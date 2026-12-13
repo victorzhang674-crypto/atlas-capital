@@ -28,10 +28,19 @@ return close(d) -> close(d + h) read through the view, for the entries whose lab
 research run's ICs) on the dates the journal lacks. A journal carries a fingerprint of the
 alpha and factor settings; one made under other settings is refused, never mixed in.
 
+**The pod** (`SystematicFactorPod`, plan D4). Each decision: the cleaned components of the
+universe (Stage 22 `component_frame`), the IC history (`merge_ic` of the seed and the
+journal's point-in-time ICs), the Stage 22 `MultiFactorModel` frame from them, `select_book`,
+one view per selected name (`exp_return` = `exp_return_ann`, `confidence`, `horizon_days` =
+the model horizon) and one exit per held name not selected; then the day's cross-section is
+recorded in the journal (idempotent per day: the day's own entry has no known label, so it
+never feeds its own draft, and a re-draft gives the same proposal and journal).
+
 Units: `exp_return_ann` is an annualised fraction (Stage 22 Grinold: the expected residual,
 sector-relative return); scores are z-scores; confidence is in [0, 1].
 """
 
+import copy
 import hashlib
 import json
 import math
@@ -44,15 +53,18 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from atlas.agents.pods.base import PodBook
+from atlas.agents.pods.base import Pod, PodBook, PodContext, ProposalReport, proposal_id_for
 from atlas.core.calendar import TradingCalendar
-from atlas.core.config import AtlasConfig, SystematicPodConfig
+from atlas.core.config import AtlasConfig, PodConfig, SystematicPodConfig
 from atlas.core.errors import ConfigError
 from atlas.core.pit import guard_not_label
+from atlas.core.types import PodProposal, View
 from atlas.core.types.base import FrozenDict
 from atlas.data.view import DataView
 from atlas.quant.alpha.base import ALPHA_COLUMNS
-from atlas.quant.alpha.calibration import ic_history
+from atlas.quant.alpha.calibration import ic_history, trailing_ic
+from atlas.quant.alpha.multifactor import COMPOSITE, MultiFactorModel, combine, component_frame
+from atlas.quant.factors import FactorStore
 from atlas.quant.research.labels import compound_forward
 
 UNKNOWN_SECTOR = "unknown"
@@ -424,12 +436,236 @@ def merge_ic(seed: pd.DataFrame | None, journal_ic: pd.DataFrame | None) -> pd.D
     return merged.sort_index()
 
 
+# --- the pod (D4) ---------------------------------------------------------------------------------
+
+
+def _finite_or_none(value: float) -> float | None:
+    return None if math.isnan(value) else float(value)
+
+
+@dataclass(frozen=True)
+class _IcStats:
+    """The composite's trailing IC at one decision and what the model makes of it."""
+
+    source: str  # "prior" (too few known ICs) or "history"
+    used: float  # the Grinold IC (>= 0)
+    reliability: float  # in [0, 1]
+    mean: float  # NaN when too few known ICs
+    t_stat: float
+    n_obs: int
+
+
+class SystematicFactorPod(Pod):
+    """The Systematic Factor pod (module docstring; spec §8): deterministic, no LLM.
+
+    `atlas`: the settings the pod scores with (`quant.alpha.multifactor`, `quant.factors`,
+    `quant.research.min_names` for the journal's ICs); a view made under other alpha or
+    factor settings is refused (`ConfigError`), so the journal never mixes settings (R10).
+    `ic_seed` (optional): an IC history (index decision dates; columns components and/or
+    `composite`, e.g. a Stage 22 research run's) used on the dates the journal lacks.
+    `journal` (optional): a journal to continue (same settings). `factor_store` (optional):
+    the factor cache `component_frame` may read style scores from."""
+
+    def __init__(
+        self,
+        pod_id: str,
+        config: PodConfig,
+        *,
+        atlas: AtlasConfig,
+        ic_seed: pd.DataFrame | None = None,
+        journal: SignalJournal | None = None,
+        factor_store: FactorStore | None = None,
+        **kwargs: Any,
+    ) -> None:
+        if config.systematic is None:
+            raise ConfigError(f"pod {pod_id!r} needs a `systematic` section")
+        model_universe = atlas.quant.alpha.multifactor.universe
+        if config.universe != model_universe:
+            raise ConfigError(
+                f"pod {pod_id!r}: universe {config.universe!r} differs from the alpha model's "
+                f"universe {model_universe!r} (quant.alpha.multifactor.universe)"
+            )
+        super().__init__(pod_id, config, **kwargs)
+        self._settings = config.systematic
+        self._atlas = atlas
+        self._fingerprint = journal_fingerprint(atlas)
+        self._ic_seed = ic_seed
+        self._factor_store = factor_store
+        if journal is not None:
+            journal.require(self._fingerprint)
+        self._journal = journal if journal is not None else SignalJournal.empty(self._fingerprint)
+        self._diagnostics: Mapping[str, Any] = FrozenDict({})
+
+    @property
+    def settings(self) -> SystematicPodConfig:
+        """The pod's selection rules."""
+        return self._settings
+
+    @property
+    def journal(self) -> SignalJournal:
+        """The signal journal (the recorded cross-sections)."""
+        return self._journal
+
+    def set_journal(self, journal: SignalJournal) -> None:
+        """Continue from `journal` (e.g. restored with `SignalJournal.from_dict`); one made
+        under other settings raises `ConfigError`."""
+        journal.require(self._fingerprint)
+        self._journal = journal
+
+    def diagnostics(self) -> Mapping[str, Any]:
+        """The latest draft's signal statistics (the report's details; empty before one): a
+        copy, so a reader cannot change the pod's."""
+        return FrozenDict(copy.deepcopy(dict(self._diagnostics)))
+
+    def _ic_stats(self, ic: pd.DataFrame | None, view: DataView) -> _IcStats:
+        """The composite's trailing IC as `MultiFactorModel.predict_components` uses it."""
+        cfg = self._atlas.quant.alpha.multifactor
+        prior = _IcStats("prior", cfg.ic_prior, cfg.prior_confidence, math.nan, math.nan, 0)
+        if ic is None:
+            return prior
+        trailing = trailing_ic(
+            ic,
+            view.day,
+            cfg.horizon,
+            window_months=cfg.ic_window_months,
+            min_obs=cfg.ic_min_obs,
+            calendar=TradingCalendar(config=view.config.calendar),
+        )
+        if COMPOSITE not in trailing.index:
+            return prior
+        row = trailing.to_dict("index")[COMPOSITE]
+        mean, t, n = float(row["mean"]), float(row["t_stat"]), int(row["n_obs"])
+        if math.isnan(mean):
+            return _IcStats("prior", cfg.ic_prior, cfg.prior_confidence, mean, t, n)
+        used = max(mean, 0.0)
+        reliability = 0.0 if math.isnan(t) else min(max(t / cfg.t_full, 0.0), 1.0)
+        if used == 0.0:
+            reliability = 0.0
+        return _IcStats("history", used, reliability, mean, t, n)
+
+    def draft(self, ctx: PodContext) -> ProposalReport:
+        """The pod's views and exits for `ctx.day` (module docstring); records the day's
+        cross-section in the journal."""
+        view, day = ctx.view, ctx.day
+        if journal_fingerprint(view.config) != self._fingerprint:
+            raise ConfigError(
+                f"{self.pod_id}: the view's quant.alpha.multifactor / quant.factors settings "
+                "differ from the pod's: build the pod with the settings it scores with"
+            )
+        book = self.book_on(day)
+        cfg = self._atlas.quant.alpha.multifactor
+        panel = component_frame(view, config=cfg, factor_store=self._factor_store)
+        journal_ic = journal_ic_history(
+            self._journal, view, cfg.horizon, min_names=self._atlas.quant.research.min_names
+        )
+        ic = merge_ic(self._ic_seed, journal_ic)
+        model = MultiFactorModel(config=cfg, ic_history=ic, factor_store=self._factor_store)
+        frame = model.predict_components(view, panel)
+        weights, weight_source = model.weights(view, cfg)
+        stats = self._ic_stats(ic, view)
+        selection = select_book(frame, panel.sectors, book, self._settings)
+        exp = dict(zip(frame.index, frame["exp_return_ann"].to_numpy("float64"), strict=True))
+        conf = dict(zip(frame.index, frame["confidence"].to_numpy("float64"), strict=True))
+        views = tuple(
+            View(
+                ticker=s,
+                exp_return=float(exp[s]),
+                confidence=float(conf[s]),
+                horizon_days=cfg.horizon,
+            )
+            for s in selection.longs + selection.shorts
+        )
+        exits = tuple(sorted(selection.exited))
+        signal_on = stats.used > 0 and not frame.empty
+        details = self._details(
+            frame, panel.values.columns, weights, weight_source, stats, selection, signal_on
+        )
+        if not panel.values.empty:
+            z = combine(
+                panel.values,
+                panel.sectors,
+                weights,
+                min_coverage=cfg.min_coverage,
+                min_names=cfg.min_names,
+            ).z
+            entry = panel.values.assign(**{COMPOSITE: z})
+            self._journal = self._journal.record(day, entry)
+        self._journal = self._journal.trim(day, window_months=cfg.ic_window_months)
+        details["journal_days"] = len(self._journal.days)
+        details["seed_obs"] = 0 if self._ic_seed is None else len(self._ic_seed)
+        details["ic"]["journal_obs"] = int(
+            journal_ic[COMPOSITE].notna().sum() if COMPOSITE in journal_ic.columns else 0
+        )
+        details["ic"]["seed_obs"] = details.pop("seed_obs")
+        proposal = PodProposal(
+            id=proposal_id_for(self.pod_id, day),
+            pod=self.pod_id,
+            as_of=day,
+            views=views,
+            exits=exits,
+            rationale=self._rationale(selection, stats, len(frame), signal_on),
+        )
+        frozen = FrozenDict(details)
+        self._diagnostics = frozen
+        return ProposalReport(proposal=proposal, details=frozen)
+
+    def _details(
+        self,
+        frame: pd.DataFrame,
+        components: pd.Index,
+        weights: Mapping[str, float],
+        weight_source: str,
+        stats: _IcStats,
+        selection: Selection,
+        signal_on: bool,
+    ) -> dict[str, Any]:
+        return {
+            "signal": "on" if signal_on else "off",
+            "scored": len(frame),
+            "components": [str(c) for c in components],
+            "horizon_days": self._atlas.quant.alpha.multifactor.horizon,
+            "ic": {
+                "source": stats.source,
+                "used": float(stats.used),
+                "reliability": float(stats.reliability),
+                "mean": _finite_or_none(stats.mean),
+                "t_stat": _finite_or_none(stats.t_stat),
+                "n_obs": stats.n_obs,
+            },
+            "weights": {str(k): float(v) for k, v in sorted(weights.items())},
+            "weight_source": weight_source,
+            "quotas": {g: list(q) for g, q in selection.quotas.items()},
+            "counts": {g: list(c) for g, c in selection.counts.items()},
+            "longs": list(selection.longs),
+            "shorts": list(selection.shorts),
+            "kept": sorted(selection.kept),
+            "entered": sorted(selection.entered),
+            "exits": {s: r.value for s, r in sorted(selection.exited.items())},
+            "traded": selection.traded,
+        }
+
+    @staticmethod
+    def _rationale(selection: Selection, stats: _IcStats, scored: int, signal_on: bool) -> str:
+        head = (
+            f"Systematic factor: {len(selection.longs)} long, {len(selection.shorts)} short "
+            f"of {scored} scored names"
+        )
+        ic = f"IC {stats.used:.4f} from the {stats.source}, reliability {stats.reliability:.2f}"
+        if not signal_on:
+            head = f"Systematic factor signal off ({scored} scored names): no view"
+        return (
+            f"{head}; {ic}; {len(selection.kept)} kept by the hold band, "
+            f"{len(selection.entered)} entered, {len(selection.exited)} exits."
+        )
+
+
 __all__ = [
     "ALL_NAMES",
     "UNKNOWN_SECTOR",
     "ExitReason",
     "Selection",
     "SignalJournal",
+    "SystematicFactorPod",
     "journal_fingerprint",
     "journal_ic_history",
     "merge_ic",
