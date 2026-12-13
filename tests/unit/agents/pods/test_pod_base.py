@@ -8,6 +8,7 @@ from typing import Any
 
 import pytest
 from pod_world import DAY, view_of
+from structlog.testing import capture_logs
 
 from atlas.agents.pods.base import (
     Pod,
@@ -419,3 +420,71 @@ def test_context_day_is_the_views() -> None:
         "trust",
         "triggered",
     }
+
+
+# --- from the mutation run (Task 10) -------------------------------------------------------------
+
+
+def test_an_empty_book_is_the_pods_on_the_day() -> None:
+    book = PodBook.empty("p", DAY)
+    assert (book.pod, book.as_of, dict(book.weights)) == ("p", DAY, {})
+    assert book == PodBook("p", DAY)
+
+
+def test_book_from_positions_takes_a_nav_below_one() -> None:
+    held = [Position(symbol="AAPL", quantity=Decimal("1"), avg_cost=Decimal("1"), pod="p")]
+    book = PodBook.from_positions(
+        "p", DAY, held, prices={"AAPL": Decimal("0.1")}, nav=Decimal("0.5")
+    )
+    assert dict(book.weights) == {"AAPL": pytest.approx(0.2)}
+
+
+def test_book_from_positions_reads_past_other_pods_and_flat_positions() -> None:
+    positions = [
+        Position(symbol="MSFT", quantity=Decimal("10"), avg_cost=Decimal("1"), pod="other"),
+        Position(symbol="CVX", quantity=Decimal("0"), avg_cost=Decimal("0"), pod="p"),
+        Position(symbol="AAPL", quantity=Decimal("10"), avg_cost=Decimal("1"), pod="p"),
+    ]
+    prices = {"AAPL": Decimal(10), "MSFT": Decimal(10), "CVX": Decimal(10)}
+    book = PodBook.from_positions("p", DAY, positions, prices=prices, nav=Decimal(1000))
+    assert dict(book.weights) == {"AAPL": pytest.approx(0.1)}
+
+
+def test_tracker_takes_marks_of_one_and_below() -> None:
+    tracker = PodPnLTracker()
+    tracker.mark(date(2024, 5, 1), Decimal("0.5"))
+    out = tracker.mark(date(2024, 5, 2), Decimal("1"))
+    assert (out.pnl, out.high_water_mark, out.drawdown) == (Decimal("0.5"), Decimal("1"), 0.0)
+
+
+def test_a_pod_keeps_the_tracker_it_is_given() -> None:
+    tracker = PodPnLTracker()
+    tracker.mark(DAY, Decimal("100"))
+    pod = _pod(tracker=tracker)
+    assert pod.tracker is tracker and pod.pnl() == tracker.latest()
+
+
+def test_propose_logs_each_mandate_clip_and_the_proposal(pod_lake: Lake) -> None:
+    pod = _pod(views=(_view("AAPL"), _view("ZZZ")))
+    with capture_logs() as logs:
+        pod.propose_report(PodContext(view_of(pod_lake)))
+    assert [e for e in logs if e["event"].startswith("pod.")] == [
+        {
+            "event": "pod.mandate_clip",
+            "log_level": "warning",
+            "pod": "toy",
+            "as_of": "2024-05-01",
+            "ticker": "ZZZ",
+            "rule": "universe",
+            "detail": "view on a name outside the pod universe",
+        },
+        {
+            "event": "pod.proposal",
+            "log_level": "info",
+            "pod": "toy",
+            "as_of": "2024-05-01",
+            "views": 1,
+            "exits": 0,
+            "clips": 2,
+        },
+    ]

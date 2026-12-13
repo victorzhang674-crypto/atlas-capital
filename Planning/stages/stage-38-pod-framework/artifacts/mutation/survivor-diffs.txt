@@ -1,0 +1,2051 @@
+### atlas.agents.pods.registry.x_build_pods__mutmut_22
+--- src/atlas/agents/pods/registry.py
++++ src/atlas/agents/pods/registry.py
+@@ -16,7 +16,7 @@
+             raise ConfigError(f"the factory of pod {pod_id!r} built pod {pod.pod_id!r}")
+         pods[pod_id] = pod
+     if unimplemented:
+-        _log.warning("pods.unimplemented", pods=unimplemented)
++        _log.warning(None, pods=unimplemented)
+     _log.info("pods.built", pods=list(pods), disabled=disabled)
+     return PodRegistry(
+         pods=FrozenDict(pods), disabled=tuple(disabled), unimplemented=tuple(unimplemented)
+### atlas.agents.pods.registry.x_build_pods__mutmut_23
+--- src/atlas/agents/pods/registry.py
++++ src/atlas/agents/pods/registry.py
+@@ -16,7 +16,7 @@
+             raise ConfigError(f"the factory of pod {pod_id!r} built pod {pod.pod_id!r}")
+         pods[pod_id] = pod
+     if unimplemented:
+-        _log.warning("pods.unimplemented", pods=unimplemented)
++        _log.warning("pods.unimplemented", pods=None)
+     _log.info("pods.built", pods=list(pods), disabled=disabled)
+     return PodRegistry(
+         pods=FrozenDict(pods), disabled=tuple(disabled), unimplemented=tuple(unimplemented)
+### atlas.agents.pods.registry.x_build_pods__mutmut_24
+--- src/atlas/agents/pods/registry.py
++++ src/atlas/agents/pods/registry.py
+@@ -16,7 +16,7 @@
+             raise ConfigError(f"the factory of pod {pod_id!r} built pod {pod.pod_id!r}")
+         pods[pod_id] = pod
+     if unimplemented:
+-        _log.warning("pods.unimplemented", pods=unimplemented)
++        _log.warning(pods=unimplemented)
+     _log.info("pods.built", pods=list(pods), disabled=disabled)
+     return PodRegistry(
+         pods=FrozenDict(pods), disabled=tuple(disabled), unimplemented=tuple(unimplemented)
+### atlas.agents.pods.registry.x_build_pods__mutmut_25
+--- src/atlas/agents/pods/registry.py
++++ src/atlas/agents/pods/registry.py
+@@ -16,7 +16,7 @@
+             raise ConfigError(f"the factory of pod {pod_id!r} built pod {pod.pod_id!r}")
+         pods[pod_id] = pod
+     if unimplemented:
+-        _log.warning("pods.unimplemented", pods=unimplemented)
++        _log.warning("pods.unimplemented", )
+     _log.info("pods.built", pods=list(pods), disabled=disabled)
+     return PodRegistry(
+         pods=FrozenDict(pods), disabled=tuple(disabled), unimplemented=tuple(unimplemented)
+### atlas.agents.pods.registry.x_build_pods__mutmut_26
+--- src/atlas/agents/pods/registry.py
++++ src/atlas/agents/pods/registry.py
+@@ -16,7 +16,7 @@
+             raise ConfigError(f"the factory of pod {pod_id!r} built pod {pod.pod_id!r}")
+         pods[pod_id] = pod
+     if unimplemented:
+-        _log.warning("pods.unimplemented", pods=unimplemented)
++        _log.warning("XXpods.unimplementedXX", pods=unimplemented)
+     _log.info("pods.built", pods=list(pods), disabled=disabled)
+     return PodRegistry(
+         pods=FrozenDict(pods), disabled=tuple(disabled), unimplemented=tuple(unimplemented)
+### atlas.agents.pods.registry.x_build_pods__mutmut_27
+--- src/atlas/agents/pods/registry.py
++++ src/atlas/agents/pods/registry.py
+@@ -16,7 +16,7 @@
+             raise ConfigError(f"the factory of pod {pod_id!r} built pod {pod.pod_id!r}")
+         pods[pod_id] = pod
+     if unimplemented:
+-        _log.warning("pods.unimplemented", pods=unimplemented)
++        _log.warning("PODS.UNIMPLEMENTED", pods=unimplemented)
+     _log.info("pods.built", pods=list(pods), disabled=disabled)
+     return PodRegistry(
+         pods=FrozenDict(pods), disabled=tuple(disabled), unimplemented=tuple(unimplemented)
+### atlas.agents.pods.registry.x_build_pods__mutmut_29
+--- src/atlas/agents/pods/registry.py
++++ src/atlas/agents/pods/registry.py
+@@ -17,7 +17,7 @@
+         pods[pod_id] = pod
+     if unimplemented:
+         _log.warning("pods.unimplemented", pods=unimplemented)
+-    _log.info("pods.built", pods=list(pods), disabled=disabled)
++    _log.info("pods.built", pods=None, disabled=disabled)
+     return PodRegistry(
+         pods=FrozenDict(pods), disabled=tuple(disabled), unimplemented=tuple(unimplemented)
+     )
+### atlas.agents.pods.registry.x_build_pods__mutmut_30
+--- src/atlas/agents/pods/registry.py
++++ src/atlas/agents/pods/registry.py
+@@ -17,7 +17,7 @@
+         pods[pod_id] = pod
+     if unimplemented:
+         _log.warning("pods.unimplemented", pods=unimplemented)
+-    _log.info("pods.built", pods=list(pods), disabled=disabled)
++    _log.info("pods.built", pods=list(pods), disabled=None)
+     return PodRegistry(
+         pods=FrozenDict(pods), disabled=tuple(disabled), unimplemented=tuple(unimplemented)
+     )
+### atlas.agents.pods.registry.x_build_pods__mutmut_32
+--- src/atlas/agents/pods/registry.py
++++ src/atlas/agents/pods/registry.py
+@@ -17,7 +17,7 @@
+         pods[pod_id] = pod
+     if unimplemented:
+         _log.warning("pods.unimplemented", pods=unimplemented)
+-    _log.info("pods.built", pods=list(pods), disabled=disabled)
++    _log.info("pods.built", disabled=disabled)
+     return PodRegistry(
+         pods=FrozenDict(pods), disabled=tuple(disabled), unimplemented=tuple(unimplemented)
+     )
+### atlas.agents.pods.registry.x_build_pods__mutmut_33
+--- src/atlas/agents/pods/registry.py
++++ src/atlas/agents/pods/registry.py
+@@ -17,7 +17,7 @@
+         pods[pod_id] = pod
+     if unimplemented:
+         _log.warning("pods.unimplemented", pods=unimplemented)
+-    _log.info("pods.built", pods=list(pods), disabled=disabled)
++    _log.info("pods.built", pods=list(pods), )
+     return PodRegistry(
+         pods=FrozenDict(pods), disabled=tuple(disabled), unimplemented=tuple(unimplemented)
+     )
+### atlas.agents.pods.registry.x_default_factories__mutmut_3
+--- src/atlas/agents/pods/registry.py
++++ src/atlas/agents/pods/registry.py
+@@ -3,4 +3,4 @@
+     agent on `gateway` with `agent_kwargs` (traces, audit, clock, memory...)."""
+     from atlas.agents.pods.fundamental_ls import fundamental_ls_factory
+ 
+-    return {"fundamental_ls": fundamental_ls_factory(gateway, **agent_kwargs)}
++    return {"fundamental_ls": fundamental_ls_factory(None, **agent_kwargs)}
+### atlas.agents.pods.registry.x_default_factories__mutmut_5
+--- src/atlas/agents/pods/registry.py
++++ src/atlas/agents/pods/registry.py
+@@ -3,4 +3,4 @@
+     agent on `gateway` with `agent_kwargs` (traces, audit, clock, memory...)."""
+     from atlas.agents.pods.fundamental_ls import fundamental_ls_factory
+ 
+-    return {"fundamental_ls": fundamental_ls_factory(gateway, **agent_kwargs)}
++    return {"fundamental_ls": fundamental_ls_factory(gateway, )}
+### atlas.agents.pods.mandate.x__side__mutmut_2
+--- src/atlas/agents/pods/mandate.py
++++ src/atlas/agents/pods/mandate.py
+@@ -1,2 +1,2 @@
+ def _side(value: float) -> int:
+-    return (value > 0) - (value < 0)
++    return (value >= 0) - (value < 0)
+### atlas.agents.pods.mandate.x__side_allowed__mutmut_4
+--- src/atlas/agents/pods/mandate.py
++++ src/atlas/agents/pods/mandate.py
+@@ -1,2 +1,2 @@
+ def _side_allowed(side: int, mandate: PodMandate) -> bool:
+-    return (side > 0 and mandate.long_allowed) or (side < 0 and mandate.short_allowed) or side == 0
++    return (side >= 0 and mandate.long_allowed) or (side < 0 and mandate.short_allowed) or side == 0
+### atlas.agents.pods.mandate.x__side_allowed__mutmut_7
+--- src/atlas/agents/pods/mandate.py
++++ src/atlas/agents/pods/mandate.py
+@@ -1,2 +1,2 @@
+ def _side_allowed(side: int, mandate: PodMandate) -> bool:
+-    return (side > 0 and mandate.long_allowed) or (side < 0 and mandate.short_allowed) or side == 0
++    return (side > 0 and mandate.long_allowed) or (side <= 0 and mandate.short_allowed) or side == 0
+### atlas.agents.pods.mandate.x__side_allowed__mutmut_8
+--- src/atlas/agents/pods/mandate.py
++++ src/atlas/agents/pods/mandate.py
+@@ -1,2 +1,2 @@
+ def _side_allowed(side: int, mandate: PodMandate) -> bool:
+-    return (side > 0 and mandate.long_allowed) or (side < 0 and mandate.short_allowed) or side == 0
++    return (side > 0 and mandate.long_allowed) or (side < 1 and mandate.short_allowed) or side == 0
+### atlas.agents.pods.mandate.x__side_name__mutmut_5
+--- src/atlas/agents/pods/mandate.py
++++ src/atlas/agents/pods/mandate.py
+@@ -1,2 +1,2 @@
+ def _side_name(side: int) -> str:
+-    return "long" if side > 0 else "short"
++    return "long" if side >= 0 else "short"
+### atlas.agents.pods.mandate.x_apply_mandate__mutmut_30
+--- src/atlas/agents/pods/mandate.py
++++ src/atlas/agents/pods/mandate.py
+@@ -21,7 +21,7 @@
+     for view in proposal.views:
+         side = _side(view.exp_return)
+         if view.ticker not in members:
+-            drop(view.ticker, MandateRule.UNIVERSE, "view on a name outside the pod universe")
++            drop(view.ticker, MandateRule.UNIVERSE, "XXview on a name outside the pod universeXX")
+         elif not _side_allowed(side, mandate):
+             drop(view.ticker, MandateRule.SIDE, f"{_side_name(side)} views are not allowed")
+         else:
+### atlas.agents.pods.mandate.x_apply_mandate__mutmut_51
+--- src/atlas/agents/pods/mandate.py
++++ src/atlas/agents/pods/mandate.py
+@@ -30,7 +30,7 @@
+         side = _side(weights[ticker])
+         if ticker not in members:
+             del weights[ticker]
+-            drop(ticker, MandateRule.UNIVERSE, "target weight outside the pod universe")
++            drop(ticker, MandateRule.UNIVERSE, None)
+         elif not _side_allowed(side, mandate):
+             del weights[ticker]
+             drop(ticker, MandateRule.SIDE, f"{_side_name(side)} weights are not allowed")
+### atlas.agents.pods.mandate.x_apply_mandate__mutmut_55
+--- src/atlas/agents/pods/mandate.py
++++ src/atlas/agents/pods/mandate.py
+@@ -30,7 +30,7 @@
+         side = _side(weights[ticker])
+         if ticker not in members:
+             del weights[ticker]
+-            drop(ticker, MandateRule.UNIVERSE, "target weight outside the pod universe")
++            drop(ticker, MandateRule.UNIVERSE, "XXtarget weight outside the pod universeXX")
+         elif not _side_allowed(side, mandate):
+             del weights[ticker]
+             drop(ticker, MandateRule.SIDE, f"{_side_name(side)} weights are not allowed")
+### atlas.agents.pods.mandate.x_apply_mandate__mutmut_56
+--- src/atlas/agents/pods/mandate.py
++++ src/atlas/agents/pods/mandate.py
+@@ -30,7 +30,7 @@
+         side = _side(weights[ticker])
+         if ticker not in members:
+             del weights[ticker]
+-            drop(ticker, MandateRule.UNIVERSE, "target weight outside the pod universe")
++            drop(ticker, MandateRule.UNIVERSE, "TARGET WEIGHT OUTSIDE THE POD UNIVERSE")
+         elif not _side_allowed(side, mandate):
+             del weights[ticker]
+             drop(ticker, MandateRule.SIDE, f"{_side_name(side)} weights are not allowed")
+### atlas.agents.pods.mandate.x_apply_mandate__mutmut_64
+--- src/atlas/agents/pods/mandate.py
++++ src/atlas/agents/pods/mandate.py
+@@ -33,7 +33,7 @@
+             drop(ticker, MandateRule.UNIVERSE, "target weight outside the pod universe")
+         elif not _side_allowed(side, mandate):
+             del weights[ticker]
+-            drop(ticker, MandateRule.SIDE, f"{_side_name(side)} weights are not allowed")
++            drop(ticker, MandateRule.SIDE, None)
+ 
+     low, high = mandate.min_horizon_days, mandate.max_horizon_days
+     for i, view in enumerate(views):
+### atlas.agents.pods.mandate.x_apply_mandate__mutmut_99
+--- src/atlas/agents/pods/mandate.py
++++ src/atlas/agents/pods/mandate.py
+@@ -51,7 +51,7 @@
+ 
+     names = {v.ticker for v in views} | set(weights)
+     excess = len(names) - mandate.max_names
+-    if excess > 0:
++    if excess >= 0:
+         view_only = sorted(
+             (v for v in views if v.ticker not in weights),
+             key=lambda v: (v.confidence, _desc(v.ticker)),
+### atlas.agents.pods.mandate.x_apply_mandate__mutmut_111
+--- src/atlas/agents/pods/mandate.py
++++ src/atlas/agents/pods/mandate.py
+@@ -56,7 +56,7 @@
+             (v for v in views if v.ticker not in weights),
+             key=lambda v: (v.confidence, _desc(v.ticker)),
+         )
+-        weighted = sorted(weights, key=lambda t: (abs(weights[t]), _desc(t)))
++        weighted = sorted(weights, key=None)
+         order = [v.ticker for v in view_only] + weighted
+         for ticker in order[:excess]:
+             views = [v for v in views if v.ticker != ticker]
+### atlas.agents.pods.mandate.x_apply_mandate__mutmut_113
+--- src/atlas/agents/pods/mandate.py
++++ src/atlas/agents/pods/mandate.py
+@@ -56,7 +56,7 @@
+             (v for v in views if v.ticker not in weights),
+             key=lambda v: (v.confidence, _desc(v.ticker)),
+         )
+-        weighted = sorted(weights, key=lambda t: (abs(weights[t]), _desc(t)))
++        weighted = sorted(weights, )
+         order = [v.ticker for v in view_only] + weighted
+         for ticker in order[:excess]:
+             views = [v for v in views if v.ticker != ticker]
+### atlas.agents.pods.mandate.x_apply_mandate__mutmut_133
+--- src/atlas/agents/pods/mandate.py
++++ src/atlas/agents/pods/mandate.py
+@@ -64,7 +64,7 @@
+             drop(ticker, MandateRule.MAX_NAMES, f"more than {mandate.max_names} names")
+ 
+     gross = math.fsum(abs(w) for w in weights.values())
+-    if gross > mandate.max_gross + GROSS_TOLERANCE:
++    if gross >= mandate.max_gross + GROSS_TOLERANCE:
+         scale = mandate.max_gross / gross
+         weights = {t: w * scale for t, w in weights.items()}
+         clips.append(
+### atlas.agents.pods.mandate.x_apply_mandate__mutmut_153
+--- src/atlas/agents/pods/mandate.py
++++ src/atlas/agents/pods/mandate.py
+@@ -80,7 +80,7 @@
+         if ticker in book.held:
+             exits.append(ticker)
+         else:
+-            clips.append(Clip(ticker, MandateRule.NOT_HELD, "exit of a name the pod does not hold"))
++            clips.append(Clip(ticker, MandateRule.NOT_HELD, None))
+     kept = {v.ticker for v in views} | set(weights)
+     for ticker in sorted(book.held):
+         if ticker in exits or ticker in kept:
+### atlas.agents.pods.mandate.x_apply_mandate__mutmut_157
+--- src/atlas/agents/pods/mandate.py
++++ src/atlas/agents/pods/mandate.py
+@@ -80,7 +80,7 @@
+         if ticker in book.held:
+             exits.append(ticker)
+         else:
+-            clips.append(Clip(ticker, MandateRule.NOT_HELD, "exit of a name the pod does not hold"))
++            clips.append(Clip(ticker, MandateRule.NOT_HELD, "XXexit of a name the pod does not holdXX"))
+     kept = {v.ticker for v in views} | set(weights)
+     for ticker in sorted(book.held):
+         if ticker in exits or ticker in kept:
+### atlas.agents.pods.mandate.x_apply_mandate__mutmut_158
+--- src/atlas/agents/pods/mandate.py
++++ src/atlas/agents/pods/mandate.py
+@@ -80,7 +80,7 @@
+         if ticker in book.held:
+             exits.append(ticker)
+         else:
+-            clips.append(Clip(ticker, MandateRule.NOT_HELD, "exit of a name the pod does not hold"))
++            clips.append(Clip(ticker, MandateRule.NOT_HELD, "EXIT OF A NAME THE POD DOES NOT HOLD"))
+     kept = {v.ticker for v in views} | set(weights)
+     for ticker in sorted(book.held):
+         if ticker in exits or ticker in kept:
+### atlas.agents.pods.mandate.x__desc__mutmut_3
+--- src/atlas/agents/pods/mandate.py
++++ src/atlas/agents/pods/mandate.py
+@@ -1,3 +1,3 @@
+ def _desc(ticker: str) -> tuple[int, ...]:
+     """A key that sorts tickers in reverse order (the later ticker first)."""
+-    return (*(-ord(c) for c in ticker), 0)
++    return (*(-ord(c) for c in ticker), 1)
+### atlas.agents.pods.mandate.x_mandate_violations__mutmut_21
+--- src/atlas/agents/pods/mandate.py
++++ src/atlas/agents/pods/mandate.py
+@@ -18,7 +18,7 @@
+             problems.append(f"view on {view.ticker} with horizon {view.horizon_days}")
+     for ticker, weight in weights.items():
+         if ticker not in members:
+-            problems.append(f"weight on {ticker} outside the universe")
++            problems.append(None)
+         if not _side_allowed(_side(weight), mandate):
+             problems.append(f"weight on {ticker} on a side not allowed")
+     names = {v.ticker for v in proposal.views} | set(weights)
+### atlas.agents.pods.mandate.x_mandate_violations__mutmut_28
+--- src/atlas/agents/pods/mandate.py
++++ src/atlas/agents/pods/mandate.py
+@@ -20,7 +20,7 @@
+         if ticker not in members:
+             problems.append(f"weight on {ticker} outside the universe")
+         if not _side_allowed(_side(weight), mandate):
+-            problems.append(f"weight on {ticker} on a side not allowed")
++            problems.append(None)
+     names = {v.ticker for v in proposal.views} | set(weights)
+     if len(names) > mandate.max_names:
+         problems.append(f"{len(names)} names, over {mandate.max_names}")
+### atlas.agents.pods.mandate.x_mandate_violations__mutmut_37
+--- src/atlas/agents/pods/mandate.py
++++ src/atlas/agents/pods/mandate.py
+@@ -25,7 +25,7 @@
+     if len(names) > mandate.max_names:
+         problems.append(f"{len(names)} names, over {mandate.max_names}")
+     gross = math.fsum(abs(w) for w in weights.values())
+-    if gross > mandate.max_gross + GROSS_TOLERANCE:
++    if gross >= mandate.max_gross + GROSS_TOLERANCE:
+         problems.append(f"gross {gross} over {mandate.max_gross}")
+     for ticker in proposal.exits:
+         if ticker not in book.held:
+### atlas.agents.pods.base.xǁPodBookǁempty__mutmut_1
+--- src/atlas/agents/pods/base.py
++++ src/atlas/agents/pods/base.py
+@@ -1,4 +1,4 @@
+ @classmethod
+ def empty(cls, pod: str, as_of: date) -> "PodBook":
+     """A book with no positions."""
+-    return cls(pod, as_of, {})
++    return cls(None, as_of, {})
+### atlas.agents.pods.base.xǁPodBookǁempty__mutmut_2
+--- src/atlas/agents/pods/base.py
++++ src/atlas/agents/pods/base.py
+@@ -1,4 +1,4 @@
+ @classmethod
+ def empty(cls, pod: str, as_of: date) -> "PodBook":
+     """A book with no positions."""
+-    return cls(pod, as_of, {})
++    return cls(pod, None, {})
+### atlas.agents.pods.base.xǁPodBookǁempty__mutmut_4
+--- src/atlas/agents/pods/base.py
++++ src/atlas/agents/pods/base.py
+@@ -1,4 +1,4 @@
+ @classmethod
+ def empty(cls, pod: str, as_of: date) -> "PodBook":
+     """A book with no positions."""
+-    return cls(pod, as_of, {})
++    return cls(as_of, {})
+### atlas.agents.pods.base.xǁPodBookǁempty__mutmut_5
+--- src/atlas/agents/pods/base.py
++++ src/atlas/agents/pods/base.py
+@@ -1,4 +1,4 @@
+ @classmethod
+ def empty(cls, pod: str, as_of: date) -> "PodBook":
+     """A book with no positions."""
+-    return cls(pod, as_of, {})
++    return cls(pod, {})
+### atlas.agents.pods.base.xǁPodBookǁempty__mutmut_6
+--- src/atlas/agents/pods/base.py
++++ src/atlas/agents/pods/base.py
+@@ -1,4 +1,4 @@
+ @classmethod
+ def empty(cls, pod: str, as_of: date) -> "PodBook":
+     """A book with no positions."""
+-    return cls(pod, as_of, {})
++    return cls(pod, as_of, )
+### atlas.agents.pods.base.xǁPodBookǁfrom_positions__mutmut_4
+--- src/atlas/agents/pods/base.py
++++ src/atlas/agents/pods/base.py
+@@ -11,7 +11,7 @@
+     """The book of `pod` from fund `positions` (only those tagged with `pod`; flat ones are
+         left out): weight = quantity x price / `nav`. The hook Stage 52's ledger calls. A held
+         symbol with no price raises `DataError`; `nav` must be positive."""
+-    if not (nav.is_finite() and nav > 0):
++    if not (nav.is_finite() and nav > 1):
+         raise ValueError(f"{pod}: NAV must be positive and finite, got {nav}")
+     weights: dict[str, float] = {}
+     for position in positions:
+### atlas.agents.pods.base.xǁPodBookǁfrom_positions__mutmut_11
+--- src/atlas/agents/pods/base.py
++++ src/atlas/agents/pods/base.py
+@@ -16,7 +16,7 @@
+     weights: dict[str, float] = {}
+     for position in positions:
+         if position.pod != pod or position.quantity == 0:
+-            continue
++            break
+         price = prices.get(position.symbol)
+         if price is None:
+             raise DataError(f"{pod}: no price for held {position.symbol} on {as_of}")
+### atlas.agents.pods.base.xǁPodPnLTrackerǁmark__mutmut_6
+--- src/atlas/agents/pods/base.py
++++ src/atlas/agents/pods/base.py
+@@ -1,6 +1,6 @@
+ def mark(self, day: date, nav: Decimal) -> PodPnL:
+     """Record the pod's NAV-equivalent on `day` and return its `PodPnL`."""
+-    if not isinstance(nav, Decimal) or not nav.is_finite() or nav <= 0:
++    if not isinstance(nav, Decimal) or not nav.is_finite() or nav <= 1:
+         raise ValueError(f"a pod mark must be a positive finite Decimal, got {nav!r}")
+     last = self._history[-1] if self._history else None
+     if last is not None and day <= last.as_of:
+### atlas.agents.pods.base.x_outlook_of__mutmut_24
+--- src/atlas/agents/pods/base.py
++++ src/atlas/agents/pods/base.py
+@@ -10,7 +10,7 @@
+     low_quality = getattr(value, "low_quality", None)
+     if not isinstance(output, MacroOutlook) or not isinstance(low_quality, bool):
+         raise TypeError(
+-            "outlook must be a MacroOutlook or carry one in `output` with a bool `low_quality`, "
++            "XXoutlook must be a MacroOutlook or carry one in `output` with a bool `low_quality`, XX"
+             f"got {type(value).__name__}"
+         )
+     return output, low_quality
+### atlas.agents.pods.base.x_outlook_of__mutmut_27
+--- src/atlas/agents/pods/base.py
++++ src/atlas/agents/pods/base.py
+@@ -11,6 +11,6 @@
+     if not isinstance(output, MacroOutlook) or not isinstance(low_quality, bool):
+         raise TypeError(
+             "outlook must be a MacroOutlook or carry one in `output` with a bool `low_quality`, "
+-            f"got {type(value).__name__}"
++            f"got {type(None).__name__}"
+         )
+     return output, low_quality
+### atlas.agents.pods.base.xǁPodǁ__init____mutmut_9
+--- src/atlas/agents/pods/base.py
++++ src/atlas/agents/pods/base.py
+@@ -12,7 +12,7 @@
+     self.pod_id = pod_id
+     self.config = config
+     self._book = book
+-    self._tracker = tracker if tracker is not None else PodPnLTracker()
++    self._tracker = tracker if (tracker is not None) and False else PodPnLTracker()
+     self._audit = audit
+     if book is not None:
+         self._check_book(book)
+### atlas.agents.pods.base.xǁPodǁpropose_report__mutmut_22
+--- src/atlas/agents/pods/base.py
++++ src/atlas/agents/pods/base.py
+@@ -20,7 +20,7 @@
+     )
+     for clip in result.clips:
+         _log.warning(
+-            "pod.mandate_clip",
++            None,
+             pod=self.pod_id,
+             as_of=ctx.day.isoformat(),
+             ticker=clip.ticker,
+### atlas.agents.pods.base.xǁPodǁpropose_report__mutmut_23
+--- src/atlas/agents/pods/base.py
++++ src/atlas/agents/pods/base.py
+@@ -21,7 +21,7 @@
+     for clip in result.clips:
+         _log.warning(
+             "pod.mandate_clip",
+-            pod=self.pod_id,
++            pod=None,
+             as_of=ctx.day.isoformat(),
+             ticker=clip.ticker,
+             rule=clip.rule.value,
+### atlas.agents.pods.base.xǁPodǁpropose_report__mutmut_24
+--- src/atlas/agents/pods/base.py
++++ src/atlas/agents/pods/base.py
+@@ -22,7 +22,7 @@
+         _log.warning(
+             "pod.mandate_clip",
+             pod=self.pod_id,
+-            as_of=ctx.day.isoformat(),
++            as_of=None,
+             ticker=clip.ticker,
+             rule=clip.rule.value,
+             detail=clip.detail,
+### atlas.agents.pods.base.xǁPodǁpropose_report__mutmut_25
+--- src/atlas/agents/pods/base.py
++++ src/atlas/agents/pods/base.py
+@@ -23,7 +23,7 @@
+             "pod.mandate_clip",
+             pod=self.pod_id,
+             as_of=ctx.day.isoformat(),
+-            ticker=clip.ticker,
++            ticker=None,
+             rule=clip.rule.value,
+             detail=clip.detail,
+         )
+### atlas.agents.pods.base.xǁPodǁpropose_report__mutmut_26
+--- src/atlas/agents/pods/base.py
++++ src/atlas/agents/pods/base.py
+@@ -24,7 +24,7 @@
+             pod=self.pod_id,
+             as_of=ctx.day.isoformat(),
+             ticker=clip.ticker,
+-            rule=clip.rule.value,
++            rule=None,
+             detail=clip.detail,
+         )
+     report = ProposalReport(
+### atlas.agents.pods.base.xǁPodǁpropose_report__mutmut_27
+--- src/atlas/agents/pods/base.py
++++ src/atlas/agents/pods/base.py
+@@ -25,7 +25,7 @@
+             as_of=ctx.day.isoformat(),
+             ticker=clip.ticker,
+             rule=clip.rule.value,
+-            detail=clip.detail,
++            detail=None,
+         )
+     report = ProposalReport(
+         proposal=result.proposal,
+### atlas.agents.pods.base.xǁPodǁpropose_report__mutmut_28
+--- src/atlas/agents/pods/base.py
++++ src/atlas/agents/pods/base.py
+@@ -20,7 +20,6 @@
+     )
+     for clip in result.clips:
+         _log.warning(
+-            "pod.mandate_clip",
+             pod=self.pod_id,
+             as_of=ctx.day.isoformat(),
+             ticker=clip.ticker,
+### atlas.agents.pods.base.xǁPodǁpropose_report__mutmut_29
+--- src/atlas/agents/pods/base.py
++++ src/atlas/agents/pods/base.py
+@@ -21,7 +21,6 @@
+     for clip in result.clips:
+         _log.warning(
+             "pod.mandate_clip",
+-            pod=self.pod_id,
+             as_of=ctx.day.isoformat(),
+             ticker=clip.ticker,
+             rule=clip.rule.value,
+### atlas.agents.pods.base.xǁPodǁpropose_report__mutmut_30
+--- src/atlas/agents/pods/base.py
++++ src/atlas/agents/pods/base.py
+@@ -22,7 +22,6 @@
+         _log.warning(
+             "pod.mandate_clip",
+             pod=self.pod_id,
+-            as_of=ctx.day.isoformat(),
+             ticker=clip.ticker,
+             rule=clip.rule.value,
+             detail=clip.detail,
+### atlas.agents.pods.base.xǁPodǁpropose_report__mutmut_31
+--- src/atlas/agents/pods/base.py
++++ src/atlas/agents/pods/base.py
+@@ -23,7 +23,6 @@
+             "pod.mandate_clip",
+             pod=self.pod_id,
+             as_of=ctx.day.isoformat(),
+-            ticker=clip.ticker,
+             rule=clip.rule.value,
+             detail=clip.detail,
+         )
+### atlas.agents.pods.base.xǁPodǁpropose_report__mutmut_32
+--- src/atlas/agents/pods/base.py
++++ src/atlas/agents/pods/base.py
+@@ -24,7 +24,6 @@
+             pod=self.pod_id,
+             as_of=ctx.day.isoformat(),
+             ticker=clip.ticker,
+-            rule=clip.rule.value,
+             detail=clip.detail,
+         )
+     report = ProposalReport(
+### atlas.agents.pods.base.xǁPodǁpropose_report__mutmut_33
+--- src/atlas/agents/pods/base.py
++++ src/atlas/agents/pods/base.py
+@@ -25,8 +25,7 @@
+             as_of=ctx.day.isoformat(),
+             ticker=clip.ticker,
+             rule=clip.rule.value,
+-            detail=clip.detail,
+-        )
++            )
+     report = ProposalReport(
+         proposal=result.proposal,
+         clips=drafted.clips + result.clips,
+### atlas.agents.pods.base.xǁPodǁpropose_report__mutmut_34
+--- src/atlas/agents/pods/base.py
++++ src/atlas/agents/pods/base.py
+@@ -20,7 +20,7 @@
+     )
+     for clip in result.clips:
+         _log.warning(
+-            "pod.mandate_clip",
++            "XXpod.mandate_clipXX",
+             pod=self.pod_id,
+             as_of=ctx.day.isoformat(),
+             ticker=clip.ticker,
+### atlas.agents.pods.base.xǁPodǁpropose_report__mutmut_35
+--- src/atlas/agents/pods/base.py
++++ src/atlas/agents/pods/base.py
+@@ -20,7 +20,7 @@
+     )
+     for clip in result.clips:
+         _log.warning(
+-            "pod.mandate_clip",
++            "POD.MANDATE_CLIP",
+             pod=self.pod_id,
+             as_of=ctx.day.isoformat(),
+             ticker=clip.ticker,
+### atlas.agents.pods.base.xǁPodǁpropose_report__mutmut_53
+--- src/atlas/agents/pods/base.py
++++ src/atlas/agents/pods/base.py
+@@ -37,7 +37,7 @@
+             EventType.PROPOSAL,
+             self.pod_id,
+             {
+-                "proposal": report.proposal.model_dump(mode="json"),
++                "proposal": report.proposal.model_dump(mode=None),
+                 "clips": [c.as_dict() for c in report.clips],
+                 "details": dict(report.details),
+             },
+### atlas.agents.pods.base.xǁPodǁpropose_report__mutmut_54
+--- src/atlas/agents/pods/base.py
++++ src/atlas/agents/pods/base.py
+@@ -37,7 +37,7 @@
+             EventType.PROPOSAL,
+             self.pod_id,
+             {
+-                "proposal": report.proposal.model_dump(mode="json"),
++                "proposal": report.proposal.model_dump(mode="XXjsonXX"),
+                 "clips": [c.as_dict() for c in report.clips],
+                 "details": dict(report.details),
+             },
+### atlas.agents.pods.base.xǁPodǁpropose_report__mutmut_55
+--- src/atlas/agents/pods/base.py
++++ src/atlas/agents/pods/base.py
+@@ -37,7 +37,7 @@
+             EventType.PROPOSAL,
+             self.pod_id,
+             {
+-                "proposal": report.proposal.model_dump(mode="json"),
++                "proposal": report.proposal.model_dump(mode="JSON"),
+                 "clips": [c.as_dict() for c in report.clips],
+                 "details": dict(report.details),
+             },
+### atlas.agents.pods.base.xǁPodǁpropose_report__mutmut_62
+--- src/atlas/agents/pods/base.py
++++ src/atlas/agents/pods/base.py
+@@ -44,7 +44,7 @@
+         )
+     _log.info(
+         "pod.proposal",
+-        pod=self.pod_id,
++        pod=None,
+         as_of=ctx.day.isoformat(),
+         views=len(report.proposal.views),
+         exits=len(report.proposal.exits),
+### atlas.agents.pods.base.xǁPodǁpropose_report__mutmut_63
+--- src/atlas/agents/pods/base.py
++++ src/atlas/agents/pods/base.py
+@@ -45,7 +45,7 @@
+     _log.info(
+         "pod.proposal",
+         pod=self.pod_id,
+-        as_of=ctx.day.isoformat(),
++        as_of=None,
+         views=len(report.proposal.views),
+         exits=len(report.proposal.exits),
+         clips=len(report.clips),
+### atlas.agents.pods.base.xǁPodǁpropose_report__mutmut_64
+--- src/atlas/agents/pods/base.py
++++ src/atlas/agents/pods/base.py
+@@ -46,7 +46,7 @@
+         "pod.proposal",
+         pod=self.pod_id,
+         as_of=ctx.day.isoformat(),
+-        views=len(report.proposal.views),
++        views=None,
+         exits=len(report.proposal.exits),
+         clips=len(report.clips),
+     )
+### atlas.agents.pods.base.xǁPodǁpropose_report__mutmut_65
+--- src/atlas/agents/pods/base.py
++++ src/atlas/agents/pods/base.py
+@@ -47,7 +47,7 @@
+         pod=self.pod_id,
+         as_of=ctx.day.isoformat(),
+         views=len(report.proposal.views),
+-        exits=len(report.proposal.exits),
++        exits=None,
+         clips=len(report.clips),
+     )
+     return report
+### atlas.agents.pods.base.xǁPodǁpropose_report__mutmut_66
+--- src/atlas/agents/pods/base.py
++++ src/atlas/agents/pods/base.py
+@@ -48,6 +48,6 @@
+         as_of=ctx.day.isoformat(),
+         views=len(report.proposal.views),
+         exits=len(report.proposal.exits),
+-        clips=len(report.clips),
++        clips=None,
+     )
+     return report
+### atlas.agents.pods.base.xǁPodǁpropose_report__mutmut_68
+--- src/atlas/agents/pods/base.py
++++ src/atlas/agents/pods/base.py
+@@ -44,7 +44,6 @@
+         )
+     _log.info(
+         "pod.proposal",
+-        pod=self.pod_id,
+         as_of=ctx.day.isoformat(),
+         views=len(report.proposal.views),
+         exits=len(report.proposal.exits),
+### atlas.agents.pods.base.xǁPodǁpropose_report__mutmut_69
+--- src/atlas/agents/pods/base.py
++++ src/atlas/agents/pods/base.py
+@@ -45,7 +45,6 @@
+     _log.info(
+         "pod.proposal",
+         pod=self.pod_id,
+-        as_of=ctx.day.isoformat(),
+         views=len(report.proposal.views),
+         exits=len(report.proposal.exits),
+         clips=len(report.clips),
+### atlas.agents.pods.base.xǁPodǁpropose_report__mutmut_70
+--- src/atlas/agents/pods/base.py
++++ src/atlas/agents/pods/base.py
+@@ -46,7 +46,6 @@
+         "pod.proposal",
+         pod=self.pod_id,
+         as_of=ctx.day.isoformat(),
+-        views=len(report.proposal.views),
+         exits=len(report.proposal.exits),
+         clips=len(report.clips),
+     )
+### atlas.agents.pods.base.xǁPodǁpropose_report__mutmut_71
+--- src/atlas/agents/pods/base.py
++++ src/atlas/agents/pods/base.py
+@@ -47,7 +47,6 @@
+         pod=self.pod_id,
+         as_of=ctx.day.isoformat(),
+         views=len(report.proposal.views),
+-        exits=len(report.proposal.exits),
+         clips=len(report.clips),
+     )
+     return report
+### atlas.agents.pods.base.xǁPodǁpropose_report__mutmut_72
+--- src/atlas/agents/pods/base.py
++++ src/atlas/agents/pods/base.py
+@@ -48,6 +48,5 @@
+         as_of=ctx.day.isoformat(),
+         views=len(report.proposal.views),
+         exits=len(report.proposal.exits),
+-        clips=len(report.clips),
+-    )
++        )
+     return report
+### atlas.agents.pods.base.xǁPodǁpropose_report__mutmut_73
+--- src/atlas/agents/pods/base.py
++++ src/atlas/agents/pods/base.py
+@@ -43,7 +43,7 @@
+             },
+         )
+     _log.info(
+-        "pod.proposal",
++        "XXpod.proposalXX",
+         pod=self.pod_id,
+         as_of=ctx.day.isoformat(),
+         views=len(report.proposal.views),
+### atlas.agents.pods.base.xǁPodǁpropose_report__mutmut_74
+--- src/atlas/agents/pods/base.py
++++ src/atlas/agents/pods/base.py
+@@ -43,7 +43,7 @@
+             },
+         )
+     _log.info(
+-        "pod.proposal",
++        "POD.PROPOSAL",
+         pod=self.pod_id,
+         as_of=ctx.day.isoformat(),
+         views=len(report.proposal.views),
+### atlas.agents.pods.fundamental_ls.x__side_allowed__mutmut_3
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -1,2 +1,2 @@
+ def _side_allowed(sign: int, mandate: PodMandate) -> bool:
+-    return mandate.long_allowed if sign > 0 else mandate.short_allowed
++    return mandate.long_allowed if sign >= 0 else mandate.short_allowed
+### atlas.agents.pods.fundamental_ls.x__open_problem__mutmut_10
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -13,7 +13,7 @@
+         return "outside the pod universe"
+     if not _side_allowed(thesis.direction.sign, mandate):
+         return f"{thesis.direction.value} not allowed by the mandate"
+-    if thesis.conviction < cfg.min_conviction_open - TOLERANCE:
++    if thesis.conviction <= cfg.min_conviction_open - TOLERANCE:
+         return f"conviction {thesis.conviction} below the open threshold {cfg.min_conviction_open}"
+     if age > cfg.max_open_age_days:
+         return f"thesis {age} sessions old, over {cfg.max_open_age_days}"
+### atlas.agents.pods.fundamental_ls.x_build_slate__mutmut_54
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -46,7 +46,7 @@
+         if symbol not in universe:
+             forced[symbol] = "outside the pod universe"
+         elif not _side_allowed(side, mandate):
+-            held = "long" if side > 0 else "short"
++            held = "long" if (side > 0) and False else "short"
+             forced[symbol] = f"held {held}, which the mandate does not allow"
+         elif record is None:
+             forced[symbol] = "no thesis"
+### atlas.agents.pods.fundamental_ls.x_build_slate__mutmut_56
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -46,7 +46,7 @@
+         if symbol not in universe:
+             forced[symbol] = "outside the pod universe"
+         elif not _side_allowed(side, mandate):
+-            held = "long" if side > 0 else "short"
++            held = "XXlongXX" if side > 0 else "short"
+             forced[symbol] = f"held {held}, which the mandate does not allow"
+         elif record is None:
+             forced[symbol] = "no thesis"
+### atlas.agents.pods.fundamental_ls.x_build_slate__mutmut_57
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -46,7 +46,7 @@
+         if symbol not in universe:
+             forced[symbol] = "outside the pod universe"
+         elif not _side_allowed(side, mandate):
+-            held = "long" if side > 0 else "short"
++            held = "LONG" if side > 0 else "short"
+             forced[symbol] = f"held {held}, which the mandate does not allow"
+         elif record is None:
+             forced[symbol] = "no thesis"
+### atlas.agents.pods.fundamental_ls.x_build_slate__mutmut_58
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -46,7 +46,7 @@
+         if symbol not in universe:
+             forced[symbol] = "outside the pod universe"
+         elif not _side_allowed(side, mandate):
+-            held = "long" if side > 0 else "short"
++            held = "long" if side >= 0 else "short"
+             forced[symbol] = f"held {held}, which the mandate does not allow"
+         elif record is None:
+             forced[symbol] = "no thesis"
+### atlas.agents.pods.fundamental_ls.x_build_slate__mutmut_59
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -46,7 +46,7 @@
+         if symbol not in universe:
+             forced[symbol] = "outside the pod universe"
+         elif not _side_allowed(side, mandate):
+-            held = "long" if side > 0 else "short"
++            held = "long" if side > 1 else "short"
+             forced[symbol] = f"held {held}, which the mandate does not allow"
+         elif record is None:
+             forced[symbol] = "no thesis"
+### atlas.agents.pods.fundamental_ls.x_build_slate__mutmut_116
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -71,7 +71,7 @@
+         if record.thesis.direction is Direction.FLAT:
+             ineligible[symbol] = "thesis is FLAT"
+             continue
+-        problem = consider(record, flip=False)
++        problem = consider(record, flip=None)
+         if problem is not None:
+             ineligible[symbol] = problem
+     candidates.sort(key=lambda c: (-c.confidence, c.ticker))
+### atlas.agents.pods.fundamental_ls.x_select_opens__mutmut_17
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -20,7 +20,7 @@
+     if pair:
+         paired: set[str] = set()
+         for sector in sorted({c.sector for c in ranked if c.sector is not None}):
+-            longs = [c for c in ranked if c.sector == sector and c.side > 0]
++            longs = [c for c in ranked if c.sector == sector and c.side >= 0]
+             shorts = [c for c in ranked if c.sector == sector and c.side < 0]
+             for long, short in zip(longs, shorts, strict=False):
+                 weaker = min(long.confidence, short.confidence)
+### atlas.agents.pods.fundamental_ls.x_select_opens__mutmut_22
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -21,7 +21,7 @@
+         paired: set[str] = set()
+         for sector in sorted({c.sector for c in ranked if c.sector is not None}):
+             longs = [c for c in ranked if c.sector == sector and c.side > 0]
+-            shorts = [c for c in ranked if c.sector == sector and c.side < 0]
++            shorts = [c for c in ranked if c.sector == sector and c.side <= 0]
+             for long, short in zip(longs, shorts, strict=False):
+                 weaker = min(long.confidence, short.confidence)
+                 units.append((0, -weaker, min(long.ticker, short.ticker), (long, short)))
+### atlas.agents.pods.fundamental_ls.x_select_opens__mutmut_23
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -21,7 +21,7 @@
+         paired: set[str] = set()
+         for sector in sorted({c.sector for c in ranked if c.sector is not None}):
+             longs = [c for c in ranked if c.sector == sector and c.side > 0]
+-            shorts = [c for c in ranked if c.sector == sector and c.side < 0]
++            shorts = [c for c in ranked if c.sector == sector and c.side < 1]
+             for long, short in zip(longs, shorts, strict=False):
+                 weaker = min(long.confidence, short.confidence)
+                 units.append((0, -weaker, min(long.ticker, short.ticker), (long, short)))
+### atlas.agents.pods.fundamental_ls.x_select_opens__mutmut_26
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -22,7 +22,7 @@
+         for sector in sorted({c.sector for c in ranked if c.sector is not None}):
+             longs = [c for c in ranked if c.sector == sector and c.side > 0]
+             shorts = [c for c in ranked if c.sector == sector and c.side < 0]
+-            for long, short in zip(longs, shorts, strict=False):
++            for long, short in zip(longs, shorts, strict=None):
+                 weaker = min(long.confidence, short.confidence)
+                 units.append((0, -weaker, min(long.ticker, short.ticker), (long, short)))
+                 paired |= {long.ticker, short.ticker}
+### atlas.agents.pods.fundamental_ls.x_select_opens__mutmut_29
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -22,7 +22,7 @@
+         for sector in sorted({c.sector for c in ranked if c.sector is not None}):
+             longs = [c for c in ranked if c.sector == sector and c.side > 0]
+             shorts = [c for c in ranked if c.sector == sector and c.side < 0]
+-            for long, short in zip(longs, shorts, strict=False):
++            for long, short in zip(longs, shorts, ):
+                 weaker = min(long.confidence, short.confidence)
+                 units.append((0, -weaker, min(long.ticker, short.ticker), (long, short)))
+                 paired |= {long.ticker, short.ticker}
+### atlas.agents.pods.fundamental_ls.x_select_opens__mutmut_38
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -24,7 +24,7 @@
+             shorts = [c for c in ranked if c.sector == sector and c.side < 0]
+             for long, short in zip(longs, shorts, strict=False):
+                 weaker = min(long.confidence, short.confidence)
+-                units.append((0, -weaker, min(long.ticker, short.ticker), (long, short)))
++                units.append((0, +weaker, min(long.ticker, short.ticker), (long, short)))
+                 paired |= {long.ticker, short.ticker}
+         for c in ranked:
+             if c.ticker in paired:
+### atlas.agents.pods.fundamental_ls.x_select_opens__mutmut_41
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -24,7 +24,7 @@
+             shorts = [c for c in ranked if c.sector == sector and c.side < 0]
+             for long, short in zip(longs, shorts, strict=False):
+                 weaker = min(long.confidence, short.confidence)
+-                units.append((0, -weaker, min(long.ticker, short.ticker), (long, short)))
++                units.append((0, -weaker, min(short.ticker), (long, short)))
+                 paired |= {long.ticker, short.ticker}
+         for c in ranked:
+             if c.ticker in paired:
+### atlas.agents.pods.fundamental_ls.x_select_opens__mutmut_42
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -24,7 +24,7 @@
+             shorts = [c for c in ranked if c.sector == sector and c.side < 0]
+             for long, short in zip(longs, shorts, strict=False):
+                 weaker = min(long.confidence, short.confidence)
+-                units.append((0, -weaker, min(long.ticker, short.ticker), (long, short)))
++                units.append((0, -weaker, min(long.ticker, ), (long, short)))
+                 paired |= {long.ticker, short.ticker}
+         for c in ranked:
+             if c.ticker in paired:
+### atlas.agents.pods.fundamental_ls.x_select_opens__mutmut_43
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -25,7 +25,7 @@
+             for long, short in zip(longs, shorts, strict=False):
+                 weaker = min(long.confidence, short.confidence)
+                 units.append((0, -weaker, min(long.ticker, short.ticker), (long, short)))
+-                paired |= {long.ticker, short.ticker}
++                paired = {long.ticker, short.ticker}
+         for c in ranked:
+             if c.ticker in paired:
+                 continue
+### atlas.agents.pods.fundamental_ls.x_select_opens__mutmut_59
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -32,7 +32,7 @@
+             hedges = c.sector is not None and any(
+                 h.sector == c.sector and h.side == -c.side for h in holds
+             )
+-            units.append((0 if hedges else 1, -c.confidence, c.ticker, (c,)))
++            units.append((0 if hedges else 2, -c.confidence, c.ticker, (c,)))
+     else:
+         units = [(1, -c.confidence, c.ticker, (c,)) for c in ranked]
+     units.sort(key=lambda u: (u[0], u[1], u[2]))
+### atlas.agents.pods.fundamental_ls.x_select_opens__mutmut_62
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -34,7 +34,7 @@
+             )
+             units.append((0 if hedges else 1, -c.confidence, c.ticker, (c,)))
+     else:
+-        units = [(1, -c.confidence, c.ticker, (c,)) for c in ranked]
++        units = [(2, -c.confidence, c.ticker, (c,)) for c in ranked]
+     units.sort(key=lambda u: (u[0], u[1], u[2]))
+     opened: list[Candidate] = []
+     left = slots
+### atlas.agents.pods.fundamental_ls.x_select_opens__mutmut_64
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -35,7 +35,7 @@
+             units.append((0 if hedges else 1, -c.confidence, c.ticker, (c,)))
+     else:
+         units = [(1, -c.confidence, c.ticker, (c,)) for c in ranked]
+-    units.sort(key=lambda u: (u[0], u[1], u[2]))
++    units.sort(key=None)
+     opened: list[Candidate] = []
+     left = slots
+     for *_, members in units:
+### atlas.agents.pods.fundamental_ls.x__clip_text__mutmut_5
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -4,4 +4,4 @@
+ def _clip_text(text: str, limit: int) -> str:
+     """`text` cut to at most `limit` characters, ending in an ellipsis when cut (a PM answer
+     that failed its checks may carry a rationale over `rationale_max_chars`)."""
+-    return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
++    return text if len(text) <= limit else text[: limit - 1].lstrip() + "…"
+### atlas.agents.pods.fundamental_ls.x_decide__mutmut_33
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -37,7 +37,7 @@
+         and (d := decisions.get(c.ticker)) is not None
+         and d.action is PMAction.OPEN
+     ]
+-    slots = max(0, mandate.max_names - len(kept))
++    slots = max(1, mandate.max_names - len(kept))
+     opened, left_out = select_opens(chosen, kept, slots=slots, pair=cfg.pair_within_sector)
+     clips = tuple(
+         Clip(
+### atlas.agents.pods.fundamental_ls.x_decide__mutmut_80
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -63,7 +63,7 @@
+         else [f"PM {status}: no new positions."]
+     )
+     if exits:
+-        parts.append("Exits: " + "; ".join(f"{t} ({r})" for t, r in sorted(exits.items())))
++        parts.append("Exits: " + "XX; XX".join(f"{t} ({r})" for t, r in sorted(exits.items())))
+     if opened:
+         parts.append("Opened: " + ", ".join(c.ticker for c in opened))
+     proposal = PodProposal(
+### atlas.agents.pods.fundamental_ls.x_decide__mutmut_102
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -67,7 +67,7 @@
+     if opened:
+         parts.append("Opened: " + ", ".join(c.ticker for c in opened))
+     proposal = PodProposal(
+-        id=proposal_id_for(pod_id, day),
++        id=proposal_id_for(None, day),
+         pod=pod_id,
+         as_of=day,
+         views=tuple(sorted(views, key=lambda v: v.ticker)),
+### atlas.agents.pods.fundamental_ls.x__slug__mutmut_2
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -1,2 +1,2 @@
+ def _slug(text: str) -> str:
+-    return _SLUG.sub("_", text.strip()).strip("_") or "unknown"
++    return _SLUG.sub("_", text.strip()).strip(None) or "unknown"
+### atlas.agents.pods.fundamental_ls.x__slug__mutmut_8
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -1,2 +1,2 @@
+ def _slug(text: str) -> str:
+-    return _SLUG.sub("_", text.strip()).strip("_") or "unknown"
++    return _SLUG.sub("_", text.strip()).strip("XX_XX") or "unknown"
+### atlas.agents.pods.fundamental_ls.x__slug__mutmut_9
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -1,2 +1,2 @@
+ def _slug(text: str) -> str:
+-    return _SLUG.sub("_", text.strip()).strip("_") or "unknown"
++    return _SLUG.sub("_", text.strip()).strip("_") or "XXunknownXX"
+### atlas.agents.pods.fundamental_ls.x__slug__mutmut_10
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -1,2 +1,2 @@
+ def _slug(text: str) -> str:
+-    return _SLUG.sub("_", text.strip()).strip("_") or "unknown"
++    return _SLUG.sub("_", text.strip()).strip("_") or "UNKNOWN"
+### atlas.agents.pods.fundamental_ls.x__thesis_text__mutmut_11
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -3,7 +3,7 @@
+     q = thesis.exp_return
+     # The Director's [E:...] tags cite report items the PM is not shown: drop them.
+     note = " ".join(_NOTE_TAG.sub("", record.note).split())[:NOTE_MAX_CHARS]
+-    catalysts = "; ".join(c.description for c in thesis.catalysts) or "none"
++    catalysts = None
+     return (
+         f"Thesis on {thesis.ticker} (version {record.version}, written "
+         f"{thesis.as_of.isoformat()}): {thesis.direction.value}, conviction "
+### atlas.agents.pods.fundamental_ls.x__thesis_text__mutmut_12
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -3,7 +3,7 @@
+     q = thesis.exp_return
+     # The Director's [E:...] tags cite report items the PM is not shown: drop them.
+     note = " ".join(_NOTE_TAG.sub("", record.note).split())[:NOTE_MAX_CHARS]
+-    catalysts = "; ".join(c.description for c in thesis.catalysts) or "none"
++    catalysts = "; ".join(c.description for c in thesis.catalysts) and "none"
+     return (
+         f"Thesis on {thesis.ticker} (version {record.version}, written "
+         f"{thesis.as_of.isoformat()}): {thesis.direction.value}, conviction "
+### atlas.agents.pods.fundamental_ls.x__thesis_text__mutmut_14
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -3,7 +3,7 @@
+     q = thesis.exp_return
+     # The Director's [E:...] tags cite report items the PM is not shown: drop them.
+     note = " ".join(_NOTE_TAG.sub("", record.note).split())[:NOTE_MAX_CHARS]
+-    catalysts = "; ".join(c.description for c in thesis.catalysts) or "none"
++    catalysts = "XX; XX".join(c.description for c in thesis.catalysts) or "none"
+     return (
+         f"Thesis on {thesis.ticker} (version {record.version}, written "
+         f"{thesis.as_of.isoformat()}): {thesis.direction.value}, conviction "
+### atlas.agents.pods.fundamental_ls.x__thesis_text__mutmut_15
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -3,7 +3,7 @@
+     q = thesis.exp_return
+     # The Director's [E:...] tags cite report items the PM is not shown: drop them.
+     note = " ".join(_NOTE_TAG.sub("", record.note).split())[:NOTE_MAX_CHARS]
+-    catalysts = "; ".join(c.description for c in thesis.catalysts) or "none"
++    catalysts = "; ".join(c.description for c in thesis.catalysts) or "XXnoneXX"
+     return (
+         f"Thesis on {thesis.ticker} (version {record.version}, written "
+         f"{thesis.as_of.isoformat()}): {thesis.direction.value}, conviction "
+### atlas.agents.pods.fundamental_ls.x__thesis_text__mutmut_16
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -3,7 +3,7 @@
+     q = thesis.exp_return
+     # The Director's [E:...] tags cite report items the PM is not shown: drop them.
+     note = " ".join(_NOTE_TAG.sub("", record.note).split())[:NOTE_MAX_CHARS]
+-    catalysts = "; ".join(c.description for c in thesis.catalysts) or "none"
++    catalysts = "; ".join(c.description for c in thesis.catalysts) or "NONE"
+     return (
+         f"Thesis on {thesis.ticker} (version {record.version}, written "
+         f"{thesis.as_of.isoformat()}): {thesis.direction.value}, conviction "
+### atlas.agents.pods.fundamental_ls.x__thesis_text__mutmut_18
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -9,5 +9,5 @@
+         f"{thesis.as_of.isoformat()}): {thesis.direction.value}, conviction "
+         f"{thesis.conviction:.2f}; return over {thesis.horizon_days} sessions p10 {q.p10:+.3f}, "
+         f"p50 {q.p50:+.3f}, p90 {q.p90:+.3f}; catalysts: {catalysts}; kill criteria: "
+-        f"{'; '.join(thesis.kill_criteria)}. Rationale: {note}"
++        f"{'XX; XX'.join(thesis.kill_criteria)}. Rationale: {note}"
+     )
+### atlas.agents.pods.fundamental_ls.x_pm_evidence__mutmut_13
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -13,7 +13,7 @@
+         items.append(
+             Evidence(
+                 id=thesis_evidence_id(record),
+-                source="thesis_registry",
++                source="XXthesis_registryXX",
+                 as_of=stamp,
+                 text=_thesis_text(record),
+             )
+### atlas.agents.pods.fundamental_ls.x_pm_evidence__mutmut_14
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -13,7 +13,7 @@
+         items.append(
+             Evidence(
+                 id=thesis_evidence_id(record),
+-                source="thesis_registry",
++                source="THESIS_REGISTRY",
+                 as_of=stamp,
+                 text=_thesis_text(record),
+             )
+### atlas.agents.pods.fundamental_ls.x_pm_evidence__mutmut_18
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -19,7 +19,7 @@
+             )
+         )
+     for symbol, weight in book.weights.items():
+-        side = "long" if weight > 0 else "short"
++        side = "long" if (weight > 0) or True else "short"
+         items.append(
+             Evidence(
+                 id=f"book:{symbol}",
+### atlas.agents.pods.fundamental_ls.x_pm_evidence__mutmut_21
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -19,7 +19,7 @@
+             )
+         )
+     for symbol, weight in book.weights.items():
+-        side = "long" if weight > 0 else "short"
++        side = "long" if weight >= 0 else "short"
+         items.append(
+             Evidence(
+                 id=f"book:{symbol}",
+### atlas.agents.pods.fundamental_ls.x_pm_evidence__mutmut_23
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -19,7 +19,7 @@
+             )
+         )
+     for symbol, weight in book.weights.items():
+-        side = "long" if weight > 0 else "short"
++        side = "long" if weight > 0 else "XXshortXX"
+         items.append(
+             Evidence(
+                 id=f"book:{symbol}",
+### atlas.agents.pods.fundamental_ls.x_pm_evidence__mutmut_24
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -19,7 +19,7 @@
+             )
+         )
+     for symbol, weight in book.weights.items():
+-        side = "long" if weight > 0 else "short"
++        side = "long" if weight > 0 else "SHORT"
+         items.append(
+             Evidence(
+                 id=f"book:{symbol}",
+### atlas.agents.pods.fundamental_ls.x_pm_evidence__mutmut_34
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -23,7 +23,7 @@
+         items.append(
+             Evidence(
+                 id=f"book:{symbol}",
+-                source="pod_book",
++                source="XXpod_bookXX",
+                 as_of=stamp,
+                 text=f"The pod holds {symbol} {side} at {abs(weight):.2%} of NAV.",
+             )
+### atlas.agents.pods.fundamental_ls.x_pm_evidence__mutmut_35
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -23,7 +23,7 @@
+         items.append(
+             Evidence(
+                 id=f"book:{symbol}",
+-                source="pod_book",
++                source="POD_BOOK",
+                 as_of=stamp,
+                 text=f"The pod holds {symbol} {side} at {abs(weight):.2%} of NAV.",
+             )
+### atlas.agents.pods.fundamental_ls.x_pm_evidence__mutmut_50
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -32,7 +32,7 @@
+     if macro is not None and low_quality:
+         items.append(
+             Evidence(
+-                id="macro:outlook",
++                id="XXmacro:outlookXX",
+                 source="macro_outlook",
+                 as_of=stamp,
+                 text=(
+### atlas.agents.pods.fundamental_ls.x_pm_evidence__mutmut_51
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -32,7 +32,7 @@
+     if macro is not None and low_quality:
+         items.append(
+             Evidence(
+-                id="macro:outlook",
++                id="MACRO:OUTLOOK",
+                 source="macro_outlook",
+                 as_of=stamp,
+                 text=(
+### atlas.agents.pods.fundamental_ls.x_pm_evidence__mutmut_52
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -33,7 +33,7 @@
+         items.append(
+             Evidence(
+                 id="macro:outlook",
+-                source="macro_outlook",
++                source="XXmacro_outlookXX",
+                 as_of=stamp,
+                 text=(
+                     "The macro outlook of the day failed its checks: its sector tilts and asset "
+### atlas.agents.pods.fundamental_ls.x_pm_evidence__mutmut_53
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -33,7 +33,7 @@
+         items.append(
+             Evidence(
+                 id="macro:outlook",
+-                source="macro_outlook",
++                source="MACRO_OUTLOOK",
+                 as_of=stamp,
+                 text=(
+                     "The macro outlook of the day failed its checks: its sector tilts and asset "
+### atlas.agents.pods.fundamental_ls.x_pm_evidence__mutmut_54
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -36,7 +36,7 @@
+                 source="macro_outlook",
+                 as_of=stamp,
+                 text=(
+-                    "The macro outlook of the day failed its checks: its sector tilts and asset "
++                    "XXThe macro outlook of the day failed its checks: its sector tilts and asset XX"
+                     "views are withheld. Its regime summary, unreliable: "
+                     f"{macro.regime_summary}"
+                 ),
+### atlas.agents.pods.fundamental_ls.x_pm_evidence__mutmut_55
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -36,7 +36,7 @@
+                 source="macro_outlook",
+                 as_of=stamp,
+                 text=(
+-                    "The macro outlook of the day failed its checks: its sector tilts and asset "
++                    "the macro outlook of the day failed its checks: its sector tilts and asset "
+                     "views are withheld. Its regime summary, unreliable: "
+                     f"{macro.regime_summary}"
+                 ),
+### atlas.agents.pods.fundamental_ls.x_pm_evidence__mutmut_57
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -37,7 +37,7 @@
+                 as_of=stamp,
+                 text=(
+                     "The macro outlook of the day failed its checks: its sector tilts and asset "
+-                    "views are withheld. Its regime summary, unreliable: "
++                    "XXviews are withheld. Its regime summary, unreliable: XX"
+                     f"{macro.regime_summary}"
+                 ),
+             )
+### atlas.agents.pods.fundamental_ls.x_pm_evidence__mutmut_58
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -37,7 +37,7 @@
+                 as_of=stamp,
+                 text=(
+                     "The macro outlook of the day failed its checks: its sector tilts and asset "
+-                    "views are withheld. Its regime summary, unreliable: "
++                    "views are withheld. its regime summary, unreliable: "
+                     f"{macro.regime_summary}"
+                 ),
+             )
+### atlas.agents.pods.fundamental_ls.x_pm_evidence__mutmut_70
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -45,7 +45,7 @@
+     elif macro is not None:
+         items.append(
+             Evidence(
+-                id="macro:outlook",
++                id="XXmacro:outlookXX",
+                 source="macro_outlook",
+                 as_of=stamp,
+                 text=(
+### atlas.agents.pods.fundamental_ls.x_pm_evidence__mutmut_71
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -45,7 +45,7 @@
+     elif macro is not None:
+         items.append(
+             Evidence(
+-                id="macro:outlook",
++                id="MACRO:OUTLOOK",
+                 source="macro_outlook",
+                 as_of=stamp,
+                 text=(
+### atlas.agents.pods.fundamental_ls.x_pm_evidence__mutmut_72
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -46,7 +46,7 @@
+         items.append(
+             Evidence(
+                 id="macro:outlook",
+-                source="macro_outlook",
++                source="XXmacro_outlookXX",
+                 as_of=stamp,
+                 text=(
+                     f"Macro outlook: {macro.regime_summary} Risk appetite "
+### atlas.agents.pods.fundamental_ls.x_pm_evidence__mutmut_73
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -46,7 +46,7 @@
+         items.append(
+             Evidence(
+                 id="macro:outlook",
+-                source="macro_outlook",
++                source="MACRO_OUTLOOK",
+                 as_of=stamp,
+                 text=(
+                     f"Macro outlook: {macro.regime_summary} Risk appetite "
+### atlas.agents.pods.fundamental_ls.x_pm_evidence__mutmut_85
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -58,7 +58,7 @@
+             items.append(
+                 Evidence(
+                     id=f"macro:tilt:{_slug(sector)}",
+-                    source="macro_outlook",
++                    source="XXmacro_outlookXX",
+                     as_of=stamp,
+                     text=f"Macro sector tilt for {sector}: {tilt:+.2f} (-1 to +1).",
+                 )
+### atlas.agents.pods.fundamental_ls.x_pm_evidence__mutmut_86
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -58,7 +58,7 @@
+             items.append(
+                 Evidence(
+                     id=f"macro:tilt:{_slug(sector)}",
+-                    source="macro_outlook",
++                    source="MACRO_OUTLOOK",
+                     as_of=stamp,
+                     text=f"Macro sector tilt for {sector}: {tilt:+.2f} (-1 to +1).",
+                 )
+### atlas.agents.pods.fundamental_ls.x_pm_evidence__mutmut_90
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -64,7 +64,7 @@
+                 )
+             )
+     pnl_text = (
+-        "The pod has no P&L history yet."
++        "XXThe pod has no P&L history yet.XX"
+         if pnl is None
+         else (
+             f"Pod P&L since inception {pnl.pnl:,.0f}; drawdown from its high-water mark "
+### atlas.agents.pods.fundamental_ls.x_pm_evidence__mutmut_105
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -71,5 +71,5 @@
+             f"{pnl.drawdown:.1%}."
+         )
+     )
+-    items.append(Evidence(id="pod:pnl", source="pod_pnl", as_of=stamp, text=pnl_text))
++    items.append(Evidence(id="pod:pnl", source="XXpod_pnlXX", as_of=stamp, text=pnl_text))
+     return items, low_quality
+### atlas.agents.pods.fundamental_ls.x_pm_evidence__mutmut_106
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -71,5 +71,5 @@
+             f"{pnl.drawdown:.1%}."
+         )
+     )
+-    items.append(Evidence(id="pod:pnl", source="pod_pnl", as_of=stamp, text=pnl_text))
++    items.append(Evidence(id="pod:pnl", source="POD_PNL", as_of=stamp, text=pnl_text))
+     return items, low_quality
+### atlas.agents.pods.fundamental_ls.x_pm_problems__mutmut_47
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -33,6 +33,6 @@
+     missing = sorted(set(kinds) - seen)
+     if missing:
+         problems.append("Decide on every listed name; missing: " + ", ".join(missing) + ".")
+-    if len(output.rationale) > settings.rationale_max_chars:
++    if len(output.rationale) >= settings.rationale_max_chars:
+         problems.append(f"The rationale is longer than {settings.rationale_max_chars} characters.")
+     return problems
+### atlas.agents.pods.fundamental_ls.xǁFundamentalPMǁprepare__mutmut_27
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -7,7 +7,7 @@
+         ctx.inputs["book"],
+         outlook=ctx.inputs.get("outlook"),
+         pnl=ctx.inputs.get("pnl"),
+-        stamp=ctx.as_of.cutoff - timedelta(microseconds=1),
++        stamp=ctx.as_of.cutoff - timedelta(microseconds=2),
+     )
+     extra = {"evidence": evidence, "outlook_low_quality": low_quality}
+     return AgentContext(
+### atlas.agents.pods.fundamental_ls.xǁFundamentalPMǁprepare__mutmut_34
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -11,5 +11,5 @@
+     )
+     extra = {"evidence": evidence, "outlook_low_quality": low_quality}
+     return AgentContext(
+-        ctx.view, run_id=ctx.run_id, memory=ctx.memory, inputs={**ctx.inputs, **extra}
++        ctx.view, run_id=None, memory=ctx.memory, inputs={**ctx.inputs, **extra}
+     )
+### atlas.agents.pods.fundamental_ls.xǁFundamentalPMǁprepare__mutmut_35
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -11,5 +11,5 @@
+     )
+     extra = {"evidence": evidence, "outlook_low_quality": low_quality}
+     return AgentContext(
+-        ctx.view, run_id=ctx.run_id, memory=ctx.memory, inputs={**ctx.inputs, **extra}
++        ctx.view, run_id=ctx.run_id, memory=None, inputs={**ctx.inputs, **extra}
+     )
+### atlas.agents.pods.fundamental_ls.xǁFundamentalPMǁprepare__mutmut_38
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -11,5 +11,5 @@
+     )
+     extra = {"evidence": evidence, "outlook_low_quality": low_quality}
+     return AgentContext(
+-        ctx.view, run_id=ctx.run_id, memory=ctx.memory, inputs={**ctx.inputs, **extra}
++        ctx.view, memory=ctx.memory, inputs={**ctx.inputs, **extra}
+     )
+### atlas.agents.pods.fundamental_ls.xǁFundamentalPMǁprepare__mutmut_39
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -11,5 +11,5 @@
+     )
+     extra = {"evidence": evidence, "outlook_low_quality": low_quality}
+     return AgentContext(
+-        ctx.view, run_id=ctx.run_id, memory=ctx.memory, inputs={**ctx.inputs, **extra}
++        ctx.view, run_id=ctx.run_id, inputs={**ctx.inputs, **extra}
+     )
+### atlas.agents.pods.fundamental_ls.xǁFundamentalPMǁprompt_inputs__mutmut_11
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -4,7 +4,7 @@
+     mandate: PodMandate = ctx.inputs["mandate"]
+     memories = (
+         ctx.recall(self.name, MEMORY_QUERY, settings.memory_k, kinds=RECALLED)
+-        if settings.memory_k
++        if (settings.memory_k) and False
+         else []
+     )
+     candidates = [
+### atlas.agents.pods.fundamental_ls.xǁFundamentalPMǁprompt_inputs__mutmut_12
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -4,7 +4,7 @@
+     mandate: PodMandate = ctx.inputs["mandate"]
+     memories = (
+         ctx.recall(self.name, MEMORY_QUERY, settings.memory_k, kinds=RECALLED)
+-        if settings.memory_k
++        if (settings.memory_k) or True
+         else []
+     )
+     candidates = [
+### atlas.agents.pods.fundamental_ls.xǁFundamentalPMǁprompt_inputs__mutmut_13
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -3,7 +3,7 @@
+     slate: Slate = ctx.inputs["slate"]
+     mandate: PodMandate = ctx.inputs["mandate"]
+     memories = (
+-        ctx.recall(self.name, MEMORY_QUERY, settings.memory_k, kinds=RECALLED)
++        ctx.recall(None, MEMORY_QUERY, settings.memory_k, kinds=RECALLED)
+         if settings.memory_k
+         else []
+     )
+### atlas.agents.pods.fundamental_ls.xǁFundamentalPMǁprompt_inputs__mutmut_14
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -3,7 +3,7 @@
+     slate: Slate = ctx.inputs["slate"]
+     mandate: PodMandate = ctx.inputs["mandate"]
+     memories = (
+-        ctx.recall(self.name, MEMORY_QUERY, settings.memory_k, kinds=RECALLED)
++        ctx.recall(self.name, None, settings.memory_k, kinds=RECALLED)
+         if settings.memory_k
+         else []
+     )
+### atlas.agents.pods.fundamental_ls.xǁFundamentalPMǁprompt_inputs__mutmut_15
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -3,7 +3,7 @@
+     slate: Slate = ctx.inputs["slate"]
+     mandate: PodMandate = ctx.inputs["mandate"]
+     memories = (
+-        ctx.recall(self.name, MEMORY_QUERY, settings.memory_k, kinds=RECALLED)
++        ctx.recall(self.name, MEMORY_QUERY, None, kinds=RECALLED)
+         if settings.memory_k
+         else []
+     )
+### atlas.agents.pods.fundamental_ls.xǁFundamentalPMǁprompt_inputs__mutmut_16
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -3,7 +3,7 @@
+     slate: Slate = ctx.inputs["slate"]
+     mandate: PodMandate = ctx.inputs["mandate"]
+     memories = (
+-        ctx.recall(self.name, MEMORY_QUERY, settings.memory_k, kinds=RECALLED)
++        ctx.recall(self.name, MEMORY_QUERY, settings.memory_k, kinds=None)
+         if settings.memory_k
+         else []
+     )
+### atlas.agents.pods.fundamental_ls.xǁFundamentalPMǁprompt_inputs__mutmut_17
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -3,7 +3,7 @@
+     slate: Slate = ctx.inputs["slate"]
+     mandate: PodMandate = ctx.inputs["mandate"]
+     memories = (
+-        ctx.recall(self.name, MEMORY_QUERY, settings.memory_k, kinds=RECALLED)
++        ctx.recall(MEMORY_QUERY, settings.memory_k, kinds=RECALLED)
+         if settings.memory_k
+         else []
+     )
+### atlas.agents.pods.fundamental_ls.xǁFundamentalPMǁprompt_inputs__mutmut_18
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -3,7 +3,7 @@
+     slate: Slate = ctx.inputs["slate"]
+     mandate: PodMandate = ctx.inputs["mandate"]
+     memories = (
+-        ctx.recall(self.name, MEMORY_QUERY, settings.memory_k, kinds=RECALLED)
++        ctx.recall(self.name, settings.memory_k, kinds=RECALLED)
+         if settings.memory_k
+         else []
+     )
+### atlas.agents.pods.fundamental_ls.xǁFundamentalPMǁprompt_inputs__mutmut_19
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -3,7 +3,7 @@
+     slate: Slate = ctx.inputs["slate"]
+     mandate: PodMandate = ctx.inputs["mandate"]
+     memories = (
+-        ctx.recall(self.name, MEMORY_QUERY, settings.memory_k, kinds=RECALLED)
++        ctx.recall(self.name, MEMORY_QUERY, kinds=RECALLED)
+         if settings.memory_k
+         else []
+     )
+### atlas.agents.pods.fundamental_ls.xǁFundamentalPMǁprompt_inputs__mutmut_20
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -3,7 +3,7 @@
+     slate: Slate = ctx.inputs["slate"]
+     mandate: PodMandate = ctx.inputs["mandate"]
+     memories = (
+-        ctx.recall(self.name, MEMORY_QUERY, settings.memory_k, kinds=RECALLED)
++        ctx.recall(self.name, MEMORY_QUERY, settings.memory_k, )
+         if settings.memory_k
+         else []
+     )
+### atlas.agents.pods.fundamental_ls.xǁFundamentalPMǁprompt_inputs__mutmut_31
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -12,7 +12,7 @@
+             "ticker": c.ticker,
+             "direction": c.record.thesis.direction.value,
+             "conviction": c.record.thesis.conviction,
+-            "sector": c.sector or "unknown",
++            "sector": c.sector or "XXunknownXX",
+             "age": c.age,
+             "flip": c.flip,
+             "evidence_id": thesis_evidence_id(c.record),
+### atlas.agents.pods.fundamental_ls.xǁFundamentalPMǁprompt_inputs__mutmut_32
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -12,7 +12,7 @@
+             "ticker": c.ticker,
+             "direction": c.record.thesis.direction.value,
+             "conviction": c.record.thesis.conviction,
+-            "sector": c.sector or "unknown",
++            "sector": c.sector or "UNKNOWN",
+             "age": c.age,
+             "flip": c.flip,
+             "evidence_id": thesis_evidence_id(c.record),
+### atlas.agents.pods.fundamental_ls.xǁFundamentalPMǁprompt_inputs__mutmut_46
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -22,7 +22,7 @@
+     holds = [
+         {
+             "ticker": h.ticker,
+-            "side": "long" if h.side > 0 else "short",
++            "side": "long" if (h.side > 0) or True else "short",
+             "weight": abs(h.weight),
+             "direction": h.record.thesis.direction.value,
+             "conviction": h.record.thesis.conviction,
+### atlas.agents.pods.fundamental_ls.xǁFundamentalPMǁprompt_inputs__mutmut_49
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -22,7 +22,7 @@
+     holds = [
+         {
+             "ticker": h.ticker,
+-            "side": "long" if h.side > 0 else "short",
++            "side": "long" if h.side >= 0 else "short",
+             "weight": abs(h.weight),
+             "direction": h.record.thesis.direction.value,
+             "conviction": h.record.thesis.conviction,
+### atlas.agents.pods.fundamental_ls.xǁFundamentalPMǁprompt_inputs__mutmut_51
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -22,7 +22,7 @@
+     holds = [
+         {
+             "ticker": h.ticker,
+-            "side": "long" if h.side > 0 else "short",
++            "side": "long" if h.side > 0 else "XXshortXX",
+             "weight": abs(h.weight),
+             "direction": h.record.thesis.direction.value,
+             "conviction": h.record.thesis.conviction,
+### atlas.agents.pods.fundamental_ls.xǁFundamentalPMǁprompt_inputs__mutmut_52
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -22,7 +22,7 @@
+     holds = [
+         {
+             "ticker": h.ticker,
+-            "side": "long" if h.side > 0 else "short",
++            "side": "long" if h.side > 0 else "SHORT",
+             "weight": abs(h.weight),
+             "direction": h.record.thesis.direction.value,
+             "conviction": h.record.thesis.conviction,
+### atlas.agents.pods.fundamental_ls.xǁFundamentalPMǁprompt_inputs__mutmut_62
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -26,7 +26,7 @@
+             "weight": abs(h.weight),
+             "direction": h.record.thesis.direction.value,
+             "conviction": h.record.thesis.conviction,
+-            "sector": h.sector or "unknown",
++            "sector": h.sector and "unknown",
+             "evidence_id": thesis_evidence_id(h.record),
+         }
+         for h in slate.holds
+### atlas.agents.pods.fundamental_ls.xǁFundamentalPMǁprompt_inputs__mutmut_63
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -26,7 +26,7 @@
+             "weight": abs(h.weight),
+             "direction": h.record.thesis.direction.value,
+             "conviction": h.record.thesis.conviction,
+-            "sector": h.sector or "unknown",
++            "sector": h.sector or "XXunknownXX",
+             "evidence_id": thesis_evidence_id(h.record),
+         }
+         for h in slate.holds
+### atlas.agents.pods.fundamental_ls.xǁFundamentalPMǁprompt_inputs__mutmut_64
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -26,7 +26,7 @@
+             "weight": abs(h.weight),
+             "direction": h.record.thesis.direction.value,
+             "conviction": h.record.thesis.conviction,
+-            "sector": h.sector or "unknown",
++            "sector": h.sector or "UNKNOWN",
+             "evidence_id": thesis_evidence_id(h.record),
+         }
+         for h in slate.holds
+### atlas.agents.pods.fundamental_ls.xǁFundamentalPMǁprompt_inputs__mutmut_83
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -36,7 +36,7 @@
+         "holds": holds,
+         "forced_exits": sorted(slate.forced_exits.items()),
+         "max_names": mandate.max_names,
+-        "slots": max(0, mandate.max_names - len(slate.holds)),
++        "slots": max(1, mandate.max_names - len(slate.holds)),
+         "pair": settings.pair_within_sector,
+         "rationale_max_chars": settings.rationale_max_chars,
+         "outlook_low_quality": ctx.inputs["outlook_low_quality"],
+### atlas.agents.pods.fundamental_ls.xǁFundamentalLSPodǁ__init____mutmut_4
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -10,7 +10,7 @@
+ ) -> None:
+     if config.pm is None:
+         raise ConfigError(f"pod {pod_id!r} needs a `pm` section (PodPMConfig)")
+-    if isinstance(sessions_per_year, bool) or sessions_per_year < 1:
++    if isinstance(sessions_per_year, bool) or sessions_per_year <= 1:
+         raise ValueError(f"sessions_per_year must be at least 1, got {sessions_per_year}")
+     super().__init__(pod_id, config, **kwargs)
+     self._pm = pm
+### atlas.agents.pods.fundamental_ls.xǁFundamentalLSPodǁ__init____mutmut_5
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -10,7 +10,7 @@
+ ) -> None:
+     if config.pm is None:
+         raise ConfigError(f"pod {pod_id!r} needs a `pm` section (PodPMConfig)")
+-    if isinstance(sessions_per_year, bool) or sessions_per_year < 1:
++    if isinstance(sessions_per_year, bool) or sessions_per_year < 2:
+         raise ValueError(f"sessions_per_year must be at least 1, got {sessions_per_year}")
+     super().__init__(pod_id, config, **kwargs)
+     self._pm = pm
+### atlas.agents.pods.fundamental_ls.xǁFundamentalLSPodǁ_age__mutmut_1
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -1,5 +1,5 @@
+ def _age(self, written: date, day: date) -> int:
+     """Sessions from a thesis written on `written` to `day` (0 on the day itself)."""
+-    if written >= day:
++    if written > day:
+         return 0
+     return len(self._calendar.sessions(written + timedelta(days=1), day))
+### atlas.agents.pods.fundamental_ls.xǁFundamentalLSPodǁ_age__mutmut_2
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -1,5 +1,5 @@
+ def _age(self, written: date, day: date) -> int:
+     """Sessions from a thesis written on `written` to `day` (0 on the day itself)."""
+     if written >= day:
+-        return 0
++        return 1
+     return len(self._calendar.sessions(written + timedelta(days=1), day))
+### atlas.agents.pods.fundamental_ls.xǁFundamentalLSPodǁdraft__mutmut_7
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -3,7 +3,7 @@
+         raise ConfigError(f"{self.pod_id}: the Fundamental L/S pod needs a thesis registry")
+     day = ctx.day
+     book = self.book_on(day)
+-    active = ctx.registry.active(as_of=day)
++    active = ctx.registry.active(as_of=None)
+     current = {symbol: ctx.registry.current(symbol, as_of=day) for symbol in book.held}
+     symbols = {record.thesis.ticker for record in active} | set(book.held)
+     trust = ctx.trust.get(TRUST_AGENT, self.settings.default_trust)
+### atlas.agents.pods.fundamental_ls.xǁFundamentalLSPodǁdraft__mutmut_64
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -26,7 +26,7 @@
+         inputs = {
+             "slate": slate,
+             "book": book,
+-            "pnl": self.pnl(),
++            "XXpnlXX": self.pnl(),
+             "outlook": ctx.outlook,
+             "mandate": self.mandate,
+             "settings": self.settings,
+### atlas.agents.pods.fundamental_ls.xǁFundamentalLSPodǁdraft__mutmut_65
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -26,7 +26,7 @@
+         inputs = {
+             "slate": slate,
+             "book": book,
+-            "pnl": self.pnl(),
++            "PNL": self.pnl(),
+             "outlook": ctx.outlook,
+             "mandate": self.mandate,
+             "settings": self.settings,
+### atlas.agents.pods.fundamental_ls.xǁFundamentalLSPodǁdraft__mutmut_66
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -27,7 +27,7 @@
+             "slate": slate,
+             "book": book,
+             "pnl": self.pnl(),
+-            "outlook": ctx.outlook,
++            "XXoutlookXX": ctx.outlook,
+             "mandate": self.mandate,
+             "settings": self.settings,
+         }
+### atlas.agents.pods.fundamental_ls.xǁFundamentalLSPodǁdraft__mutmut_67
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -27,7 +27,7 @@
+             "slate": slate,
+             "book": book,
+             "pnl": self.pnl(),
+-            "outlook": ctx.outlook,
++            "OUTLOOK": ctx.outlook,
+             "mandate": self.mandate,
+             "settings": self.settings,
+         }
+### atlas.agents.pods.fundamental_ls.xǁFundamentalLSPodǁdraft__mutmut_74
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -31,7 +31,7 @@
+             "mandate": self.mandate,
+             "settings": self.settings,
+         }
+-        agent_ctx = AgentContext(ctx.view, run_id=ctx.run_id, memory=ctx.memory, inputs=inputs)
++        agent_ctx = AgentContext(ctx.view, run_id=None, memory=ctx.memory, inputs=inputs)
+         try:
+             out = self._pm.run(agent_ctx)
+         except LLMError as exc:  # fail safe (R7): no new risk; forced exits still stand
+### atlas.agents.pods.fundamental_ls.xǁFundamentalLSPodǁdraft__mutmut_75
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -31,7 +31,7 @@
+             "mandate": self.mandate,
+             "settings": self.settings,
+         }
+-        agent_ctx = AgentContext(ctx.view, run_id=ctx.run_id, memory=ctx.memory, inputs=inputs)
++        agent_ctx = AgentContext(ctx.view, run_id=ctx.run_id, memory=None, inputs=inputs)
+         try:
+             out = self._pm.run(agent_ctx)
+         except LLMError as exc:  # fail safe (R7): no new risk; forced exits still stand
+### atlas.agents.pods.fundamental_ls.xǁFundamentalLSPodǁdraft__mutmut_78
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -31,7 +31,7 @@
+             "mandate": self.mandate,
+             "settings": self.settings,
+         }
+-        agent_ctx = AgentContext(ctx.view, run_id=ctx.run_id, memory=ctx.memory, inputs=inputs)
++        agent_ctx = AgentContext(ctx.view, memory=ctx.memory, inputs=inputs)
+         try:
+             out = self._pm.run(agent_ctx)
+         except LLMError as exc:  # fail safe (R7): no new risk; forced exits still stand
+### atlas.agents.pods.fundamental_ls.xǁFundamentalLSPodǁdraft__mutmut_79
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -31,7 +31,7 @@
+             "mandate": self.mandate,
+             "settings": self.settings,
+         }
+-        agent_ctx = AgentContext(ctx.view, run_id=ctx.run_id, memory=ctx.memory, inputs=inputs)
++        agent_ctx = AgentContext(ctx.view, run_id=ctx.run_id, inputs=inputs)
+         try:
+             out = self._pm.run(agent_ctx)
+         except LLMError as exc:  # fail safe (R7): no new risk; forced exits still stand
+### atlas.agents.pods.fundamental_ls.xǁFundamentalLSPodǁdraft__mutmut_89
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -36,7 +36,7 @@
+             out = self._pm.run(agent_ctx)
+         except LLMError as exc:  # fail safe (R7): no new risk; forced exits still stand
+             status, error = "failed", str(exc)
+-            _log.error("pod.pm_failed", pod=self.pod_id, as_of=day.isoformat(), error=error)
++            _log.error("pod.pm_failed", pod=self.pod_id, as_of=None, error=error)
+         else:
+             answer = out.output
+             status = "low_quality" if out.low_quality else "ok"
+### atlas.agents.pods.fundamental_ls.xǁFundamentalLSPodǁdraft__mutmut_90
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -36,7 +36,7 @@
+             out = self._pm.run(agent_ctx)
+         except LLMError as exc:  # fail safe (R7): no new risk; forced exits still stand
+             status, error = "failed", str(exc)
+-            _log.error("pod.pm_failed", pod=self.pod_id, as_of=day.isoformat(), error=error)
++            _log.error("pod.pm_failed", pod=self.pod_id, as_of=day.isoformat(), error=None)
+         else:
+             answer = out.output
+             status = "low_quality" if out.low_quality else "ok"
+### atlas.agents.pods.fundamental_ls.xǁFundamentalLSPodǁdraft__mutmut_93
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -36,7 +36,7 @@
+             out = self._pm.run(agent_ctx)
+         except LLMError as exc:  # fail safe (R7): no new risk; forced exits still stand
+             status, error = "failed", str(exc)
+-            _log.error("pod.pm_failed", pod=self.pod_id, as_of=day.isoformat(), error=error)
++            _log.error("pod.pm_failed", pod=self.pod_id, error=error)
+         else:
+             answer = out.output
+             status = "low_quality" if out.low_quality else "ok"
+### atlas.agents.pods.fundamental_ls.xǁFundamentalLSPodǁdraft__mutmut_94
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -36,7 +36,7 @@
+             out = self._pm.run(agent_ctx)
+         except LLMError as exc:  # fail safe (R7): no new risk; forced exits still stand
+             status, error = "failed", str(exc)
+-            _log.error("pod.pm_failed", pod=self.pod_id, as_of=day.isoformat(), error=error)
++            _log.error("pod.pm_failed", pod=self.pod_id, as_of=day.isoformat(), )
+         else:
+             answer = out.output
+             status = "low_quality" if out.low_quality else "ok"
+### atlas.agents.pods.fundamental_ls.x_fundamental_ls_factory__mutmut_2
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -4,7 +4,7 @@
+     `quant.features.sessions_per_year` to annualise."""
+ 
+     def build(pod_id: str, config: PodConfig, atlas: AtlasConfig) -> Pod:
+-        pm = FundamentalPM(gateway, config=atlas, **agent_kwargs)
++        pm = FundamentalPM(None, config=atlas, **agent_kwargs)
+         return FundamentalLSPod(
+             pod_id,
+             config,
+### atlas.agents.pods.fundamental_ls.x_fundamental_ls_factory__mutmut_3
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -4,7 +4,7 @@
+     `quant.features.sessions_per_year` to annualise."""
+ 
+     def build(pod_id: str, config: PodConfig, atlas: AtlasConfig) -> Pod:
+-        pm = FundamentalPM(gateway, config=atlas, **agent_kwargs)
++        pm = FundamentalPM(gateway, config=None, **agent_kwargs)
+         return FundamentalLSPod(
+             pod_id,
+             config,
+### atlas.agents.pods.fundamental_ls.x_fundamental_ls_factory__mutmut_5
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -4,7 +4,7 @@
+     `quant.features.sessions_per_year` to annualise."""
+ 
+     def build(pod_id: str, config: PodConfig, atlas: AtlasConfig) -> Pod:
+-        pm = FundamentalPM(gateway, config=atlas, **agent_kwargs)
++        pm = FundamentalPM(gateway, **agent_kwargs)
+         return FundamentalLSPod(
+             pod_id,
+             config,
+### atlas.agents.pods.fundamental_ls.x_fundamental_ls_factory__mutmut_10
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -9,7 +9,7 @@
+             pod_id,
+             config,
+             pm,
+-            calendar=TradingCalendar(config=atlas.calendar),
++            calendar=None,
+             sessions_per_year=atlas.quant.features.sessions_per_year,
+             audit=agent_kwargs.get("audit"),
+         )
+### atlas.agents.pods.fundamental_ls.x_fundamental_ls_factory__mutmut_19
+--- src/atlas/agents/pods/fundamental_ls.py
++++ src/atlas/agents/pods/fundamental_ls.py
+@@ -9,7 +9,7 @@
+             pod_id,
+             config,
+             pm,
+-            calendar=TradingCalendar(config=atlas.calendar),
++            calendar=TradingCalendar(config=None),
+             sessions_per_year=atlas.quant.features.sessions_per_year,
+             audit=agent_kwargs.get("audit"),
+         )

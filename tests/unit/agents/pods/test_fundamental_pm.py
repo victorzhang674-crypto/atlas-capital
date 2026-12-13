@@ -20,6 +20,7 @@ from atlas.agents.pods.fundamental_ls import (
     PMDraft,
     Slate,
     build_slate,
+    pm_evidence,
     thesis_evidence_id,
 )
 from atlas.agents.thesis.registry import ThesisRegistry
@@ -314,3 +315,24 @@ def test_an_unknown_citation_is_a_problem_too(pod_lake: Lake) -> None:
     out = pm_agent(FakeLLM({AGENT: bad})).run(_ctx(pod_lake))
     assert out.low_quality is True
     assert "rpt:fundamental:summary" in out.citations.unknown
+
+
+def test_tilt_evidence_ids_are_slugs_of_the_sector_names() -> None:
+    # From the mutation run (Task 10): sector names are free text in a `MacroOutlook`.
+    registry, book = _world()
+    outlook = _outlook().model_copy(
+        update={"sector_tilts": {"Consumer (cyclical)": 0.1, "X-ray Tech X": 0.2, "???": -0.1}}
+    )
+    evidence, low_quality = pm_evidence(
+        _slate(registry, book),
+        book,
+        outlook=outlook,
+        pnl=None,
+        stamp=datetime(2024, 4, 30, 12, tzinfo=UTC),
+    )
+    assert not low_quality
+    assert sorted(e.id for e in evidence if e.id.startswith("macro:tilt:")) == [
+        "macro:tilt:Consumer_cyclical",
+        "macro:tilt:X-ray_Tech_X",
+        "macro:tilt:unknown",
+    ]

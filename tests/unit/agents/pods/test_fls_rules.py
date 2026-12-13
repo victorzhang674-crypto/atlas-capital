@@ -6,7 +6,7 @@ from typing import Any
 import pytest
 from pod_world import DAY, finish, make_thesis, registry_with
 
-from atlas.agents.pods.base import PodBook
+from atlas.agents.pods.base import PodBook, proposal_id_for
 from atlas.agents.pods.fundamental_ls import (
     Candidate,
     Hold,
@@ -454,3 +454,69 @@ def test_decisions_on_unlisted_names_or_the_wrong_kind_do_nothing() -> None:
     proposal, _ = _decide(_mixed_slate(), draft, "ok")
     assert [v.ticker for v in proposal.views] == ["AAPL", "MSFT"]
     assert proposal.exits == ("BAC", "JPM")
+
+
+# --- from the mutation run (Task 10) -------------------------------------------------------------
+
+
+def test_of_two_pairs_the_stronger_opens_first() -> None:
+    chosen = [
+        _cand("L1", Direction.LONG, 0.9, "T"),
+        _cand("S1", Direction.SHORT, 0.8, "T"),
+        _cand("L2", Direction.LONG, 0.6, "E"),
+        _cand("S2", Direction.SHORT, 0.5, "E"),
+    ]
+    opened, left = select_opens(chosen, (), slots=2, pair=True)
+    assert [c.ticker for c in opened] == ["L1", "S1"]
+    assert [c.ticker for c in left] == ["L2", "S2"]
+
+
+def test_pairs_of_equal_strength_go_by_their_first_ticker() -> None:
+    chosen = [
+        _cand("BZ", Direction.LONG, 0.7, "T"),
+        _cand("CZ", Direction.SHORT, 0.7, "T"),
+        _cand("CA", Direction.LONG, 0.7, "E"),
+        _cand("DA", Direction.SHORT, 0.7, "E"),
+    ]
+    opened, _ = select_opens(chosen, (), slots=2, pair=True)
+    assert [c.ticker for c in opened] == ["BZ", "CZ"]  # "BZ" < "CA"
+
+
+def test_a_name_of_any_pair_never_opens_again_as_a_single() -> None:
+    chosen = [
+        _cand("L1", Direction.LONG, 0.9, "T"),
+        _cand("S1", Direction.SHORT, 0.8, "T"),
+        _cand("L2", Direction.LONG, 0.7, "E"),
+        _cand("S2", Direction.SHORT, 0.6, "E"),
+        _cand("A", Direction.LONG, 0.5, "X"),
+        _cand("B", Direction.LONG, 0.4, "Y"),
+    ]
+    opened, left = select_opens(chosen, (), slots=5, pair=True)
+    assert [c.ticker for c in opened] == ["L1", "S1", "L2", "S2", "A"]
+    assert [c.ticker for c in left] == ["B"]
+
+
+def test_a_cut_rationale_drops_the_space_before_the_ellipsis() -> None:
+    limit = CFG.rationale_max_chars
+    text = "a" * (limit - 2) + " bcd"
+    proposal, _ = _decide(_mixed_slate(), _draft(rationale=text), "low_quality")
+    assert proposal.rationale.split("\n")[0] == "a" * (limit - 2) + "…"
+
+
+def test_holds_that_fill_the_names_leave_no_slot() -> None:
+    draft = _draft(_decision("XOM", PMAction.OPEN))
+    proposal, clips = _decide(_mixed_slate(), draft, "ok", mandate=PodMandate(max_names=2))
+    assert [v.ticker for v in proposal.views] == ["AAPL", "MSFT"]
+    assert [(c.ticker, c.rule) for c in clips] == [("XOM", MandateRule.POD_RULE)]
+
+
+def test_the_rationale_lists_every_exit_and_open_and_the_id_is_the_pods_digest() -> None:
+    draft = _draft(_decision("MSFT", PMAction.EXIT), _decision("XOM", PMAction.OPEN))
+    proposal, _ = _decide(_mixed_slate(), draft, "ok")
+    assert proposal.rationale == (
+        "The book.\n"
+        "Exits: BAC (thesis INVALIDATED); JPM (thesis flipped to LONG; not opened); "
+        "MSFT (PM: because)\n"
+        "Opened: XOM"
+    )
+    assert proposal.id == proposal_id_for("fundamental_ls", DAY)

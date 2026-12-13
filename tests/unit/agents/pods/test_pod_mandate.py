@@ -10,6 +10,7 @@ from hypothesis import strategies as st
 
 from atlas.agents.pods.base import PodBook
 from atlas.agents.pods.mandate import (
+    GROSS_TOLERANCE,
     Clip,
     MandateRule,
     apply_mandate,
@@ -267,3 +268,54 @@ def test_the_result_always_satisfies_the_mandate(
     assert set(result.proposal.exits) <= set(book.held)
     if mandate_violations(proposal, mandate, universe=MEMBERS, book=book) == ():
         assert result.proposal == proposal and result.clips == ()
+
+
+# --- from the mutation run (Task 10) -------------------------------------------------------------
+
+
+def test_a_zero_view_has_no_side_under_a_short_only_mandate() -> None:
+    short_only = PodMandate(long_allowed=False)
+    result = _apply(
+        _proposal((_view("MSFT", 0.0), _view("AAPL", 0.1), _view("JPM", -0.1))), short_only
+    )
+    assert [v.ticker for v in result.proposal.views] == ["MSFT", "JPM"]
+    assert [c.as_dict() for c in result.clips] == [
+        {"ticker": "AAPL", "rule": "side", "detail": "long views are not allowed"}
+    ]
+
+
+def test_each_clip_says_what_it_changed() -> None:
+    long_only = PodMandate(short_allowed=False)
+    book = PodBook("p", DAY, {"JPM": 0.02})
+    proposal = _proposal((_view("ZZZ"),), {"YYY": 0.01, "XOM": -0.01, "JPM": 0.02}, exits=("PFE",))
+    result = _apply(proposal, long_only, book=book)
+    assert [c.as_dict() for c in result.clips] == [
+        {"ticker": "ZZZ", "rule": "universe", "detail": "view on a name outside the pod universe"},
+        {"ticker": "YYY", "rule": "universe", "detail": "target weight outside the pod universe"},
+        {"ticker": "XOM", "rule": "side", "detail": "short weights are not allowed"},
+        {"ticker": "PFE", "rule": "not_held", "detail": "exit of a name the pod does not hold"},
+    ]
+
+
+def test_max_names_drops_the_smallest_weights_first() -> None:
+    weights = {"AAPL": 0.01, "MSFT": 0.03, "NVDA": -0.02, "JPM": 0.04}
+    result = _apply(_proposal(weights=weights), PodMandate(max_names=2))
+    assert dict(result.proposal.target_weights) == {"MSFT": 0.03, "JPM": 0.04}
+    assert _rules(result) == [("AAPL", MandateRule.MAX_NAMES), ("NVDA", MandateRule.MAX_NAMES)]
+
+
+def test_a_gross_exactly_at_the_tolerance_is_inside_the_mandate() -> None:
+    mandate = PodMandate(max_gross=0.5)
+    at = 0.5 + GROSS_TOLERANCE
+    result = _apply(_proposal(weights={"AAPL": at}), mandate)
+    assert dict(result.proposal.target_weights) == {"AAPL": at}
+    assert result.clips == ()
+    assert mandate_violations(result.proposal, mandate, universe=MEMBERS, book=EMPTY) == ()
+
+
+def test_violations_name_each_problem() -> None:
+    proposal = _proposal(weights={"ZZZ": 0.01, "XOM": -0.01})
+    problems = mandate_violations(
+        proposal, PodMandate(short_allowed=False), universe=MEMBERS, book=EMPTY
+    )
+    assert problems == ("weight on ZZZ outside the universe", "weight on XOM on a side not allowed")

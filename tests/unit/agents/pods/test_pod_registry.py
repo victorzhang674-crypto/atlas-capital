@@ -5,13 +5,19 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from pm_helpers import AGENT, POD, decision, draft
+from pod_world import DAY, make_thesis, registry_with, view_of
 from structlog.testing import capture_logs
 
 from atlas.agents.pods.base import Pod, PodContext, ProposalReport
-from atlas.agents.pods.fundamental_ls import FundamentalLSPod
+from atlas.agents.pods.fundamental_ls import FundamentalLSPod, PMAction
 from atlas.agents.pods.registry import PodRegistry, build_pods, default_factories
+from atlas.core.audit import AuditLog
 from atlas.core.config import AtlasConfig, PodConfig, load_config
 from atlas.core.errors import ConfigError
+from atlas.core.run_context import run_context
+from atlas.core.storage import Lake
+from atlas.core.types import Direction
 from atlas.llm import LLMGateway
 from atlas.llm.providers.fake import FakeLLM
 
@@ -118,3 +124,40 @@ def test_the_fundamental_pod_is_built_with_the_configured_terms() -> None:
     assert pod.config == cfg.pods["fundamental_ls"]
     assert pod.settings == cfg.pods["fundamental_ls"].pm
     assert pod.mandate.max_names == 30
+
+
+# --- from the mutation run (Task 10) -------------------------------------------------------------
+
+
+def test_the_build_is_logged(repo_root: Path, tmp_path: Path) -> None:
+    cfg = _repo_config(repo_root, tmp_path, pods={"statarb": {"enabled": False}})
+    with capture_logs() as logs:
+        build_pods(cfg, {"systematic": _recording([])})
+    assert logs == [
+        {
+            "event": "pods.unimplemented",
+            "log_level": "warning",
+            "pods": ["event_driven", "fundamental_ls", "global_macro"],
+        },
+        {
+            "event": "pods.built",
+            "log_level": "info",
+            "pods": ["systematic"],
+            "disabled": ["statarb"],
+        },
+    ]
+
+
+def test_default_factories_pass_the_gateway_and_the_agent_arguments(
+    pod_lake: Lake, tmp_path: Path
+) -> None:
+    cfg = AtlasConfig()
+    registry = registry_with(make_thesis("XOM", Direction.SHORT, 0.7))
+    fake = FakeLLM({AGENT: draft(decision(registry, "XOM", PMAction.OPEN))})
+    audit = AuditLog(tmp_path / "audit.jsonl")
+    pod = build_pods(cfg, default_factories(LLMGateway(fake, cfg), audit=audit)).get(POD)
+    assert pod.audit is audit
+    with run_context(as_of=DAY):
+        proposal = pod.propose(PodContext(view_of(pod_lake), registry=registry))
+    assert len(fake.calls) == 1
+    assert [v.ticker for v in proposal.views] == ["XOM"]

@@ -2,14 +2,27 @@
 PM called only when there is something to decide, fail-safe statuses, the audit event."""
 
 import json
+from datetime import UTC, date, datetime
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
 import pytest
-from pm_helpers import AGENT, CONFIG, POD, decision, draft, fls_pod, pm_agent, settings
+from pm_helpers import (
+    AGENT,
+    CONFIG,
+    POD,
+    decision,
+    draft,
+    fls_pod,
+    pm_agent,
+    settings,
+    user_text,
+)
 from pod_world import DAY, finish, make_thesis, registry_with, view_of
 from structlog.testing import capture_logs
 
+from atlas.agents.memory import AgentMemory, HashEmbedder
 from atlas.agents.pods.base import PodContext
 from atlas.agents.pods.fundamental_ls import (
     FundamentalLSPod,
@@ -18,12 +31,14 @@ from atlas.agents.pods.fundamental_ls import (
     fundamental_ls_factory,
 )
 from atlas.agents.pods.mandate import MandateRule, mandate_violations
+from atlas.agents.trace import TraceStore
 from atlas.core.audit import AuditLog, EventType
 from atlas.core.calendar import TradingCalendar
+from atlas.core.config import AtlasConfig
 from atlas.core.errors import BudgetExceeded, ConfigError
 from atlas.core.run_context import run_context
 from atlas.core.storage import Lake
-from atlas.core.types import Direction, ThesisStatus
+from atlas.core.types import Direction, MacroOutlook, ThesisStatus
 from atlas.llm import FakeLLM, LLMGateway
 from atlas.llm.schemas import ProviderRequest
 
@@ -150,6 +165,7 @@ def test_a_failed_pm_opens_nothing_keeps_holds_and_forced_exits(
     assert report.proposal.rationale.startswith("PM failed: no new positions.")
     failed = [e for e in logs if e["event"] == "pod.pm_failed"]
     assert len(failed) == 1 and failed[0]["log_level"] == "error" and failed[0]["pod"] == POD
+    assert failed[0]["as_of"] == "2024-05-01" and failed[0]["error"] == report.details["pm_error"]
     (event,) = [json.loads(line) for line in (tmp_path / "audit.jsonl").read_text().splitlines()]
     assert event["event_type"] == EventType.PROPOSAL and event["actor"] == POD
     assert event["payload"]["details"]["pm_status"] == "failed"
@@ -267,3 +283,86 @@ def test_sectors_feed_the_pairing_rule(pod_lake: Lake) -> None:
     assert [v.ticker for v in report.proposal.views] == ["AAPL", "CVX", "XOM"]
     assert [(c.ticker, c.rule) for c in report.clips] == [("NVDA", MandateRule.POD_RULE)]
     _check(pod, pod_lake, report.proposal)
+
+
+# --- from the mutation run (Task 10) -------------------------------------------------------------
+
+
+def test_a_thesis_written_after_the_day_is_not_a_candidate(pod_lake: Lake) -> None:
+    late = make_thesis("XOM", Direction.SHORT, 0.9, as_of=TradingCalendar().next_session(DAY))
+    fake = FakeLLM()
+    report = fls_pod(fake).propose_report(_ctx(pod_lake, registry_with(late)))
+    assert fake.calls == []
+    assert report.details["pm_status"] == "skipped" and report.details["candidates"] == []
+
+
+def test_the_pm_gets_the_pods_pnl_the_outlook_the_lessons_and_the_run(pod_lake: Lake) -> None:
+    cfg = AtlasConfig.model_validate(
+        {"agents": {"memory": {"embedder": "hash", "min_similarity": 0.0}}}
+    )
+    memory = AgentMemory(HashEmbedder(), config=cfg)
+    lesson = "Pod lesson: shorts opened into earnings were stopped out."
+    memory.add_lesson(AGENT, lesson, created_at=datetime(2024, 4, 1, tzinfo=UTC))
+    outlook = MacroOutlook(
+        as_of=DAY,
+        regime_summary="Late cycle; growth slowing.",
+        growth="slowing",
+        inflation="sticky",
+        policy="on hold",
+        credit="tight",
+        risks=("recession",),
+        asset_views=(),
+        sector_tilts={"Energy": -0.4},
+        risk_appetite=0.35,
+        evidence=("macro:1",),
+    )
+    registry = registry_with(
+        make_thesis("XOM", Direction.SHORT, 0.7),
+        make_thesis("CVX", Direction.LONG, 0.6, as_of=TradingCalendar().prev_session(DAY)),
+    )
+    fake = FakeLLM(
+        {
+            AGENT: draft(
+                decision(registry, "XOM", PMAction.OPEN), decision(registry, "CVX", PMAction.SKIP)
+            )
+        }
+    )
+    traces = TraceStore()
+    pod = fundamental_ls_factory(LLMGateway(fake, cfg), traces=traces)(POD, cfg.pods[POD], cfg)
+    pod.tracker.mark(date(2024, 4, 29), Decimal("1000000"))
+    pod.tracker.mark(date(2024, 4, 30), Decimal("950000"))
+    ctx = _ctx(pod_lake, registry, run_id="run-38", memory=memory, outlook=outlook)
+    report = pod.propose_report(ctx)
+    user = user_text(fake.calls[0])
+    assert "Pod P&L since inception -50,000; drawdown from its high-water mark -5.0%." in user
+    assert "Macro outlook: Late cycle; growth slowing. Risk appetite 0.35." in user
+    assert "Macro sector tilt for Energy: -0.40" in user
+    assert lesson in user
+    # The thesis age is counted in the pod's (configured) calendar: 0 on the day itself.
+    assert "- XOM: SHORT, conviction 0.70, sector Energy, thesis 0 sessions old" in user
+    assert "- CVX: LONG, conviction 0.60, sector Energy, thesis 1 sessions old" in user
+    (trace,) = traces.traces(AGENT)
+    assert trace.run_id == "run-38"
+    assert [v.ticker for v in report.proposal.views] == ["XOM"]
+
+
+def test_the_factorys_pm_runs_on_the_given_gateway_with_the_atlas_config(pod_lake: Lake) -> None:
+    # No repair round in this config: the PM must be built with it, not with the defaults.
+    cfg = CONFIG.model_copy(
+        update={"agents": CONFIG.agents.model_copy(update={"evidence_repair_retries": 0})}
+    )
+    registry = registry_with(
+        make_thesis("XOM", Direction.SHORT, 0.7), make_thesis("CVX", Direction.LONG, 0.6)
+    )
+    fake = FakeLLM({AGENT: draft(decision(registry, "XOM", PMAction.OPEN))})  # CVX left out
+    pod = fundamental_ls_factory(LLMGateway(fake, cfg))(POD, cfg.pods[POD], cfg)
+    report = pod.propose_report(_ctx(pod_lake, registry))
+    assert len(fake.calls) == 1
+    assert report.details["pm_status"] == "low_quality"
+
+
+def test_one_session_a_year_is_allowed() -> None:
+    pod = FundamentalLSPod(
+        POD, CONFIG.pods[POD], pm_agent(FakeLLM()), calendar=TradingCalendar(), sessions_per_year=1
+    )
+    assert pod.sessions_per_year == 1
