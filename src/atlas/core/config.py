@@ -212,11 +212,47 @@ class PodPMConfig(_Frozen):
     rationale_max_chars: Annotated[int, BeforeValidator(reject_bool), Field(ge=100)] = 1500
 
 
+class SystematicPodConfig(_Frozen):
+    """The Systematic Factor pod's rules (Stage 39, `atlas.agents.pods.systematic`).
+
+    `n_long` / `n_short`: the names the pod holds on each side of the Stage 22 multi-factor
+    composite (top / bottom). `sector_balanced`: split each side over the GICS sectors in
+    proportion to their scored names (largest remainder, at most half a sector's names per
+    side), so the selection stays sector-neutral in names; false ranks the whole
+    cross-section. `hold_band`: the turnover buffer, a fraction of a side's quota: a held name
+    stays while its rank on its side is within `quota + ceil(hold_band x quota)` and its
+    expected return keeps its sign (0: no buffer, every name must rank inside the quota).
+    """
+
+    n_long: Annotated[int, BeforeValidator(reject_bool), Field(ge=1, le=500)] = 40
+    n_short: Annotated[int, BeforeValidator(reject_bool), Field(ge=1, le=500)] = 40
+    hold_band: Annotated[float, BeforeValidator(reject_bool), Field(ge=0, le=2)] = 0.5
+    sector_balanced: StrictBool = True
+
+
+class StatArbPodConfig(_Frozen):
+    """The Stat-Arb pod's sizing and state (Stage 39, `atlas.agents.pods.statarb`); the pair
+    rules themselves are `quant.statarb` (Stage 23).
+
+    `pair_gross`: the gross each open pair holds, a fraction of fund NAV, `+pair_gross / 2`
+    on the long leg and `-pair_gross / 2` on the short leg (0.0075 = the 0.30 mandate gross /
+    40 pairs; `quant.statarb.pair_gross` is the standalone backtest's size). `warmup_months`:
+    a pod with no pair book, or one further behind, rebuilds it by replaying from the first
+    session of the month this many months before the decision month (10: a pair open then
+    would have hit its time stop, `time_stop_mult x max_half_life` = 180 sessions).
+    """
+
+    pair_gross: Annotated[float, BeforeValidator(reject_bool), Field(gt=0, le=1)] = 0.0075
+    warmup_months: Annotated[int, BeforeValidator(reject_bool), Field(ge=1, le=36)] = 10
+
+
 class PodConfig(_Frozen):
     """One strategy pod (spec §8). `risk_budget` is a fraction of the fund's risk budget;
     `universe` is a key of `DataConfig.universes`. `mandate`: what the pod may propose
     (Stage 38). `pm`: the settings of the pod's LLM portfolio manager, for the pods that
-    have one (Fundamental L/S since Stage 38; None for the others)."""
+    have one (Fundamental L/S since Stage 38; None for the others). `systematic` /
+    `statarb`: the rules of the Systematic Factor and Stat-Arb pods (Stage 39; None for the
+    others)."""
 
     name: str
     enabled: bool = True
@@ -225,6 +261,8 @@ class PodConfig(_Frozen):
     universe: str
     mandate: PodMandate = Field(default_factory=PodMandate)
     pm: PodPMConfig | None = None
+    systematic: SystematicPodConfig | None = None
+    statarb: StatArbPodConfig | None = None
 
 
 # Read-only `Mapping` fields: validated into a `FrozenDict`, dumped as a plain dict.
@@ -257,8 +295,30 @@ def _default_pods() -> FrozenDict[str, PodConfig]:
                 ),
                 pm=PodPMConfig(),
             ),
-            "systematic": pod("Systematic Factor", 0.25, "weekly", "sp500"),
-            "statarb": pod("Stat-Arb", 0.15, "daily", "sp500"),
+            "systematic": pod(
+                "Systematic Factor",
+                0.25,
+                "weekly",
+                "sp500",
+                # Spec §8: 1-3 months; 0.50 gross = the 25% risk budget x the 200% fund gross
+                # limit; 80 names = 40 long + 40 short (Stage 39 plan D1).
+                mandate=PodMandate(
+                    max_names=80, max_gross=0.50, min_horizon_days=21, max_horizon_days=63
+                ),
+                systematic=SystematicPodConfig(),
+            ),
+            "statarb": pod(
+                "Stat-Arb",
+                0.15,
+                "daily",
+                "sp500",
+                # Spec §8: days-weeks; 0.30 gross = the 15% risk budget x 200%; 80 names = the
+                # two legs of `quant.statarb.max_pairs` (40) pairs (Stage 39 plan D1, R8).
+                mandate=PodMandate(
+                    max_names=80, max_gross=0.30, min_horizon_days=1, max_horizon_days=63
+                ),
+                statarb=StatArbPodConfig(),
+            ),
             "global_macro": pod("Global Macro", 0.20, "weekly", "macro_etfs"),
             "event_driven": pod("Event-Driven", 0.10, "event", "sp500"),
         }

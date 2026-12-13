@@ -345,6 +345,12 @@ class Pod(ABC):
         """The pod's latest P&L and drawdown (`None` before the first mark)."""
         return self._tracker.latest()
 
+    def diagnostics(self) -> Mapping[str, Any]:
+        """The pod's signal statistics for reporting (Stage 39, plan D8): plain JSON values,
+        read only. The base has none (an empty mapping); a pod that has them returns those of
+        its latest draft."""
+        return FrozenDict({})
+
     # --- proposing ------------------------------------------------------------------------------
 
     @abstractmethod

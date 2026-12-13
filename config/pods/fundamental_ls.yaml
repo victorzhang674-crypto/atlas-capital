@@ -27,3 +27,5 @@ pm:
   default_trust: 1.0  # trust of the thesis author when none is known (Stage 54 fills it); in (0, 2]
   memory_k: 3  # lessons and own episodes the PM recalls (0 = none)
   rationale_max_chars: 1500  # the longest rationale kept, characters
+systematic: null  # not the Systematic Factor pod
+statarb: null  # not the Stat-Arb pod

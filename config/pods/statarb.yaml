@@ -9,13 +9,21 @@ risk_budget: 0.15  # 15% of the fund risk budget (initial; the CIO reallocates l
 rebalance: daily  # daily pair signals: daily | weekly | event
 universe: sp500  # universe id from universe.yaml
 
-# What the pod may propose (Stage 38, atlas.agents.pods.mandate). Permissive defaults until
-# this pod's own stage sets its mandate; a proposal outside it is clipped and logged.
+# What the pod may propose (Stage 38, atlas.agents.pods.mandate; set in Stage 39). The pod
+# refuses a mandate that could clip one leg of a pair (both sides needed, max_names >= 2 x
+# quant.statarb.max_pairs, pair_gross x max_pairs <= max_gross).
 mandate:
   long_allowed: true  # the pod may hold longs
   short_allowed: true  # the pod may hold shorts
-  max_names: 50  # most names in one proposal (views and target weights together)
-  max_gross: 2.0  # most gross of the target weights, fraction of fund NAV
-  min_horizon_days: 1  # view horizons below this get this bound, trading days
-  max_horizon_days: 504  # view horizons above this get this bound, trading days
+  max_names: 80  # most names in one proposal (views and target weights together): 2 legs x 40 pairs
+  max_gross: 0.30  # most gross of the target weights, fraction of fund NAV (15% budget x 200% fund gross)
+  min_horizon_days: 1  # view horizons below this get this bound (spec §8: days-weeks), trading days
+  max_horizon_days: 63  # view horizons above this get this bound, trading days (the pod sends weights, no views)
 pm: null  # no LLM portfolio manager for this pod
+systematic: null  # not the Systematic Factor pod
+
+# The pod's sizing and state (Stage 39, atlas.agents.pods.statarb); the pair rules are the
+# Stage 23 quant.statarb settings in quant.yaml.
+statarb:
+  pair_gross: 0.0075  # gross per open pair, fraction of fund NAV: +half on the long leg, -half on the short (0.30 / 40 pairs)
+  warmup_months: 10  # a pod without a recent pair book replays from the first session of the month this many months back; 1-36

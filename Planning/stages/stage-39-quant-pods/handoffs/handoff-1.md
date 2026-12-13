@@ -2,7 +2,7 @@
 - Original request (owner's words): "please plan, execute and audit stage 39."
 - Stage / status: 39 — Systematic & Stat-Arb pods — IN PROGRESS (part 1 done; continue as part 2)
 - Branch / worktree / last commit: `claude/eloquent-nash-85e90f` · `/Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/eloquent-nash-85e90f` · the commit "stage-39 (part 1): gate, plan, records" (check `git log -1`)
-- Continued by: (filled in by the chat that starts the continuation)
+- Continued by: session local_c63bf9fb-8181-432a-a50f-a13de65251c4 (part 2), started 2026-12-13
 - Done so far (with evidence):
   - Gate: Stage 38 DONE (verification.md ALL CRITERIA VERIFIED); `uv run pytest -q` at `22bea36` → 8533 passed, 92 deselected, exit 0 (`artifacts/gate-pytest.txt`).
   - `uv sync --group dev` done in this worktree (`.venv` exists; use `UV_CACHE_DIR=$TMPDIR/uv-cache-s39 UV_NO_SYNC=1`).

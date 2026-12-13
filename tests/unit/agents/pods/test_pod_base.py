@@ -500,3 +500,15 @@ def test_propose_logs_each_mandate_clip_and_the_proposal(pod_lake: Lake) -> None
             "clips": 2,
         },
     ]
+
+
+# --- diagnostics (Stage 39, plan D8) --------------------------------------------------------------
+
+
+def test_base_diagnostics_are_an_empty_read_only_mapping() -> None:
+    pod = _pod()
+    diag = pod.diagnostics()
+    assert dict(diag) == {}
+    assert json.loads(json.dumps(dict(diag))) == {}
+    with pytest.raises(TypeError):
+        diag["x"] = 1  # type: ignore[index]

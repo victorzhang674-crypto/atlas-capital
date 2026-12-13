@@ -19,3 +19,5 @@ mandate:
   min_horizon_days: 1  # view horizons below this get this bound, trading days
   max_horizon_days: 504  # view horizons above this get this bound, trading days
 pm: null  # no LLM portfolio manager for this pod
+systematic: null  # not the Systematic Factor pod
+statarb: null  # not the Stat-Arb pod

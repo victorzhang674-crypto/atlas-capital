@@ -43,24 +43,24 @@ None. Spec §6 says the Systematic and Stat-Arb pods are deterministic (no model
 
 ### Task 1 — Config: pod settings and mandates
 - Files: modify `src/atlas/core/config.py`, `config/pods/systematic.yaml`, `config/pods/statarb.yaml` · test `tests/unit/agents/pods/test_pod_config.py`
-- [ ] Failing tests: shipped files load the new sections and mandates; defaults mirror the files; bounds rejected (`n_long` 0, `hold_band` −0.1, `pair_gross` 0, `warmup_months` 0, bools)
-- [ ] Run → FAIL (no such fields)
-- [ ] Implement; run → PASS; run `tests/unit/core/test_config.py` → PASS
+- [x] Failing tests: shipped files load the new sections and mandates; defaults mirror the files; bounds rejected (`n_long` 0, `hold_band` −0.1, `pair_gross` 0, `warmup_months` 0, bools)
+- [x] Run → FAIL (no such fields)
+- [x] Implement; run → PASS; run `tests/unit/core/test_config.py` → PASS
 
 ### Task 2 — Pod base: `diagnostics()`
 - Files: modify `src/atlas/agents/pods/base.py` · test `tests/unit/agents/pods/test_pod_base.py`
-- [ ] Failing test: the base returns an empty mapping → FAIL → implement → PASS
+- [x] Failing test: the base returns an empty mapping → FAIL → implement → PASS
 
 ### Task 3 — Systematic selection rules
 - Files: create `src/atlas/agents/pods/systematic.py` · test `tests/unit/agents/pods/test_systematic_rules.py`
-- [ ] Failing tests: quotas (largest remainder, caps, unknown sector group, sums), top/bottom per sector, ties by ticker, side and edge rules (R4), hold band keeps a held name within the buffer and drops it beyond, a held name with a flipped or zero return exits, an unscored held name exits, quota overflow, `hold_band` 0 = no buffer; hypothesis property: never more than `n_long`/`n_short`, no name on both sides
-- [ ] Run → FAIL; implement; run → PASS
-- [ ] Turnover test (acceptance): a seeded sequence of noisy weekly alpha frames around a stable signal; names traded with `hold_band` 0.5 < with 0 (strictly), same seed
+- [x] Failing tests: quotas (largest remainder, caps, unknown sector group, sums), top/bottom per sector, ties by ticker, side and edge rules (R4), hold band keeps a held name within the buffer and drops it beyond, a held name with a flipped or zero return exits, an unscored held name exits, quota overflow, `hold_band` 0 = no buffer; hypothesis property: never more than `n_long`/`n_short`, no name on both sides
+- [x] Run → FAIL; implement; run → PASS
+- [x] Turnover test (acceptance): a seeded sequence of noisy weekly alpha frames around a stable signal; names traded with `hold_band` 0.5 < with 0 (strictly), same seed
 
 ### Task 4 — Signal journal and point-in-time IC
 - Files: `systematic.py` · test `tests/unit/agents/pods/test_systematic_journal.py`
-- [ ] Failing tests: record/trim/idempotent same-day record; serialise round trip; fingerprint mismatch refused; IC of a planted-signal journal ≈ the planted IC; an entry whose label is not known by the decision is left out (the boundary session both sides); seed merge (journal wins on a shared date); label = Stage 17 compounding (checked against `forward_returns`)
-- [ ] Run → FAIL; implement; run → PASS
+- [x] Failing tests: record/trim/idempotent same-day record; serialise round trip; fingerprint mismatch refused; IC of a planted-signal journal ≈ the planted IC; an entry whose label is not known by the decision is left out (the boundary session both sides); seed merge (journal wins on a shared date); label = Stage 17 compounding (checked against `forward_returns`)
+- [x] Run → FAIL; implement; run → PASS
 
 ### Task 5 — `SystematicFactorPod`
 - Files: `systematic.py` · test `tests/unit/agents/pods/test_systematic_pod.py` (the Stage 22 equity world, `min_names` 5)

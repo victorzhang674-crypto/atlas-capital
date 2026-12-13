@@ -9,13 +9,22 @@ risk_budget: 0.25  # 25% of the fund risk budget (initial; the CIO reallocates l
 rebalance: weekly  # weekly composite rebalance: daily | weekly | event
 universe: sp500  # universe id from universe.yaml
 
-# What the pod may propose (Stage 38, atlas.agents.pods.mandate). Permissive defaults until
-# this pod's own stage sets its mandate; a proposal outside it is clipped and logged.
+# What the pod may propose (Stage 38, atlas.agents.pods.mandate; set in Stage 39); a proposal
+# outside it is clipped and every clip is logged.
 mandate:
   long_allowed: true  # the pod may hold longs
   short_allowed: true  # the pod may hold shorts
-  max_names: 50  # most names in one proposal (views and target weights together)
-  max_gross: 2.0  # most gross of the target weights, fraction of fund NAV
-  min_horizon_days: 1  # view horizons below this get this bound, trading days
-  max_horizon_days: 504  # view horizons above this get this bound, trading days
+  max_names: 80  # most names in one proposal (views and target weights together): 40 long + 40 short
+  max_gross: 0.50  # most gross of the target weights, fraction of fund NAV (25% budget x 200% fund gross)
+  min_horizon_days: 21  # view horizons below this get this bound (spec §8: 1-3 months), trading days
+  max_horizon_days: 63  # view horizons above this get this bound, trading days
 pm: null  # no LLM portfolio manager for this pod
+
+# The pod's rules (Stage 39, atlas.agents.pods.systematic); the signal is the Stage 22
+# multi-factor alpha (quant.alpha.multifactor in quant.yaml).
+systematic:
+  n_long: 40  # names held long: the top of the composite
+  n_short: 40  # names held short: the bottom of the composite
+  hold_band: 0.5  # turnover buffer: a held name stays within quota + ceil(0.5 x quota) of its side's rank; in [0, 2]
+  sector_balanced: true  # split each side over GICS sectors by their scored names (sector-neutral in names)
+statarb: null  # not the Stat-Arb pod
