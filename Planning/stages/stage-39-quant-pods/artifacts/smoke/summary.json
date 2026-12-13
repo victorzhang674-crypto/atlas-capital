@@ -4,7 +4,7 @@
     "cold": {
       "day": "2021-06-01",
       "view_s": 0.0,
-      "draft_s": 348.7,
+      "draft_s": 322.8,
       "replayed": 209,
       "cold_start": true,
       "formed": "2021-06-01",
@@ -72,7 +72,7 @@
         "history": 104
       },
       "decisions_with_problems": 0,
-      "mean_draft_s": 10.752884615384614,
+      "mean_draft_s": 10.515384615384615,
       "final_journal_days": 104
     },
     "no_band": {
@@ -86,7 +86,7 @@
         "history": 104
       },
       "decisions_with_problems": 0,
-      "mean_draft_s": 1.5749999999999997,
+      "mean_draft_s": 1.5701923076923079,
       "final_journal_days": 104
     },
     "mean_view_s": 0.0,
@@ -94,5 +94,5 @@
   },
   "in_sample_end": "2021-12-31",
   "seed": "stage-22-systematic-alpha/artifacts/research-respec/ic_history_h21.csv",
-  "total_s": 1633.4
+  "total_s": 1582.4
 }

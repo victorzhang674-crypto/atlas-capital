@@ -3,7 +3,7 @@
 - Stage / status: 39 — Systematic & Stat-Arb pods — IN PROGRESS (part 4 done; continue as part 5)
 - Branch / worktree / last commit: `claude/eloquent-nash-85e90f` · `/Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/eloquent-nash-85e90f` · the commit "stage-39 (part 4): registry, docs, smoke run, audit A1-A8" (check `git log -1`)
 - Written by: Claude Code session f3ed8e32-1479-4799-8711-5a86a81d1920 (part 4), which continued hand-off 3.
-- Continued by: (filled in by the chat that starts the continuation)
+- Continued by: Claude Code session 3efa9fa7-659b-43df-8b7f-ded346e1db5a (part 5), started 2026-12-13 by session local_e9aa0c2e-58f7-4beb-8c0f-baacc0232141.
 - Done so far (with evidence; details in `worklog.md` "Chat 4"):
   - CI of `67a4678` (part 3): run 49139955778 success.
   - Task 8: `systematic_factory`, `statarb_factory`, `default_factories` builds all three pods, package API (+16 names), `docs/pods.md` (four new sections). Tests green.
