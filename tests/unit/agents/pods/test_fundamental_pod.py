@@ -250,6 +250,34 @@ def test_the_factory_builds_the_pod_from_the_config(tmp_path: Path) -> None:
     assert pod.settings == cfg.pods[POD].pm
 
 
+def test_the_factory_s_pod_counts_ages_on_the_configured_calendar(pod_lake: Lake) -> None:
+    # A calendar configured to end before the decision day refuses the age of a thesis written
+    # before it; the default calendar (to 2030) would count it.
+    cfg = CONFIG.model_copy(
+        update={"calendar": CONFIG.calendar.model_copy(update={"end": date(2024, 4, 30)})}
+    )
+    registry = registry_with(make_thesis("XOM", Direction.SHORT, 0.7, as_of=date(2024, 4, 25)))
+    pm_answer = draft(decision(registry, "XOM", PMAction.OPEN))
+    pod = fundamental_ls_factory(LLMGateway(FakeLLM({AGENT: pm_answer}), cfg))(
+        POD, cfg.pods[POD], cfg
+    )
+    with pytest.raises(ValueError, match="outside the calendar"):
+        pod.propose_report(_ctx(pod_lake, registry))
+
+
+def test_a_thesis_written_on_the_calendar_s_last_day_is_zero_sessions_old(pod_lake: Lake) -> None:
+    registry = registry_with(make_thesis("XOM", Direction.SHORT, 0.7))
+    pod = FundamentalLSPod(
+        POD,
+        CONFIG.pods[POD],
+        pm_agent(FakeLLM({AGENT: draft(decision(registry, "XOM", PMAction.OPEN))})),
+        calendar=TradingCalendar(date(2024, 1, 2), DAY),
+        sessions_per_year=252,
+    )
+    report = pod.propose_report(_ctx(pod_lake, registry))
+    assert [v.ticker for v in report.proposal.views] == ["XOM"]
+
+
 def test_sectors_feed_the_pairing_rule(pod_lake: Lake) -> None:
     # Two slots after one hold: the Energy pair (CVX long, XOM short) beats a stronger single.
     registry = registry_with(

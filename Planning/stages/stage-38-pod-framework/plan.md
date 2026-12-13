@@ -222,7 +222,7 @@ None. Spec §7 lists `PodProposal{pod, as_of, views[…], target_weights?, ratio
 - [x] Run → PASS
 
 ### Task 10 — Verification, audit, records
-- [ ] `uv run pytest tests/unit/agents/pods -q` (brief Verify), `uv run pytest -q`, `make check`, `make test-integration`, coverage of `src/atlas/agents/pods`, a mutation run on `src/atlas/agents/pods` (mutmut, as Stages 29–37) with survivors classified
-- [ ] Self-audit: re-read the brief and spec §3/§8 against the code (A-items in `worklog.md`, fixed test-first)
-- [ ] `verification.md` (every criterion with evidence), `PROGRESS.md` handoff, Backlog lines (Stage 39/40 mandates, Stage 41 trust note), docs page `docs/pods.md`
+- [x] `uv run pytest tests/unit/agents/pods -q` (brief Verify), `uv run pytest -q`, `make check`, `make test-integration`, coverage of `src/atlas/agents/pods`, a mutation run on `src/atlas/agents/pods` (mutmut, as Stages 29–37) with survivors classified
+- [x] Self-audit: re-read the brief and spec §3/§8 against the code (A-items in `worklog.md`, fixed test-first)
+- [x] `verification.md` (every criterion with evidence), `PROGRESS.md` handoff, Backlog lines (Stage 39/40 mandates, Stage 41 trust note), docs page `docs/pods.md`
 - [ ] Commit `stage-38: Pod framework & Fundamental L/S pod`, merge into `main`, merged-result checks, push, CI (Rule 6A)

@@ -307,6 +307,18 @@ def test_outlook_of_bare_wrapped_and_missing() -> None:
         outlook_of(outlook.model_dump())
 
 
+def test_outlook_of_names_the_type_it_refuses() -> None:
+    expected = (
+        "outlook must be a MacroOutlook or carry one in `output` with a bool `low_quality`, got "
+    )
+    with pytest.raises(TypeError) as refused:
+        outlook_of(42)
+    assert str(refused.value) == expected + "int"
+    with pytest.raises(TypeError) as refused:
+        outlook_of(_Result("not an outlook", False))
+    assert str(refused.value) == expected + "_Result"
+
+
 @pytest.mark.parametrize("bad", [0.0, -1.0, float("nan"), float("inf"), True, "1"])
 def test_context_refuses_bad_trust(pod_lake: Lake, bad: Any) -> None:
     with pytest.raises(ValueError, match="trust of research_director"):

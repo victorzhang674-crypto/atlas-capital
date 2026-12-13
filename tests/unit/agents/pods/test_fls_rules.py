@@ -8,6 +8,7 @@ from pod_world import DAY, finish, make_thesis, registry_with
 
 from atlas.agents.pods.base import PodBook, proposal_id_for
 from atlas.agents.pods.fundamental_ls import (
+    TOLERANCE,
     Candidate,
     Hold,
     PMAction,
@@ -209,6 +210,30 @@ def test_held_names_without_a_thesis_flat_outside_or_forbidden_are_forced_exits(
         "XOM": "held short, which the mandate does not allow",
         "ZZZ": "outside the pod universe",
     }
+
+
+def test_a_long_held_under_a_short_only_mandate_is_a_forced_exit() -> None:
+    registry = registry_with(make_thesis("AAPL", Direction.LONG, 0.9))
+    book = PodBook("fundamental_ls", DAY, {"AAPL": 0.02})
+    slate = _slate(registry, book, mandate=PodMandate(long_allowed=False))
+    assert dict(slate.forced_exits) == {"AAPL": "held long, which the mandate does not allow"}
+
+
+def test_a_conviction_within_the_tolerance_of_the_threshold_opens() -> None:
+    # From the mutation run (Task 10): the threshold allows a float error of TOLERANCE.
+    edge = CFG.min_conviction_open - TOLERANCE
+    registry = registry_with(make_thesis("AAPL", Direction.LONG, edge))
+    slate = _slate(registry)
+    assert [c.ticker for c in slate.candidates] == ["AAPL"] and dict(slate.ineligible) == {}
+
+
+def test_a_name_not_held_is_a_candidate_that_is_no_flip() -> None:
+    registry = registry_with(
+        make_thesis("AAPL", Direction.LONG, 0.9), make_thesis("XOM", Direction.LONG, 0.9)
+    )
+    slate = _slate(registry, PodBook("fundamental_ls", DAY, {"XOM": -0.02}))
+    assert {c.ticker: c.flip for c in slate.candidates} == {"AAPL": False, "XOM": True}
+    assert all(type(c.flip) is bool for c in slate.candidates)
 
 
 def test_a_thesis_later_than_the_decision_day_is_not_seen() -> None:
