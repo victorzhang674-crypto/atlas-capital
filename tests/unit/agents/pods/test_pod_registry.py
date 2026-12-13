@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from structlog.testing import capture_logs
 
 from atlas.agents.pods.base import Pod, PodContext, ProposalReport
 from atlas.agents.pods.fundamental_ls import FundamentalLSPod
@@ -59,6 +60,17 @@ def test_factories_get_the_pod_id_and_its_config_in_config_order() -> None:
     assert [c[1] for c in calls] == [cfg.pods[p] for p in ("systematic", "statarb", "event_driven")]
     assert list(registry.pods) == ["systematic", "statarb", "event_driven"]
     assert registry.unimplemented == ("fundamental_ls", "global_macro")
+
+
+def test_with_a_factory_for_every_pod_nothing_is_unimplemented() -> None:
+    cfg = AtlasConfig()
+    calls: list[tuple[str, PodConfig]] = []
+    factory = _recording(calls)
+    with capture_logs() as logs:
+        registry = build_pods(cfg, dict.fromkeys(cfg.pods, factory))
+    assert list(registry.pods) == list(cfg.pods)
+    assert registry.unimplemented == () and registry.disabled == ()
+    assert [e["event"] for e in logs] == ["pods.built"]
 
 
 def test_a_disabled_pod_is_listed_and_not_built(repo_root: Path, tmp_path: Path) -> None:

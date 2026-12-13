@@ -212,14 +212,14 @@ None. Spec §7 lists `PodProposal{pod, as_of, views[…], target_weights?, ratio
 
 ### Task 9 — Integration: theses from fixture → proposal (brief Task 3, note 2)
 - Files: test `tests/integration/test_fundamental_pod_fixture.py` (marked `integration`) and `tests/unit/agents/pods/test_fundamental_scenarios.py`
-- [ ] The recorded Stage 36 theses (AAPL LONG 0.55, JPM FLAT 0.25, XOM LONG 0.45, from the fixture bundles) through a registry and a FakeLLM PM → AAPL opens, JPM and XOM do not (with 0.55; the test reads the configured value). Since D11 (0.40): AAPL and XOM open, JPM (FLAT) does not
-- [ ] Synthetic theses (brief note 2), each through the whole pod:
+- [x] The recorded Stage 36 theses (AAPL LONG 0.55, JPM FLAT 0.25, XOM LONG 0.45, from the fixture bundles) through a registry and a FakeLLM PM → AAPL opens, JPM and XOM do not (with 0.55; the test reads the configured value). Since D11 (0.40): AAPL and XOM open, JPM (FLAT) does not
+- [x] Synthetic theses (brief note 2), each through the whole pod:
   - a SHORT above and below the threshold;
   - an INVALIDATED SHORT that is held (exits);
   - a FLAT thesis (opens nothing; held → exits);
   - a long and a short in one sector (the pairing rule);
   - every proposal passes `mandate_violations`
-- [ ] Run → PASS
+- [x] Run → PASS
 
 ### Task 10 — Verification, audit, records
 - [ ] `uv run pytest tests/unit/agents/pods -q` (brief Verify), `uv run pytest -q`, `make check`, `make test-integration`, coverage of `src/atlas/agents/pods`, a mutation run on `src/atlas/agents/pods` (mutmut, as Stages 29–37) with survivors classified

@@ -1,0 +1,49 @@
+== threshold exclusive
+FAILED tests/unit/agents/pods/test_fundamental_scenarios.py::test_a_short_at_or_above_the_threshold_opens_short[0.0]
+FAILED tests/integration/test_fundamental_pod_fixture.py::test_the_fixtures_hold_the_theses_the_brief_names
+FAILED tests/integration/test_fundamental_pod_fixture.py::test_the_merged_lake_is_the_directors_view
+FAILED tests/integration/test_fundamental_pod_fixture.py::test_with_the_configured_threshold_aapl_and_xom_open_and_jpm_does_not
+FAILED tests/integration/test_fundamental_pod_fixture.py::test_at_the_briefs_original_threshold_only_aapl_opens
+FAILED tests/integration/test_fundamental_pod_fixture.py::test_a_held_book_keeps_aapl_and_exits_the_flat_jpm
+6 failed, 22 passed in 11.76s
+== no FLAT exit
+FAILED tests/unit/agents/pods/test_fundamental_scenarios.py::test_a_held_name_whose_thesis_turns_flat_exits[0.02]
+FAILED tests/unit/agents/pods/test_fundamental_scenarios.py::test_a_held_name_whose_thesis_turns_flat_exits[-0.02]
+FAILED tests/unit/agents/pods/test_fundamental_scenarios.py::test_a_mixed_book_of_every_kind_satisfies_the_mandate
+FAILED tests/integration/test_fundamental_pod_fixture.py::test_the_fixtures_hold_the_theses_the_brief_names
+FAILED tests/integration/test_fundamental_pod_fixture.py::test_the_merged_lake_is_the_directors_view
+FAILED tests/integration/test_fundamental_pod_fixture.py::test_with_the_configured_threshold_aapl_and_xom_open_and_jpm_does_not
+FAILED tests/integration/test_fundamental_pod_fixture.py::test_at_the_briefs_original_threshold_only_aapl_opens
+FAILED tests/integration/test_fundamental_pod_fixture.py::test_a_held_book_keeps_aapl_and_exits_the_flat_jpm
+8 failed, 20 passed in 11.11s
+== finished thesis kept
+ERROR    atlas.agents.pods.fundamental_ls:fundamental_ls.py:785 {'pod': 'fundamental_ls', 'as_of': '2024-05-01', 'error': 'provider down', 'event': 'pod.pm_failed', 'level': 'error', 'logger': 'atlas.agents.pods.fundamental_ls', 'timestamp': '2026-12-13T04:24:07.052549Z'}
+ERROR    atlas.agents.pods.fundamental_ls:fundamental_ls.py:785 {'pod': 'fundamental_ls', 'as_of': '2024-05-01', 'error': "FakeLLM has no scripted response for agent='fundamental_ls_pm' step='round-1'", 'event': 'pod.pm_failed', 'level': 'error', 'logger': 'atlas.agents.pods.fundamental_ls', 'timestamp': '2026-12-13T04:24:07.400980Z'}
+ERROR    atlas.agents.pods.fundamental_ls:fundamental_ls.py:785 {'pod': 'fundamental_ls', 'as_of': '2024-05-01', 'error': "FakeLLM has no scripted response for agent='fundamental_ls_pm' step='round-1'", 'event': 'pod.pm_failed', 'level': 'error', 'logger': 'atlas.agents.pods.fundamental_ls', 'timestamp': '2026-12-13T04:24:07.558511Z'}
+ERROR    atlas.agents.pods.fundamental_ls:fundamental_ls.py:785 {'pod': 'fundamental_ls', 'as_of': '2024-05-01', 'error': "FakeLLM has no scripted response for agent='fundamental_ls_pm' step='round-1'", 'event': 'pod.pm_failed', 'level': 'error', 'logger': 'atlas.agents.pods.fundamental_ls', 'timestamp': '2026-12-13T04:24:07.935812Z'}
+FAILED tests/unit/agents/pods/test_fundamental_scenarios.py::test_an_invalidated_held_short_exits_whatever_the_pm_does[holds_it]
+FAILED tests/unit/agents/pods/test_fundamental_scenarios.py::test_an_invalidated_held_short_exits_whatever_the_pm_does[ignores_it]
+FAILED tests/unit/agents/pods/test_fundamental_scenarios.py::test_an_invalidated_held_short_exits_whatever_the_pm_does[fails]
+FAILED tests/unit/agents/pods/test_fundamental_scenarios.py::test_an_invalidated_held_short_exits_whatever_the_pm_does[low_quality]
+FAILED tests/unit/agents/pods/test_fundamental_scenarios.py::test_every_finished_thesis_closes_its_position[INVALIDATED]
+FAILED tests/unit/agents/pods/test_fundamental_scenarios.py::test_every_finished_thesis_closes_its_position[EXPIRED]
+FAILED tests/unit/agents/pods/test_fundamental_scenarios.py::test_every_finished_thesis_closes_its_position[CLOSED]
+FAILED tests/unit/agents/pods/test_fundamental_scenarios.py::test_a_mixed_book_of_every_kind_satisfies_the_mandate
+== pairing off
+FAILED tests/unit/agents/pods/test_fundamental_scenarios.py::test_when_slots_bind_the_same_sector_pair_goes_first
+FAILED tests/unit/agents/pods/test_fundamental_scenarios.py::test_a_short_that_hedges_a_held_long_in_its_sector_goes_first
+FAILED tests/integration/test_fundamental_pod_fixture.py::test_the_fixtures_hold_the_theses_the_brief_names
+FAILED tests/integration/test_fundamental_pod_fixture.py::test_the_merged_lake_is_the_directors_view
+FAILED tests/integration/test_fundamental_pod_fixture.py::test_with_the_configured_threshold_aapl_and_xom_open_and_jpm_does_not
+FAILED tests/integration/test_fundamental_pod_fixture.py::test_at_the_briefs_original_threshold_only_aapl_opens
+FAILED tests/integration/test_fundamental_pod_fixture.py::test_a_held_book_keeps_aapl_and_exits_the_flat_jpm
+7 failed, 21 passed in 11.91s
+== FLAT not ineligible
+ERROR    atlas.agents.pods.fundamental_ls:fundamental_ls.py:785 {'pod': 'fundamental_ls', 'as_of': '2024-05-01', 'error': "FakeLLM has no scripted response for agent='fundamental_ls_pm' step='round-1'", 'event': 'pod.pm_failed', 'level': 'error', 'logger': 'atlas.agents.pods.fundamental_ls', 'timestamp': '2026-12-13T04:25:16.891769Z'}
+FAILED tests/unit/agents/pods/test_fundamental_scenarios.py::test_a_flat_thesis_opens_nothing
+FAILED tests/integration/test_fundamental_pod_fixture.py::test_the_fixtures_hold_the_theses_the_brief_names
+FAILED tests/integration/test_fundamental_pod_fixture.py::test_the_merged_lake_is_the_directors_view
+FAILED tests/integration/test_fundamental_pod_fixture.py::test_with_the_configured_threshold_aapl_and_xom_open_and_jpm_does_not
+FAILED tests/integration/test_fundamental_pod_fixture.py::test_at_the_briefs_original_threshold_only_aapl_opens
+FAILED tests/integration/test_fundamental_pod_fixture.py::test_a_held_book_keeps_aapl_and_exits_the_flat_jpm
+6 failed, 22 passed in 13.58s

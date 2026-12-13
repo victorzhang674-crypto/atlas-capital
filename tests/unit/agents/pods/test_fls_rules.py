@@ -113,6 +113,9 @@ def test_annualised_refuses_what_cannot_be_annualised() -> None:
         annualised(1e6, 1, sessions_per_year=SPY)
     with pytest.raises(ValueError, match="horizon"):
         annualised(0.1, 0, sessions_per_year=SPY)
+    for p50 in (-1.01, float("nan"), float("inf")):
+        with pytest.raises(ValueError, match="cannot be annualised"):
+            annualised(p50, 21, sessions_per_year=SPY)
 
 
 def test_confidence_is_conviction_times_trust_capped_at_one() -> None:
@@ -327,8 +330,8 @@ def _decision(ticker: str, action: PMAction) -> PMDecision:
     return PMDecision(ticker=ticker, action=action, reason="because", evidence_ids=("x",))
 
 
-def _draft(*decisions: PMDecision) -> PMDraft:
-    return PMDraft(decisions=decisions, rationale="The book.")
+def _draft(*decisions: PMDecision, rationale: str = "The book.") -> PMDraft:
+    return PMDraft(decisions=decisions, rationale=rationale)
 
 
 def _mixed_slate() -> Slate:
@@ -398,6 +401,23 @@ def test_a_low_quality_answer_opens_nothing_but_its_exits_stand() -> None:
     proposal, _ = _decide(_mixed_slate(), draft, "low_quality")
     assert [v.ticker for v in proposal.views] == ["AAPL"]
     assert proposal.exits == ("BAC", "JPM", "MSFT")
+
+
+def test_a_low_quality_rationale_is_clipped_to_the_configured_length() -> None:
+    # Audit A1: `rationale_max_chars` is the longest rationale kept, also when the answer
+    # failed its checks (a failing answer must not put an unbounded text in the proposal).
+    limit = CFG.rationale_max_chars
+    draft = _draft(_decision("MSFT", PMAction.EXIT), rationale="word " * limit)
+    proposal, _ = _decide(_mixed_slate(), draft, "low_quality")
+    kept = proposal.rationale.split("\nExits: ")[0]
+    assert len(kept) == limit and kept.endswith("…")
+    assert "MSFT (PM: because)" in proposal.rationale
+
+
+def test_a_rationale_within_the_limit_is_kept_whole() -> None:
+    text = "x" * CFG.rationale_max_chars
+    proposal, _ = _decide(_mixed_slate(), _draft(rationale=text), "ok")
+    assert proposal.rationale.split("\n")[0] == text
 
 
 @pytest.mark.parametrize("status", ["failed", "skipped"])

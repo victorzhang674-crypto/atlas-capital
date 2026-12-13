@@ -375,6 +375,12 @@ class PMDraft(AtlasModel):
 # --- the decision --------------------------------------------------------------------------------
 
 
+def _clip_text(text: str, limit: int) -> str:
+    """`text` cut to at most `limit` characters, ending in an ellipsis when cut (a PM answer
+    that failed its checks may carry a rationale over `rationale_max_chars`)."""
+    return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
+
+
 def decide(
     pod_id: str,
     day: date,
@@ -394,7 +400,8 @@ def decide(
     answer: exits add no risk); every other hold is kept. Candidates the PM marks OPEN open
     only when `status` is `ok`, within the slots `max_names` leaves after the kept holds. A
     flip that does not open exits. The first decision on a name counts; a decision on a name
-    not listed, or of the wrong kind, changes nothing."""
+    not listed, or of the wrong kind, changes nothing. The PM's rationale is kept up to
+    `rationale_max_chars` characters (audit A1: also on a `low_quality` answer)."""
     decisions: dict[str, PMDecision] = {}
     for decision in draft.decisions if draft is not None else ():
         decisions.setdefault(decision.ticker, decision)
@@ -433,7 +440,11 @@ def decide(
         view_from_thesis(record.thesis, trust, sessions_per_year=sessions_per_year)
         for record in records
     ]
-    parts = [draft.rationale.strip()] if draft is not None else [f"PM {status}: no new positions."]
+    parts = (
+        [_clip_text(draft.rationale.strip(), cfg.rationale_max_chars)]
+        if draft is not None
+        else [f"PM {status}: no new positions."]
+    )
     if exits:
         parts.append("Exits: " + "; ".join(f"{t} ({r})" for t, r in sorted(exits.items())))
     if opened:
