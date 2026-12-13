@@ -25,8 +25,10 @@ keeps its own: each decision records the cleaned component z-scores and the comp
 Spearman IC of every recorded cross-section with its Stage 17 label, the compounded simple
 return close(d) -> close(d + h) read through the view, for the entries whose label is known
 (`offset(d, h) < day`, Stage 22 `known_ic`). `merge_ic` adds an optional seed history (a
-research run's ICs) on the dates the journal lacks. A journal carries a fingerprint of the
-alpha and factor settings; one made under other settings is refused, never mixed in.
+research run's ICs) on the dates before the journal's first entry (audit A8: from then on the
+journal covers the period, and a seed IC next to it would count the same returns twice). A
+journal carries a fingerprint of the alpha and factor settings; one made under other settings
+is refused, never mixed in.
 
 **The pod** (`SystematicFactorPod`, plan D4). Each decision: the cleaned components of the
 universe (Stage 22 `component_frame`), the IC history (`merge_ic` of the seed and the
@@ -48,12 +50,13 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import date
 from enum import StrEnum
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 import pandas as pd
 
 from atlas.agents.pods.base import Pod, PodBook, PodContext, ProposalReport, proposal_id_for
+from atlas.core.audit import AuditLog
 from atlas.core.calendar import TradingCalendar
 from atlas.core.config import AtlasConfig, PodConfig, SystematicPodConfig
 from atlas.core.errors import ConfigError
@@ -66,6 +69,9 @@ from atlas.quant.alpha.calibration import ic_history, trailing_ic
 from atlas.quant.alpha.multifactor import COMPOSITE, MultiFactorModel, combine, component_frame
 from atlas.quant.factors import FactorStore
 from atlas.quant.research.labels import compound_forward
+
+if TYPE_CHECKING:
+    from atlas.agents.pods.registry import PodFactory
 
 UNKNOWN_SECTOR = "unknown"
 """The group of the names without a GICS sector."""
@@ -411,10 +417,18 @@ def journal_ic_history(
     )
 
 
-def merge_ic(seed: pd.DataFrame | None, journal_ic: pd.DataFrame | None) -> pd.DataFrame | None:
-    """The seed IC history with the journal's ICs added (the journal's row wins on a date
-    both have): index `date` ascending, the union of the columns; `None` when both are empty.
-    A forward-return label raises `LookAheadError`."""
+def merge_ic(
+    seed: pd.DataFrame | None,
+    journal_ic: pd.DataFrame | None,
+    *,
+    journal_start: date | None = None,
+) -> pd.DataFrame | None:
+    """The seed IC history with the journal's ICs added: index `date` ascending, the union of
+    the columns; `None` when both are empty. The seed is used only before `journal_start`
+    (the journal's first recorded day, audit A8): from that day the journal covers the
+    period, and a seed IC next to the journal's would count the same returns twice. Without
+    a start the whole seed is used and the journal's row wins on a date both have. A
+    forward-return label raises `LookAheadError`."""
     frames: list[pd.DataFrame | None] = []
     for frame in (seed, journal_ic):
         if frame is None or frame.empty:
@@ -425,6 +439,10 @@ def merge_ic(seed: pd.DataFrame | None, journal_ic: pd.DataFrame | None) -> pd.D
         out.index = pd.DatetimeIndex(pd.to_datetime(out.index), name="date")
         frames.append(out)
     old, new = frames
+    if old is not None and journal_start is not None:
+        old = old.loc[old.index < pd.Timestamp(journal_start)]
+        if old.empty:
+            old = None
     if old is None and new is None:
         return None
     if old is None:
@@ -437,6 +455,16 @@ def merge_ic(seed: pd.DataFrame | None, journal_ic: pd.DataFrame | None) -> pd.D
 
 
 # --- the pod (D4) ---------------------------------------------------------------------------------
+
+
+def _seed_rows_used(seed: pd.DataFrame | None, journal_start: date | None) -> int:
+    """How many seed rows `merge_ic` uses: those dated before the journal's start (all of
+    them before the journal has any entry)."""
+    if seed is None:
+        return 0
+    if journal_start is None:
+        return len(seed)
+    return int((pd.DatetimeIndex(pd.to_datetime(seed.index)) < pd.Timestamp(journal_start)).sum())
 
 
 def _finite_or_none(value: float) -> float | None:
@@ -506,6 +534,11 @@ class SystematicFactorPod(Pod):
         """The signal journal (the recorded cross-sections)."""
         return self._journal
 
+    @property
+    def ic_seed(self) -> pd.DataFrame | None:
+        """The seed IC history used on the dates the journal lacks (`None`: no seed)."""
+        return self._ic_seed
+
     def set_journal(self, journal: SignalJournal) -> None:
         """Continue from `journal` (e.g. restored with `SignalJournal.from_dict`); one made
         under other settings raises `ConfigError`."""
@@ -558,7 +591,8 @@ class SystematicFactorPod(Pod):
         journal_ic = journal_ic_history(
             self._journal, view, cfg.horizon, min_names=self._atlas.quant.research.min_names
         )
-        ic = merge_ic(self._ic_seed, journal_ic)
+        start = self._journal.days[0] if self._journal.days else None
+        ic = merge_ic(self._ic_seed, journal_ic, journal_start=start)
         model = MultiFactorModel(config=cfg, ic_history=ic, factor_store=self._factor_store)
         frame = model.predict_components(view, panel)
         weights, weight_source = model.weights(view, cfg)
@@ -592,7 +626,7 @@ class SystematicFactorPod(Pod):
             self._journal = self._journal.record(day, entry)
         self._journal = self._journal.trim(day, window_months=cfg.ic_window_months)
         details["journal_days"] = len(self._journal.days)
-        details["seed_obs"] = 0 if self._ic_seed is None else len(self._ic_seed)
+        details["seed_obs"] = _seed_rows_used(self._ic_seed, start)
         details["ic"]["journal_obs"] = int(
             journal_ic[COMPOSITE].notna().sum() if COMPOSITE in journal_ic.columns else 0
         )
@@ -659,6 +693,31 @@ class SystematicFactorPod(Pod):
         )
 
 
+def systematic_factory(
+    *,
+    ic_seed: pd.DataFrame | None = None,
+    journal: SignalJournal | None = None,
+    factor_store: FactorStore | None = None,
+    audit: AuditLog | None = None,
+) -> "PodFactory":
+    """A `PodFactory` for the Systematic Factor pod (no gateway: the pod is deterministic),
+    built with the whole `AtlasConfig` as its alpha and factor settings; `ic_seed`, `journal`,
+    `factor_store` and `audit` are passed to `SystematicFactorPod`."""
+
+    def build(pod_id: str, config: PodConfig, atlas: AtlasConfig) -> Pod:
+        return SystematicFactorPod(
+            pod_id,
+            config,
+            atlas=atlas,
+            ic_seed=ic_seed,
+            journal=journal,
+            factor_store=factor_store,
+            audit=audit,
+        )
+
+    return build
+
+
 __all__ = [
     "ALL_NAMES",
     "UNKNOWN_SECTOR",
@@ -671,4 +730,5 @@ __all__ = [
     "merge_ic",
     "sector_quotas",
     "select_book",
+    "systematic_factory",
 ]

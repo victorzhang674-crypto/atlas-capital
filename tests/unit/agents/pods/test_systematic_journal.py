@@ -210,3 +210,31 @@ def test_merge_ic_refuses_a_label() -> None:
     idx = pd.DatetimeIndex(pd.to_datetime(["2024-01-08"]), name="date")
     with pytest.raises(LookAheadError):
         merge_ic(tag_label(pd.DataFrame({COMPOSITE: [0.1]}, index=idx)), None)
+
+
+# --- from the audit (Task 10, A8) -----------------------------------------------------------------
+
+
+def test_merge_ic_keeps_the_seed_only_before_the_journal_starts() -> None:
+    # From its first recorded day the journal covers the period: a seed IC dated on or after
+    # it would count the same returns twice (the journal's weekly ICs and the seed's), which
+    # inflates the trailing IC's observations and t-stat.
+    idx = pd.DatetimeIndex(
+        pd.to_datetime(["2024-01-08", "2024-01-16", "2024-01-22", "2024-01-29"]), name="date"
+    )
+    seed = pd.DataFrame({COMPOSITE: [0.1, 0.2, 0.3, 0.4]}, index=idx)
+    own = pd.DataFrame(
+        {COMPOSITE: [0.9]}, index=pd.DatetimeIndex(pd.to_datetime(["2024-01-22"]), name="date")
+    )
+    got = merge_ic(seed, own, journal_start=date(2024, 1, 16))
+    assert got is not None
+    assert list(got.index.strftime("%Y-%m-%d")) == ["2024-01-08", "2024-01-22"]
+    assert list(got[COMPOSITE]) == [0.1, 0.9]
+    # No journal ICs known yet: the seed still stops at the journal's start.
+    early = merge_ic(seed, None, journal_start=date(2024, 1, 22))
+    assert early is not None and list(early[COMPOSITE]) == [0.1, 0.2]
+    # Every seed row on or after the start and no journal IC: nothing.
+    assert merge_ic(seed, None, journal_start=date(2024, 1, 1)) is None
+    # Without a start (an empty journal) the whole seed is used.
+    whole = merge_ic(seed, None)
+    assert whole is not None and len(whole) == 4

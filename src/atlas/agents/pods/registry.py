@@ -2,9 +2,11 @@
 
 `build_pods(config, factories)` makes one pod per enabled pod id that has a factory, in the
 order of the config. A disabled pod is listed in `disabled`; an enabled pod with no factory
-(the Systematic, Stat-Arb, Global Macro and Event-Driven pods until Stages 39-40 build them) is
-listed in `unimplemented` and logged, not an error. A factory is called with the pod id, its
-`PodConfig` and the whole `AtlasConfig`.
+(the Global Macro and Event-Driven pods until Stage 40 builds them) is listed in
+`unimplemented` and logged, not an error. A factory is called with the pod id, its
+`PodConfig` and the whole `AtlasConfig`. `default_factories` holds the factories of the pods
+built so far: the Fundamental L/S pod (Stage 38; its PM agent needs the LLM gateway) and the
+deterministic Systematic Factor and Stat-Arb pods (Stage 39; no gateway).
 """
 
 from collections.abc import Callable, Iterator, Mapping
@@ -75,11 +77,20 @@ def build_pods(config: AtlasConfig, factories: Mapping[str, PodFactory]) -> PodR
 
 
 def default_factories(gateway: Any, **agent_kwargs: Any) -> dict[str, PodFactory]:
-    """The factories of the pods built so far (Stage 38: the Fundamental L/S pod), its PM
-    agent on `gateway` with `agent_kwargs` (traces, audit, clock, memory...)."""
+    """The factories of the pods built so far: the Fundamental L/S pod (Stage 38), its PM agent
+    on `gateway` with `agent_kwargs` (traces, audit, clock, memory...); the Systematic Factor
+    and Stat-Arb pods (Stage 39), deterministic, with the same `audit` and a fresh state (no IC
+    seed, empty journal, no pair book: the orchestration restores a saved state, Stage 55)."""
     from atlas.agents.pods.fundamental_ls import fundamental_ls_factory
+    from atlas.agents.pods.statarb import statarb_factory
+    from atlas.agents.pods.systematic import systematic_factory
 
-    return {"fundamental_ls": fundamental_ls_factory(gateway, **agent_kwargs)}
+    audit = agent_kwargs.get("audit")
+    return {
+        "fundamental_ls": fundamental_ls_factory(gateway, **agent_kwargs),
+        "systematic": systematic_factory(audit=audit),
+        "statarb": statarb_factory(audit=audit),
+    }
 
 
 __all__ = ["PodFactory", "PodRegistry", "build_pods", "default_factories"]

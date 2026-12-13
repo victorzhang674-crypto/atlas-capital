@@ -1,0 +1,99 @@
+{
+  "statarb": {
+    "day": "2021-06-01",
+    "cold": {
+      "day": "2021-06-01",
+      "view_s": 0.0,
+      "draft_s": 348.7,
+      "replayed": 209,
+      "cold_start": true,
+      "formed": "2021-06-01",
+      "pairs_selected": 40,
+      "pairs_open": 9,
+      "names": 17,
+      "gross": 0.0675,
+      "net": 0.0,
+      "max_gross": 0.3,
+      "every_pair_dollar_neutral": true,
+      "events_today": [
+        "deselected",
+        "deselected",
+        "deselected",
+        "deselected",
+        "deselected",
+        "deselected",
+        "enter_long",
+        "enter_long"
+      ],
+      "exits": 0,
+      "views": 0,
+      "problems": [],
+      "rationale": "Stat-arb: 9 open pairs of 40 selected, 17 names, dollar-neutral per pair; 8 pair events today; 0 exits; 209 sessions replayed (cold start)."
+    },
+    "warm": {
+      "day": "2021-06-02",
+      "view_s": 0.0,
+      "draft_s": 1.9,
+      "replayed": 1,
+      "cold_start": false,
+      "formed": "2021-06-01",
+      "pairs_selected": 40,
+      "pairs_open": 13,
+      "names": 24,
+      "gross": 0.0975,
+      "net": 0.0,
+      "max_gross": 0.3,
+      "every_pair_dollar_neutral": true,
+      "events_today": [
+        "enter_long",
+        "enter_short",
+        "enter_short",
+        "enter_short"
+      ],
+      "exits": 0,
+      "views": 0,
+      "problems": [],
+      "rationale": "Stat-arb: 13 open pairs of 40 selected, 24 names, dollar-neutral per pair; 4 pair events today; 0 exits; 1 sessions replayed (warm book)."
+    }
+  },
+  "systematic": {
+    "start": "2020-01-06",
+    "end": "2021-12-27",
+    "decisions": 104,
+    "book_names": 80,
+    "band": {
+      "hold_band": 0.5,
+      "mean_names_changed_per_week": 28.262135922330096,
+      "median_names_changed_per_week": 28.0,
+      "mean_one_way_name_turnover": 0.1766383495145631,
+      "annual_one_way_name_turnover": 9.18519417475728,
+      "signal_off_decisions": 0,
+      "ic_sources": {
+        "history": 104
+      },
+      "decisions_with_problems": 0,
+      "mean_draft_s": 10.752884615384614,
+      "final_journal_days": 104
+    },
+    "no_band": {
+      "hold_band": 0.0,
+      "mean_names_changed_per_week": 45.310679611650485,
+      "median_names_changed_per_week": 44.0,
+      "mean_one_way_name_turnover": 0.28319174757281557,
+      "annual_one_way_name_turnover": 14.725970873786409,
+      "signal_off_decisions": 0,
+      "ic_sources": {
+        "history": 104
+      },
+      "decisions_with_problems": 0,
+      "mean_draft_s": 1.5749999999999997,
+      "final_journal_days": 104
+    },
+    "mean_view_s": 0.0,
+    "turnover_saved": 0.3762588386543818
+  },
+  "in_sample_end": "2021-12-31",
+  "seed": "stage-22-systematic-alpha/artifacts/research-respec/ic_history_h21.csv",
+  "total_s": 1633.4
+}
+ALL CHECKS OK

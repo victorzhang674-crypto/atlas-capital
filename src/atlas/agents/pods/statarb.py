@@ -57,13 +57,14 @@ from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import date
 from enum import StrEnum
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 import pandas as pd
 
 from atlas.agents.pods.base import Pod, PodContext, ProposalReport, proposal_id_for
 from atlas.agents.pods.mandate import GROSS_TOLERANCE
+from atlas.core.audit import AuditLog
 from atlas.core.calendar import TradingCalendar
 from atlas.core.config import AtlasConfig, PodConfig, StatArbConfig, StatArbPodConfig
 from atlas.core.errors import ConfigError
@@ -85,6 +86,9 @@ from atlas.quant.statarb.signals import (
     to_signal,
     zscore_lookback,
 )
+
+if TYPE_CHECKING:
+    from atlas.agents.pods.registry import PodFactory
 
 _log = get_logger(__name__)
 
@@ -731,6 +735,19 @@ class StatArbPod(Pod):
         )
 
 
+def statarb_factory(
+    *, pair_book: PairBook | None = None, audit: AuditLog | None = None
+) -> "PodFactory":
+    """A `PodFactory` for the Stat-Arb pod (no gateway: the pod is deterministic), built with
+    the whole `AtlasConfig` as its pair settings; `pair_book` and `audit` are passed to
+    `StatArbPod`."""
+
+    def build(pod_id: str, config: PodConfig, atlas: AtlasConfig) -> Pod:
+        return StatArbPod(pod_id, config, atlas=atlas, pair_book=pair_book, audit=audit)
+
+    return build
+
+
 __all__ = [
     "Advance",
     "LivePair",
@@ -741,4 +758,5 @@ __all__ = [
     "advance",
     "book_fingerprint",
     "replay",
+    "statarb_factory",
 ]

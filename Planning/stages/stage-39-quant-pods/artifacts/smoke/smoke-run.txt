@@ -1,0 +1,341 @@
+[statarb cold 2021-06-01] view 0s draft 349s: Stat-arb: 9 open pairs of 40 selected, 17 names, dollar-neutral per pair; 8 pair events today; 0 exits; 209 sessions replayed (cold start). problems=[]
+[statarb warm 2021-06-02] view 0s draft 2s: Stat-arb: 13 open pairs of 40 selected, 24 names, dollar-neutral per pair; 4 pair events today; 0 exits; 1 sessions replayed (warm book). problems=[]
+[1/104 2020-01-06] view 0s band: on history IC 0.0551 rel 1.00 40L/40S changed 80 | no band changed 80 | 11s
+[2/104 2020-01-13] view 0s band: on history IC 0.0551 rel 1.00 40L/40S changed 22 | no band changed 36 | 21s
+[3/104 2020-01-21] view 0s band: on history IC 0.0551 rel 1.00 40L/40S changed 24 | no band changed 40 | 31s
+[4/104 2020-01-27] view 0s band: on history IC 0.0551 rel 1.00 40L/40S changed 32 | no band changed 48 | 42s
+[5/104 2020-02-03] view 0s band: on history IC 0.0539 rel 1.00 40L/40S changed 24 | no band changed 32 | 52s
+[6/104 2020-02-10] view 0s band: on history IC 0.0590 rel 1.00 40L/40S changed 35 | no band changed 56 | 62s
+[7/104 2020-02-18] view 0s band: on history IC 0.0574 rel 1.00 40L/40S changed 22 | no band changed 52 | 73s
+[8/104 2020-02-24] view 0s band: on history IC 0.0545 rel 1.00 40L/40S changed 32 | no band changed 46 | 83s
+2026-12-13T18:02:10.435161Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-03-02 symbols=['EIX']
+2026-12-13T18:02:12.132819Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-03-02 symbols=['EIX']
+[9/104 2020-03-02] view 0s band: on history IC 0.0504 rel 1.00 40L/40S changed 38 | no band changed 48 | 94s
+2026-12-13T18:02:21.031793Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-03-09 symbols=['EIX']
+2026-12-13T18:02:22.761634Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-03-09 symbols=['EIX']
+[10/104 2020-03-09] view 0s band: on history IC 0.0481 rel 1.00 40L/40S changed 20 | no band changed 54 | 105s
+2026-12-13T18:02:31.737588Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-03-16 symbols=['EIX']
+2026-12-13T18:02:33.504122Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-03-16 symbols=['EIX']
+[11/104 2020-03-16] view 0s band: on history IC 0.0494 rel 1.00 40L/40S changed 30 | no band changed 42 | 115s
+2026-12-13T18:02:42.454368Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-03-23 symbols=['EIX']
+2026-12-13T18:02:44.237426Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-03-23 symbols=['EIX']
+[12/104 2020-03-23] view 0s band: on history IC 0.0504 rel 1.00 40L/40S changed 20 | no band changed 38 | 126s
+2026-12-13T18:02:53.217564Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-03-30 symbols=['EIX']
+2026-12-13T18:02:55.053919Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-03-30 symbols=['EIX']
+[13/104 2020-03-30] view 0s band: on history IC 0.0527 rel 1.00 40L/40S changed 16 | no band changed 36 | 137s
+2026-12-13T18:03:03.974641Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-04-06 symbols=['EIX']
+2026-12-13T18:03:05.851013Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-04-06 symbols=['EIX']
+[14/104 2020-04-06] view 0s band: on history IC 0.0553 rel 1.00 40L/40S changed 16 | no band changed 36 | 148s
+2026-12-13T18:03:14.817953Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-04-13 symbols=['EIX']
+2026-12-13T18:03:16.685069Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-04-13 symbols=['EIX']
+[15/104 2020-04-13] view 0s band: on history IC 0.0555 rel 1.00 40L/40S changed 42 | no band changed 54 | 159s
+2026-12-13T18:03:25.654678Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-04-20 symbols=['EIX']
+2026-12-13T18:03:27.512011Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-04-20 symbols=['EIX']
+[16/104 2020-04-20] view 0s band: on history IC 0.0571 rel 1.00 40L/40S changed 66 | no band changed 92 | 170s
+2026-12-13T18:03:36.466077Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-04-27 symbols=['EIX']
+2026-12-13T18:03:38.317145Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-04-27 symbols=['EIX']
+[17/104 2020-04-27] view 0s band: on history IC 0.0578 rel 1.00 40L/40S changed 48 | no band changed 73 | 180s
+[18/104 2020-05-04] view 0s band: on history IC 0.0677 rel 1.00 40L/40S changed 44 | no band changed 69 | 191s
+2026-12-13T18:03:58.188213Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-05-11 symbols=['AJG']
+2026-12-13T18:04:00.100698Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-05-11 symbols=['AJG']
+[19/104 2020-05-11] view 0s band: on history IC 0.0702 rel 1.00 40L/40S changed 28 | no band changed 48 | 202s
+2026-12-13T18:04:09.143293Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-05-18 symbols=['AJG']
+2026-12-13T18:04:11.126652Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-05-18 symbols=['AJG']
+[20/104 2020-05-18] view 0s band: on history IC 0.0707 rel 1.00 40L/40S changed 20 | no band changed 32 | 213s
+2026-12-13T18:04:20.196992Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-05-26 symbols=['AJG']
+2026-12-13T18:04:22.085262Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-05-26 symbols=['AJG']
+[21/104 2020-05-26] view 0s band: on history IC 0.0693 rel 1.00 40L/40S changed 30 | no band changed 48 | 224s
+2026-12-13T18:04:31.116626Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-06-01 symbols=['AJG']
+2026-12-13T18:04:33.061994Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-06-01 symbols=['AJG']
+[22/104 2020-06-01] view 0s band: on history IC 0.0704 rel 1.00 40L/40S changed 44 | no band changed 56 | 235s
+2026-12-13T18:04:42.071799Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-06-08 symbols=['AJG']
+2026-12-13T18:04:44.021725Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-06-08 symbols=['AJG']
+[23/104 2020-06-08] view 0s band: on history IC 0.0643 rel 1.00 40L/40S changed 56 | no band changed 82 | 246s
+2026-12-13T18:04:53.561384Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-06-15 symbols=['AJG']
+2026-12-13T18:04:55.602149Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-06-15 symbols=['AJG']
+[24/104 2020-06-15] view 0s band: on history IC 0.0619 rel 1.00 40L/40S changed 14 | no band changed 24 | 258s
+2026-12-13T18:05:04.777739Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-06-22 symbols=['AJG']
+2026-12-13T18:05:06.849187Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-06-22 symbols=['AJG']
+[25/104 2020-06-22] view 0s band: on history IC 0.0591 rel 1.00 40L/40S changed 28 | no band changed 44 | 269s
+2026-12-13T18:05:16.331878Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-06-29 symbols=['AJG']
+2026-12-13T18:05:18.296936Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-06-29 symbols=['AJG']
+[26/104 2020-06-29] view 0s band: on history IC 0.0588 rel 1.00 40L/40S changed 38 | no band changed 54 | 280s
+2026-12-13T18:05:28.362962Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-07-06 symbols=['AJG']
+2026-12-13T18:05:30.404873Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-07-06 symbols=['AJG']
+[27/104 2020-07-06] view 0s band: on history IC 0.0577 rel 1.00 40L/40S changed 30 | no band changed 46 | 292s
+2026-12-13T18:05:40.059370Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-07-13 symbols=['AJG']
+2026-12-13T18:05:42.180699Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-07-13 symbols=['AJG']
+[28/104 2020-07-13] view 0s band: on history IC 0.0647 rel 1.00 40L/40S changed 14 | no band changed 36 | 304s
+2026-12-13T18:05:51.911476Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-07-20 symbols=['AJG']
+2026-12-13T18:05:53.935288Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-07-20 symbols=['AJG']
+[29/104 2020-07-20] view 0s band: on history IC 0.0675 rel 1.00 40L/40S changed 26 | no band changed 30 | 316s
+2026-12-13T18:06:03.811767Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-07-27 symbols=['AJG']
+2026-12-13T18:06:06.060881Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-07-27 symbols=['AJG']
+[30/104 2020-07-27] view 0s band: on history IC 0.0697 rel 1.00 40L/40S changed 30 | no band changed 38 | 328s
+2026-12-13T18:06:16.053180Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-08-03 symbols=['AJG']
+2026-12-13T18:06:18.203060Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-08-03 symbols=['AJG']
+[31/104 2020-08-03] view 0s band: on history IC 0.0673 rel 1.00 40L/40S changed 24 | no band changed 32 | 340s
+2026-12-13T18:06:28.379773Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-08-10 symbols=['AJG']
+2026-12-13T18:06:30.575371Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-08-10 symbols=['AJG']
+[32/104 2020-08-10] view 0s band: on history IC 0.0653 rel 1.00 40L/40S changed 41 | no band changed 57 | 353s
+2026-12-13T18:06:40.376805Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-08-17 symbols=['AJG']
+2026-12-13T18:06:42.608868Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-08-17 symbols=['AJG']
+[33/104 2020-08-17] view 0s band: on history IC 0.0646 rel 1.00 40L/40S changed 18 | no band changed 30 | 365s
+2026-12-13T18:06:52.443642Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-08-24 symbols=['AJG']
+2026-12-13T18:06:54.502512Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-08-24 symbols=['AJG']
+[34/104 2020-08-24] view 0s band: on history IC 0.0633 rel 1.00 40L/40S changed 32 | no band changed 38 | 377s
+2026-12-13T18:07:04.345609Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-08-31 symbols=['AJG']
+2026-12-13T18:07:06.671078Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-08-31 symbols=['AJG']
+[35/104 2020-08-31] view 0s band: on history IC 0.0631 rel 1.00 40L/40S changed 22 | no band changed 46 | 389s
+2026-12-13T18:07:16.627465Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-09-08 symbols=['AJG']
+2026-12-13T18:07:18.728762Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-09-08 symbols=['AJG']
+[36/104 2020-09-08] view 0s band: on history IC 0.0639 rel 1.00 40L/40S changed 26 | no band changed 50 | 401s
+2026-12-13T18:07:28.748331Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-09-14 symbols=['AJG']
+2026-12-13T18:07:30.999343Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-09-14 symbols=['AJG']
+[37/104 2020-09-14] view 0s band: on history IC 0.0648 rel 1.00 40L/40S changed 24 | no band changed 52 | 413s
+2026-12-13T18:07:40.804492Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-09-21 symbols=['AJG']
+2026-12-13T18:07:42.998154Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-09-21 symbols=['AJG']
+[38/104 2020-09-21] view 0s band: on history IC 0.0629 rel 1.00 40L/40S changed 36 | no band changed 48 | 425s
+2026-12-13T18:07:52.882270Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-09-28 symbols=['AJG']
+2026-12-13T18:07:54.996720Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-09-28 symbols=['AJG']
+[39/104 2020-09-28] view 0s band: on history IC 0.0626 rel 1.00 40L/40S changed 22 | no band changed 44 | 437s
+2026-12-13T18:08:05.197180Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-10-05 symbols=['AJG']
+2026-12-13T18:08:07.564158Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-10-05 symbols=['AJG']
+[40/104 2020-10-05] view 0s band: on history IC 0.0622 rel 1.00 40L/40S changed 20 | no band changed 42 | 450s
+2026-12-13T18:08:17.547560Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-10-12 symbols=['AJG']
+2026-12-13T18:08:19.744349Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-10-12 symbols=['AJG']
+[41/104 2020-10-12] view 0s band: on history IC 0.0626 rel 1.00 40L/40S changed 26 | no band changed 40 | 462s
+2026-12-13T18:08:29.891902Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-10-19 symbols=['AJG']
+2026-12-13T18:08:32.228610Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-10-19 symbols=['AJG']
+[42/104 2020-10-19] view 0s band: on history IC 0.0644 rel 1.00 40L/40S changed 30 | no band changed 62 | 474s
+2026-12-13T18:08:42.255565Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-10-26 symbols=['AJG']
+2026-12-13T18:08:44.400850Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-10-26 symbols=['AJG']
+[43/104 2020-10-26] view 0s band: on history IC 0.0630 rel 1.00 40L/40S changed 28 | no band changed 52 | 487s
+[44/104 2020-11-02] view 0s band: on history IC 0.0565 rel 1.00 40L/40S changed 30 | no band changed 46 | 499s
+[45/104 2020-11-09] view 0s band: on history IC 0.0536 rel 1.00 40L/40S changed 34 | no band changed 48 | 511s
+[46/104 2020-11-16] view 0s band: on history IC 0.0504 rel 1.00 40L/40S changed 30 | no band changed 60 | 523s
+[47/104 2020-11-23] view 0s band: on history IC 0.0487 rel 1.00 40L/40S changed 26 | no band changed 40 | 536s
+[48/104 2020-11-30] view 0s band: on history IC 0.0441 rel 1.00 40L/40S changed 12 | no band changed 32 | 548s
+[49/104 2020-12-07] view 0s band: on history IC 0.0417 rel 1.00 40L/40S changed 18 | no band changed 26 | 561s
+[50/104 2020-12-14] view 0s band: on history IC 0.0400 rel 1.00 40L/40S changed 18 | no band changed 32 | 573s
+[51/104 2020-12-21] view 0s band: on history IC 0.0387 rel 0.97 40L/40S changed 28 | no band changed 36 | 585s
+[52/104 2020-12-28] view 0s band: on history IC 0.0380 rel 0.96 40L/40S changed 20 | no band changed 38 | 598s
+[53/104 2021-01-04] view 0s band: on history IC 0.0336 rel 0.82 40L/40S changed 18 | no band changed 40 | 610s
+[54/104 2021-01-11] view 0s band: on history IC 0.0318 rel 0.77 40L/40S changed 40 | no band changed 60 | 623s
+[55/104 2021-01-19] view 0s band: on history IC 0.0279 rel 0.65 40L/40S changed 10 | no band changed 34 | 636s
+[56/104 2021-01-25] view 0s band: on history IC 0.0252 rel 0.57 40L/40S changed 22 | no band changed 34 | 649s
+2026-12-13T18:11:36.670557Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-02-01 symbols=['CCL']
+2026-12-13T18:11:39.012126Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-02-01 symbols=['CCL']
+[57/104 2021-02-01] view 0s band: on history IC 0.0225 rel 0.50 40L/40S changed 24 | no band changed 38 | 661s
+2026-12-13T18:11:49.146403Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-02-08 symbols=['CCL']
+2026-12-13T18:11:51.633179Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-02-08 symbols=['CCL']
+[58/104 2021-02-08] view 0s band: on history IC 0.0203 rel 0.45 40L/40S changed 40 | no band changed 60 | 674s
+2026-12-13T18:12:01.861721Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-02-16 symbols=['CCL']
+2026-12-13T18:12:04.208620Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-02-16 symbols=['CCL']
+[59/104 2021-02-16] view 0s band: on history IC 0.0200 rel 0.45 40L/40S changed 34 | no band changed 40 | 686s
+2026-12-13T18:12:14.486596Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-02-22 symbols=['CCL']
+2026-12-13T18:12:17.023462Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-02-22 symbols=['CCL']
+[60/104 2021-02-22] view 0s band: on history IC 0.0200 rel 0.45 40L/40S changed 18 | no band changed 46 | 699s
+2026-12-13T18:12:27.508924Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-03-01 symbols=['CCL']
+2026-12-13T18:12:29.886481Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-03-01 symbols=['CCL']
+[61/104 2021-03-01] view 0s band: on history IC 0.0167 rel 0.37 40L/40S changed 24 | no band changed 52 | 712s
+2026-12-13T18:12:40.203241Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-03-08 symbols=['CCL']
+2026-12-13T18:12:42.742214Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-03-08 symbols=['CCL']
+[62/104 2021-03-08] view 0s band: on history IC 0.0137 rel 0.30 40L/40S changed 28 | no band changed 38 | 725s
+2026-12-13T18:12:53.136837Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-03-15 symbols=['CCL']
+2026-12-13T18:12:55.695755Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-03-15 symbols=['CCL']
+[63/104 2021-03-15] view 0s band: on history IC 0.0117 rel 0.25 40L/40S changed 14 | no band changed 38 | 738s
+2026-12-13T18:13:05.940320Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-03-22 symbols=['CCL']
+2026-12-13T18:13:08.458418Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-03-22 symbols=['CCL']
+[64/104 2021-03-22] view 0s band: on history IC 0.0095 rel 0.20 40L/40S changed 18 | no band changed 38 | 751s
+2026-12-13T18:13:18.901474Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-03-29 symbols=['CCL']
+2026-12-13T18:13:21.494779Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-03-29 symbols=['CCL']
+[65/104 2021-03-29] view 0s band: on history IC 0.0109 rel 0.24 40L/40S changed 34 | no band changed 50 | 764s
+2026-12-13T18:13:31.875671Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-04-05 symbols=['CCL']
+2026-12-13T18:13:34.280135Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-04-05 symbols=['CCL']
+[66/104 2021-04-05] view 0s band: on history IC 0.0126 rel 0.28 40L/40S changed 23 | no band changed 41 | 776s
+[67/104 2021-04-12] view 0s band: on history IC 0.0165 rel 0.36 40L/40S changed 38 | no band changed 52 | 789s
+[68/104 2021-04-19] view 0s band: on history IC 0.0207 rel 0.43 40L/40S changed 44 | no band changed 58 | 802s
+[69/104 2021-04-26] view 0s band: on history IC 0.0243 rel 0.49 40L/40S changed 46 | no band changed 68 | 815s
+2026-12-13T18:14:23.322526Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-05-03 symbols=['SHW']
+2026-12-13T18:14:25.875401Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-05-03 symbols=['SHW']
+[70/104 2021-05-03] view 0s band: on history IC 0.0238 rel 0.47 40L/40S changed 34 | no band changed 48 | 828s
+2026-12-13T18:14:36.086135Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-05-10 symbols=['SHW']
+2026-12-13T18:14:38.606380Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-05-10 symbols=['SHW']
+[71/104 2021-05-10] view 0s band: on history IC 0.0250 rel 0.50 40L/40S changed 40 | no band changed 62 | 841s
+2026-12-13T18:14:49.684074Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-05-17 symbols=['SHW']
+2026-12-13T18:14:52.321227Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-05-17 symbols=['SHW']
+[72/104 2021-05-17] view 0s band: on history IC 0.0254 rel 0.52 40L/40S changed 26 | no band changed 34 | 854s
+2026-12-13T18:15:02.543136Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-05-24 symbols=['SHW']
+2026-12-13T18:15:04.979148Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-05-24 symbols=['SHW']
+[73/104 2021-05-24] view 0s band: on history IC 0.0248 rel 0.51 40L/40S changed 16 | no band changed 36 | 867s
+2026-12-13T18:15:15.351662Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-06-01 symbols=['SHW']
+2026-12-13T18:15:18.000782Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-06-01 symbols=['SHW']
+[74/104 2021-06-01] view 0s band: on history IC 0.0240 rel 0.49 40L/40S changed 22 | no band changed 32 | 880s
+2026-12-13T18:15:28.355841Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-06-07 symbols=['SHW']
+2026-12-13T18:15:30.963141Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-06-07 symbols=['SHW']
+[75/104 2021-06-07] view 0s band: on history IC 0.0224 rel 0.47 40L/40S changed 30 | no band changed 40 | 893s
+2026-12-13T18:15:41.170365Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-06-14 symbols=['SHW']
+2026-12-13T18:15:43.706732Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-06-14 symbols=['SHW']
+[76/104 2021-06-14] view 0s band: on history IC 0.0228 rel 0.48 40L/40S changed 28 | no band changed 52 | 906s
+2026-12-13T18:15:53.931976Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-06-21 symbols=['SHW']
+2026-12-13T18:15:56.636740Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-06-21 symbols=['SHW']
+[77/104 2021-06-21] view 0s band: on history IC 0.0247 rel 0.52 40L/40S changed 36 | no band changed 38 | 919s
+2026-12-13T18:16:06.932716Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-06-28 symbols=['SHW']
+2026-12-13T18:16:09.494069Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-06-28 symbols=['SHW']
+[78/104 2021-06-28] view 0s band: on history IC 0.0274 rel 0.58 40L/40S changed 20 | no band changed 34 | 932s
+2026-12-13T18:16:19.790767Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-07-06 symbols=['SHW']
+2026-12-13T18:16:22.543561Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-07-06 symbols=['SHW']
+[79/104 2021-07-06] view 0s band: on history IC 0.0313 rel 0.64 40L/40S changed 26 | no band changed 42 | 945s
+2026-12-13T18:16:32.706579Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-07-12 symbols=['SHW']
+2026-12-13T18:16:35.361504Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-07-12 symbols=['SHW']
+[80/104 2021-07-12] view 0s band: on history IC 0.0350 rel 0.69 40L/40S changed 30 | no band changed 34 | 958s
+2026-12-13T18:16:45.670349Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-07-19 symbols=['SHW']
+2026-12-13T18:16:48.355106Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-07-19 symbols=['SHW']
+[81/104 2021-07-19] view 0s band: on history IC 0.0376 rel 0.73 40L/40S changed 28 | no band changed 42 | 970s
+2026-12-13T18:16:58.822680Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-07-26 symbols=['SHW']
+2026-12-13T18:17:01.737497Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-07-26 symbols=['SHW']
+[82/104 2021-07-26] view 0s band: on history IC 0.0382 rel 0.74 40L/40S changed 26 | no band changed 40 | 984s
+[83/104 2021-08-02] view 0s band: on history IC 0.0371 rel 0.72 40L/40S changed 20 | no band changed 42 | 998s
+[84/104 2021-08-09] view 0s band: on history IC 0.0369 rel 0.73 40L/40S changed 26 | no band changed 51 | 1011s
+[85/104 2021-08-16] view 0s band: on history IC 0.0364 rel 0.73 40L/40S changed 24 | no band changed 36 | 1025s
+2026-12-13T18:17:53.825196Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-08-23 symbols=['RMD']
+2026-12-13T18:17:56.735395Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-08-23 symbols=['RMD']
+[86/104 2021-08-23] view 0s band: on history IC 0.0358 rel 0.72 40L/40S changed 26 | no band changed 42 | 1039s
+2026-12-13T18:18:07.769432Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-08-30 symbols=['RMD']
+2026-12-13T18:18:10.540309Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-08-30 symbols=['RMD']
+[87/104 2021-08-30] view 0s band: on history IC 0.0352 rel 0.72 40L/40S changed 30 | no band changed 46 | 1053s
+2026-12-13T18:18:21.069334Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-09-07 symbols=['RMD']
+2026-12-13T18:18:23.784642Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-09-07 symbols=['RMD']
+[88/104 2021-09-07] view 0s band: on history IC 0.0356 rel 0.72 40L/40S changed 40 | no band changed 48 | 1066s
+2026-12-13T18:18:34.203065Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-09-13 symbols=['RMD']
+2026-12-13T18:18:37.113907Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-09-13 symbols=['RMD']
+[89/104 2021-09-13] view 0s band: on history IC 0.0359 rel 0.74 40L/40S changed 32 | no band changed 48 | 1079s
+2026-12-13T18:18:47.606514Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-09-20 symbols=['RMD']
+2026-12-13T18:18:50.238754Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-09-20 symbols=['RMD']
+[90/104 2021-09-20] view 0s band: on history IC 0.0360 rel 0.75 40L/40S changed 36 | no band changed 62 | 1092s
+2026-12-13T18:19:00.768792Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-09-27 symbols=['RMD']
+2026-12-13T18:19:03.553991Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-09-27 symbols=['RMD']
+[91/104 2021-09-27] view 0s band: on history IC 0.0355 rel 0.74 40L/40S changed 20 | no band changed 36 | 1106s
+2026-12-13T18:19:14.023103Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-10-04 symbols=['RMD']
+2026-12-13T18:19:16.994235Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-10-04 symbols=['RMD']
+[92/104 2021-10-04] view 0s band: on history IC 0.0323 rel 0.68 40L/40S changed 28 | no band changed 38 | 1119s
+2026-12-13T18:19:27.431198Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-10-11 symbols=['RMD']
+2026-12-13T18:19:30.092696Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-10-11 symbols=['RMD']
+[93/104 2021-10-11] view 0s band: on history IC 0.0312 rel 0.65 40L/40S changed 20 | no band changed 34 | 1132s
+2026-12-13T18:19:40.570634Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-10-18 symbols=['RMD']
+2026-12-13T18:19:43.401239Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-10-18 symbols=['RMD']
+[94/104 2021-10-18] view 0s band: on history IC 0.0300 rel 0.63 40L/40S changed 32 | no band changed 46 | 1146s
+2026-12-13T18:19:53.757283Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-10-25 symbols=['RMD']
+2026-12-13T18:19:56.673644Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-10-25 symbols=['RMD']
+[95/104 2021-10-25] view 0s band: on history IC 0.0289 rel 0.61 40L/40S changed 28 | no band changed 40 | 1159s
+[96/104 2021-11-01] view 0s band: on history IC 0.0288 rel 0.61 40L/40S changed 30 | no band changed 56 | 1172s
+[97/104 2021-11-08] view 0s band: on history IC 0.0313 rel 0.67 40L/40S changed 40 | no band changed 58 | 1185s
+[98/104 2021-11-15] view 0s band: on history IC 0.0326 rel 0.70 40L/40S changed 24 | no band changed 30 | 1199s
+[99/104 2021-11-22] view 0s band: on history IC 0.0338 rel 0.73 40L/40S changed 14 | no band changed 30 | 1213s
+[100/104 2021-11-29] view 0s band: on history IC 0.0344 rel 0.74 40L/40S changed 32 | no band changed 52 | 1226s
+[101/104 2021-12-06] view 0s band: on history IC 0.0342 rel 0.74 40L/40S changed 38 | no band changed 58 | 1240s
+[102/104 2021-12-13] view 0s band: on history IC 0.0350 rel 0.76 40L/40S changed 28 | no band changed 48 | 1255s
+[103/104 2021-12-20] view 0s band: on history IC 0.0357 rel 0.78 40L/40S changed 34 | no band changed 56 | 1269s
+[104/104 2021-12-27] view 0s band: on history IC 0.0366 rel 0.80 40L/40S changed 18 | no band changed 48 | 1283s
+{
+  "statarb": {
+    "day": "2021-06-01",
+    "cold": {
+      "day": "2021-06-01",
+      "view_s": 0.0,
+      "draft_s": 348.7,
+      "replayed": 209,
+      "cold_start": true,
+      "formed": "2021-06-01",
+      "pairs_selected": 40,
+      "pairs_open": 9,
+      "names": 17,
+      "gross": 0.0675,
+      "net": 0.0,
+      "max_gross": 0.3,
+      "every_pair_dollar_neutral": true,
+      "events_today": [
+        "deselected",
+        "deselected",
+        "deselected",
+        "deselected",
+        "deselected",
+        "deselected",
+        "enter_long",
+        "enter_long"
+      ],
+      "exits": 0,
+      "views": 0,
+      "problems": [],
+      "rationale": "Stat-arb: 9 open pairs of 40 selected, 17 names, dollar-neutral per pair; 8 pair events today; 0 exits; 209 sessions replayed (cold start)."
+    },
+    "warm": {
+      "day": "2021-06-02",
+      "view_s": 0.0,
+      "draft_s": 1.9,
+      "replayed": 1,
+      "cold_start": false,
+      "formed": "2021-06-01",
+      "pairs_selected": 40,
+      "pairs_open": 13,
+      "names": 24,
+      "gross": 0.0975,
+      "net": 0.0,
+      "max_gross": 0.3,
+      "every_pair_dollar_neutral": true,
+      "events_today": [
+        "enter_long",
+        "enter_short",
+        "enter_short",
+        "enter_short"
+      ],
+      "exits": 0,
+      "views": 0,
+      "problems": [],
+      "rationale": "Stat-arb: 13 open pairs of 40 selected, 24 names, dollar-neutral per pair; 4 pair events today; 0 exits; 1 sessions replayed (warm book)."
+    }
+  },
+  "systematic": {
+    "start": "2020-01-06",
+    "end": "2021-12-27",
+    "decisions": 104,
+    "book_names": 80,
+    "band": {
+      "hold_band": 0.5,
+      "mean_names_changed_per_week": 28.262135922330096,
+      "median_names_changed_per_week": 28.0,
+      "mean_one_way_name_turnover": 0.1766383495145631,
+      "annual_one_way_name_turnover": 9.18519417475728,
+      "signal_off_decisions": 0,
+      "ic_sources": {
+        "history": 104
+      },
+      "decisions_with_problems": 0,
+      "mean_draft_s": 10.752884615384614,
+      "final_journal_days": 104
+    },
+    "no_band": {
+      "hold_band": 0.0,
+      "mean_names_changed_per_week": 45.310679611650485,
+      "median_names_changed_per_week": 44.0,
+      "mean_one_way_name_turnover": 0.28319174757281557,
+      "annual_one_way_name_turnover": 14.725970873786409,
+      "signal_off_decisions": 0,
+      "ic_sources": {
+        "history": 104
+      },
+      "decisions_with_problems": 0,
+      "mean_draft_s": 1.5749999999999997,
+      "final_journal_days": 104
+    },
+    "mean_view_s": 0.0,
+    "turnover_saved": 0.3762588386543818
+  },
+  "in_sample_end": "2021-12-31",
+  "seed": "stage-22-systematic-alpha/artifacts/research-respec/ic_history_h21.csv",
+  "total_s": 1633.4
+}
+ALL CHECKS OK
+
+exit 0

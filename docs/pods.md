@@ -1,10 +1,13 @@
-# Strategy pods and the Fundamental L/S pod
+# Strategy pods: the framework, the Fundamental L/S, Systematic Factor and Stat-Arb pods
 
 Stage 38 (spec §8 "Pods"). Atlas runs as a multi-manager fund: each **pod** has a mandate, a risk
 budget, its own sub-book and a PM, and proposes **views** (and, later, target weights) that the CIO
 and the portfolio construction stages combine (Stages 41–43). This page covers the framework
 (`atlas.agents.pods`) and the first pod, **Fundamental Long/Short**, whose PM turns the Research
-Director's theses ([research-director.md](research-director.md)) into a `PodProposal`.
+Director's theses ([research-director.md](research-director.md)) into a `PodProposal`, and
+(Stage 39) the two deterministic quant pods: **Systematic Factor**, the Stage 22 multi-factor
+alpha as views, and **Stat-Arb**, the Stage 23 pairs engine as dollar-neutral target weights.
+Neither quant pod calls a model.
 
 ```python
 from atlas.agents.pods import PodContext, build_pods, default_factories
@@ -85,10 +88,14 @@ when the views are sized (Stages 41–43).
 `build_pods(config, factories)` makes one pod per enabled pod id of `config/pods/*.yaml` that has
 a factory, in the config's order (the files' names), and returns a `PodRegistry` (`pods`,
 `get(id)`, `disabled`, `unimplemented`). A `PodFactory` is called with the pod id, its
-`PodConfig` and the whole `AtlasConfig`. An enabled pod with no factory yet (systematic, stat-arb,
-global macro, event-driven until Stages 39–40) is listed in `unimplemented` and logged, not an
-error. `default_factories(gateway, **agent_kwargs)` holds the built pods' factories (today
-`fundamental_ls_factory`). Risk budgets of all pods sum to 1.0 (config validation).
+`PodConfig` and the whole `AtlasConfig`. An enabled pod with no factory yet (global macro and
+event-driven until Stage 40) is listed in `unimplemented` and logged, not an error.
+`default_factories(gateway, **agent_kwargs)` holds the built pods' factories:
+`fundamental_ls_factory` (its PM on the gateway), and `systematic_factory()` and
+`statarb_factory()`, which need no gateway and get the same `audit`. They start from a fresh
+state (no IC seed, an empty signal journal, no pair book); to continue a saved state, build the
+factory with it: `systematic_factory(ic_seed=..., journal=...)`, `statarb_factory(pair_book=...)`.
+Risk budgets of all pods sum to 1.0 (config validation).
 
 ## The Fundamental L/S pod
 
@@ -156,6 +163,116 @@ was never tuned on returns or the hold-out; one sample on one date is evidence, 
 and Stage 54's calibration refines it. With 0.40 the recorded Stage 36 theses give: AAPL LONG 0.55
 and XOM LONG 0.45 open, JPM FLAT 0.25 does not.
 
+## The Systematic Factor pod
+
+`SystematicFactorPod` (`atlas.agents.pods.systematic`, `config/pods/systematic.yaml`, weekly,
+risk budget 25%) turns the Stage 22 multi-factor alpha (`quant.alpha.multifactor`: the
+sector-neutral composite of the cleaned factor z-scores, today quality 0.62 and reversal 0.38)
+into views. Each decision:
+
+1. scores the universe point in time (Stage 22 `component_frame` and `MultiFactorModel`), with
+   the trailing IC from the signal journal (below) and an optional seed;
+2. picks the book with `select_book` (a `Selection`: longs, shorts, kept, entered, exits with
+   their reasons, per-sector quotas and counts);
+3. proposes one view per selected name and one exit per held name not selected, then records
+   the day's cross-section in the journal.
+
+**Rules, in plain words.**
+
+- **Sides by sector** (`sector_balanced`). `n_long` names long (the top of the composite) and
+  `n_short` short (the bottom). Each GICS sector gets long and short slots in proportion to its
+  scored names (`sector_quotas`, largest remainder, at most half a sector's names per side), so
+  with `n_long = n_short` each sector carries as many longs as shorts. Names without a sector
+  form their own group. Net sector exposure in weights is the optimiser's job (Stage 42).
+- **No edge, no view.** A name can only be held on the side of its expected return, which must
+  be non-zero, with positive confidence. When the trailing IC is at or below 0 the Grinold IC is
+  floored at 0: every expected return is 0, nothing is selectable, every held name exits and the
+  report says `signal: off`.
+- **Hold band** (`hold_band`, default 0.5). A held name stays while it can still be held on its
+  side and its rank in its sector is within `quota + ceil(hold_band x quota)`: enter in the top
+  40, leave beyond about 60. New names fill the slots left, best first. This is the "do not
+  trade if the rank change is small" rule; the smoke run measures the turnover it saves.
+- **Exits** carry their `ExitReason`: `not_scored` (no alpha today: no data, too few names, not
+  a member), `no_edge` (expected return zero or on the other side, or no confidence),
+  `out_of_band` (ranked beyond quota plus buffer), `trimmed` (inside the band, but the side
+  already holds more kept names than its total: the ones furthest past their quota go first).
+- **Views.** `exp_return` is the Grinold annualised expected **residual** (sector-relative)
+  return, not a total return; `confidence` = coverage x reliability; `horizon_days` = the model
+  horizon (21, inside the mandate's 21–63). Stage 41 places these views knowing they are
+  residual (Backlog).
+- **Settings are fixed for a state.** The pod refuses a view whose alpha or factor settings
+  differ from the ones it was built with, and a universe other than the model's (`ConfigError`).
+
+The mandate: long and short, `max_names` 80 (40 + 40), `max_gross` 0.50 (25% budget x 200% fund
+gross), horizons 21–63. `diagnostics()` returns the latest draft's signal statistics: whether
+the signal is on, names scored, the IC used and where it came from (`history`: the journal and seed
+ICs, or the `prior`), its reliability, mean, t-stat and observations (from the journal and
+the seed), the component weights, quotas, counts, kept,
+entered, exits and the names traded.
+
+## The signal journal
+
+Nothing in the lake stores the composite's IC, so the pod keeps its own: a `SignalJournal` of the
+cross-sections it scored (each day's cleaned component z-scores and composite). At a later
+decision `journal_ic_history` measures the Spearman IC of each recorded day with its label, the
+compounded simple return over the next 21 sessions read through the view, only for the days
+whose label is already known (the label's end is before the decision day). So the confidence is
+point in time; the day's own entry never feeds its own draft, and a re-draft of the same day
+gives the same proposal and journal.
+
+A new pod has no history, so its confidence starts from the Stage 22 prior (`ic_prior` 0.03,
+`prior_confidence` 0.5) until `ic_min_obs` (12) ICs are known. An `ic_seed` (an IC history, e.g.
+a Stage 22 research run's `ic_history_h21.csv`) fills the time before the journal's first
+entry (`merge_ic`); from that day the journal alone covers the period, so the same returns are
+never counted twice. A seed from a research run is in-sample for the years it covers. The journal
+keeps `ic_window_months` plus the label horizon, carries a fingerprint of the alpha and factor
+settings, refuses to mix with another fingerprint, and serialises (`to_dict` / `from_dict`) for
+the orchestration to save (Stage 55).
+
+## The Stat-Arb pod
+
+`StatArbPod` (`atlas.agents.pods.statarb`, `config/pods/statarb.yaml`, daily, risk budget 15%)
+runs the Stage 23 pairs engine (`quant.statarb`) live and proposes **target weights only**, no
+views. Each open pair holds the pod's `pair_gross` (default 0.0075 of NAV = `max_gross` 0.30 /
+`max_pairs` 40): `+pair_gross/2` on the long leg and `-pair_gross/2` on the short leg, summed over
+pairs, so every pair is dollar-neutral. Held names without a weight are exits.
+
+**Rules, in plain words.** Pairs are formed on the first session of each month from the last
+504 sessions (correlation, Engle-Granger p-value, half-life and Hurst screens, at most 40 pairs
+and 2 per name). A pair enters when its spread's z-score passes ±2, exits inside ±0.5, and
+closes on a stop loss beyond ±4, a breakdown (the p-value re-tested every 5 sessions rises above
+0.2), a time stop (3 x the half-life) or when it is not reselected. Two pod rules join them: a
+pair closes, both legs at once, when a leg leaves the universe or has no data in the z window;
+it then stays locked until the next formation. Every close is reported with its event
+(`PairEvent`, `PairEventKind`): `enter_long`, `enter_short`, `exit`, `stop_loss`, `breakdown`,
+`time_stop`, `deselected`, `left_universe`, `no_data`.
+
+The mandate: long and short, `max_names` 80 (2 legs x 40 pairs), `max_gross` 0.30 (15% budget x
+200%), horizons 1–63 (unused: no views). The pod refuses a mandate under which the validator
+could drop one leg of a pair (one side not allowed, `max_names < 2 x max_pairs`, or
+`pair_gross x max_pairs > max_gross`), so the mandate never breaks pair neutrality.
+`diagnostics()` returns every open pair's legs, weights, state, z-score, expected return,
+confidence, p-value, hedge ratio and half-life, the day's events, the formation and how many
+sessions were replayed.
+
+## The pair book
+
+Stage 23's state machine depends on the path (entries, stops, locks, parameters kept while a
+pair is open, breakdown re-tests counted from the formation). The pod keeps that state as a
+`PairBook`: frozen, serialisable, one `LivePair` per selected pair (its parameters, state,
+p-value and the parameters waiting for a flat moment). `advance` moves the book one session,
+from the closes before that session only; `replay` moves it over several. A draft replays the
+missed sessions from one read of the view; a pod with no book, or one older than `warmup_months`
+(default 10, more than the 180-session time stop), cold-starts from the first session of the
+month `warmup_months` back. A re-draft of the same day starts again from the book before it.
+The book carries a fingerprint of `quant.statarb` and refuses other settings.
+
+The engine is proved equal to the Stage 23 backtest: over the same window a replay gives
+`pairs_backtest`'s open pairs, events and target weights session by session (scaled by
+`pair_gross / quant.statarb.pair_gross`) (`test_statarb_engine.py`). The Stage 23 Backlog items
+for this strategy (a thin edge after costs, beta-neutral legs, cost-aware entry, keeping open
+pairs through reselection) are strategy changes left to Stage 58, to be tested walk-forward.
+
 ## Testing
 
 - `tests/unit/agents/pods/`: the contract, the config, the pod base, the mandate (with the
@@ -168,11 +285,19 @@ and XOM LONG 0.45 open, JPM FLAT 0.25 does not.
 - `tests/integration/test_fundamental_pod_fixture.py` (`integration`): the three recorded Stage 36
   theses with the Director's notes and entry prices, on a lake merged from the three bundles'
   recorded slices, the pod built from the shipped config through the registry, and a PM that
-  opens every candidate it is shown. No main lake, key or provider call.
+  opens every candidate it is shown. No main lake, key or provider call;
+- Stage 39: `test_systematic_rules.py` (quotas, hold band, exits), `test_systematic_journal.py`
+  (point-in-time IC, fingerprints, serialisation), `test_systematic_pod.py`,
+  `test_statarb_engine.py` (the pair book against `pairs_backtest`, session by session) and
+  `test_statarb_pod.py` (warm and cold starts, pod rules, dollar neutrality on every session of a
+  daily run, mandate refusals), on small synthetic lakes; the real-lake smoke run of both pods is
+  in-sample (2020–2021) and recorded in the stage's artifacts, not a test.
 
 ## Left to later stages
 
-- Stages 39–40 set their pods' mandates and build their factories.
+- Stage 40 sets the Global Macro and Event-Driven pods' mandates and builds their factories.
+- Stage 41 places the Systematic pod's views as residual (sector-relative) returns.
+- Stage 55/56 save and restore the quant pods' state (the signal journal, the pair book).
 - Stage 41 scales each pod's views by the trust of the *pod* (not the Director's again), and
   clips |μ| (a thesis with a short horizon annualises to a large return).
 - Stages 41–43 size the views and enforce view pods' gross.

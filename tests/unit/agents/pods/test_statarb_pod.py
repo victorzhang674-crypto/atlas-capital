@@ -329,3 +329,48 @@ def test_propose_records_one_audit_event(lake: Lake, tmp_path: Path) -> None:
     )
     assert event["payload"]["details"] == json.loads(json.dumps(dict(report.details)))
     assert AuditLog.verify_chain(path)
+
+
+# --- from the audit (Task 10) ---------------------------------------------------------------------
+
+
+def test_set_pair_book_continues_from_the_book(lake: Lake) -> None:
+    days = _last_sessions(2)
+    first = _pod(warmup=2)
+    first.draft(PodContext(_view(lake, days[0])))
+    saved = PairBook.from_dict(first.pair_book.to_dict())  # type: ignore[union-attr]
+    later = _pod(warmup=2)
+    later.set_pair_book(saved)
+    assert later.pair_book is saved
+    a = first.draft(PodContext(_view(lake, days[1])))
+    b = later.draft(PodContext(_view(lake, days[1])))
+    assert a.proposal == b.proposal and b.details["replayed"] == 1
+    assert b.details["cold_start"] is False
+
+
+def test_a_restored_book_of_the_day_itself_cold_starts(lake: Lake) -> None:
+    # The book before the day is not known, so a draft on the restored book's own day starts
+    # cold (deterministic, equal to a fresh pod) instead of advancing the day twice.
+    day = LAST
+    first = _pod(warmup=2)
+    first.draft(PodContext(_view(lake, day)))
+    restored = _pod(warmup=2, pair_book=first.pair_book)
+    report = restored.draft(PodContext(_view(lake, day)))
+    fresh = _pod(warmup=2).draft(PodContext(_view(lake, day)))
+    assert report.details["cold_start"] is True
+    assert report.proposal == fresh.proposal
+
+
+def test_a_universe_without_members_proposes_nothing(tmp_path: Path) -> None:
+    # Every name left the index before the replayed window: no names, no pairs, every held
+    # name exits.
+    lake = Lake(tmp_path / "ended")
+    build_pairs_lake(lake, planted_universe(91, n=820, noise_names=1), end_date=date(2023, 6, 30))
+    view = _view(lake, LAST)
+    assert view.members_on(LAST, "sp500") == []
+    pod = _pod(warmup=1, book=PodBook(POD, LAST, {"AAA": 0.01}))
+    report = pod.draft(PodContext(view))
+    assert report.proposal.target_weights == {}
+    assert report.proposal.exits == ("AAA",)
+    assert report.details["selected"] == 0 and report.details["pairs"] == []
+    assert report.details["names"] == 0 and report.details["replayed"] > 1

@@ -464,3 +464,74 @@ def test_events_name_closes(run: tuple[Advance, ...]) -> None:
                 assert not e.closed and e.z is not None
             elif e.kind is PairEventKind.DESELECTED:
                 assert e.closed and e.z is None
+
+
+# --- from the audit (Task 10) ---------------------------------------------------------------------
+
+
+def test_live_pair_and_book_reject_inconsistent_state(run: tuple[Advance, ...]) -> None:
+    book = run[0].book
+    live = next(iter(book.pairs.values()))
+    assert live.state.state is SpreadState.FLAT
+    with pytest.raises(ValueError, match="waits only on an open pair"):
+        dataclasses.replace(live, params_next=live.params)
+    with pytest.raises(ValueError, match="since_formation"):
+        dataclasses.replace(book, since_formation=-1)
+    other = sorted(book.pairs)[1]
+    with pytest.raises(ValueError, match="filed under"):
+        dataclasses.replace(book, pairs={other: live})
+
+
+def test_books_compare_and_hash_by_content(run: tuple[Advance, ...]) -> None:
+    book = run[0].book
+    copy = PairBook.from_dict(book.to_dict())
+    assert copy == book and hash(copy) == hash(book)
+    assert len({book, copy, run[1].book}) == 2
+    assert book != book.to_dict() and (book == "book") is False
+
+
+def test_log_prices_must_be_unique_and_ascending(
+    run: tuple[Advance, ...], world: Universe, lp: pd.DataFrame
+) -> None:
+    day = world.returns.index[FIRST + 1].date()
+    for bad in (lp.iloc[::-1], pd.concat([lp.iloc[:10], lp.iloc[9:]])):
+        with pytest.raises(ValueError, match="unique, ascending"):
+            _one(run[0].book, day, bad, world)
+
+
+def _retest_step(run: tuple[Advance, ...]) -> tuple[int, str]:
+    """A step of the first month whose session re-tests the p-value, and a pair whose re-test
+    changes it (so keeping the old value is visible)."""
+    for i in range(1, len(run)):
+        adv, prev = run[i], run[i - 1]
+        if adv.book.formed != run[0].day or adv.book.since_formation == 0:
+            continue
+        if adv.book.since_formation % CFG.breakdown_every:
+            continue
+        for pid, live in adv.book.pairs.items():
+            before = prev.book.pairs[pid].pvalue
+            if math.isfinite(before) and live.pvalue != before:
+                return i, pid
+    raise AssertionError("no re-test that changes a p-value")
+
+
+def test_a_retest_that_cannot_run_keeps_the_last_finite_pvalue(
+    run: tuple[Advance, ...], world: Universe, lp: pd.DataFrame
+) -> None:
+    # Fail safe (module docstring, step 3): a NaN test never replaces a finite p-value. Two
+    # ways a re-test cannot run while the z window is complete: a gap early in the formation
+    # window, and fewer than `formation` rows before the session.
+    i, pid = _retest_step(run)
+    prev, day = run[i - 1].book, run[i].day
+    live = prev.pairs[pid]
+    k = list(lp.index).index(pd.Timestamp(day))
+    gap = lp.copy()
+    gap.iloc[k - CFG.formation, gap.columns.get_loc(live.params.y)] = np.nan
+    short = lp.iloc[k - 2 * zscore_lookback(live.params.half_life, CFG) :]
+    for panel in (gap, short):
+        adv = _one(prev, day, panel, world)
+        assert adv.book.pairs[pid].pvalue == live.pvalue
+        assert all(e.kind is not PairEventKind.NO_DATA for e in adv.events)
+    # With the full panel the same session re-tests to another value.
+    assert _one(prev, day, lp, world).book.pairs[pid].pvalue == run[i].book.pairs[pid].pvalue
+    assert run[i].book.pairs[pid].pvalue != live.pvalue

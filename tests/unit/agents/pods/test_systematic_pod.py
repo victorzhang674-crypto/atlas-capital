@@ -32,6 +32,7 @@ from atlas.core.pit import tag_label
 from atlas.core.run_context import run_context
 from atlas.core.storage import Lake
 from atlas.data.view import DataView
+from atlas.quant.alpha.calibration import trailing_ic
 from atlas.quant.alpha.multifactor import COMPOSITE, MultiFactorModel, component_frame
 
 POD = "systematic"
@@ -428,3 +429,75 @@ def test_propose_records_one_audit_event_with_the_details(
     assert event["payload"]["proposal"]["id"] == report.proposal.id
     assert event["payload"]["details"] == json.loads(json.dumps(dict(report.details)))
     assert AuditLog.verify_chain(path)
+
+
+# --- from the audit (Task 10) ---------------------------------------------------------------------
+
+
+def test_a_seed_without_the_composite_leaves_the_prior(world: FactorWorld) -> None:
+    # An IC history of components only says nothing about the composite: the prior applies.
+    atlas = _atlas(ic_min_obs=3)
+    sessions = CAL.sessions(date(2023, 6, 1), date(2023, 12, 29))
+    seed = pd.DataFrame(
+        {"quality": 0.05 + 0.01 * np.sin(np.arange(len(sessions)))},
+        index=pd.DatetimeIndex(pd.to_datetime(sessions), name="date"),
+    )
+    view = _view(world, atlas)
+    report = _pod(atlas, ic_seed=seed).draft(PodContext(view))
+    cfg = atlas.quant.alpha.multifactor
+    assert report.details["ic"]["source"] == "prior"
+    assert report.details["ic"]["used"] == cfg.ic_prior
+    assert report.details["ic"]["reliability"] == cfg.prior_confidence
+    assert report.details["ic"]["n_obs"] == 0
+
+
+def test_a_universe_without_members_records_nothing(tmp_path: Path) -> None:
+    # Every name left the index before the decision: nothing is scored, every held name
+    # exits `not_scored`, and the journal records no entry for the day.
+    lake = Lake(tmp_path / "ended")
+    world = build_equity_world(lake)
+    members = lake.read_table("index_membership")
+    ended = members.assign(end_date=date(2023, 6, 30))
+    lake.write_table("index_membership", ended, mode="upsert")
+    atlas = _atlas()
+    view = _view(world, atlas)
+    assert view.universe("sp500") == []
+    pod = _pod(atlas, book=PodBook(POD, date(2024, 2, 26), {"AAA": 0.01}))
+    report = pod.draft(PodContext(view))
+    assert report.proposal.views == ()
+    assert report.proposal.exits == ("AAA",)
+    assert report.details["scored"] == 0 and report.details["signal"] == "off"
+    assert report.details["exits"] == {"AAA": ExitReason.NOT_SCORED.value}
+    assert pod.journal.days == () and report.details["journal_days"] == 0
+
+
+def test_a_seed_is_used_only_before_the_journal_starts(world: FactorWorld) -> None:
+    # A8: a seed overlapping the journal's period must not be counted next to the journal.
+    atlas = _atlas(ic_min_obs=3)
+    cfg = atlas.quant.alpha.multifactor
+    sessions = CAL.sessions(date(2023, 6, 1), date(2024, 2, 23))
+    seed = pd.DataFrame(
+        {COMPOSITE: 0.04 + 0.02 * np.sin(np.arange(len(sessions)))},
+        index=pd.DatetimeIndex(pd.to_datetime(sessions), name="date"),
+    )
+    pod = _pod(atlas, ic_seed=seed)
+    days = [*_mondays(date(2023, 11, 6), date(2024, 2, 26)), EQUITY_AS_OF]
+    for day in days:
+        view = _view(world, atlas, day)
+        before = pod.journal
+        report = pod.draft(PodContext(view))
+    start = pd.Timestamp(days[0])
+    own = journal_ic_history(before, view, cfg.horizon, min_names=5)
+    expected = trailing_ic(
+        pd.concat([seed.loc[seed.index < start], own]).sort_index(),
+        view.day,
+        cfg.horizon,
+        window_months=cfg.ic_window_months,
+        min_obs=cfg.ic_min_obs,
+        calendar=CAL,
+    ).loc[COMPOSITE]
+    ic = report.details["ic"]
+    assert ic["journal_obs"] >= 3
+    assert ic["n_obs"] == expected["n_obs"]
+    assert ic["mean"] == pytest.approx(expected["mean"], rel=1e-12)
+    assert ic["seed_obs"] == int((seed.index < start).sum())

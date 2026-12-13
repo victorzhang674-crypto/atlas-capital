@@ -4,6 +4,7 @@ import shutil
 from pathlib import Path
 from typing import Any
 
+import pandas as pd
 import pytest
 from pm_helpers import AGENT, POD, decision, draft
 from pod_world import DAY, make_thesis, registry_with, view_of
@@ -12,6 +13,13 @@ from structlog.testing import capture_logs
 from atlas.agents.pods.base import Pod, PodContext, ProposalReport
 from atlas.agents.pods.fundamental_ls import FundamentalLSPod, PMAction
 from atlas.agents.pods.registry import PodRegistry, build_pods, default_factories
+from atlas.agents.pods.statarb import PairBook, StatArbPod, book_fingerprint, statarb_factory
+from atlas.agents.pods.systematic import (
+    SignalJournal,
+    SystematicFactorPod,
+    journal_fingerprint,
+    systematic_factory,
+)
 from atlas.core.audit import AuditLog
 from atlas.core.config import AtlasConfig, PodConfig, load_config
 from atlas.core.errors import ConfigError
@@ -42,19 +50,21 @@ def _recording(calls: list[tuple[str, PodConfig]]) -> Any:
     return factory
 
 
-def test_the_shipped_config_builds_the_fundamental_pod_only(
-    repo_root: Path, tmp_path: Path
-) -> None:
+def test_the_shipped_config_builds_the_three_built_pods(repo_root: Path, tmp_path: Path) -> None:
+    """Stage 39: the Systematic and Stat-Arb pods join the Fundamental L/S pod; the Global Macro
+    and Event-Driven pods wait for Stage 40."""
     cfg = _repo_config(repo_root, tmp_path)
     registry = build_pods(cfg, default_factories(LLMGateway(FakeLLM(), cfg)))
-    assert list(registry.pods) == ["fundamental_ls"]
+    assert list(registry.pods) == ["fundamental_ls", "statarb", "systematic"]
     assert isinstance(registry.get("fundamental_ls"), FundamentalLSPod)
+    assert isinstance(registry.get("statarb"), StatArbPod)
+    assert isinstance(registry.get("systematic"), SystematicFactorPod)
     # The config's order: the pod files load in name order.
     assert list(cfg.pods) == sorted(cfg.pods)
-    assert registry.unimplemented == ("event_driven", "global_macro", "statarb", "systematic")
+    assert registry.unimplemented == ("event_driven", "global_macro")
     assert registry.disabled == ()
-    assert len(registry) == 1 and "fundamental_ls" in registry and "statarb" not in registry
-    assert [p.pod_id for p in registry] == ["fundamental_ls"]
+    assert len(registry) == 3 and "statarb" in registry and "global_macro" not in registry
+    assert [p.pod_id for p in registry] == ["fundamental_ls", "statarb", "systematic"]
 
 
 def test_factories_get_the_pod_id_and_its_config_in_config_order() -> None:
@@ -91,7 +101,8 @@ def test_a_disabled_pod_is_listed_and_not_built(repo_root: Path, tmp_path: Path)
 def test_a_profile_can_switch_the_fundamental_pod_off(repo_root: Path, tmp_path: Path) -> None:
     cfg = _repo_config(repo_root, tmp_path, pods={"fundamental_ls": {"enabled": False}})
     registry = build_pods(cfg, default_factories(LLMGateway(FakeLLM(), cfg)))
-    assert len(registry) == 0
+    # Stage 39: the two quant pods are still built.
+    assert list(registry.pods) == ["statarb", "systematic"]
     assert registry.disabled == ("fundamental_ls",)
 
 
@@ -161,3 +172,70 @@ def test_default_factories_pass_the_gateway_and_the_agent_arguments(
         proposal = pod.propose(PodContext(view_of(pod_lake), registry=registry))
     assert len(fake.calls) == 1
     assert [v.ticker for v in proposal.views] == ["XOM"]
+
+
+# --- Stage 39 Task 8: the Systematic and Stat-Arb factories --------------------------------------
+
+
+def test_the_quant_pods_are_built_with_the_configured_terms() -> None:
+    cfg = AtlasConfig()
+    registry = build_pods(cfg, default_factories(LLMGateway(FakeLLM(), cfg)))
+    systematic = registry.get("systematic")
+    assert isinstance(systematic, SystematicFactorPod)
+    assert systematic.config == cfg.pods["systematic"]
+    assert systematic.settings == cfg.pods["systematic"].systematic
+    assert systematic.journal.fingerprint == journal_fingerprint(cfg)
+    assert systematic.journal.days == ()
+    statarb = registry.get("statarb")
+    assert isinstance(statarb, StatArbPod)
+    assert statarb.config == cfg.pods["statarb"]
+    assert statarb.settings == cfg.pods["statarb"].statarb
+    assert statarb.pair_book is None
+    assert registry.unimplemented == ("global_macro", "event_driven")
+
+
+def test_default_factories_give_the_quant_pods_the_audit_log(tmp_path: Path) -> None:
+    cfg = AtlasConfig()
+    audit = AuditLog(tmp_path / "audit.jsonl")
+    registry = build_pods(cfg, default_factories(LLMGateway(FakeLLM(), cfg), audit=audit))
+    assert registry.get("systematic").audit is audit
+    assert registry.get("statarb").audit is audit
+    plain = build_pods(cfg, default_factories(LLMGateway(FakeLLM(), cfg)))
+    assert plain.get("systematic").audit is None and plain.get("statarb").audit is None
+
+
+def test_the_quant_factories_need_no_gateway() -> None:
+    cfg = AtlasConfig()
+    registry = build_pods(cfg, {"systematic": systematic_factory(), "statarb": statarb_factory()})
+    assert list(registry.pods) == ["systematic", "statarb"]
+    assert registry.unimplemented == ("fundamental_ls", "global_macro", "event_driven")
+
+
+def test_the_systematic_factory_passes_its_seed_and_state() -> None:
+    cfg = AtlasConfig()
+    seed = pd.DataFrame({"composite": [0.05]}, index=pd.DatetimeIndex(["2021-01-04"]))
+    journal = SignalJournal.empty(journal_fingerprint(cfg))
+    pod = systematic_factory(ic_seed=seed, journal=journal)(
+        "systematic", cfg.pods["systematic"], cfg
+    )
+    assert isinstance(pod, SystematicFactorPod)
+    assert pod.ic_seed is seed
+    assert pod.journal is journal
+
+
+def test_the_statarb_factory_passes_a_pair_book() -> None:
+    cfg = AtlasConfig()
+    book = PairBook.empty(book_fingerprint(cfg.quant.statarb))
+    pod = statarb_factory(pair_book=book)("statarb", cfg.pods["statarb"], cfg)
+    assert isinstance(pod, StatArbPod)
+    assert pod.pair_book is book
+
+
+def test_the_quant_factories_refuse_a_pod_without_its_section() -> None:
+    cfg = AtlasConfig()
+    with pytest.raises(ConfigError, match="needs a `systematic` section"):
+        systematic_factory()(
+            "systematic", cfg.pods["statarb"].model_copy(update={"statarb": None}), cfg
+        )
+    with pytest.raises(ConfigError, match="needs a `statarb` section"):
+        statarb_factory()("statarb", cfg.pods["systematic"], cfg)
