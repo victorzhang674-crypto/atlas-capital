@@ -3,7 +3,7 @@
 - Stage / status: 39 — Systematic & Stat-Arb pods — IN PROGRESS (part 5 done; continue as part 6)
 - Branch / worktree / last commit: `claude/eloquent-nash-85e90f` · `/Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/eloquent-nash-85e90f` · the commit "stage-39 (part 5): smoke re-run, coverage, records" (check `git log -1`)
 - Written by: Claude Code session 3efa9fa7-659b-43df-8b7f-ded346e1db5a (part 5), which continued hand-off 4. Reason: the owner's usage limit was reached (not the context guard).
-- Continued by: (filled in by the chat that starts the continuation)
+- Continued by: the same session 3efa9fa7-659b-43df-8b7f-ded346e1db5a, after the owner said "continue" (2026-12-13).
 - Done so far (evidence in `worklog.md` "Chat 5"): CI of `e4130f6` success (run 49147083242); coverage 100% statements + branches (`artifacts/coverage.txt`); smoke run on the final source ALL CHECKS OK (`artifacts/smoke/`; same numbers as pre-A8 except timings).
 - Current position: plan.md Task 10, mutation step (copy prepared, not run).
 - Next steps, in order:

@@ -1,0 +1,763 @@
+## systematic.x_sector_quotas__mutmut_4
+-        raise ValueError(f"n must be a non-negative int, got {n!r}")
++        raise ValueError(None)
+## systematic.x_sector_quotas__mutmut_35
+-    if total == 0 or target == 0:
++    if total == 0 and target == 0:
+## systematic.x_sector_quotas__mutmut_37
+-    if total == 0 or target == 0:
++    if total == 1 or target == 0:
+## systematic.x_sector_quotas__mutmut_54
+-    out = {g: min(math.floor(raw[g]), limit[g], counts[g]) for g in groups}
++    out = {g: min(math.floor(raw[g]), limit[g], ) for g in groups}
+## systematic.x_sector_quotas__mutmut_65
+-    order = sorted(groups, key=lambda g: (-(raw[g] - math.floor(raw[g])), -counts[g], g))
++    order = sorted(groups, key=lambda g: (-(raw[g] - math.floor(raw[g])), +counts[g], g))
+## systematic.x__group_of__mutmut_9
+-        sector = sectors.get(s) if s in sectors.index else None
++        sector = sectors.get(s) if (s in sectors.index) or True else None
+## systematic.x__group_of__mutmut_15
+-        if sector is None or (isinstance(sector, float) and math.isnan(sector)):
++        if sector is None or (isinstance(sector, float) and math.isnan(None)):
+## systematic.x__pick_side__mutmut_2
+-    score = alpha["score"].to_numpy(dtype="float64")
++    score = alpha["score"].to_numpy(dtype=None)
+## systematic.x__pick_side__mutmut_8
+-    exp = alpha["exp_return_ann"].to_numpy(dtype="float64")
++    exp = alpha["exp_return_ann"].to_numpy(dtype=None)
+## systematic.x__pick_side__mutmut_14
+-    conf = alpha["confidence"].to_numpy(dtype="float64")
++    conf = alpha["confidence"].to_numpy(dtype=None)
+## systematic.x__pick_side__mutmut_25
+-    eligible = {s for s, e, c in zip(symbols, exp, conf, strict=True) if sign * e > 0 and c > 0}
++    eligible = {s for s, e, c in zip(symbols, exp, conf, strict=None) if sign * e > 0 and c > 0}
+## systematic.x__pick_side__mutmut_29
+-    eligible = {s for s, e, c in zip(symbols, exp, conf, strict=True) if sign * e > 0 and c > 0}
++    eligible = {s for s, e, c in zip(symbols, exp, conf, ) if sign * e > 0 and c > 0}
+## systematic.x__pick_side__mutmut_30
+-    eligible = {s for s, e, c in zip(symbols, exp, conf, strict=True) if sign * e > 0 and c > 0}
++    eligible = {s for s, e, c in zip(symbols, exp, conf, strict=False) if sign * e > 0 and c > 0}
+## systematic.x__pick_side__mutmut_41
+-    key = dict(zip(symbols, score, strict=True))
++    key = dict(zip(symbols, score, strict=None))
+## systematic.x__pick_side__mutmut_44
+-    key = dict(zip(symbols, score, strict=True))
++    key = dict(zip(symbols, score, ))
+## systematic.x__pick_side__mutmut_45
+-    key = dict(zip(symbols, score, strict=True))
++    key = dict(zip(symbols, score, strict=False))
+## systematic.x__pick_side__mutmut_73
+-    if len(kept) > total:
++    if len(kept) >= total:
+## systematic.x__pick_side__mutmut_76
+-            kept, key=lambda s: (rank[s] - quotas[groups[s]], -sign * key[s], s), reverse=True
++            kept, key=None, reverse=True
+## systematic.x__pick_side__mutmut_79
+-            kept, key=lambda s: (rank[s] - quotas[groups[s]], -sign * key[s], s), reverse=True
++            kept, reverse=True
+## systematic.x__pick_side__mutmut_82
+-            kept, key=lambda s: (rank[s] - quotas[groups[s]], -sign * key[s], s), reverse=True
++            kept, key=lambda s: (rank[s] + quotas[groups[s]], -sign * key[s], s), reverse=True
+## systematic.x__pick_side__mutmut_83
+-            kept, key=lambda s: (rank[s] - quotas[groups[s]], -sign * key[s], s), reverse=True
++            kept, key=lambda s: (rank[s] - quotas[groups[s]], -sign / key[s], s), reverse=True
+## systematic.x__pick_side__mutmut_84
+-            kept, key=lambda s: (rank[s] - quotas[groups[s]], -sign * key[s], s), reverse=True
++            kept, key=lambda s: (rank[s] - quotas[groups[s]], +sign * key[s], s), reverse=True
+## systematic.x__pick_side__mutmut_112
+-        key=lambda s: (rank[s], -abs(key[s]), s),
++        key=lambda s: (rank[s], +abs(key[s]), s),
+## systematic.x_select_book__mutmut_5
+-    frame = alpha[list(ALPHA_COLUMNS)].astype("float64")
++    frame = alpha[list(ALPHA_COLUMNS)].astype(None)
+## systematic.x_select_book__mutmut_32
+-    caps = {g: (c // 2 if half else c) for g, c in counts.items()}
++    caps = {g: (c // 2 if (half) or True else c) for g, c in counts.items()}
+## systematic.x_select_book__mutmut_52
+-    held_long = frozenset(s for s in book.held if book.side(s) > 0)
++    held_long = frozenset(s for s in book.held if book.side(s) >= 0)
+## systematic.x_select_book__mutmut_57
+-    held_short = frozenset(s for s in book.held if book.side(s) < 0)
++    held_short = frozenset(s for s in book.held if book.side(s) <= 0)
+## systematic.x_select_book__mutmut_58
+-    held_short = frozenset(s for s in book.held if book.side(s) < 0)
++    held_short = frozenset(s for s in book.held if book.side(s) < 1)
+## systematic.x_select_book__mutmut_76
+-        sign=1,
++        sign=2,
+## systematic.x_select_book__mutmut_95
+-        sign=-1,
++        sign=-2,
+## systematic.x_select_book__mutmut_106
+-    exp_of = dict(zip(frame.index, frame["exp_return_ann"].to_numpy(), strict=True))
++    exp_of = dict(zip(frame.index, frame["exp_return_ann"].to_numpy(), strict=None))
+## systematic.x_select_book__mutmut_109
+-    exp_of = dict(zip(frame.index, frame["exp_return_ann"].to_numpy(), strict=True))
++    exp_of = dict(zip(frame.index, frame["exp_return_ann"].to_numpy(), ))
+## systematic.x_select_book__mutmut_112
+-    exp_of = dict(zip(frame.index, frame["exp_return_ann"].to_numpy(), strict=True))
++    exp_of = dict(zip(frame.index, frame["exp_return_ann"].to_numpy(), strict=False))
+## systematic.x_select_book__mutmut_117
+-    conf_of = dict(zip(frame.index, frame["confidence"].to_numpy(), strict=True))
++    conf_of = dict(zip(frame.index, frame["confidence"].to_numpy(), strict=None))
+## systematic.x_select_book__mutmut_120
+-    conf_of = dict(zip(frame.index, frame["confidence"].to_numpy(), strict=True))
++    conf_of = dict(zip(frame.index, frame["confidence"].to_numpy(), ))
+## systematic.x_select_book__mutmut_123
+-    conf_of = dict(zip(frame.index, frame["confidence"].to_numpy(), strict=True))
++    conf_of = dict(zip(frame.index, frame["confidence"].to_numpy(), strict=False))
+## systematic.x_select_book__mutmut_139
+-            if side * exp_of[s] > 0 and conf_of[s] > 0:
++            if side * exp_of[s] > 0 and conf_of[s] >= 0:
+## systematic.x_journal_fingerprint__mutmut_2
+-        "multifactor": config.quant.alpha.multifactor.model_dump(mode="json"),
++        "XXmultifactorXX": config.quant.alpha.multifactor.model_dump(mode="json"),
+## systematic.x_journal_fingerprint__mutmut_3
+-        "multifactor": config.quant.alpha.multifactor.model_dump(mode="json"),
++        "MULTIFACTOR": config.quant.alpha.multifactor.model_dump(mode="json"),
+## systematic.x_journal_fingerprint__mutmut_4
+-        "multifactor": config.quant.alpha.multifactor.model_dump(mode="json"),
++        "multifactor": config.quant.alpha.multifactor.model_dump(mode=None),
+## systematic.x_journal_fingerprint__mutmut_5
+-        "multifactor": config.quant.alpha.multifactor.model_dump(mode="json"),
++        "multifactor": config.quant.alpha.multifactor.model_dump(mode="XXjsonXX"),
+## systematic.x_journal_fingerprint__mutmut_6
+-        "multifactor": config.quant.alpha.multifactor.model_dump(mode="json"),
++        "multifactor": config.quant.alpha.multifactor.model_dump(mode="JSON"),
+## systematic.x_journal_fingerprint__mutmut_7
+-        "factors": config.quant.factors.model_dump(mode="json"),
++        "XXfactorsXX": config.quant.factors.model_dump(mode="json"),
+## systematic.x_journal_fingerprint__mutmut_8
+-        "factors": config.quant.factors.model_dump(mode="json"),
++        "FACTORS": config.quant.factors.model_dump(mode="json"),
+## systematic.x_journal_fingerprint__mutmut_9
+-        "factors": config.quant.factors.model_dump(mode="json"),
++        "factors": config.quant.factors.model_dump(mode=None),
+## systematic.x_journal_fingerprint__mutmut_10
+-        "factors": config.quant.factors.model_dump(mode="json"),
++        "factors": config.quant.factors.model_dump(mode="XXjsonXX"),
+## systematic.x_journal_fingerprint__mutmut_11
+-        "factors": config.quant.factors.model_dump(mode="json"),
++        "factors": config.quant.factors.model_dump(mode="JSON"),
+## systematic.x_journal_fingerprint__mutmut_14
+-    raw = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
++    raw = json.dumps(payload, sort_keys=None, separators=(",", ":")).encode()
+## systematic.x_journal_fingerprint__mutmut_15
+-    raw = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
++    raw = json.dumps(payload, sort_keys=True, separators=None).encode()
+## systematic.x_journal_fingerprint__mutmut_17
+-    raw = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
++    raw = json.dumps(payload, separators=(",", ":")).encode()
+## systematic.x_journal_fingerprint__mutmut_18
+-    raw = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
++    raw = json.dumps(payload, sort_keys=True, ).encode()
+## systematic.x_journal_fingerprint__mutmut_19
+-    raw = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
++    raw = json.dumps(payload, sort_keys=False, separators=(",", ":")).encode()
+## systematic.x_journal_fingerprint__mutmut_20
+-    raw = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
++    raw = json.dumps(payload, sort_keys=True, separators=("XX,XX", ":")).encode()
+## systematic.x_journal_fingerprint__mutmut_21
+-    raw = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
++    raw = json.dumps(payload, sort_keys=True, separators=(",", "XX:XX")).encode()
+## systematic.x_journal_fingerprint__mutmut_25
+-    return hashlib.blake2b(raw, digest_size=16).hexdigest()
++    return hashlib.blake2b(raw, ).hexdigest()
+## systematic.x_journal_fingerprint__mutmut_26
+-    return hashlib.blake2b(raw, digest_size=16).hexdigest()
++    return hashlib.blake2b(raw, digest_size=17).hexdigest()
+## systematic.x__clean_entry__mutmut_2
+-    guard_not_label(frame, "journal entry")
++    guard_not_label(frame, None)
+## systematic.x__clean_entry__mutmut_4
+-    guard_not_label(frame, "journal entry")
++    guard_not_label(frame, )
+## systematic.x__clean_entry__mutmut_5
+-    guard_not_label(frame, "journal entry")
++    guard_not_label(frame, "XXjournal entryXX")
+## systematic.x__clean_entry__mutmut_6
+-    guard_not_label(frame, "journal entry")
++    guard_not_label(frame, "JOURNAL ENTRY")
+## systematic.x__clean_entry__mutmut_12
+-        raise ValueError(f"a journal entry names {dupes[:5]} twice")
++        raise ValueError(f"a journal entry names {dupes[:6]} twice")
+## systematic.x__clean_entry__mutmut_20
+-    out = pd.DataFrame(frame.to_numpy(dtype="float64"), index=frame.index, columns=frame.columns)
++    out = pd.DataFrame(frame.to_numpy(dtype=None), index=frame.index, columns=frame.columns)
+## systematic.x__clean_entry__mutmut_25
+-    out.index = pd.Index([str(s) for s in out.index], name="symbol", dtype="object")
++    out.index = pd.Index([str(s) for s in out.index], name=None, dtype="object")
+## systematic.x__clean_entry__mutmut_26
+-    out.index = pd.Index([str(s) for s in out.index], name="symbol", dtype="object")
++    out.index = pd.Index([str(s) for s in out.index], name="symbol", dtype=None)
+## systematic.x__clean_entry__mutmut_28
+-    out.index = pd.Index([str(s) for s in out.index], name="symbol", dtype="object")
++    out.index = pd.Index([str(s) for s in out.index], dtype="object")
+## systematic.x__clean_entry__mutmut_29
+-    out.index = pd.Index([str(s) for s in out.index], name="symbol", dtype="object")
++    out.index = pd.Index([str(s) for s in out.index], name="symbol", )
+## systematic.x__clean_entry__mutmut_31
+-    out.index = pd.Index([str(s) for s in out.index], name="symbol", dtype="object")
++    out.index = pd.Index([str(s) for s in out.index], name="XXsymbolXX", dtype="object")
+## systematic.x__clean_entry__mutmut_32
+-    out.index = pd.Index([str(s) for s in out.index], name="symbol", dtype="object")
++    out.index = pd.Index([str(s) for s in out.index], name="SYMBOL", dtype="object")
+## systematic.x__clean_entry__mutmut_37
+-    out.columns = pd.Index([str(c) for c in out.columns], dtype="object")
++    out.columns = pd.Index([str(c) for c in out.columns], dtype=None)
+## systematic.x__clean_entry__mutmut_39
+-    out.columns = pd.Index([str(c) for c in out.columns], dtype="object")
++    out.columns = pd.Index([str(c) for c in out.columns], )
+## systematic.xǁSignalJournalǁtrim__mutmut_5
+-    return SignalJournal(self.fingerprint, {d: f for d, f in self.entries.items() if d > start})
++    return SignalJournal(None, {d: f for d, f in self.entries.items() if d > start})
+## systematic.xǁSignalJournalǁto_dict__mutmut_11
+-                for col, v in zip(frame.columns, row, strict=True)
++                for col, v in zip(frame.columns, row, strict=None)
+## systematic.xǁSignalJournalǁto_dict__mutmut_14
+-                for col, v in zip(frame.columns, row, strict=True)
++                for col, v in zip(frame.columns, row, )
+## systematic.xǁSignalJournalǁto_dict__mutmut_15
+-                for col, v in zip(frame.columns, row, strict=True)
++                for col, v in zip(frame.columns, row, strict=False)
+## systematic.xǁSignalJournalǁto_dict__mutmut_18
+-            for sym, row in zip(frame.index, frame.to_numpy(), strict=True)
++            for sym, row in zip(frame.index, frame.to_numpy(), strict=None)
+## systematic.xǁSignalJournalǁto_dict__mutmut_21
+-            for sym, row in zip(frame.index, frame.to_numpy(), strict=True)
++            for sym, row in zip(frame.index, frame.to_numpy(), )
+## systematic.xǁSignalJournalǁto_dict__mutmut_22
+-            for sym, row in zip(frame.index, frame.to_numpy(), strict=True)
++            for sym, row in zip(frame.index, frame.to_numpy(), strict=False)
+## systematic.xǁSignalJournalǁfrom_dict__mutmut_5
+-        frame = pd.DataFrame.from_dict(rows, orient="index").astype("float64")
++        frame = pd.DataFrame.from_dict(rows, orient="index").astype(None)
+## systematic.xǁSignalJournalǁfrom_dict__mutmut_11
+-        frame = pd.DataFrame.from_dict(rows, orient="index").astype("float64")
++        frame = pd.DataFrame.from_dict(rows, orient="INDEX").astype("float64")
+## systematic.x_journal_ic_history__mutmut_2
+-    calendar = TradingCalendar(config=view.config.calendar)
++    calendar = TradingCalendar(config=None)
+## systematic.x_journal_ic_history__mutmut_9
+-    columns = list(dict.fromkeys(c for f in journal.entries.values() for c in f.columns))
++    columns = None
+## systematic.x_journal_ic_history__mutmut_13
+-            columns=columns, index=pd.DatetimeIndex([], name="date"), dtype="float64"
++            columns=None, index=pd.DatetimeIndex([], name="date"), dtype="float64"
+## systematic.x_journal_ic_history__mutmut_15
+-            columns=columns, index=pd.DatetimeIndex([], name="date"), dtype="float64"
++            columns=columns, index=pd.DatetimeIndex([], name="date"), dtype=None
+## systematic.x_journal_ic_history__mutmut_16
+-            columns=columns, index=pd.DatetimeIndex([], name="date"), dtype="float64"
++            index=pd.DatetimeIndex([], name="date"), dtype="float64"
+## systematic.x_journal_ic_history__mutmut_18
+-            columns=columns, index=pd.DatetimeIndex([], name="date"), dtype="float64"
+-        )
++            columns=columns, index=pd.DatetimeIndex([], name="date"), )
+## systematic.x_journal_ic_history__mutmut_52
+-        {d: journal.entries[d] for d in known}, labels, method="spearman", min_names=min_names
++        {d: journal.entries[d] for d in known}, labels, min_names=min_names
+## systematic.x_merge_ic__mutmut_6
+-        guard_not_label(frame, "IC history")
++        guard_not_label(frame, None)
+## systematic.x_merge_ic__mutmut_8
+-        guard_not_label(frame, "IC history")
++        guard_not_label(frame, )
+## systematic.x_merge_ic__mutmut_9
+-        guard_not_label(frame, "IC history")
++        guard_not_label(frame, "XXIC historyXX")
+## systematic.x_merge_ic__mutmut_10
+-        guard_not_label(frame, "IC history")
++        guard_not_label(frame, "ic history")
+## systematic.x_merge_ic__mutmut_11
+-        guard_not_label(frame, "IC history")
++        guard_not_label(frame, "IC HISTORY")
+## systematic.x_merge_ic__mutmut_13
+-        out = frame.astype("float64").copy()
++        out = frame.astype(None).copy()
+## systematic.x_merge_ic__mutmut_18
+-        out.index = pd.DatetimeIndex(pd.to_datetime(out.index), name="date")
++        out.index = pd.DatetimeIndex(pd.to_datetime(out.index), name=None)
+## systematic.x_merge_ic__mutmut_20
+-        out.index = pd.DatetimeIndex(pd.to_datetime(out.index), name="date")
++        out.index = pd.DatetimeIndex(pd.to_datetime(out.index), )
+## systematic.x_merge_ic__mutmut_22
+-        out.index = pd.DatetimeIndex(pd.to_datetime(out.index), name="date")
++        out.index = pd.DatetimeIndex(pd.to_datetime(out.index), name="XXdateXX")
+## systematic.x_merge_ic__mutmut_23
+-        out.index = pd.DatetimeIndex(pd.to_datetime(out.index), name="date")
++        out.index = pd.DatetimeIndex(pd.to_datetime(out.index), name="DATE")
+## systematic.xǁSystematicFactorPodǁ__init____mutmut_16
+-    self._factor_store = factor_store
++    self._factor_store = None
+## systematic.xǁSystematicFactorPodǁ_ic_stats__mutmut_32
+-        calendar=TradingCalendar(config=view.config.calendar),
++        calendar=TradingCalendar(config=None),
+## systematic.xǁSystematicFactorPodǁ_ic_stats__mutmut_37
+-    row = trailing.to_dict("index")[COMPOSITE]
++    row = trailing.to_dict("INDEX")[COMPOSITE]
+## systematic.xǁSystematicFactorPodǁ_ic_stats__mutmut_49
+-        return _IcStats("prior", cfg.ic_prior, cfg.prior_confidence, mean, t, n)
++        return _IcStats(None, cfg.ic_prior, cfg.prior_confidence, mean, t, n)
+## systematic.xǁSystematicFactorPodǁ_ic_stats__mutmut_54
+-        return _IcStats("prior", cfg.ic_prior, cfg.prior_confidence, mean, t, n)
++        return _IcStats("prior", cfg.ic_prior, cfg.prior_confidence, mean, t, None)
+## systematic.xǁSystematicFactorPodǁ_ic_stats__mutmut_61
+-        return _IcStats("prior", cfg.ic_prior, cfg.prior_confidence, mean, t, n)
++        return _IcStats("XXpriorXX", cfg.ic_prior, cfg.prior_confidence, mean, t, n)
+## systematic.xǁSystematicFactorPodǁ_ic_stats__mutmut_62
+-        return _IcStats("prior", cfg.ic_prior, cfg.prior_confidence, mean, t, n)
++        return _IcStats("PRIOR", cfg.ic_prior, cfg.prior_confidence, mean, t, n)
+## systematic.xǁSystematicFactorPodǁ_ic_stats__mutmut_70
+-    reliability = 0.0 if math.isnan(t) else min(max(t / cfg.t_full, 0.0), 1.0)
++    reliability = 0.0 if (math.isnan(t)) and False else min(max(t / cfg.t_full, 0.0), 1.0)
+## systematic.xǁSystematicFactorPodǁ_ic_stats__mutmut_72
+-    reliability = 0.0 if math.isnan(t) else min(max(t / cfg.t_full, 0.0), 1.0)
++    reliability = 1.0 if math.isnan(t) else min(max(t / cfg.t_full, 0.0), 1.0)
+## systematic.xǁSystematicFactorPodǁ_ic_stats__mutmut_82
+-    reliability = 0.0 if math.isnan(t) else min(max(t / cfg.t_full, 0.0), 1.0)
++    reliability = 0.0 if math.isnan(t) else min(max(t * cfg.t_full, 0.0), 1.0)
+## systematic.xǁSystematicFactorPodǁ_ic_stats__mutmut_83
+-    reliability = 0.0 if math.isnan(t) else min(max(t / cfg.t_full, 0.0), 1.0)
++    reliability = 0.0 if math.isnan(t) else min(max(t / cfg.t_full, 1.0), 1.0)
+## systematic.xǁSystematicFactorPodǁ_ic_stats__mutmut_84
+-    reliability = 0.0 if math.isnan(t) else min(max(t / cfg.t_full, 0.0), 1.0)
++    reliability = 0.0 if math.isnan(t) else min(max(t / cfg.t_full, 0.0), 2.0)
+## systematic.xǁSystematicFactorPodǁ_ic_stats__mutmut_86
+-    if used == 0.0:
++    if used == 1.0:
+## systematic.xǁSystematicFactorPodǁdraft__mutmut_5
+-            "differ from the pod's: build the pod with the settings it scores with"
++            "XXdiffer from the pod's: build the pod with the settings it scores withXX"
+## systematic.xǁSystematicFactorPodǁdraft__mutmut_6
+-            "differ from the pod's: build the pod with the settings it scores with"
++            "DIFFER FROM THE POD'S: BUILD THE POD WITH THE SETTINGS IT SCORES WITH"
+## systematic.xǁSystematicFactorPodǁdraft__mutmut_12
+-    panel = component_frame(view, config=cfg, factor_store=self._factor_store)
++    panel = component_frame(view, config=None, factor_store=self._factor_store)
+## systematic.xǁSystematicFactorPodǁdraft__mutmut_13
+-    panel = component_frame(view, config=cfg, factor_store=self._factor_store)
++    panel = component_frame(view, config=cfg, factor_store=None)
+## systematic.xǁSystematicFactorPodǁdraft__mutmut_15
+-    panel = component_frame(view, config=cfg, factor_store=self._factor_store)
++    panel = component_frame(view, factor_store=self._factor_store)
+## systematic.xǁSystematicFactorPodǁdraft__mutmut_16
+-    panel = component_frame(view, config=cfg, factor_store=self._factor_store)
++    panel = component_frame(view, config=cfg, )
+## systematic.xǁSystematicFactorPodǁdraft__mutmut_38
+-    model = MultiFactorModel(config=cfg, ic_history=ic, factor_store=self._factor_store)
++    model = MultiFactorModel(config=None, ic_history=ic, factor_store=self._factor_store)
+## systematic.xǁSystematicFactorPodǁdraft__mutmut_40
+-    model = MultiFactorModel(config=cfg, ic_history=ic, factor_store=self._factor_store)
++    model = MultiFactorModel(config=cfg, ic_history=ic, factor_store=None)
+## systematic.xǁSystematicFactorPodǁdraft__mutmut_41
+-    model = MultiFactorModel(config=cfg, ic_history=ic, factor_store=self._factor_store)
++    model = MultiFactorModel(ic_history=ic, factor_store=self._factor_store)
+## systematic.xǁSystematicFactorPodǁdraft__mutmut_43
+-    model = MultiFactorModel(config=cfg, ic_history=ic, factor_store=self._factor_store)
++    model = MultiFactorModel(config=cfg, ic_history=ic, )
+## systematic.xǁSystematicFactorPodǁdraft__mutmut_51
+-    weights, weight_source = model.weights(view, cfg)
++    weights, weight_source = model.weights(view, None)
+## systematic.xǁSystematicFactorPodǁdraft__mutmut_53
+-    weights, weight_source = model.weights(view, cfg)
++    weights, weight_source = model.weights(view, )
+## systematic.xǁSystematicFactorPodǁdraft__mutmut_72
+-    exp = dict(zip(frame.index, frame["exp_return_ann"].to_numpy("float64"), strict=True))
++    exp = dict(zip(frame.index, frame["exp_return_ann"].to_numpy("float64"), strict=None))
+## systematic.xǁSystematicFactorPodǁdraft__mutmut_75
+-    exp = dict(zip(frame.index, frame["exp_return_ann"].to_numpy("float64"), strict=True))
++    exp = dict(zip(frame.index, frame["exp_return_ann"].to_numpy("float64"), ))
+## systematic.xǁSystematicFactorPodǁdraft__mutmut_76
+-    exp = dict(zip(frame.index, frame["exp_return_ann"].to_numpy("float64"), strict=True))
++    exp = dict(zip(frame.index, frame["exp_return_ann"].to_numpy(None), strict=True))
+## systematic.xǁSystematicFactorPodǁdraft__mutmut_81
+-    exp = dict(zip(frame.index, frame["exp_return_ann"].to_numpy("float64"), strict=True))
++    exp = dict(zip(frame.index, frame["exp_return_ann"].to_numpy("float64"), strict=False))
+## systematic.xǁSystematicFactorPodǁdraft__mutmut_86
+-    conf = dict(zip(frame.index, frame["confidence"].to_numpy("float64"), strict=True))
++    conf = dict(zip(frame.index, frame["confidence"].to_numpy("float64"), strict=None))
+## systematic.xǁSystematicFactorPodǁdraft__mutmut_89
+-    conf = dict(zip(frame.index, frame["confidence"].to_numpy("float64"), strict=True))
++    conf = dict(zip(frame.index, frame["confidence"].to_numpy("float64"), ))
+## systematic.xǁSystematicFactorPodǁdraft__mutmut_90
+-    conf = dict(zip(frame.index, frame["confidence"].to_numpy("float64"), strict=True))
++    conf = dict(zip(frame.index, frame["confidence"].to_numpy(None), strict=True))
+## systematic.xǁSystematicFactorPodǁdraft__mutmut_95
+-    conf = dict(zip(frame.index, frame["confidence"].to_numpy("float64"), strict=True))
++    conf = dict(zip(frame.index, frame["confidence"].to_numpy("float64"), strict=False))
+## systematic.xǁSystematicFactorPodǁdraft__mutmut_202
+-        rationale=self._rationale(selection, stats, len(frame), signal_on),
++        rationale=self._rationale(selection, stats, None, signal_on),
+## systematic.xǁSystematicFactorPodǁ_details__mutmut_11
+-        "components": [str(c) for c in components],
++        "XXcomponentsXX": [str(c) for c in components],
+## systematic.xǁSystematicFactorPodǁ_details__mutmut_12
+-        "components": [str(c) for c in components],
++        "COMPONENTS": [str(c) for c in components],
+## systematic.xǁSystematicFactorPodǁ_details__mutmut_13
+-        "components": [str(c) for c in components],
++        "components": [str(None) for c in components],
+## systematic.xǁSystematicFactorPodǁ_details__mutmut_44
+-        "counts": {g: list(c) for g, c in selection.counts.items()},
++        "XXcountsXX": {g: list(c) for g, c in selection.counts.items()},
+## systematic.xǁSystematicFactorPodǁ_details__mutmut_45
+-        "counts": {g: list(c) for g, c in selection.counts.items()},
++        "COUNTS": {g: list(c) for g, c in selection.counts.items()},
+## systematic.xǁSystematicFactorPodǁ_rationale__mutmut_2
+-    ic = f"IC {stats.used:.4f} from the {stats.source}, reliability {stats.reliability:.2f}"
++    ic = None
+## systematic.x_systematic_factory__mutmut_6
+-            factor_store=factor_store,
++            factor_store=None,
+## systematic.x_systematic_factory__mutmut_13
+-            factor_store=factor_store,
+## statarb.xǁPairEventǁas_dict__mutmut_1
+-        "pair_id": self.pair_id,
++        "XXpair_idXX": self.pair_id,
+## statarb.xǁPairEventǁas_dict__mutmut_2
+-        "pair_id": self.pair_id,
++        "PAIR_ID": self.pair_id,
+## statarb.xǁPairEventǁas_dict__mutmut_3
+-        "kind": self.kind.value,
++        "XXkindXX": self.kind.value,
+## statarb.xǁPairEventǁas_dict__mutmut_4
+-        "kind": self.kind.value,
++        "KIND": self.kind.value,
+## statarb.xǁPairEventǁas_dict__mutmut_5
+-        "closed": self.closed,
++        "XXclosedXX": self.closed,
+## statarb.xǁPairEventǁas_dict__mutmut_6
+-        "closed": self.closed,
++        "CLOSED": self.closed,
+## statarb.xǁPairEventǁas_dict__mutmut_7
+-        "z": self.z,
++        "XXzXX": self.z,
+## statarb.xǁPairEventǁas_dict__mutmut_8
+-        "z": self.z,
++        "Z": self.z,
+## statarb.x__check_pvalue__mutmut_5
+-    if not (math.isnan(value) or 0.0 <= value <= 1.0):
++    if not (math.isnan(value) or 0.0 < value <= 1.0):
+## statarb.x__check_pvalue__mutmut_6
+-    if not (math.isnan(value) or 0.0 <= value <= 1.0):
++    if not (math.isnan(value) or 0.0 <= value < 1.0):
+## statarb.xǁLivePairǁ__post_init____mutmut_8
+-            raise ValueError("params_next waits only on an open pair")
++            raise ValueError("XXparams_next waits only on an open pairXX")
+## statarb.x_book_fingerprint__mutmut_3
+-    raw = json.dumps(config.model_dump(mode="json"), sort_keys=True, separators=(",", ":"))
++    raw = json.dumps(config.model_dump(mode="json"), sort_keys=None, separators=(",", ":"))
+## statarb.x_book_fingerprint__mutmut_4
+-    raw = json.dumps(config.model_dump(mode="json"), sort_keys=True, separators=(",", ":"))
++    raw = json.dumps(config.model_dump(mode="json"), sort_keys=True, separators=None)
+## statarb.x_book_fingerprint__mutmut_6
+-    raw = json.dumps(config.model_dump(mode="json"), sort_keys=True, separators=(",", ":"))
++    raw = json.dumps(config.model_dump(mode="json"), separators=(",", ":"))
+## statarb.x_book_fingerprint__mutmut_7
+-    raw = json.dumps(config.model_dump(mode="json"), sort_keys=True, separators=(",", ":"))
++    raw = json.dumps(config.model_dump(mode="json"), sort_keys=True, )
+## statarb.x_book_fingerprint__mutmut_8
+-    raw = json.dumps(config.model_dump(mode="json"), sort_keys=True, separators=(",", ":"))
++    raw = json.dumps(config.model_dump(mode=None), sort_keys=True, separators=(",", ":"))
+## statarb.x_book_fingerprint__mutmut_9
+-    raw = json.dumps(config.model_dump(mode="json"), sort_keys=True, separators=(",", ":"))
++    raw = json.dumps(config.model_dump(mode="XXjsonXX"), sort_keys=True, separators=(",", ":"))
+## statarb.x_book_fingerprint__mutmut_10
+-    raw = json.dumps(config.model_dump(mode="json"), sort_keys=True, separators=(",", ":"))
++    raw = json.dumps(config.model_dump(mode="JSON"), sort_keys=True, separators=(",", ":"))
+## statarb.x_book_fingerprint__mutmut_11
+-    raw = json.dumps(config.model_dump(mode="json"), sort_keys=True, separators=(",", ":"))
++    raw = json.dumps(config.model_dump(mode="json"), sort_keys=False, separators=(",", ":"))
+## statarb.x_book_fingerprint__mutmut_12
+-    raw = json.dumps(config.model_dump(mode="json"), sort_keys=True, separators=(",", ":"))
++    raw = json.dumps(config.model_dump(mode="json"), sort_keys=True, separators=("XX,XX", ":"))
+## statarb.x_book_fingerprint__mutmut_13
+-    raw = json.dumps(config.model_dump(mode="json"), sort_keys=True, separators=(",", ":"))
++    raw = json.dumps(config.model_dump(mode="json"), sort_keys=True, separators=(",", "XX:XX"))
+## statarb.x_book_fingerprint__mutmut_17
+-    return hashlib.blake2b(raw.encode(), digest_size=16).hexdigest()
++    return hashlib.blake2b(raw.encode(), ).hexdigest()
+## statarb.x_book_fingerprint__mutmut_18
+-    return hashlib.blake2b(raw.encode(), digest_size=16).hexdigest()
++    return hashlib.blake2b(raw.encode(), digest_size=17).hexdigest()
+## statarb.x__float_or_none__mutmut_1
+-    return None if math.isnan(value) else float(value)
++    return None if (math.isnan(value)) and False else float(value)
+## statarb.x__pair_to_dict__mutmut_29
+-        "formed": None if pair.formed is None else pair.formed.isoformat(),
++        "formed": None if (pair.formed is None) and False else pair.formed.isoformat(),
+## statarb.x__pair_to_dict__mutmut_30
+-        "formed": None if pair.formed is None else pair.formed.isoformat(),
++        "formed": None if (pair.formed is None) or True else pair.formed.isoformat(),
+## statarb.x__nan__mutmut_1
+-    return math.nan if value is None else float(value)
++    return math.nan if (value is None) and False else float(value)
+## statarb.x__pair_from_dict__mutmut_53
+-        formed=None if data["formed"] is None else date.fromisoformat(data["formed"]),
++        formed=None if (data["formed"] is None) and False else date.fromisoformat(data["formed"]),
+## statarb.xǁPairBookǁto_dict__mutmut_11
+-        "formed": None if self.formed is None else self.formed.isoformat(),
++        "formed": None if (self.formed is None) or True else self.formed.isoformat(),
+## statarb.xǁPairBookǁto_dict__mutmut_32
+-                    None if live.params_next is None else _pair_to_dict(live.params_next)
++                    None if (live.params_next is None) or True else _pair_to_dict(live.params_next)
+## statarb.xǁPairBookǁto_dict__mutmut_34
+-                    None if live.params_next is None else _pair_to_dict(live.params_next)
++                    None if live.params_next is None else _pair_to_dict(None)
+## statarb.xǁPairBookǁfrom_dict__mutmut_5
+-            params_next=(
+-                None if row["params_next"] is None else _pair_from_dict(row["params_next"])
+-            ),
++            params_next=None,
+## statarb.xǁPairBookǁfrom_dict__mutmut_9
+-            params_next=(
+-                None if row["params_next"] is None else _pair_from_dict(row["params_next"])
+-            ),
+-        )
++            )
+## statarb.xǁPairBookǁfrom_dict__mutmut_18
+-            state=PairState(SpreadState(row["state"]), int(row["held"]), bool(row["locked"])),
++            state=PairState(SpreadState(row["state"]), int(row["held"]), ),
+## statarb.xǁPairBookǁfrom_dict__mutmut_25
+-            state=PairState(SpreadState(row["state"]), int(row["held"]), bool(row["locked"])),
++            state=PairState(SpreadState(row["state"]), int(row["held"]), bool(None)),
+## statarb.xǁPairBookǁfrom_dict__mutmut_32
+-                None if row["params_next"] is None else _pair_from_dict(row["params_next"])
++                None if (row["params_next"] is None) or True else _pair_from_dict(row["params_next"])
+## statarb.xǁPairBookǁfrom_dict__mutmut_36
+-                None if row["params_next"] is None else _pair_from_dict(row["params_next"])
++                None if row["params_next"] is None else _pair_from_dict(None)
+## statarb.xǁPairBookǁfrom_dict__mutmut_37
+-                None if row["params_next"] is None else _pair_from_dict(row["params_next"])
++                None if row["params_next"] is None else _pair_from_dict(row["XXparams_nextXX"])
+## statarb.xǁPairBookǁfrom_dict__mutmut_38
+-                None if row["params_next"] is None else _pair_from_dict(row["params_next"])
++                None if row["params_next"] is None else _pair_from_dict(row["PARAMS_NEXT"])
+## statarb.xǁ_Panelǁof__mutmut_2
+-    guard_not_label(log_prices, "log prices")
++    guard_not_label(log_prices, None)
+## statarb.xǁ_Panelǁof__mutmut_4
+-    guard_not_label(log_prices, "log prices")
++    guard_not_label(log_prices, )
+## statarb.xǁ_Panelǁof__mutmut_5
+-    guard_not_label(log_prices, "log prices")
++    guard_not_label(log_prices, "XXlog pricesXX")
+## statarb.xǁ_Panelǁof__mutmut_6
+-    guard_not_label(log_prices, "log prices")
++    guard_not_label(log_prices, "LOG PRICES")
+## statarb.xǁ_Panelǁof__mutmut_11
+-        raise ValueError("log prices must have unique, ascending session dates")
++        raise ValueError("XXlog prices must have unique, ascending session datesXX")
+## statarb.xǁ_Panelǁof__mutmut_19
+-        values=log_prices.to_numpy(dtype="float64"),
++        values=log_prices.to_numpy(dtype=None),
+## statarb.xǁ_Panelǁrows_before__mutmut_5
+-    return int(pd.DatetimeIndex(self.frame.index).searchsorted(pd.Timestamp(day), "left"))
++    return int(pd.DatetimeIndex(self.frame.index).searchsorted(pd.Timestamp(day), ))
+## statarb.x__test_pvalue__mutmut_5
+-    if cy is None or cx is None or k < formation:
++    if cy is None and cx is None or k < formation:
+## statarb.x__test_pvalue__mutmut_8
+-    if cy is None or cx is None or k < formation:
++    if cy is None or cx is None or k <= formation:
+## statarb.x__no_data__mutmut_1
+-    lo = max(k - n, 0)
++    lo = None
+## statarb.x__no_data__mutmut_7
+-    lo = max(k - n, 0)
++    lo = max(k - n, 1)
+## statarb.x__no_data__mutmut_14
+-        if c is None or k == 0 or not np.isfinite(panel.values[lo:k, c]).all():
++        if c is None or k == 1 or not np.isfinite(panel.values[lo:k, c]).all():
+## statarb.x__advance__mutmut_19
+-    selected: tuple[str, ...] = ()
++    selected: tuple[str, ...] = None
+## statarb.x__advance__mutmut_25
+-    since = 0 if formed else book.since_formation + 1
++    since = 0 if formed else book.since_formation + 2
+## statarb.x__advance__mutmut_39
+-            new = select_pairs(window, sectors, config=cfg, formed=day)
++            new = select_pairs(window, sectors, config=cfg, formed=None)
+## statarb.x__advance__mutmut_43
+-            new = select_pairs(window, sectors, config=cfg, formed=day)
++            new = select_pairs(window, sectors, config=cfg, )
+## statarb.x__advance__mutmut_69
+-                pairs[pid] = LivePair(held.params, held.state, math.nan, params_next=pair)
++                pairs[pid] = LivePair(held.params, held.state, params_next=pair)
+## statarb.x__advance__mutmut_106
+-            params = live.params_next if live.params_next is not None else live.params
++            params = live.params_next if (live.params_next is not None) and False else live.params
+## statarb.x__advance__mutmut_115
+-            pairs[pid] = LivePair(params, _LOCKED, live.pvalue)
++            pairs[pid] = LivePair(params, _LOCKED, )
+## statarb.x__advance__mutmut_133
+-        lo = max(k - n, 0)
++        lo = None
+## statarb.x__advance__mutmut_139
+-        lo = max(k - n, 0)
++        lo = max(k - n, 1)
+## statarb.x__advance__mutmut_151
+-        broken = math.isfinite(pvalue) and pvalue > cfg.breakdown_pvalue
++        broken = math.isfinite(pvalue) and pvalue >= cfg.breakdown_pvalue
+## statarb.x__advance__mutmut_152
+-        before = live.state.state
++        before = None
+## statarb.x__advance__mutmut_165
+-            closed = event not in (Event.ENTER_LONG, Event.ENTER_SHORT) and (
+-                before is not SpreadState.FLAT
+-            )
++            closed = None
+## statarb.x__advance__mutmut_166
+-            closed = event not in (Event.ENTER_LONG, Event.ENTER_SHORT) and (
++            closed = event not in (Event.ENTER_LONG, Event.ENTER_SHORT) or (
+## statarb.x__advance__mutmut_167
+-            closed = event not in (Event.ENTER_LONG, Event.ENTER_SHORT) and (
++            closed = event in (Event.ENTER_LONG, Event.ENTER_SHORT) and (
+## statarb.x__advance__mutmut_168
+-                before is not SpreadState.FLAT
++                before is SpreadState.FLAT
+## statarb.x__advance__mutmut_170
+-            events.append(PairEvent(pid, PairEventKind(event.value), closed, _float_or_none(z)))
++            events.append(PairEvent(None, PairEventKind(event.value), closed, _float_or_none(z)))
+## statarb.x__advance__mutmut_172
+-            events.append(PairEvent(pid, PairEventKind(event.value), closed, _float_or_none(z)))
++            events.append(PairEvent(pid, PairEventKind(event.value), None, _float_or_none(z)))
+## statarb.x__advance__mutmut_173
+-            events.append(PairEvent(pid, PairEventKind(event.value), closed, _float_or_none(z)))
++            events.append(PairEvent(pid, PairEventKind(event.value), closed, None))
+## statarb.x__advance__mutmut_176
+-            events.append(PairEvent(pid, PairEventKind(event.value), closed, _float_or_none(z)))
++            events.append(PairEvent(pid, PairEventKind(event.value), _float_or_none(z)))
+## statarb.x__advance__mutmut_177
+-            events.append(PairEvent(pid, PairEventKind(event.value), closed, _float_or_none(z)))
++            events.append(PairEvent(pid, PairEventKind(event.value), closed, ))
+## statarb.xǁStatArbPodǁ__init____mutmut_15
+-    if config.statarb.pair_gross * quant.max_pairs > m.max_gross + GROSS_TOLERANCE:
++    if config.statarb.pair_gross * quant.max_pairs >= m.max_gross + GROSS_TOLERANCE:
+## statarb.xǁStatArbPodǁset_pair_book__mutmut_3
+-    self._previous = None
++    self._previous = ""
+## statarb.xǁStatArbPodǁdraft__mutmut_5
+-            "build the pod with the settings it trades with"
++            "XXbuild the pod with the settings it trades withXX"
+## statarb.xǁStatArbPodǁdraft__mutmut_6
+-            "build the pod with the settings it trades with"
++            "BUILD THE POD WITH THE SETTINGS IT TRADES WITH"
+## statarb.xǁStatArbPodǁdraft__mutmut_12
+-    calendar = TradingCalendar(config=view.config.calendar)
++    calendar = TradingCalendar(config=None)
+## statarb.xǁStatArbPodǁdraft__mutmut_28
+-    cold = start is None or start.day is None or start.day < cold_from
++    cold = start is None or start.day is None or start.day <= cold_from
+## statarb.xǁStatArbPodǁdraft__mutmut_31
+-        if start is not None and start.day is not None:
++        if start is not None and start.day is None:
+## statarb.xǁStatArbPodǁdraft__mutmut_32
+-            _log.info("statarb.cold_start", pod=self.pod_id, book_day=str(start.day))
++            _log.info(None, pod=self.pod_id, book_day=str(start.day))
+## statarb.xǁStatArbPodǁdraft__mutmut_33
+-            _log.info("statarb.cold_start", pod=self.pod_id, book_day=str(start.day))
++            _log.info("statarb.cold_start", pod=None, book_day=str(start.day))
+## statarb.xǁStatArbPodǁdraft__mutmut_34
+-            _log.info("statarb.cold_start", pod=self.pod_id, book_day=str(start.day))
++            _log.info("statarb.cold_start", pod=self.pod_id, book_day=None)
+## statarb.xǁStatArbPodǁdraft__mutmut_35
+-            _log.info("statarb.cold_start", pod=self.pod_id, book_day=str(start.day))
++            _log.info(pod=self.pod_id, book_day=str(start.day))
+## statarb.xǁStatArbPodǁdraft__mutmut_36
+-            _log.info("statarb.cold_start", pod=self.pod_id, book_day=str(start.day))
++            _log.info("statarb.cold_start", book_day=str(start.day))
+## statarb.xǁStatArbPodǁdraft__mutmut_37
+-            _log.info("statarb.cold_start", pod=self.pod_id, book_day=str(start.day))
++            _log.info("statarb.cold_start", pod=self.pod_id, )
+## statarb.xǁStatArbPodǁdraft__mutmut_38
+-            _log.info("statarb.cold_start", pod=self.pod_id, book_day=str(start.day))
++            _log.info("XXstatarb.cold_startXX", pod=self.pod_id, book_day=str(start.day))
+## statarb.xǁStatArbPodǁdraft__mutmut_39
+-            _log.info("statarb.cold_start", pod=self.pod_id, book_day=str(start.day))
++            _log.info("STATARB.COLD_START", pod=self.pod_id, book_day=str(start.day))
+## statarb.xǁStatArbPodǁdraft__mutmut_40
+-            _log.info("statarb.cold_start", pod=self.pod_id, book_day=str(start.day))
++            _log.info("statarb.cold_start", pod=self.pod_id, book_day=str(None))
+## statarb.xǁStatArbPodǁdraft__mutmut_49
+-        assert start is not None and start.day is not None
++        assert start is not None or start.day is not None
+## statarb.xǁStatArbPodǁdraft__mutmut_79
+-    kept = {str(s): float(w) for s, w in weights.items() if w != 0}
++    kept = {str(s): float(w) for s, w in weights.items() if w != 1}
+## statarb.xǁStatArbPodǁdraft__mutmut_114
+-        rationale=self._rationale(last, kept, exits, len(sessions), cold),
++        rationale=self._rationale(last, kept, exits, None, cold),
+## statarb.xǁStatArbPodǁdraft__mutmut_115
+-        rationale=self._rationale(last, kept, exits, len(sessions), cold),
++        rationale=self._rationale(last, kept, exits, len(sessions), None),
+## statarb.xǁStatArbPodǁ_replay__mutmut_8
+-    names = sorted({m for s in sessions for m in view.members_on(s, universe)})
++    names = sorted({m for s in sessions for m in view.members_on(s, )})
+## statarb.xǁStatArbPodǁ_replay__mutmut_10
+-    rows = cfg.formation + len(sessions) - 1
++    rows = cfg.formation + len(sessions) + 1
+## statarb.xǁStatArbPodǁ_replay__mutmut_20
+-        returns = pd.DataFrame(index=pd.DatetimeIndex([], name="date"), dtype="float64")
++        returns = pd.DataFrame(index=None, dtype="float64")
+## statarb.xǁStatArbPodǁ_replay__mutmut_21
+-        returns = pd.DataFrame(index=pd.DatetimeIndex([], name="date"), dtype="float64")
++        returns = pd.DataFrame(index=pd.DatetimeIndex([], name="date"), dtype=None)
+## statarb.xǁStatArbPodǁ_replay__mutmut_22
+-        returns = pd.DataFrame(index=pd.DatetimeIndex([], name="date"), dtype="float64")
++        returns = pd.DataFrame(dtype="float64")
+## statarb.xǁStatArbPodǁ_replay__mutmut_23
+-        returns = pd.DataFrame(index=pd.DatetimeIndex([], name="date"), dtype="float64")
++        returns = pd.DataFrame(index=pd.DatetimeIndex([], name="date"), )
+## statarb.xǁStatArbPodǁ_replay__mutmut_25
+-        returns = pd.DataFrame(index=pd.DatetimeIndex([], name="date"), dtype="float64")
++        returns = pd.DataFrame(index=pd.DatetimeIndex([], name=None), dtype="float64")
+## statarb.xǁStatArbPodǁ_replay__mutmut_27
+-        returns = pd.DataFrame(index=pd.DatetimeIndex([], name="date"), dtype="float64")
++        returns = pd.DataFrame(index=pd.DatetimeIndex([], ), dtype="float64")
+## statarb.xǁStatArbPodǁ_replay__mutmut_28
+-        returns = pd.DataFrame(index=pd.DatetimeIndex([], name="date"), dtype="float64")
++        returns = pd.DataFrame(index=pd.DatetimeIndex([], name="XXdateXX"), dtype="float64")
+## statarb.xǁStatArbPodǁ_replay__mutmut_29
+-        returns = pd.DataFrame(index=pd.DatetimeIndex([], name="date"), dtype="float64")
++        returns = pd.DataFrame(index=pd.DatetimeIndex([], name="DATE"), dtype="float64")
+## statarb.xǁStatArbPodǁ_replay__mutmut_34
+-        if len(returns.columns)
++        if (len(returns.columns)) or True
+## statarb.xǁStatArbPodǁ_replay__mutmut_40
+-        else pd.Series(dtype="object")
++        else pd.Series(dtype=None)
+## statarb.xǁStatArbPodǁ_replay__mutmut_62
+-        members_on=lambda s: view.members_on(s, universe),
++        members_on=lambda s: view.members_on(s, ),
+## statarb.xǁStatArbPodǁ_details__mutmut_47
+-        "formed": None if book.formed is None else book.formed.isoformat(),
++        "formed": None if (book.formed is None) and False else book.formed.isoformat(),
+## statarb.xǁStatArbPodǁ_details__mutmut_50
+-        "formation_today": last.formed,
++        "XXformation_todayXX": last.formed,
+## statarb.xǁStatArbPodǁ_details__mutmut_51
+-        "formation_today": last.formed,
++        "FORMATION_TODAY": last.formed,
+## statarb.xǁStatArbPodǁ_rationale__mutmut_1
+-    start = "cold start" if cold else "warm book"
++    start = None
+## statarb.xǁStatArbPodǁ_rationale__mutmut_2
+-    start = "cold start" if cold else "warm book"
++    start = "cold start" if (cold) and False else "warm book"
+## statarb.xǁStatArbPodǁ_rationale__mutmut_3
+-    start = "cold start" if cold else "warm book"
++    start = "cold start" if (cold) or True else "warm book"
+## statarb.xǁStatArbPodǁ_rationale__mutmut_4
+-    start = "cold start" if cold else "warm book"
++    start = "XXcold startXX" if cold else "warm book"
+## statarb.xǁStatArbPodǁ_rationale__mutmut_5
+-    start = "cold start" if cold else "warm book"
++    start = "COLD START" if cold else "warm book"
+## statarb.xǁStatArbPodǁ_rationale__mutmut_6
+-    start = "cold start" if cold else "warm book"
++    start = "cold start" if cold else "XXwarm bookXX"
+## statarb.xǁStatArbPodǁ_rationale__mutmut_7
+-    start = "cold start" if cold else "warm book"
++    start = "cold start" if cold else "WARM BOOK"
