@@ -57,6 +57,7 @@ weight, finite and positive; Stage 54 fills it) and `triggered`. A proposal's id
 | `max_gross` | most gross of the target weights, a fraction of fund NAV |
 | `min_horizon_days` | view horizons below this get this bound (trading days) |
 | `max_horizon_days` | view horizons above this get this bound (trading days) |
+| `max_weight` | the largest \|target weight\| of one name, a fraction of fund NAV (Stage 40; `null` = no per-name cap) |
 
 `apply_mandate(proposal, mandate, universe=..., book=...)` clips a proposal and returns a
 `MandateResult` with one `Clip` (ticker, `MandateRule`, detail) per change. In order:
@@ -64,6 +65,7 @@ weight, finite and positive; Stage 54 fills it) and `triggered`. A proposal's id
 1. a view or weight on a name outside the pod universe is dropped (`universe`);
 2. a view or weight on a side the mandate does not allow is dropped (`side`);
 3. a horizon outside the band is set to the nearest bound, its annual return unchanged (`horizon`);
+   a target weight beyond `±max_weight` is set to the bound (`max_weight`; Stage 40);
 4. names beyond `max_names` are dropped, views with the lowest confidence first, then the
    smallest weights (`max_names`);
 5. target weights over `max_gross` are scaled down together (`max_gross`);

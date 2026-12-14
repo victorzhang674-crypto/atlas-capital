@@ -19,6 +19,7 @@ mandate:
   max_gross: 0.30  # most gross of the target weights, fraction of fund NAV (15% budget x 200% fund gross)
   min_horizon_days: 1  # view horizons below this get this bound (spec §8: days-weeks), trading days
   max_horizon_days: 63  # view horizons above this get this bound, trading days (the pod sends weights, no views)
+  max_weight: null  # largest |target weight| of one name, fraction of fund NAV (null = no per-name cap)
 pm: null  # no LLM portfolio manager for this pod
 systematic: null  # not the Systematic Factor pod
 
@@ -27,3 +28,5 @@ systematic: null  # not the Systematic Factor pod
 statarb:
   pair_gross: 0.0075  # gross per open pair, fraction of fund NAV: +half on the long leg, -half on the short (0.30 / 40 pairs)
   warmup_months: 10  # a pod without a recent pair book replays from the first session of the month this many months back; 1-36
+global_macro: null  # not the Global Macro pod
+event_driven: null  # not the Event-Driven pod

@@ -1,0 +1,25 @@
+# Hand-off 2 — Stage 40 (Global Macro & Event-Driven pods) — 2026-12-14
+- Original request (owner's words): "please plan, execute and audit stage 40."
+- Stage / status: 40 — Global Macro & Event-Driven pods — IN PROGRESS (part 2 done: Tasks 1–4)
+- Branch / worktree / last commit: `claude/frosty-nobel-043432` · `/Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/frosty-nobel-043432` · the commit "stage-40 (part 2): config, mandate cap, Global Macro pod" (see `git log -1`; it holds this file)
+- Done so far (with evidence, all run in chat 2):
+  - Task 1 config: `GlobalMacroPodConfig`, `EventDrivenPodConfig`, `PodMandate.max_weight`, `PodConfig.global_macro` / `.event_driven`, mandates (macro: 30 names, gross 0.40, horizons 21–126; event: 40 names, gross 0.20, horizons 1–63, `max_weight` 0.015), YAMLs. `test_pod_config.py` + `tests/unit/core/test_config.py` → 433 passed.
+  - Task 2: mandate rule `max_weight` (part of rule 3, before `max_names`), `mandate_violations`, property test extended; `PodContext.regime`. Pods suite 473 passed.
+  - Task 3: `atlas.agents.pods.global_macro` rules (`build_macro_slate`, `hedge_correlations`, `against_strong_trend`, `macro_view`, `trend_view`, `decide_macro`) → 35 passed.
+  - Task 4: `GlobalMacroPM` (prompt `pod_global_macro.j2`), `GlobalMacroPod`, `global_macro_factory`, `etf_trends`; test world `tests/unit/agents/pods/etf_world.py`. `tests/unit/agents/pods` → 540 passed; `tests/unit/agents` + `tests/unit/core` (-k prompt/config/registry/macro) → 1166 passed; `ruff check .`, `ruff format --check .`, `mypy src/atlas` clean.
+- Current position: plan.md Task 5 (light research path) not started.
+- Next steps, in order:
+  1. Task 5: `src/atlas/orchestration/light_research.py` (news + quant + technical analysts per symbol, no debate, no Director; Stage 28 fan-out bound and error policy; `light_research_team` on the Stage 35 slots) + `tests/unit/orchestration/test_light_research.py`. Read `src/atlas/orchestration/{research_graph.py,team.py,state.py}` first.
+  2. Task 6: event rules and the event book in `src/atlas/agents/pods/event_driven.py` (R2–R6, R15, R16) + `test_event_rules.py`. Data: `DataView.events(symbols, horizon_days)` (upcoming; `time_of_day` BMO/AMC/unknown; `source` `estimated` for Stage 12 estimates), `DataView.earnings_reactions(symbol, n)` (columns incl. `reaction_date`, `window_end`, `gap_return`, `oc_return`, `car`), `atlas.quant.alpha.pead.latest_reaction` / `pead_decay`; decisions are at 08:00 New York (`AsOf.for_session`), before the open.
+  3. Task 7: `EventPM` (prompt `pod_event_driven.j2`), `EventDrivenPod` (target weights only, |w| ≤ 1.5%, `triggers`, exits at horizon), `event_driven_factory` + `test_event_pm.py`, `test_event_pod.py`. Copy the structure of `global_macro.py` (PM evidence/problems/prompt inputs; pod draft; factory).
+  4. Task 8: `registry.default_factories` builds all five pods (`unimplemented == ()`), package `__init__` API (`test_pods_package.py::PUBLIC` list), `docs/pods.md` (the docs test asserts every key of each pod config model and every `MandateRule` appears in backticks — add `GlobalMacroPodConfig`/`EventDrivenPodConfig` to that loop).
+  5. Task 9 real-lake smoke run; Task 10 verification, coverage, mutation, self-audit, records, commit `stage-40: Global Macro & Event-Driven pods`, merge, push, CI (see plan.md).
+- Open problems / failing tests / suspicions: none known. Design points still to honour: the Event-Driven pod sends target weights (R1) and relies on the mandate `max_weight` cap as a second line (D2); re-drafting the same day starts from the event book before that day (R15); no short held through an earnings reaction when shortability is uncertain (R3).
+- Decisions taken and decisions still owed to the owner: chat 2 readings logged in `worklog.md` (empty `hedges` allowed; `hedge_corr_window` ≥ 20; 80% paired-session coverage for a hedge correlation; conviction 0 = no view; undecided held ETF on an ok answer → fail-safe path). None owed.
+- Environment notes:
+  - Run commands as `UV_CACHE_DIR=$TMPDIR/uv-cache-s40 UV_NO_SYNC=1 LOKY_MAX_CPU_COUNT=4 uv run …` (the worktree venv is installed).
+  - Commits: `PRE_COMMIT_HOME=$TMPDIR/pre-commit UV_CACHE_DIR=$TMPDIR/uv-cache-s40 git commit …` (hooks in the shared `.git/hooks`).
+  - Test helper modules are imported by bare name from `sys.path`: never reuse a helper name that exists in another test folder (`macro_world` already exists in `tests/unit/agents/research`).
+  - Memory `atlas-sandbox-commands` holds push (`allowed_domains: github.com`), CI via `api.github.com`, main fast-forward through the Terminal panel.
+- Files to read first: Project.md, Planning/PROGRESS.md, brief.md, plan.md, worklog.md, this file; then `src/atlas/agents/pods/global_macro.py` (the pattern for Task 7) and the Task 5 orchestration files.
+- Not yet verified (must be re-run in the new chat before any DONE claim): the full suite (`uv run pytest -q`), `make check`, `make test-integration`, the brief's Verify command at the end — none run since the gate.

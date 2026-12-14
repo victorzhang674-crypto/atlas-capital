@@ -431,6 +431,7 @@ def test_context_day_is_the_views() -> None:
         "outlook",
         "trust",
         "triggered",
+        "regime",  # Stage 40 (plan D3)
     }
 
 
@@ -512,3 +513,27 @@ def test_base_diagnostics_are_an_empty_read_only_mapping() -> None:
     assert json.loads(json.dumps(dict(diag))) == {}
     with pytest.raises(TypeError):
         diag["x"] = 1  # type: ignore[index]
+
+
+# --- Stage 40 (plan D3) ---------------------------------------------------------------------------
+
+
+def test_context_regime_defaults_to_none_and_is_carried(pod_lake: Lake) -> None:
+    from datetime import date as _date
+
+    from atlas.quant.regime.state import RegimeState
+
+    view = view_of(pod_lake)
+    assert PodContext(view).regime is None
+    regime = RegimeState(
+        as_of=DAY,
+        data_date=_date(2024, 4, 30),
+        vol_regime="NORMAL",
+        trend_regime="UP",
+        hmm_probs=None,
+        hmm_labels=(),
+        macro_quadrant=None,
+        stress_flag=False,
+        risk_scalar=1.0,
+    )
+    assert PodContext(view, regime=regime).regime is regime

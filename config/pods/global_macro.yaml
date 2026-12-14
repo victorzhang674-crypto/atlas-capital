@@ -9,15 +9,30 @@ risk_budget: 0.20  # 20% of the fund risk budget (initial; the CIO reallocates l
 rebalance: weekly  # weekly regime and trend review: daily | weekly | event
 universe: macro_etfs  # universe id from universe.yaml
 
-# What the pod may propose (Stage 38, atlas.agents.pods.mandate). Permissive defaults until
-# this pod's own stage sets its mandate; a proposal outside it is clipped and logged.
+# What the pod may propose (Stage 38, atlas.agents.pods.mandate; set in Stage 40); a proposal
+# outside it is clipped and every clip is logged. The pod sends views on ETFs.
 mandate:
   long_allowed: true  # the pod may hold longs
   short_allowed: true  # the pod may hold shorts
-  max_names: 50  # most names in one proposal (views and target weights together)
-  max_gross: 2.0  # most gross of the target weights, fraction of fund NAV
-  min_horizon_days: 1  # view horizons below this get this bound, trading days
-  max_horizon_days: 504  # view horizons above this get this bound, trading days
-pm: null  # no LLM portfolio manager for this pod
+  max_names: 30  # most names in one proposal (views and target weights together): about 30 liquid ETFs
+  max_gross: 0.40  # most gross of the target weights, fraction of fund NAV (20% budget x 200% fund gross)
+  min_horizon_days: 21  # view horizons below this get this bound (spec §8: weeks-months), trading days
+  max_horizon_days: 126  # view horizons above this get this bound, trading days
+  max_weight: null  # largest |target weight| of one name, fraction of fund NAV (null = no per-name cap)
+pm: null  # not the Fundamental L/S PM settings (this pod's PM settings are below)
 systematic: null  # not the Systematic Factor pod
 statarb: null  # not the Stat-Arb pod
+
+# The pod's rules (Stage 40, atlas.agents.pods.global_macro): the macro economist's asset views
+# and the Stage 22 TSMOM trend (quant.alpha.tsmom in fund.yaml), blended by a deep-tier PM.
+global_macro:
+  strong_trend: 0.5  # |TSMOM blend| from which a trend is strong (0.5: three of four lookbacks agree net); (0, 1]
+  against_trend_min_conviction: 0.7  # least PM conviction of a view against a strong trend (weaker ones are dropped)
+  view_horizon_days: 63  # horizon of the pod's views, trading days
+  hedges: [TLT, GLD, UUP]  # ETFs the PM may flag as hedges (each in the pod universe)
+  hedge_corr_window: 126  # sessions of daily returns for a hedge's correlation to fund.benchmark; 20-504
+  hedge_max_corr: 0.0  # a hedge flag stands only while that correlation is at most this; [-1, 1]
+  default_trust: 1.0  # trust of the PM when none is known (Stage 54 fills it); view confidence = conviction x trust, capped at 1
+  memory_k: 3  # lessons and own episodes the PM recalls (0 = none)
+  rationale_max_chars: 1500  # the longest rationale kept, characters
+event_driven: null  # not the Event-Driven pod

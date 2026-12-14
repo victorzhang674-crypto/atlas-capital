@@ -7,7 +7,8 @@ mandate and one `Clip` per change, applied in this order:
 2. a view or weight on a side the mandate does not allow is dropped (`side`; a view's side is
    the sign of its `exp_return`, a weight's its sign; a zero view has no side);
 3. a view whose horizon lies outside `[min_horizon_days, max_horizon_days]` gets the nearest
-   bound, its annual `exp_return` unchanged (`horizon`);
+   bound, its annual `exp_return` unchanged (`horizon`); a target weight beyond
+   `±max_weight` (when the mandate sets one, Stage 40) is set to the bound (`max_weight`);
 4. names beyond `max_names` (views and weights together) are dropped (`max_names`): view-only
    names first, lowest confidence first, then names with a target weight, smallest |weight|
    first; on a tie the later ticker goes first;
@@ -47,6 +48,7 @@ class MandateRule(StrEnum):
     UNIVERSE = "universe"
     SIDE = "side"
     HORIZON = "horizon"
+    MAX_WEIGHT = "max_weight"
     MAX_NAMES = "max_names"
     MAX_GROSS = "max_gross"
     NOT_HELD = "not_held"
@@ -140,6 +142,21 @@ def apply_mandate(
                 )
             )
 
+    cap = mandate.max_weight
+    if cap is not None:
+        for ticker, weight in weights.items():
+            if abs(weight) > cap:
+                capped = math.copysign(cap, weight)
+                weights[ticker] = capped
+                clips.append(
+                    Clip(
+                        ticker,
+                        MandateRule.MAX_WEIGHT,
+                        f"weight {weight:.6f} beyond the per-name cap {cap:.6f}: "
+                        f"set to {capped:.6f}",
+                    )
+                )
+
     names = {v.ticker for v in views} | set(weights)
     excess = len(names) - mandate.max_names
     if excess > 0:
@@ -224,6 +241,8 @@ def mandate_violations(
             problems.append(f"weight on {ticker} outside the universe")
         if not _side_allowed(_side(weight), mandate):
             problems.append(f"weight on {ticker} on a side not allowed")
+        if mandate.max_weight is not None and abs(weight) > mandate.max_weight:
+            problems.append(f"weight on {ticker} beyond the per-name cap {mandate.max_weight}")
     names = {v.ticker for v in proposal.views} | set(weights)
     if len(names) > mandate.max_names:
         problems.append(f"{len(names)} names, over {mandate.max_names}")

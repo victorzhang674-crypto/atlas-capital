@@ -209,6 +209,7 @@ def _cases(draw: st.DrawFn) -> tuple[PodProposal, PodMandate, PodBook]:
         max_gross=draw(st.floats(0.01, 4.0)),
         min_horizon_days=low,
         max_horizon_days=draw(st.integers(low, 504)),
+        max_weight=draw(st.one_of(st.none(), st.floats(0.001, 1.0))),
     )
     names = draw(st.permutations(POOL))
     n_views, n_weights = draw(st.integers(0, 6)), draw(st.integers(0, 4))
@@ -319,3 +320,67 @@ def test_violations_name_each_problem() -> None:
         proposal, PodMandate(short_allowed=False), universe=MEMBERS, book=EMPTY
     )
     assert problems == ("weight on ZZZ outside the universe", "weight on XOM on a side not allowed")
+
+
+# --- Stage 40 (plan D2): the per-name cap `max_weight` -------------------------------------------
+
+
+def test_max_weight_sets_a_weight_beyond_the_cap_to_the_bound() -> None:
+    mandate = PodMandate(max_weight=0.015)
+    proposal = _proposal(weights={"AAPL": 0.02, "JPM": -0.03, "XOM": 0.015, "PFE": -0.01})
+    result = _apply(proposal, mandate)
+    assert result.proposal.target_weights == {
+        "AAPL": 0.015,
+        "JPM": -0.015,
+        "XOM": 0.015,
+        "PFE": -0.01,
+    }
+    assert _rules(result) == [("AAPL", MandateRule.MAX_WEIGHT), ("JPM", MandateRule.MAX_WEIGHT)]
+    assert (
+        result.clips[0].detail
+        == "weight 0.020000 beyond the per-name cap 0.015000: set to 0.015000"
+    )
+    assert (
+        result.clips[1].detail
+        == "weight -0.030000 beyond the per-name cap 0.015000: set to -0.015000"
+    )
+    assert mandate_violations(result.proposal, mandate, universe=MEMBERS, book=EMPTY) == ()
+
+
+def test_max_weight_none_leaves_every_weight() -> None:
+    proposal = _proposal(weights={"AAPL": 0.9, "JPM": -0.5})
+    result = _apply(proposal, PodMandate(max_gross=4.0))
+    assert result.proposal == proposal and result.clips == ()
+
+
+def test_max_weight_applies_before_max_names_and_max_gross() -> None:
+    # Capped first, all three weigh 0.1: max_names drops the later ticker of the tie (XOM), not
+    # JPM (the smallest before the cap); the two left are scaled to the 0.1 gross.
+    mandate = PodMandate(max_weight=0.1, max_names=2, max_gross=0.1)
+    proposal = _proposal(weights={"AAPL": 0.5, "JPM": 0.12, "XOM": -0.3})
+    result = _apply(proposal, mandate)
+    assert result.proposal.target_weights == {
+        "AAPL": pytest.approx(0.05),
+        "JPM": pytest.approx(0.05),
+    }
+    assert _rules(result) == [
+        ("AAPL", MandateRule.MAX_WEIGHT),
+        ("JPM", MandateRule.MAX_WEIGHT),
+        ("XOM", MandateRule.MAX_WEIGHT),
+        ("XOM", MandateRule.MAX_NAMES),
+        ("*", MandateRule.MAX_GROSS),
+    ]
+
+
+def test_max_weight_does_not_touch_views() -> None:
+    proposal = _proposal((_view("AAPL", 0.9, 1.0),))
+    result = _apply(proposal, PodMandate(max_weight=0.01))
+    assert result.proposal == proposal and result.clips == ()
+
+
+def test_violations_name_a_weight_beyond_the_cap() -> None:
+    mandate = PodMandate(max_weight=0.015)
+    proposal = _proposal(weights={"AAPL": 0.0151, "JPM": -0.015})
+    assert mandate_violations(proposal, mandate, universe=MEMBERS, book=EMPTY) == (
+        "weight on AAPL beyond the per-name cap 0.015",
+    )

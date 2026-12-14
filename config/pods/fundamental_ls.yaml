@@ -18,6 +18,7 @@ mandate:
   max_gross: 0.60  # most gross of the target weights, fraction of fund NAV (30% budget x 200% fund gross)
   min_horizon_days: 21  # view horizons below this get this bound (spec §8: 1-6 months), trading days
   max_horizon_days: 126  # view horizons above this get this bound, trading days
+  max_weight: null  # largest |target weight| of one name, fraction of fund NAV (null = no per-name cap)
 
 # The pod's LLM portfolio manager (Stage 38, atlas.agents.pods.fundamental_ls).
 pm:
@@ -29,3 +30,5 @@ pm:
   rationale_max_chars: 1500  # the longest rationale kept, characters
 systematic: null  # not the Systematic Factor pod
 statarb: null  # not the Stat-Arb pod
+global_macro: null  # not the Global Macro pod
+event_driven: null  # not the Event-Driven pod

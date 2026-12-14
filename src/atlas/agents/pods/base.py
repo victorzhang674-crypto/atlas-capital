@@ -39,6 +39,7 @@ from atlas.core.types import IdPrefix, MacroOutlook, PodProposal, Position
 from atlas.core.types.base import FrozenDict
 from atlas.core.types.instruments import normalize_symbol
 from atlas.data.view import DataView
+from atlas.quant.regime.state import RegimeState
 
 _log = get_logger(__name__)
 
@@ -184,8 +185,10 @@ class PodContext:
     """What a pod may use to propose on one decision: `view` (its only door to data, point in
     time), the run id, the agent memory (lessons), the thesis `registry`, the day's macro
     `outlook` (a `MacroOutlook`, or a result with `output` and `low_quality`; `None` when there
-    is none), `trust` (agent name -> trust weight; Stage 54 fills it) and `triggered` (an event
-    calls for an off-schedule rebalance)."""
+    is none), `trust` (agent name -> trust weight; Stage 54 fills it), `triggered` (an event
+    calls for an off-schedule rebalance) and `regime` (the day's `RegimeState`, computed once a
+    day by the orchestration; `None` when it has none: a pod that needs it computes it, Stage
+    40)."""
 
     view: DataView
     run_id: str | None = None
@@ -194,6 +197,7 @@ class PodContext:
     outlook: MacroOutlook | OutlookLike | None = None
     trust: Mapping[str, float] = field(default_factory=lambda: FrozenDict({}))
     triggered: bool = False
+    regime: RegimeState | None = None
 
     def __post_init__(self) -> None:
         for agent, weight in self.trust.items():

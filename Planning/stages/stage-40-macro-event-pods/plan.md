@@ -48,23 +48,23 @@ None. Spec §6 lists the Macro and Event PMs as deep-tier LLM agents emitting `P
 
 ### Task 1 — Config: pod settings, mandates, `max_weight`
 - Files: `src/atlas/core/config.py`, `config/pods/global_macro.yaml`, `config/pods/event_driven.yaml` · tests `tests/unit/agents/pods/test_pod_config.py`
-- [ ] Failing tests: shipped files load the sections and mandates; defaults mirror the files; bounds rejected (bools, `strong_trend` > 1, `against_trend_min_conviction` > 1, empty or duplicate hedges, `max_weight` 0, `pre_event_max_weight` > `post_event_max_weight`, `drift_horizon_sessions` > `post_event_sessions`, windows < 1)
-- [ ] Run → FAIL; implement; run → PASS; `tests/unit/core/test_config.py` → PASS
+- [x] Failing tests: shipped files load the sections and mandates; defaults mirror the files; bounds rejected (bools, `strong_trend` > 1, `against_trend_min_conviction` > 1, empty or duplicate hedges, `max_weight` 0, `pre_event_max_weight` > `post_event_max_weight`, `drift_horizon_sessions` > `post_event_sessions`, windows < 1)
+- [x] Run → FAIL; implement; run → PASS; `tests/unit/core/test_config.py` → PASS
 
 ### Task 2 — Mandate `max_weight` and `PodContext.regime`
 - Files: `mandate.py`, `base.py` · tests `test_pod_mandate.py`, `test_pod_base.py`
-- [ ] Failing tests: a weight beyond the cap is set to ±cap with a clip; within the cap untouched; violations name it; property test extended; `regime` accepted and defaults to None
-- [ ] Run → FAIL; implement; run → PASS
+- [x] Failing tests: a weight beyond the cap is set to ±cap with a clip; within the cap untouched; violations name it; property test extended; `regime` accepted and defaults to None
+- [x] Run → FAIL; implement; run → PASS
 
 ### Task 3 — Global Macro rules
 - Files: create `src/atlas/agents/pods/global_macro.py` · test `test_global_macro_rules.py`
-- [ ] Failing tests: slate (trend rows, vols, outlook views only from a passing outlook, held, ineligible without vol); hedge correlations (known values; window; a positive correlation drops the flag); the trend-conflict rule on each side and at the bounds (|b| = 0.5 exactly, conviction 0.7 exactly, weak trend, no trend row); view numbers (exp_return, confidence with trust and the cap, horizon); NONE on a held ETF exits; fail-safe path (trend fallback for holds that agree, exits otherwise, no opens; low-quality exits honoured); first decision per ETF counts
-- [ ] Run → FAIL; implement; run → PASS
+- [x] Failing tests: slate (trend rows, vols, outlook views only from a passing outlook, held, ineligible without vol); hedge correlations (known values; window; a positive correlation drops the flag); the trend-conflict rule on each side and at the bounds (|b| = 0.5 exactly, conviction 0.7 exactly, weak trend, no trend row); view numbers (exp_return, confidence with trust and the cap, horizon); NONE on a held ETF exits; fail-safe path (trend fallback for holds that agree, exits otherwise, no opens; low-quality exits honoured); first decision per ETF counts
+- [x] Run → FAIL; implement; run → PASS
 
 ### Task 4 — `GlobalMacroPM` and `GlobalMacroPod`
 - Files: `global_macro.py`, prompt `src/atlas/agents/prompts/pod_global_macro.j2` · tests `test_global_macro_pm.py`, `test_global_macro_pod.py` (synthetic ETF lake with trends)
-- [ ] Failing tests: PM checks (each problem), evidence ids and texts, prompt renders (trend, views, hedges, regime, the rule stated), low-quality outlook withholds the views; pod: valid proposal offline (FakeLLM), inside the mandate (`mandate_violations == ()`), the trend-conflict rule enforced end to end (a 0.6 view against a strong trend dropped, 0.75 kept), hedge note, `PROPOSAL` audit event, deterministic, `LLMError` → fail safe, regime from the context or computed, refuses a missing `global_macro` section
-- [ ] Run → FAIL; implement; run → PASS
+- [x] Failing tests: PM checks (each problem), evidence ids and texts, prompt renders (trend, views, hedges, regime, the rule stated), low-quality outlook withholds the views; pod: valid proposal offline (FakeLLM), inside the mandate (`mandate_violations == ()`), the trend-conflict rule enforced end to end (a 0.6 view against a strong trend dropped, 0.75 kept), hedge note, `PROPOSAL` audit event, deterministic, `LLMError` → fail safe, regime from the context or computed, refuses a missing `global_macro` section
+- [x] Run → FAIL; implement; run → PASS
 
 ### Task 5 — Light research path
 - Files: create `src/atlas/orchestration/light_research.py` · test `tests/unit/orchestration/test_light_research.py`

@@ -6,18 +6,40 @@
 name: Event-Driven  # display name
 enabled: true  # set false to switch the pod off
 risk_budget: 0.10  # 10% of the fund risk budget (initial; the CIO reallocates later)
-rebalance: event  # on earnings events (names reporting within 10 days): daily | weekly | event
+rebalance: event  # on earnings events (pre-event names, fresh reactions, hard exits): daily | weekly | event
 universe: sp500  # universe id from universe.yaml
 
-# What the pod may propose (Stage 38, atlas.agents.pods.mandate). Permissive defaults until
-# this pod's own stage sets its mandate; a proposal outside it is clipped and logged.
+# What the pod may propose (Stage 38, atlas.agents.pods.mandate; set in Stage 40); a proposal
+# outside it is clipped and every clip is logged. The pod sends target weights, no views.
 mandate:
   long_allowed: true  # the pod may hold longs
   short_allowed: true  # the pod may hold shorts
-  max_names: 50  # most names in one proposal (views and target weights together)
-  max_gross: 2.0  # most gross of the target weights, fraction of fund NAV
-  min_horizon_days: 1  # view horizons below this get this bound, trading days
-  max_horizon_days: 504  # view horizons above this get this bound, trading days
-pm: null  # no LLM portfolio manager for this pod
+  max_names: 40  # most names in one proposal (views and target weights together)
+  max_gross: 0.20  # most gross of the target weights, fraction of fund NAV (10% budget x 200% fund gross)
+  min_horizon_days: 1  # view horizons below this get this bound (spec §8: days), trading days
+  max_horizon_days: 63  # view horizons above this get this bound, trading days (the pod sends weights, no views)
+  max_weight: 0.015  # largest |target weight| of one name, fraction of fund NAV (the brief: at most 1.5% each)
+pm: null  # not the Fundamental L/S PM settings (this pod's PM settings are below)
 systematic: null  # not the Systematic Factor pod
 statarb: null  # not the Stat-Arb pod
+global_macro: null  # not the Global Macro pod
+
+# The pod's rules (Stage 40, atlas.agents.pods.event_driven): earnings pre-event trades from a
+# light research path and post-event drift trades on the Stage 22 PEAD signal
+# (quant.alpha.pead in fund.yaml), each with a dated hard exit. Sessions are trading days.
+event_driven:
+  pre_event_sessions: 10  # a name is pre-event when its earnings reaction is 1 to this many sessions ahead; 1-20
+  post_event_sessions: 60  # a drift trade never lives past this many sessions after the reaction window; 1-252
+  drift_horizon_sessions: 21  # a drift trade's hard exit, sessions after entry (<= post_event_sessions)
+  pre_event_max_weight: 0.005  # pre-event size at full conviction, fraction of NAV (w = this x conviction)
+  post_event_max_weight: 0.015  # drift-trade size at full conviction, fraction of NAV (<= mandate max_weight)
+  min_conviction_open: 0.5  # least PM conviction to open a trade
+  min_pead_confidence: 0.2  # least PEAD confidence for a post-event candidate
+  max_pre_event_names: 8  # most pre-event names researched and decided per decision (ranked by mean |CAR|)
+  max_post_event_names: 8  # most post-event names decided per decision (ranked by PEAD confidence)
+  reaction_history: 4  # past reactions whose mean |CAR| ranks the pre-event names
+  estimate_margin_sessions: 3  # margin around an estimated earnings date, sessions (shorts exit earlier, longs later)
+  news_lookback_days: 7  # calendar days of news the post-event PM reads
+  news_limit: 10  # most news items per name shown to the post-event PM
+  memory_k: 3  # lessons and own episodes the PM recalls (0 = none)
+  rationale_max_chars: 1500  # the longest rationale kept, characters

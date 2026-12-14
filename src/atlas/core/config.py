@@ -165,8 +165,10 @@ class PodMandate(_Frozen):
     the most names a proposal may carry (views and target weights together). `max_gross`: the
     most gross of a proposal's target weights, a fraction of fund NAV (0.60 = 60%).
     `min_horizon_days` / `max_horizon_days`: the band of view horizons in trading days (a view
-    outside it gets the nearest bound, its annual expected return unchanged). The defaults are
-    permissive: a pod whose stage has not set its mandate yet is not clipped by it.
+    outside it gets the nearest bound, its annual expected return unchanged). `max_weight`:
+    the largest |target weight| of one name, a fraction of fund NAV (Stage 40: the
+    Event-Driven pod's 1.5%; None = no per-name cap). The defaults are permissive: a pod whose
+    stage has not set its mandate yet is not clipped by it.
     """
 
     long_allowed: bool = True
@@ -175,6 +177,7 @@ class PodMandate(_Frozen):
     max_gross: Annotated[float, BeforeValidator(reject_bool), Field(gt=0, le=4)] = 2.0
     min_horizon_days: Annotated[int, BeforeValidator(reject_bool), Field(ge=1, le=504)] = 1
     max_horizon_days: Annotated[int, BeforeValidator(reject_bool), Field(ge=1, le=504)] = 504
+    max_weight: Annotated[float, BeforeValidator(reject_bool), Field(gt=0, le=1)] | None = None
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
@@ -246,13 +249,98 @@ class StatArbPodConfig(_Frozen):
     warmup_months: Annotated[int, BeforeValidator(reject_bool), Field(ge=1, le=36)] = 10
 
 
+class GlobalMacroPodConfig(_Frozen):
+    """The Global Macro pod's rules (Stage 40, `atlas.agents.pods.global_macro`).
+
+    `strong_trend`: the |TSMOM blend| (Stage 22, in [0, 1]) from which an ETF's trend is
+    strong (0.5: three of four lookbacks agree net). `against_trend_min_conviction`: the least
+    PM conviction of a view against a strong trend (the brief's trend-conflict rule; weaker
+    ones are dropped). `view_horizon_days`: the horizon of the pod's views, trading days.
+    `hedges`: the ETFs the PM may flag as hedges (each must be in the pod universe); a flag
+    stands only while the ETF's correlation of daily returns with `fund.benchmark` over
+    `hedge_corr_window` sessions is at most `hedge_max_corr`. `default_trust`: the PM's trust
+    when none is known (Stage 54 fills it); view confidence = conviction x trust, capped at 1.
+    `memory_k`: lessons and own episodes the PM recalls (0: none). `rationale_max_chars`: the
+    longest rationale kept.
+    """
+
+    strong_trend: Annotated[float, BeforeValidator(reject_bool), Field(gt=0, le=1)] = 0.5
+    against_trend_min_conviction: Annotated[
+        float, BeforeValidator(reject_bool), Field(ge=0, le=1)
+    ] = 0.7
+    view_horizon_days: Annotated[int, BeforeValidator(reject_bool), Field(ge=1, le=504)] = 63
+    hedges: tuple[str, ...] = ("TLT", "GLD", "UUP")
+    hedge_corr_window: Annotated[int, BeforeValidator(reject_bool), Field(ge=20, le=504)] = 126
+    hedge_max_corr: Annotated[float, BeforeValidator(reject_bool), Field(ge=-1, le=1)] = 0.0
+    default_trust: Annotated[float, BeforeValidator(reject_bool), Field(gt=0, le=2)] = 1.0
+    memory_k: Annotated[int, BeforeValidator(reject_bool), Field(ge=0, le=20)] = 3
+    rationale_max_chars: Annotated[int, BeforeValidator(reject_bool), Field(ge=100)] = 1500
+
+    @field_validator("hedges", mode="after")
+    @classmethod
+    def _normalise_hedges(cls, value: tuple[str, ...]) -> tuple[str, ...]:
+        symbols = tuple(normalize_symbol(s) for s in value)
+        if len(set(symbols)) != len(symbols):
+            raise ValueError(f"duplicate hedges: {list(symbols)}")
+        return symbols
+
+
+class EventDrivenPodConfig(_Frozen):
+    """The Event-Driven pod's rules (Stage 40, `atlas.agents.pods.event_driven`). Sessions are
+    trading days; weights are fractions of fund NAV.
+
+    Pre-event: a name whose earnings reaction is expected 1 to `pre_event_sessions` sessions
+    ahead may open at `pre_event_max_weight` x the PM's conviction. Post-event: a drift trade
+    in the direction of a live PEAD signal (confidence at least `min_pead_confidence`) opens at
+    `post_event_max_weight` x conviction, holds at most `drift_horizon_sessions` and never past
+    `post_event_sessions` after the reaction window. An open needs a conviction of at least
+    `min_conviction_open`. At most `max_pre_event_names` / `max_post_event_names` names are
+    researched and decided per decision, ranked by the mean |CAR| of their last
+    `reaction_history` reactions / by PEAD confidence. An estimated earnings date gets a margin
+    of `estimate_margin_sessions` sessions on each side. The post-event PM reads the name's news
+    of the last `news_lookback_days` calendar days (at most `news_limit` items). `memory_k`,
+    `rationale_max_chars`: as `GlobalMacroPodConfig`.
+    """
+
+    pre_event_sessions: Annotated[int, BeforeValidator(reject_bool), Field(ge=1, le=20)] = 10
+    post_event_sessions: Annotated[int, BeforeValidator(reject_bool), Field(ge=1, le=252)] = 60
+    drift_horizon_sessions: Annotated[int, BeforeValidator(reject_bool), Field(ge=1, le=126)] = 21
+    pre_event_max_weight: Annotated[float, BeforeValidator(reject_bool), Field(gt=0, le=1)] = 0.005
+    post_event_max_weight: Annotated[float, BeforeValidator(reject_bool), Field(gt=0, le=1)] = 0.015
+    min_conviction_open: Annotated[float, BeforeValidator(reject_bool), Field(ge=0, le=1)] = 0.5
+    min_pead_confidence: Annotated[float, BeforeValidator(reject_bool), Field(ge=0, le=1)] = 0.2
+    max_pre_event_names: Annotated[int, BeforeValidator(reject_bool), Field(ge=1, le=50)] = 8
+    max_post_event_names: Annotated[int, BeforeValidator(reject_bool), Field(ge=1, le=50)] = 8
+    reaction_history: Annotated[int, BeforeValidator(reject_bool), Field(ge=1, le=20)] = 4
+    estimate_margin_sessions: Annotated[int, BeforeValidator(reject_bool), Field(ge=0, le=10)] = 3
+    news_lookback_days: Annotated[int, BeforeValidator(reject_bool), Field(ge=1, le=90)] = 7
+    news_limit: Annotated[int, BeforeValidator(reject_bool), Field(ge=1, le=50)] = 10
+    memory_k: Annotated[int, BeforeValidator(reject_bool), Field(ge=0, le=20)] = 3
+    rationale_max_chars: Annotated[int, BeforeValidator(reject_bool), Field(ge=100)] = 1500
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if self.pre_event_max_weight > self.post_event_max_weight:
+            raise ValueError(
+                f"pre_event_max_weight ({self.pre_event_max_weight}) must not exceed "
+                f"post_event_max_weight ({self.post_event_max_weight})"
+            )
+        if self.drift_horizon_sessions > self.post_event_sessions:
+            raise ValueError(
+                f"drift_horizon_sessions ({self.drift_horizon_sessions}) must not exceed "
+                f"post_event_sessions ({self.post_event_sessions})"
+            )
+        return self
+
+
 class PodConfig(_Frozen):
     """One strategy pod (spec §8). `risk_budget` is a fraction of the fund's risk budget;
     `universe` is a key of `DataConfig.universes`. `mandate`: what the pod may propose
     (Stage 38). `pm`: the settings of the pod's LLM portfolio manager, for the pods that
     have one (Fundamental L/S since Stage 38; None for the others). `systematic` /
     `statarb`: the rules of the Systematic Factor and Stat-Arb pods (Stage 39; None for the
-    others)."""
+    others). `global_macro` / `event_driven`: the rules of the Global Macro and Event-Driven
+    pods (Stage 40; None for the others)."""
 
     name: str
     enabled: bool = True
@@ -263,6 +351,8 @@ class PodConfig(_Frozen):
     pm: PodPMConfig | None = None
     systematic: SystematicPodConfig | None = None
     statarb: StatArbPodConfig | None = None
+    global_macro: GlobalMacroPodConfig | None = None
+    event_driven: EventDrivenPodConfig | None = None
 
 
 # Read-only `Mapping` fields: validated into a `FrozenDict`, dumped as a plain dict.
@@ -319,8 +409,34 @@ def _default_pods() -> FrozenDict[str, PodConfig]:
                 ),
                 statarb=StatArbPodConfig(),
             ),
-            "global_macro": pod("Global Macro", 0.20, "weekly", "macro_etfs"),
-            "event_driven": pod("Event-Driven", 0.10, "event", "sp500"),
+            "global_macro": pod(
+                "Global Macro",
+                0.20,
+                "weekly",
+                "macro_etfs",
+                # Spec §8: weeks-months; 0.40 gross = the 20% risk budget x 200%; about 30
+                # liquid ETFs (Stage 40 plan, mandates).
+                mandate=PodMandate(
+                    max_names=30, max_gross=0.40, min_horizon_days=21, max_horizon_days=126
+                ),
+                global_macro=GlobalMacroPodConfig(),
+            ),
+            "event_driven": pod(
+                "Event-Driven",
+                0.10,
+                "event",
+                "sp500",
+                # Spec §8: days; 0.20 gross = the 10% risk budget x 200%; at most 1.5% of NAV
+                # per name (the brief; Stage 40 plan D2).
+                mandate=PodMandate(
+                    max_names=40,
+                    max_gross=0.20,
+                    min_horizon_days=1,
+                    max_horizon_days=63,
+                    max_weight=0.015,
+                ),
+                event_driven=EventDrivenPodConfig(),
+            ),
         }
     )
 
