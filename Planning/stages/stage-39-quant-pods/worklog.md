@@ -135,3 +135,7 @@ Append entries in order. Record failures and dead ends as honestly as successes.
 - Pushed `main` and the branch (`22bea36..9e8351b`, `393d8fd..9e8351b`); `git status -sb` level with `origin`.
 - CI on `9e8351b` (by full SHA): branch run 49279485856 **success** (`make check` 26 min 46 s, integration 4 min). `main` run 49279486436 **cancelled**: its annotation reads "The job has exceeded the maximum execution time of 40m0s". `make check` took 34 min 20 s on that runner, so `make test-integration` was cut off after 5.5 min. It was not superseded by a newer push, so it counts as a red run (Rule 6A.7), but no test failed and the same commit passed on the branch. Not changed here: the CI workflow is outside the stage's scope (Backlog item, owner's call: raise `timeout-minutes`, or split or shard the job). The records commit below re-runs CI on `main`; its result is the one that counts.
 - plan.md Task 10's fourth item ticked with this records commit.
+
+## Records note — 2026-12-14 (after DONE; not a reopening)
+- CI on the records commit `340d1aa` (by full SHA): `main` run 49287766394 **success**; branch run 49287766007 **cancelled** by the 40-minute job timeout (`make check` ~35.5 min on that runner; no test failed; the same commit passed on `main`).
+- Fix (no stage, owner: "Raise it to 60"): `timeout-minutes` 40 → 60 in `.github/workflows/ci.yml`, commit "ci: raise job timeout to 60 minutes"; see [hand-off](../../handoffs/2026-12-14-ci-timeout.md) and the `PROGRESS.md` Decisions log row of 2026-12-14 for the hash and its CI runs.

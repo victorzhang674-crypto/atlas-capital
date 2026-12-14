@@ -1,6 +1,6 @@
 # Hand-off 1 — CI job timeout 40 → 60 min (owner-requested, no stage) — 2026-12-14 13:25
 - Original request (owner's words, 2026-12-14, in reply to "Raise the CI job timeout from 40 to 60 minutes?"): "Raise it to 60"
-- Continued by: (the continuation chat writes its session id here)
+- Continued by: app session local_c46881ca-4c88-458f-afe9-ad106d8cb6fd (Claude Code session baa3c22c-862c-47eb-9f4d-96532cc9f690), started 2026-12-14 by the Stage 39 part 8 chat (local_cd8ff6d1…); Rule 7.6 checks passed (no other continuation, tree clean, HEAD = `main` = `origin/main` = `8a3de8d`)
 - Stage / status: none. Stage 39 is `DONE` (2026-12-14); Stage 40 is `NOT STARTED` and needs the owner's own go-ahead. This is a CI change that belongs to no stage (Rule 7.3, Rule 2A.4).
 - Branch / worktree / last commit: `claude/eloquent-nash-85e90f` · `/Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/eloquent-nash-85e90f` · `340d1aa` "stage-39: records (merge, merged-result checks, CI)" (the hand-off commit follows it). `main` = `origin/main` = `340d1aa` before this hand-off.
 - Why it was written: the Stage 39 part 8 chat (Claude Code session 3de95fc7-46cd-431e-9508-aaa2dff3d1c4) was compacted right after Stage 39 went `DONE`; Rule 7.7 requires a hand-off before any more work.
