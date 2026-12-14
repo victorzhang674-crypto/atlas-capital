@@ -49,3 +49,10 @@ Nothing of the CI change has been done. `.github/workflows/ci.yml` line 23 still
 
 ## Not yet verified (must be re-run in the new chat)
 - Everything about the CI change: the edit, `uv run pytest -q`, `make check`, the push and both CI runs.
+
+## Outcome (continuation chat, 2026-12-14)
+- `.github/workflows/ci.yml` `timeout-minutes` 40 → 60 (nothing else changed; YAML parse check: `timeout-minutes` 60). No doc or test named the 40-minute limit.
+- Before the commit: `uv run pytest -q` → 8716 passed, 92 deselected, exit 0; `make check` → exit 0 (ruff all passed, 700 files formatted, mypy no issues in 235 files, 8713 + 3 timing passed).
+- Commit `592ed13` "ci: raise job timeout to 60 minutes"; `main` fast-forwarded `8a3de8d` → `592ed13` (Terminal panel), so the checks above are on the merged result; both refs pushed and level with `origin`.
+- CI on `592ed13` (by full SHA): `main` run 49379701331 **success** (job 24 min: `make check` 21 min, integration 3 min); branch run 49379701269 **success** (job 26.5 min: `make check` 22 min, integration 4 min).
+- Records-only follow-up commit adds these results. Stage 40 is `NOT STARTED` and waits for the owner.

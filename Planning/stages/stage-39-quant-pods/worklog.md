@@ -138,4 +138,4 @@ Append entries in order. Record failures and dead ends as honestly as successes.
 
 ## Records note — 2026-12-14 (after DONE; not a reopening)
 - CI on the records commit `340d1aa` (by full SHA): `main` run 49287766394 **success**; branch run 49287766007 **cancelled** by the 40-minute job timeout (`make check` ~35.5 min on that runner; no test failed; the same commit passed on `main`).
-- Fix (no stage, owner: "Raise it to 60"): `timeout-minutes` 40 → 60 in `.github/workflows/ci.yml`, commit "ci: raise job timeout to 60 minutes"; see [hand-off](../../handoffs/2026-12-14-ci-timeout.md) and the `PROGRESS.md` Decisions log row of 2026-12-14 for the hash and its CI runs.
+- Fix (no stage, owner: "Raise it to 60"): `timeout-minutes` 40 → 60 in `.github/workflows/ci.yml`, commit `592ed13`; CI on `592ed13` (by full SHA): `main` run 49379701331 **success** (job 24 min: `make check` 21 min, integration 3 min); branch run 49379701269 **success** (job 26.5 min: `make check` 22 min, integration 4 min). See [hand-off](../../handoffs/2026-12-14-ci-timeout.md) and the `PROGRESS.md` Decisions log row of 2026-12-14.
