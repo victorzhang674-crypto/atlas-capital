@@ -1,0 +1,28 @@
+# Part 7, 2026-12-14: five survivors the triage judged equivalent, found killable in part 7, against
+# the five part-7 tests (copies of the edges files named test_p7_*_cal.py in the mutant copy, -k),
+# plain processes, MUTANT_UNDER_TEST, worktree venv python, mutmut lib /tmp/claude-501/s38/mutlib.
+# "<mutant> <pytest exit> <summary>"; 1 = killed.
+atlas.agents.pods.systematic.x_journal_ic_history__mutmut_2 1 1 failed, 2 passed, 41 deselected in 21.43s
+  FAILED test_the_journal_s_labels_are_dated_on_the_run_s_calendar (DID NOT RAISE ValueError)
+atlas.agents.pods.systematic.xǁSystematicFactorPodǁ_ic_stats__mutmut_32 1 1 failed, 2 passed, 41 deselected in 21.99s
+  FAILED test_the_trailing_ic_is_dated_on_the_run_s_calendar (DID NOT RAISE ValueError)
+atlas.agents.pods.statarb.xǁStatArbPodǁdraft__mutmut_12 1 1 failed, 2 passed, 41 deselected in 27.69s
+  FAILED test_the_pod_counts_its_sessions_on_the_run_s_calendar (DID NOT RAISE ValueError)
+# The same 3 tests on the final source: 3 passed (uv run pytest ... -k run_s_calendar).
+atlas.agents.pods.statarb.xǁStatArbPodǁ_replay__mutmut_10 1 1 failed, 21 deselected in 35.99s
+  FAILED test_the_pod_reads_formation_rows_before_its_first_replayed_session (assert [566] == [564])
+# The same test on the final source: 1 passed (-k formation_rows_before).
+atlas.agents.pods.statarb.xǁStatArbPodǁ_details__mutmut_47 1 1 failed, 22 deselected in 14.94s
+  FAILED test_a_restored_book_that_never_formed_reports_no_formation (AttributeError: 'NoneType' object has no attribute 'isoformat')
+# The same test on the final source: 1 passed (-k never_formed).
+# A part-6 "killable" that survived the re-run (its test matched a substring of the message): the
+# test now matches the whole message (anchored).
+atlas.agents.pods.systematic.xǁSystematicFactorPodǁdraft__mutmut_5 1 1 failed, 23 deselected in 9.26s
+  FAILED test_a_view_with_other_scoring_settings_is_refused_with_the_rule (the mutant's "...settings XXdiffer ... scores withXX")
+# The same test on the final source: 1 passed (-k other_scoring_settings).
+# A part-6 "killable" that survived the re-run (a missing leg on a two-name panel indexes with None,
+# a shape coint_pvalue answers with NaN): the retest test adds a one-name panel.
+atlas.agents.pods.statarb.x__test_pvalue__mutmut_5 1 1 failed, 22 deselected in 3.52s
+  FAILED test_the_retest_runs_on_exactly_formation_rows_and_needs_both_legs (isnan(0.0) is False)
+atlas.agents.pods.statarb.x__test_pvalue__mutmut_8 1 1 failed, 22 deselected in 3.43s   (still killed by the extended test)
+# The same test on the final source: 1 passed (-k exactly_formation_rows).

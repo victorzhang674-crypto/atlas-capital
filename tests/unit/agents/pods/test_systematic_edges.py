@@ -14,7 +14,7 @@ import hashlib
 import json
 import math
 import re
-from datetime import date
+from datetime import date, timedelta
 from typing import Any
 
 import numpy as np
@@ -77,6 +77,14 @@ def test_sector_quota_edge_cases() -> None:
     assert sector_quotas({"a": 1}, 5, {"a": 10}) == {"a": 1}  # a cap above the count
     # Equal remainders (0.5 each): the group with more names gets the last slot.
     assert sector_quotas({"a": 1, "b": 3}, 2) == {"a": 0, "b": 2}
+
+
+def test_a_negative_cap_is_refused() -> None:
+    # Like a negative count: without the check a negative cap became a negative quota
+    # ({"a": -1, "b": 2} here). Audit A9, part 7.
+    with pytest.raises(ValueError, match=r"^every cap must be >= 0, got \{'a': -1, 'b': 2\}$"):
+        sector_quotas({"a": 3, "b": 2}, 4, {"a": -1, "b": 2})
+    assert sector_quotas({"a": 3, "b": 2}, 4, {"a": 0, "b": 2}) == {"a": 0, "b": 2}
 
 
 def test_a_nan_sector_is_the_unknown_group() -> None:
@@ -328,6 +336,40 @@ def test_a_view_with_other_scoring_settings_is_refused_with_the_rule(world: Fact
     atlas = _atlas()
     pod = SystematicFactorPod(POD, _pod_config(atlas), atlas=atlas)
     with pytest.raises(
-        ConfigError, match="differ from the pod's: build the pod with the settings it scores with"
+        ConfigError,
+        match=(
+            r"^systematic: the view's quant\.alpha\.multifactor / quant\.factors settings "
+            r"differ from the pod's: build the pod with the settings it scores with$"
+        ),
     ):
         pod.draft(PodContext(_view(world, _atlas(ic_min_obs=7))))
+
+
+# --- the run's calendar (part 7: the calendar-config survivors) --------------------------------
+
+
+def _with_calendar(atlas: AtlasConfig, **bounds: date) -> AtlasConfig:
+    return atlas.model_copy(update={"calendar": atlas.calendar.model_copy(update=bounds)})
+
+
+def test_the_journal_s_labels_are_dated_on_the_run_s_calendar(world: FactorWorld) -> None:
+    # The view reads on the full calendar, but its config's calendar ends a week after the
+    # as-of day: the 21-session label of an entry on that day cannot be dated on it and is
+    # refused. The default calendar (to 2030) would date it (journal_ic_history m2).
+    atlas = _with_calendar(_atlas(), end=EQUITY_AS_OF + timedelta(days=7))
+    frame = pd.DataFrame({COMPOSITE: [0.5]}, index=["A"])
+    journal = SignalJournal("f").record(EQUITY_AS_OF, frame)
+    view = DataView(world.lake, EQUITY_AS_OF, atlas, calendar=CAL)
+    with pytest.raises(ValueError, match="outside the calendar"):
+        journal_ic_history(journal, view, 21, min_names=5)
+
+
+def test_the_trailing_ic_is_dated_on_the_run_s_calendar(world: FactorWorld) -> None:
+    # The config's calendar starts three weeks before the as-of day, after every IC's date:
+    # the ICs cannot be dated on it and are refused; the default calendar would date them
+    # (`_ic_stats` m32).
+    atlas = _with_calendar(_atlas(ic_min_obs=3), start=EQUITY_AS_OF - timedelta(weeks=3))
+    pod = SystematicFactorPod(POD, _pod_config(atlas), atlas=atlas)
+    view = DataView(world.lake, EQUITY_AS_OF, atlas, calendar=CAL)
+    with pytest.raises(ValueError, match="outside the calendar"):
+        pod._ic_stats(_weekly_ic([0.05] * 6), view)

@@ -1,0 +1,125 @@
+⠋ Generating mutants⠙ Generating mutants⠹ Generating mutants⠸ Generating mutants⠼ Generating mutants⠴ Generating mutants⠦ Generating mutants⠧ Generating mutants⠇ Generating mutants⠏ Generating mutants⠋ Generating mutants⠙ Generating mutants⠹ Generating mutants⠸ Generating mutants⠼ Generating mutants⠴ Generating mutants⠦ Generating mutants⠧ Generating mutants⠇ Generating mutants⠏ Generating mutants⠋ Generating mutants⠙ Generating mutants⠹ Generating mutants⠸ Generating mutants⠼ Generating mutants⠴ Generating mutants⠦ Generating mutants⠧ Generating mutants⠇ Generating mutants⠏ Generating mutants⠋ Generating mutants⠙ Generating mutants⠹ Generating mutants⠸ Generating mutants⠼ Generating mutants⠴ Generating mutants⠦ Generating mutants⠧ Generating mutants⠇ Generating mutants⠏ Generating mutants⠋ Generating mutants⠙ Generating mutants⠹ Generating mutants⠸ Generating mutants⠼ Generating mutants⠴ Generating mutants⠦ Generating mutants⠧ Generating mutants⠇ Generating mutants⠏ Generating mutants⠏ Generating mutants⠏ Generating mutants⠏ Generating mutants⠋ Generating mutants⠋ Generating mutants⠋ Generating mutants⠋ Generating mutants⠙ Generating mutants⠹ Generating mutants⠙ Generating mutants⠹ Generating mutants⠸ Generating mutants⠼ Generating mutants
+    done in 5213ms (7 files mutated, 0 ignored, 0 unmodified)
+⠏ Running stats     ⠋ Running stats⠙ Running stats⠹ Running stats⠸ Running stats⠼ Running stats⠴ Running stats⠦ Running stats⠧ Running stats⠇ Running stats⠏ Running stats⠋ Running stats⠙ Running stats⠹ Running stats⠸ Running stats⠼ Running stats⠴ Running stats⠦ Running stats⠧ Running stats⠇ Running stats⠏ Running stats⠋ Running stats⠙ Running stats⠹ Running stats⠸ Running stats⠼ Running stats⠴ Running stats⠦ Running stats⠧ Running stats⠇ Running stats⠏ Running stats⠋ Running stats⠙ Running stats⠹ Running stats⠸ Running stats⠼ Running stats⠴ Running stats⠦ Running stats⠧ Running stats⠇ Running stats⠏ Running stats⠋ Running stats⠙ Running stats⠹ Running stats⠸ Running stats⠼ Running stats⠴ Running stats⠦ Running stats⠧ Running stats⠇ Running stats⠏ Running stats⠋ Running stats⠙ Running stats⠹ Running stats⠸ Running stats⠼ Running stats⠴ Running stats⠦ Running stats⠧ Running stats⠇ Running stats⠏ Running stats⠋ Running stats⠙ Running stats⠹ Running stats⠸ Running stats⠼ Running stats⠴ Running stats⠦ Running stats⠧ Running stats⠇ Running stats⠏ Running stats⠋ Running stats⠙ Running stats⠹ Running stats⠸ Running stats⠼ Running stats⠴ Running stats⠦ Running stats⠧ Running stats⠇ Running stats⠏ Running stats⠋ Running stats⠙ Running stats⠹ Running stats⠸ Running stats⠼ Running stats⠴ Running stats⠦ Running stats⠧ Running stats⠇ Running stats⠏ Running stats⠋ Running stats⠙ Running stats⠹ Running stats⠸ Running stats⠼ Running stats⠴ Running stats⠦ Running stats⠧ Running stats⠇ Running stats⠏ Running stats⠋ Running stats⠙ Running stats⠹ Running stats⠸ Running stats⠼ Running stats⠴ Running stats⠦ Running stats⠧ Running stats⠇ Running stats⠏ Running stats⠋ Running stats⠙ Running stats⠹ Running stats⠸ Running stats⠼ Running stats⠴ Running stats⠦ Running stats⠧ Running stats⠇ Running stats⠏ Running stats⠋ Running stats⠙ Running stats⠹ Running stats⠸ Running stats⠼ Running stats⠴ Running stats⠦ Running stats⠧ Running stats⠇ Running stats⠏ Running stats⠋ Running stats⠙ Running stats⠹ Running stats⠸ Running stats⠼ Running stats⠴ Running stats⠦ Running stats⠧ Running stats⠇ Running stats⠏ Running stats⠋ Running stats⠙ Running stats⠹ Running stats⠸ Running stats⠼ Running stats⠴ Running stats⠦ Running stats⠧ Running stats⠇ Running stats⠏ Running stats⠋ Running stats⠙ Running stats⠹ Running stats⠸ Running stats⠼ Running stats⠴ Running stats⠦ Running stats⠧ Running stats⠇ Running stats⠏ Running stats⠋ Running stats⠙ Running stats⠹ Running stats⠸ Running stats⠼ Running stats⠴ Running stats⠦ Running stats⠧ Running stats⠇ Running stats⠏ Running stats⠋ Running stats⠙ Running stats⠹ Running stats⠸ Running stats⠼ Running stats⠴ Running stats⠦ Running stats⠧ Running stats⠇ Running stats⠏ Running stats⠋ Running stats⠙ Running stats⠹ Running stats⠸ Running stats⠼ Running stats⠴ Running stats⠦ Running stats⠧ Running stats⠇ Running stats⠏ Running stats⠋ Running stats⠙ Running stats⠹ Running stats⠸ Running stats⠼ Running stats⠴ Running stats⠦ Running stats⠧ Running stats⠇ Running stats⠏ Running stats⠋ Running stats⠙ Running stats⠹ Running stats⠸ Running stats⠼ Running stats⠴ Running stats⠦ Running stats⠧ Running stats⠇ Running stats⠏ Running stats⠋ Running stats⠙ Running stats⠹ Running stats⠸ Running stats⠼ Running stats⠴ Running stats⠦ Running stats⠧ Running stats⠇ Running stats⠏ Running stats⠋ Running stats⠙ Running stats⠹ Running stats⠸ Running stats⠼ Running stats⠴ Running stats⠦ Running stats⠧ Running stats⠇ Running stats⠏ Running stats⠋ Running stats⠙ Running stats⠹ Running stats⠸ Running stats⠼ Running stats⠴ Running stats⠦ Running stats⠧ Running stats⠇ Running stats⠏ Running stats⠋ Running stats⠙ Running stats⠹ Running stats⠸ Running stats⠼ Running stats⠴ Running stats⠦ Running stats⠧ Running stats⠇ Running stats⠏ Running stats⠋ Running stats⠙ Running stats⠹ Running stats⠸ Running stats⠼ Running stats⠴ Running stats⠦ Running stats⠧ Running stats⠇ Running stats⠏ Running stats⠋ Running stats⠙ Running stats⠹ Running stats⠸ Running stats⠼ Running stats⠴ Running stats⠦ Running stats⠧ Running stats⠇ Running stats⠏ Running stats⠋ Running stats⠙ Running stats⠹ Running stats⠸ Running stats⠼ Running stats⠴ Running stats⠦ Running stats⠧ Running stats⠇ Running stats⠏ Running stats⠋ Running stats⠙ Running stats⠹ Running stats⠸ Running stats⠼ Running stats⠴ Running stats⠦ Running stats⠧ Running stats⠇ Running stats⠏ Running stats⠋ Running stats⠙ Running stats⠹ Running stats⠸ Running stats⠼ Running stats⠴ Running stats⠦ Running stats⠧ Running stats⠇ Running stats⠏ Running stats⠋ Running stats⠙ Running stats⠹ Running stats⠸ Running stats⠼ Running stats⠴ Running stats⠦ Running stats⠧ Running stats⠇ Running stats⠏ Running stats⠋ Running stats⠙ Running stats⠹ Running stats⠸ Running stats⠼ Running stats⠴ Running stats⠦ Running stats⠧ Running stats⠇ Running stats⠏ Running stats⠋ Running stats⠙ Running stats⠹ Running stats⠸ Running stats⠼ Running stats⠴ Running stats⠦ Running stats⠧ Running stats⠇ Running stats⠏ Running stats⠋ Running stats⠙ Running stats⠹ Running stats⠸ Running stats⠼ Running stats⠴ Running stats⠦ Running stats⠧ Running stats⠇ Running stats⠏ Running stats⠋ Running stats⠙ Running stats⠹ Running stats⠸ Running stats⠼ Running stats⠴ Running stats⠦ Running stats⠧ Running stats⠇ Running stats⠏ Running stats⠋ Running stats⠙ Running stats⠹ Running stats⠸ Running stats⠼ Running stats⠴ Running stats⠦ Running stats⠧ Running stats⠇ Running stats⠏ Running stats⠋ Running stats⠙ Running stats⠹ Running stats⠸ Running stats⠼ Running stats⠴ Running stats⠦ Running stats⠧ Running stats⠇ Running stats⠏ Running stats⠋ Running stats⠙ Running stats⠹ Running stats⠸ Running stats⠼ Running stats⠴ Running stats⠦ Running stats⠧ Running stats⠇ Running stats⠏ Running stats⠋ Running stats⠙ Running stats⠹ Running stats⠸ Running stats⠼ Running stats⠴ Running stats⠦ Running stats⠧ Running stats⠇ Running stats⠏ Running stats⠋ Running stats⠙ Running stats⠹ Running stats⠸ Running stats⠼ Running stats⠴ Running stats⠦ Running stats⠧ Running stats⠇ Running stats⠏ Running stats⠋ Running stats⠙ Running stats⠹ Running stats⠸ Running stats⠼ Running stats⠴ Running stats⠦ Running stats⠧ Running stats⠇ Running stats⠏ Running stats⠋ Running stats⠙ Running stats⠹ Running stats⠸ Running stats⠼ Running stats⠴ Running stats⠦ Running stats⠧ Running stats
+    done
+⠇ Running clean tests⠏ Running clean tests⠋ Running clean tests⠙ Running clean tests⠹ Running clean tests⠸ Running clean tests⠼ Running clean tests⠴ Running clean tests⠦ Running clean tests⠧ Running clean tests⠇ Running clean tests⠏ Running clean tests⠋ Running clean tests⠙ Running clean tests⠹ Running clean tests⠸ Running clean tests⠼ Running clean tests⠴ Running clean tests⠦ Running clean tests⠧ Running clean tests⠇ Running clean tests⠏ Running clean tests⠋ Running clean tests⠙ Running clean tests⠹ Running clean tests⠸ Running clean tests⠼ Running clean tests⠴ Running clean tests⠦ Running clean tests⠧ Running clean tests⠇ Running clean tests⠏ Running clean tests⠋ Running clean tests⠙ Running clean tests⠹ Running clean tests⠸ Running clean tests⠼ Running clean tests⠴ Running clean tests⠦ Running clean tests⠧ Running clean tests⠇ Running clean tests⠏ Running clean tests⠋ Running clean tests⠙ Running clean tests⠹ Running clean tests⠸ Running clean tests⠼ Running clean tests⠴ Running clean tests⠦ Running clean tests⠧ Running clean tests⠇ Running clean tests
+    done
+⠏ Running forced fail test⠋ Running forced fail test⠙ Running forced fail test⠹ Running forced fail test⠸ Running forced fail test⠼ Running forced fail test⠴ Running forced fail test⠦ Running forced fail test⠧ Running forced fail test⠇ Running forced fail test⠏ Running forced fail test⠋ Running forced fail test⠙ Running forced fail test⠹ Running forced fail test⠸ Running forced fail test⠼ Running forced fail test
+    done
+Running mutation testing
+⠴ 0/3649  🎉 0 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠦ 0/3649  🎉 0 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠧ 0/3649  🎉 0 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠇ 0/3649  🎉 0 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠏ 0/3649  🎉 0 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠋ 1/3649  🎉 1 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠙ 2/3649  🎉 2 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠹ 3/3649  🎉 3 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠸ 4/3649  🎉 4 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠼ 5/3649  🎉 5 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠴ 6/3649  🎉 6 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠦ 7/3649  🎉 7 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠧ 8/3649  🎉 8 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠇ 9/3649  🎉 9 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠏ 10/3649  🎉 10 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠋ 11/3649  🎉 11 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠙ 12/3649  🎉 12 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠹ 13/3649  🎉 13 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠸ 14/3649  🎉 14 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠼ 15/3649  🎉 15 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠴ 16/3649  🎉 16 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠦ 17/3649  🎉 17 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠧ 18/3649  🎉 18 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠇ 19/3649  🎉 19 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠏ 20/3649  🎉 20 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠋ 21/3649  🎉 21 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠙ 22/3649  🎉 22 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠹ 23/3649  🎉 23 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠸ 24/3649  🎉 24 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠼ 25/3649  🎉 25 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠴ 26/3649  🎉 26 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠦ 27/3649  🎉 27 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠧ 28/3649  🎉 28 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠇ 29/3649  🎉 29 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠏ 30/3649  🎉 30 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠋ 31/3649  🎉 31 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠙ 32/3649  🎉 32 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠹ 33/3649  🎉 33 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠸ 34/3649  🎉 34 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠼ 35/3649  🎉 35 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠴ 36/3649  🎉 36 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠦ 37/3649  🎉 37 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠧ 38/3649  🎉 38 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠇ 39/3649  🎉 39 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠏ 40/3649  🎉 40 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠋ 41/3649  🎉 41 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠙ 42/3649  🎉 42 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠹ 43/3649  🎉 43 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠸ 44/3649  🎉 44 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠼ 45/3649  🎉 45 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠴ 46/3649  🎉 46 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠦ 47/3649  🎉 47 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠧ 48/3649  🎉 48 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠇ 49/3649  🎉 49 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠏ 50/3649  🎉 50 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠋ 51/3649  🎉 51 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠙ 52/3649  🎉 52 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠹ 53/3649  🎉 53 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠸ 54/3649  🎉 54 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠼ 55/3649  🎉 55 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠴ 56/3649  🎉 56 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠦ 57/3649  🎉 57 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠧ 58/3649  🎉 58 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠇ 59/3649  🎉 59 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠏ 60/3649  🎉 60 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠋ 61/3649  🎉 61 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠙ 62/3649  🎉 62 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠹ 63/3649  🎉 63 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠸ 64/3649  🎉 64 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠼ 65/3649  🎉 65 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠴ 66/3649  🎉 66 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠦ 67/3649  🎉 67 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠧ 68/3649  🎉 68 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠇ 69/3649  🎉 69 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠏ 70/3649  🎉 70 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠋ 71/3649  🎉 71 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠙ 72/3649  🎉 71 🫥 0  ⏰ 0  🤔 0  🙁 1  🔇 0  🧙 0⠹ 73/3649  🎉 71 🫥 0  ⏰ 1  🤔 0  🙁 1  🔇 0  🧙 0⠸ 74/3649  🎉 71 🫥 0  ⏰ 2  🤔 0  🙁 1  🔇 0  🧙 0⠼ 75/3649  🎉 72 🫥 0  ⏰ 2  🤔 0  🙁 1  🔇 0  🧙 0⠴ 76/3649  🎉 73 🫥 0  ⏰ 2  🤔 0  🙁 1  🔇 0  🧙 0⠦ 77/3649  🎉 73 🫥 0  ⏰ 3  🤔 0  🙁 1  🔇 0  🧙 0⠧ 78/3649  🎉 74 🫥 0  ⏰ 3  🤔 0  🙁 1  🔇 0  🧙 0⠇ 79/3649  🎉 75 🫥 0  ⏰ 3  🤔 0  🙁 1  🔇 0  🧙 0⠏ 80/3649  🎉 76 🫥 0  ⏰ 3  🤔 0  🙁 1  🔇 0  🧙 0⠋ 81/3649  🎉 77 🫥 0  ⏰ 3  🤔 0  🙁 1  🔇 0  🧙 0⠙ 82/3649  🎉 78 🫥 0  ⏰ 3  🤔 0  🙁 1  🔇 0  🧙 0⠹ 83/3649  🎉 79 🫥 0  ⏰ 3  🤔 0  🙁 1  🔇 0  🧙 0⠸ 88/3649  🎉 81 🫥 0  ⏰ 6  🤔 0  🙁 1  🔇 0  🧙 0
+0.18 mutations/second
+
+Mutant results
+--------------
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_1
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_10
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_11
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_12
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_13
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_14
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_15
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_16
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_17
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_18
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_19
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_2
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_20
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_21
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_22
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_23
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_24
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_25
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_26
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_27
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_28
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_29
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_3
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_30
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_31
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_32
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_33
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_34
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_35
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_36
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_37
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_38
+🙁 atlas.agents.pods.systematic.x_sector_quotas__mutmut_39
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_4
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_40
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_41
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_42
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_43
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_44
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_45
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_46
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_47
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_48
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_49
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_5
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_50
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_51
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_52
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_53
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_54
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_55
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_56
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_57
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_58
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_59
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_6
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_60
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_61
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_62
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_63
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_64
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_65
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_66
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_67
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_68
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_69
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_7
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_70
+⏰ atlas.agents.pods.systematic.x_sector_quotas__mutmut_71
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_72
+⏰ atlas.agents.pods.systematic.x_sector_quotas__mutmut_73
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_74
+⏰ atlas.agents.pods.systematic.x_sector_quotas__mutmut_75
+⏰ atlas.agents.pods.systematic.x_sector_quotas__mutmut_76
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_77
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_78
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_79
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_8
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_80
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_81
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_82
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_83
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_84
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_85
+⏰ atlas.agents.pods.systematic.x_sector_quotas__mutmut_86
+⏰ atlas.agents.pods.systematic.x_sector_quotas__mutmut_87
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_88
+🎉 atlas.agents.pods.systematic.x_sector_quotas__mutmut_9
+
+nanobind: leaked 27 instances!
+nanobind: leaked 6 types!
+ - leaked type "_duckdb._sqltypes.DuckDBPyType"
+ - leaked type "FunctionNullHandling"
+ - leaked type "PythonExceptionHandling"
+ - leaked type "PythonUDFType"
+ - leaked type "_duckdb.DuckDBPyConnection"
+ - leaked type "ExplainType"
+nanobind: leaked 84 functions!
+ - leaked function "query_progress"
+ - leaked function "__init__"
+ - leaked function "_register_values"
+ - leaked function ""
+ - leaked function "string_type"
+ - leaked function "_prepare_script"
+ - leaked function "abort"
+ - leaked function "cursor"
+ - leaked function "fetch_df_chunk"
+ - leaked function "_result_as_arrow"
+ - ... skipped remainder
+nanobind: this is likely caused by a reference counting issue in the binding code.
+See https://nanobind.readthedocs.io/en/latest/refleaks.htmlexit 0

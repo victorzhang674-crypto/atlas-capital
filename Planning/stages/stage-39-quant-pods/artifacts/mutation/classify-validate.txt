@@ -1,0 +1,3 @@
+atlas.agents.pods.systematic.x_sector_quotas__mutmut_1 1 1 failed, 323 passed in 620.82s (0:10:20)
+atlas.agents.pods.systematic.x_sector_quotas__mutmut_4 1 1 failed, 323 passed in 623.59s (0:10:23)
+atlas.agents.pods.systematic.x_sector_quotas__mutmut_35 0 403 passed in 696.23s (0:11:36)

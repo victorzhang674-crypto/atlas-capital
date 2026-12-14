@@ -95,8 +95,8 @@ def sector_quotas(
     """`n` slots split over the groups of `counts` (group -> names) in proportion to their
     names, by largest remainder: floors first, then one slot each by largest fractional part
     (ties: more names, then the group's name), repeated while slots remain; a group never gets
-    more than its cap (`caps`, default its count). The total is `min(n, sum of caps)`. Keys are
-    returned sorted."""
+    more than its cap (`caps` >= 0, default its count). The total is `min(n, sum of caps)`.
+    Keys are returned sorted."""
     if isinstance(n, bool) or n < 0:
         raise ValueError(f"n must be a non-negative int, got {n!r}")
     if any(c < 0 for c in counts.values()):
@@ -104,6 +104,8 @@ def sector_quotas(
     limit = dict(counts) if caps is None else dict(caps)
     if set(limit) != set(counts):
         raise ValueError(f"caps must name the same groups as counts: {sorted(limit)}")
+    if any(c < 0 for c in limit.values()):
+        raise ValueError(f"every cap must be >= 0, got {limit}")
     groups = sorted(counts)
     total = sum(counts.values())
     target = min(n, sum(min(limit[g], counts[g]) for g in groups))

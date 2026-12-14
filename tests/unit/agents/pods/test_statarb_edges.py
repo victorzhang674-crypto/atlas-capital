@@ -186,6 +186,8 @@ def test_the_retest_runs_on_exactly_formation_rows_and_needs_both_legs() -> None
     assert math.isnan(_test_pvalue(panel, P, 59, 60))
     ghost = dataclasses.replace(P, pair_id=pair_id("AAA", "ZZZ"), x="ZZZ")
     assert math.isnan(_test_pvalue(panel, ghost, 60, 60))
+    # One leg missing from a one-name panel: no p-value either (`_test_pvalue` m5, part 7).
+    assert math.isnan(_test_pvalue(_Panel.of(frame[["AAA"]]), P, 60, 60))
 
 
 def test_pvalues_at_both_ends_of_the_unit_interval_are_accepted() -> None:
@@ -409,3 +411,48 @@ def test_the_pod_reads_the_members_of_its_configured_universe(lake: Lake, tmp_pa
     expected = _pod().draft(PodContext(_view(lake, LAST)))
     assert report.details["selected"] == expected.details["selected"] > 0
     assert report.proposal.target_weights == expected.proposal.target_weights
+
+
+def test_the_pod_counts_its_sessions_on_the_run_s_calendar(lake: Lake) -> None:
+    # warm-up 2 months: a cold start on LAST begins in December 2023. The view reads on the
+    # full calendar, but its config's calendar starts on 2023-12-15, so the pod cannot list
+    # the sessions from 2023-12-01 and refuses; the default calendar would list them
+    # (`StatArbPod.draft` m12).
+    atlas = ATLAS.model_copy(
+        update={"calendar": ATLAS.calendar.model_copy(update={"start": date(2023, 12, 15)})}
+    )
+    view = DataView(lake, LAST, atlas, calendar=CAL)
+    with pytest.raises(ValueError, match=r"^2023-12-01 is outside the calendar"):
+        _pod(atlas).draft(PodContext(view))
+
+
+def test_the_pod_reads_formation_rows_before_its_first_replayed_session(
+    lake: Lake, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # A cold draft on LAST replays the sessions from December 2023 on the returns known at
+    # LAST: `formation` rows before the first replayed session and one per later session but
+    # the last (today's bar is not known yet). The pair parameters, the stored intercept
+    # included, are fitted on log prices cumulated from that first row (`_replay` m10).
+    asked: list[int] = []
+    real = DataView.returns
+
+    def spy(self: DataView, symbols: Any, lookback: int) -> pd.DataFrame:
+        asked.append(lookback)
+        return real(self, symbols, lookback)
+
+    monkeypatch.setattr(DataView, "returns", spy)
+    _pod().draft(PodContext(_view(lake, LAST)))
+    replayed = CAL.sessions(date(2023, 12, 1), LAST)
+    assert asked == [ATLAS.quant.statarb.formation + len(replayed) - 1]
+
+
+def test_a_restored_book_that_never_formed_reports_no_formation(lake: Lake) -> None:
+    # A saved book may carry a day and no formation (nothing refuses one). Continued on the
+    # next session of the same month it does not form, and the details say `formed` None
+    # rather than failing (`_details` m47).
+    days = list(CAL.sessions(CAL.offset(LAST, -1), LAST))
+    pod = _pod()
+    pod.set_pair_book(PairBook(book_fingerprint(ATLAS.quant.statarb), day=days[0]))
+    report = pod.draft(PodContext(_view(lake, days[1])))
+    assert report.details["cold_start"] is False and report.details["formation_today"] is False
+    assert report.details["formed"] is None

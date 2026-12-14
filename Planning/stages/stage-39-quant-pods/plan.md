@@ -80,11 +80,11 @@ None. Spec §6 says the Systematic and Stat-Arb pods are deterministic (no model
 
 ### Task 8 — Registry, package API, docs
 - Files: `registry.py`, `__init__.py`, `docs/pods.md` · tests `test_pod_registry.py`, `test_pods_package.py`
-- [ ] Failing tests: `build_pods(AtlasConfig(), default_factories(gateway))` builds the three pods (the two macro/event pods stay `unimplemented`); public API list
-- [ ] Run → FAIL; implement; run → PASS
+- [x] Failing tests: `build_pods(AtlasConfig(), default_factories(gateway))` builds the three pods (the two macro/event pods stay `unimplemented`); public API list
+- [x] Run → FAIL; implement; run → PASS
 
 ### Task 9 — Real-lake smoke run (in-sample)
-- [ ] Both pods on the main lake at one in-sample decision (2021-06-01 or the nearest session; `ATLAS__DATA__LAKE_PATH` read-only): proposals inside the mandate, timings, the signal stats; and the Systematic pod's turnover with and without the hold band over consecutive weekly decisions in 2020–2021 (in-sample only). Output in `artifacts/`.
+- [x] Both pods on the main lake at one in-sample decision (2021-06-01 or the nearest session; `ATLAS__DATA__LAKE_PATH` read-only): proposals inside the mandate, timings, the signal stats; and the Systematic pod's turnover with and without the hold band over consecutive weekly decisions in 2020–2021 (in-sample only). Output in `artifacts/`.
 
 ### Task 10 — Verification, audit, records
 - [ ] Brief's Verify `uv run pytest tests/unit/agents/pods -q`; `uv run pytest -q`; `make check`; `make test-integration`

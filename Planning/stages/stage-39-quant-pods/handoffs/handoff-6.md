@@ -3,7 +3,7 @@
 - Stage / status: 39 — Systematic & Stat-Arb pods — IN PROGRESS (part 6 done; continue as part 7)
 - Branch / worktree / last commit: `claude/eloquent-nash-85e90f` · `/Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/eloquent-nash-85e90f` · the commit "stage-39 (part 6): mutation run, survivor tests" (check `git log -1`)
 - Written by: Claude Code session 3efa9fa7-659b-43df-8b7f-ded346e1db5a (parts 5–6), which continued hand-offs 4 and 5.
-- Continued by: (filled in by the chat that starts the continuation)
+- Continued by: Claude Code session 2767206b-7aec-4432-9ae9-3970b0f4ffd2 (part 7), started 2026-12-14 by session local_453b3372-7a1c-48a3-87a3-096095b907b9.
 - Done so far (evidence in `worklog.md` "Chat 5"): CI of `e4130f6` and `63d3142` success; coverage 100% (`artifacts/coverage.txt`); smoke run on the final source ALL CHECKS OK; mutation run (1,804 killed, 12 timeout, 252 survived, 0 suspicious); triage of the 252 (`artifacts/mutation/triage-part6.md`); 41 new tests (`tests/unit/agents/pods/test_systematic_edges.py`, `test_statarb_edges.py`) pass.
 - Current position: plan.md Task 10, mutation step: the survivors' re-run against the new tests is not done.
 - Next steps, in order:

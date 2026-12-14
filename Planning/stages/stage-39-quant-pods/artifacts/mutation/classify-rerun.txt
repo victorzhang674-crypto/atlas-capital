@@ -1,0 +1,254 @@
+# Part 7, 2026-12-14: the 252 survivors against the part-6 tests (both edges files, the mutant's module's
+# file first), classify.sh, plain processes; elapsed 4063 s. "<mutant> <pytest exit> <summary>"; 1 = killed.
+atlas.agents.pods.systematic.x_sector_quotas__mutmut_54 1 1 failed in 21.37s
+atlas.agents.pods.systematic.x_sector_quotas__mutmut_37 1 1 failed in 21.35s
+atlas.agents.pods.systematic.x_sector_quotas__mutmut_4 1 1 failed in 21.47s
+atlas.agents.pods.systematic.x_sector_quotas__mutmut_65 1 1 failed in 17.05s
+atlas.agents.pods.systematic.x__group_of__mutmut_15 1 1 failed, 1 passed in 20.65s
+atlas.agents.pods.systematic.x_sector_quotas__mutmut_35 0 41 passed in 151.17s (0:02:31)
+atlas.agents.pods.systematic.x__group_of__mutmut_9 0 41 passed in 140.51s (0:02:20)
+atlas.agents.pods.systematic.x__pick_side__mutmut_2 0 41 passed in 146.52s (0:02:26)
+atlas.agents.pods.systematic.x__pick_side__mutmut_8 0 41 passed in 146.93s (0:02:26)
+atlas.agents.pods.systematic.x__pick_side__mutmut_14 0 41 passed in 132.52s (0:02:12)
+atlas.agents.pods.systematic.x__pick_side__mutmut_25 0 41 passed in 114.68s (0:01:54)
+atlas.agents.pods.systematic.x__pick_side__mutmut_29 0 41 passed in 102.67s (0:01:42)
+atlas.agents.pods.systematic.x__pick_side__mutmut_30 0 41 passed in 100.78s (0:01:40)
+atlas.agents.pods.systematic.x__pick_side__mutmut_41 0 41 passed in 112.79s (0:01:52)
+atlas.agents.pods.systematic.x__pick_side__mutmut_44 0 41 passed in 119.81s (0:01:59)
+atlas.agents.pods.systematic.x__pick_side__mutmut_76 1 1 failed, 2 passed in 13.17s
+atlas.agents.pods.systematic.x__pick_side__mutmut_45 0 41 passed in 119.21s (0:01:59)
+atlas.agents.pods.systematic.x__pick_side__mutmut_73 0 41 passed in 119.27s (0:01:59)
+atlas.agents.pods.systematic.x__pick_side__mutmut_79 1 1 failed, 2 passed in 12.56s
+atlas.agents.pods.systematic.x__pick_side__mutmut_82 1 1 failed, 2 passed in 11.79s
+atlas.agents.pods.systematic.x__pick_side__mutmut_83 1 1 failed, 3 passed in 16.95s
+atlas.agents.pods.systematic.x__pick_side__mutmut_84 1 1 failed, 3 passed in 17.52s
+atlas.agents.pods.systematic.x__pick_side__mutmut_112 1 1 failed, 4 passed in 17.21s
+atlas.agents.pods.systematic.x_select_book__mutmut_32 1 1 failed, 5 passed in 14.40s
+atlas.agents.pods.systematic.x_select_book__mutmut_5 0 41 passed in 124.06s (0:02:04)
+atlas.agents.pods.systematic.x_select_book__mutmut_52 0 41 passed in 118.41s (0:01:58)
+atlas.agents.pods.systematic.x_select_book__mutmut_57 0 41 passed in 118.34s (0:01:58)
+atlas.agents.pods.systematic.x_select_book__mutmut_58 0 41 passed in 121.59s (0:02:01)
+atlas.agents.pods.systematic.x_select_book__mutmut_76 0 41 passed in 159.45s (0:02:39)
+atlas.agents.pods.systematic.x_select_book__mutmut_95 0 41 passed in 152.85s (0:02:32)
+atlas.agents.pods.systematic.x_select_book__mutmut_106 0 41 passed in 153.21s (0:02:33)
+atlas.agents.pods.systematic.x_select_book__mutmut_109 0 41 passed in 151.71s (0:02:31)
+atlas.agents.pods.systematic.x_select_book__mutmut_112 0 41 passed in 128.25s (0:02:08)
+atlas.agents.pods.systematic.x_select_book__mutmut_117 0 41 passed in 114.56s (0:01:54)
+atlas.agents.pods.systematic.x_select_book__mutmut_120 0 41 passed in 114.81s (0:01:54)
+atlas.agents.pods.systematic.x_select_book__mutmut_139 1 1 failed, 7 passed in 8.29s
+atlas.agents.pods.systematic.x_journal_fingerprint__mutmut_3 1 1 failed, 8 passed in 9.08s
+atlas.agents.pods.systematic.x_journal_fingerprint__mutmut_2 1 1 failed, 8 passed in 9.11s
+atlas.agents.pods.systematic.x_select_book__mutmut_123 0 41 passed in 107.98s (0:01:47)
+atlas.agents.pods.systematic.x_journal_fingerprint__mutmut_7 1 1 failed, 8 passed in 9.33s
+atlas.agents.pods.systematic.x_journal_fingerprint__mutmut_8 1 1 failed, 8 passed in 8.79s
+atlas.agents.pods.systematic.x_journal_fingerprint__mutmut_4 0 41 passed in 97.73s (0:01:37)
+atlas.agents.pods.systematic.x_journal_fingerprint__mutmut_5 0 41 passed in 100.55s (0:01:40)
+atlas.agents.pods.systematic.x_journal_fingerprint__mutmut_6 0 41 passed in 100.64s (0:01:40)
+atlas.agents.pods.systematic.x_journal_fingerprint__mutmut_14 1 1 failed, 8 passed in 10.31s
+atlas.agents.pods.systematic.x_journal_fingerprint__mutmut_15 1 1 failed, 8 passed in 8.48s
+atlas.agents.pods.systematic.x_journal_fingerprint__mutmut_9 0 41 passed in 105.89s (0:01:45)
+atlas.agents.pods.systematic.x_journal_fingerprint__mutmut_17 1 1 failed, 8 passed in 9.70s
+atlas.agents.pods.systematic.x_journal_fingerprint__mutmut_18 1 1 failed, 8 passed in 10.23s
+atlas.agents.pods.systematic.x_journal_fingerprint__mutmut_19 1 1 failed, 8 passed in 9.33s
+atlas.agents.pods.systematic.x_journal_fingerprint__mutmut_20 1 1 failed, 8 passed in 10.09s
+atlas.agents.pods.systematic.x_journal_fingerprint__mutmut_10 0 41 passed in 106.25s (0:01:46)
+atlas.agents.pods.systematic.x_journal_fingerprint__mutmut_11 0 41 passed in 115.94s (0:01:55)
+atlas.agents.pods.systematic.x_journal_fingerprint__mutmut_21 1 1 failed, 8 passed in 14.15s
+atlas.agents.pods.systematic.x_journal_fingerprint__mutmut_25 1 1 failed, 8 passed in 10.50s
+atlas.agents.pods.systematic.x_journal_fingerprint__mutmut_26 1 1 failed, 8 passed in 10.54s
+atlas.agents.pods.systematic.x__clean_entry__mutmut_2 1 1 failed, 10 passed in 9.10s
+atlas.agents.pods.systematic.x__clean_entry__mutmut_4 1 1 failed, 10 passed in 8.46s
+atlas.agents.pods.systematic.x__clean_entry__mutmut_5 1 1 failed, 10 passed in 8.33s
+atlas.agents.pods.systematic.x__clean_entry__mutmut_6 1 1 failed, 10 passed in 8.35s
+atlas.agents.pods.systematic.x__clean_entry__mutmut_12 1 1 failed, 10 passed in 8.79s
+atlas.agents.pods.systematic.x__clean_entry__mutmut_20 1 1 failed, 9 passed in 8.38s
+atlas.agents.pods.systematic.x__clean_entry__mutmut_25 1 1 failed, 9 passed in 8.91s
+atlas.agents.pods.systematic.x__clean_entry__mutmut_26 1 1 failed, 9 passed in 8.95s
+atlas.agents.pods.systematic.x__clean_entry__mutmut_28 1 1 failed, 9 passed in 8.55s
+atlas.agents.pods.systematic.x__clean_entry__mutmut_29 1 1 failed, 9 passed in 8.58s
+atlas.agents.pods.systematic.x__clean_entry__mutmut_31 1 1 failed, 9 passed in 9.01s
+atlas.agents.pods.systematic.x__clean_entry__mutmut_32 1 1 failed, 9 passed in 8.99s
+atlas.agents.pods.systematic.x__clean_entry__mutmut_37 1 1 failed, 9 passed in 8.06s
+atlas.agents.pods.systematic.x__clean_entry__mutmut_39 1 1 failed, 9 passed in 8.40s
+atlas.agents.pods.systematic.xǁSignalJournalǁtrim__mutmut_5 1 1 failed, 11 passed in 13.59s
+atlas.agents.pods.systematic.xǁSignalJournalǁto_dict__mutmut_11 0 41 passed in 91.68s (0:01:31)
+atlas.agents.pods.systematic.xǁSignalJournalǁto_dict__mutmut_14 0 41 passed in 83.64s (0:01:23)
+atlas.agents.pods.systematic.xǁSignalJournalǁto_dict__mutmut_15 0 41 passed in 80.22s (0:01:20)
+atlas.agents.pods.systematic.xǁSignalJournalǁto_dict__mutmut_18 0 41 passed in 73.20s (0:01:13)
+atlas.agents.pods.systematic.xǁSignalJournalǁto_dict__mutmut_21 0 41 passed in 69.65s (0:01:09)
+atlas.agents.pods.systematic.xǁSignalJournalǁto_dict__mutmut_22 0 41 passed in 68.57s (0:01:08)
+atlas.agents.pods.systematic.xǁSignalJournalǁfrom_dict__mutmut_5 0 41 passed in 68.40s (0:01:08)
+atlas.agents.pods.systematic.xǁSignalJournalǁfrom_dict__mutmut_11 0 41 passed in 70.11s (0:01:10)
+atlas.agents.pods.systematic.x_journal_ic_history__mutmut_9 1 1 failed, 13 passed in 7.08s
+atlas.agents.pods.systematic.x_journal_ic_history__mutmut_13 1 1 failed, 13 passed in 7.21s
+atlas.agents.pods.systematic.x_journal_ic_history__mutmut_15 1 1 failed, 13 passed in 6.32s
+atlas.agents.pods.systematic.x_journal_ic_history__mutmut_16 1 1 failed, 13 passed in 6.57s
+atlas.agents.pods.systematic.x_journal_ic_history__mutmut_18 1 1 failed, 13 passed in 6.63s
+atlas.agents.pods.systematic.x_merge_ic__mutmut_6 1 1 failed, 12 passed in 7.14s
+atlas.agents.pods.systematic.x_merge_ic__mutmut_8 1 1 failed, 12 passed in 7.28s
+atlas.agents.pods.systematic.x_merge_ic__mutmut_9 1 1 failed, 12 passed in 6.38s
+atlas.agents.pods.systematic.x_merge_ic__mutmut_10 1 1 failed, 12 passed in 6.46s
+atlas.agents.pods.systematic.x_journal_ic_history__mutmut_2 0 41 passed in 62.78s (0:01:02)
+atlas.agents.pods.systematic.x_merge_ic__mutmut_11 1 1 failed, 12 passed in 7.03s
+atlas.agents.pods.systematic.x_merge_ic__mutmut_18 1 1 failed, 12 passed in 7.09s
+atlas.agents.pods.systematic.x_merge_ic__mutmut_20 1 1 failed, 12 passed in 2.67s
+atlas.agents.pods.systematic.x_journal_ic_history__mutmut_52 0 41 passed in 57.33s
+atlas.agents.pods.systematic.x_merge_ic__mutmut_22 1 1 failed, 12 passed in 2.81s
+atlas.agents.pods.systematic.x_merge_ic__mutmut_23 1 1 failed, 12 passed in 2.74s
+atlas.agents.pods.systematic.xǁSystematicFactorPodǁ__init____mutmut_16 1 1 failed, 18 passed in 3.48s
+atlas.agents.pods.systematic.xǁSystematicFactorPodǁ_ic_stats__mutmut_49 1 1 failed, 14 passed in 3.72s
+atlas.agents.pods.systematic.x_merge_ic__mutmut_13 0 41 passed in 38.01s
+atlas.agents.pods.systematic.xǁSystematicFactorPodǁ_ic_stats__mutmut_54 1 1 failed, 14 passed in 3.45s
+atlas.agents.pods.systematic.xǁSystematicFactorPodǁ_ic_stats__mutmut_61 1 1 failed, 14 passed in 3.37s
+atlas.agents.pods.systematic.xǁSystematicFactorPodǁ_ic_stats__mutmut_62 1 1 failed, 14 passed in 3.89s
+atlas.agents.pods.systematic.xǁSystematicFactorPodǁ_ic_stats__mutmut_70 1 1 failed, 15 passed in 4.03s
+atlas.agents.pods.systematic.xǁSystematicFactorPodǁ_ic_stats__mutmut_32 0 41 passed in 31.63s
+atlas.agents.pods.systematic.xǁSystematicFactorPodǁ_ic_stats__mutmut_72 1 1 failed, 15 passed in 3.72s
+atlas.agents.pods.systematic.xǁSystematicFactorPodǁ_ic_stats__mutmut_37 0 41 passed in 32.27s
+atlas.agents.pods.systematic.xǁSystematicFactorPodǁ_ic_stats__mutmut_82 1 1 failed, 16 passed in 3.75s
+atlas.agents.pods.systematic.xǁSystematicFactorPodǁ_ic_stats__mutmut_83 1 1 failed, 16 passed in 3.30s
+atlas.agents.pods.systematic.xǁSystematicFactorPodǁ_ic_stats__mutmut_84 1 1 failed, 17 passed in 3.37s
+atlas.agents.pods.systematic.xǁSystematicFactorPodǁdraft__mutmut_6 1 1 failed, 20 passed in 4.19s
+atlas.agents.pods.systematic.xǁSystematicFactorPodǁdraft__mutmut_13 1 1 failed, 18 passed in 3.99s
+atlas.agents.pods.systematic.xǁSystematicFactorPodǁ_ic_stats__mutmut_86 0 41 passed in 32.66s
+atlas.agents.pods.systematic.xǁSystematicFactorPodǁdraft__mutmut_5 0 41 passed in 32.57s
+atlas.agents.pods.systematic.xǁSystematicFactorPodǁdraft__mutmut_12 0 41 passed in 33.22s
+atlas.agents.pods.systematic.xǁSystematicFactorPodǁdraft__mutmut_16 1 1 failed, 18 passed in 4.00s
+atlas.agents.pods.systematic.xǁSystematicFactorPodǁdraft__mutmut_15 0 41 passed in 35.07s
+atlas.agents.pods.systematic.xǁSystematicFactorPodǁdraft__mutmut_38 0 41 passed in 39.80s
+atlas.agents.pods.systematic.xǁSystematicFactorPodǁdraft__mutmut_40 0 41 passed in 42.64s
+atlas.agents.pods.systematic.xǁSystematicFactorPodǁdraft__mutmut_41 0 41 passed in 43.04s
+atlas.agents.pods.systematic.xǁSystematicFactorPodǁdraft__mutmut_43 0 41 passed in 50.27s
+atlas.agents.pods.systematic.xǁSystematicFactorPodǁdraft__mutmut_51 0 41 passed in 55.63s
+atlas.agents.pods.systematic.xǁSystematicFactorPodǁdraft__mutmut_53 0 41 passed in 56.78s
+atlas.agents.pods.systematic.xǁSystematicFactorPodǁdraft__mutmut_72 0 41 passed in 56.50s
+atlas.agents.pods.systematic.xǁSystematicFactorPodǁdraft__mutmut_75 0 41 passed in 57.81s
+atlas.agents.pods.systematic.xǁSystematicFactorPodǁdraft__mutmut_76 0 41 passed in 58.15s
+atlas.agents.pods.systematic.xǁSystematicFactorPodǁdraft__mutmut_81 0 41 passed in 58.09s
+atlas.agents.pods.systematic.xǁSystematicFactorPodǁdraft__mutmut_86 0 41 passed in 57.53s
+atlas.agents.pods.systematic.xǁSystematicFactorPodǁdraft__mutmut_202 1 1 failed, 19 passed in 9.39s
+atlas.agents.pods.systematic.xǁSystematicFactorPodǁdraft__mutmut_89 0 41 passed in 62.03s (0:01:02)
+atlas.agents.pods.systematic.xǁSystematicFactorPodǁ_details__mutmut_11 1 1 failed, 19 passed in 6.86s
+atlas.agents.pods.systematic.xǁSystematicFactorPodǁ_details__mutmut_12 1 1 failed, 19 passed in 7.15s
+atlas.agents.pods.systematic.xǁSystematicFactorPodǁ_details__mutmut_13 1 1 failed, 19 passed in 7.15s
+atlas.agents.pods.systematic.xǁSystematicFactorPodǁdraft__mutmut_90 0 41 passed in 61.29s (0:01:01)
+atlas.agents.pods.systematic.xǁSystematicFactorPodǁ_details__mutmut_44 1 1 failed, 19 passed in 8.88s
+atlas.agents.pods.systematic.xǁSystematicFactorPodǁ_details__mutmut_45 1 1 failed, 19 passed in 6.74s
+atlas.agents.pods.systematic.xǁSystematicFactorPodǁdraft__mutmut_95 0 41 passed in 60.73s (0:01:00)
+atlas.agents.pods.systematic.xǁSystematicFactorPodǁ_rationale__mutmut_2 1 1 failed, 19 passed in 6.54s
+atlas.agents.pods.systematic.x_systematic_factory__mutmut_6 1 1 failed, 18 passed in 5.65s
+atlas.agents.pods.systematic.x_systematic_factory__mutmut_13 1 1 failed, 18 passed in 3.41s
+atlas.agents.pods.statarb.xǁPairEventǁas_dict__mutmut_3 1 1 failed in 5.97s
+atlas.agents.pods.statarb.xǁPairEventǁas_dict__mutmut_1 1 1 failed in 5.98s
+atlas.agents.pods.statarb.xǁPairEventǁas_dict__mutmut_4 1 1 failed in 5.97s
+atlas.agents.pods.statarb.xǁPairEventǁas_dict__mutmut_2 1 1 failed in 5.98s
+atlas.agents.pods.statarb.xǁPairEventǁas_dict__mutmut_7 1 1 failed in 5.84s
+atlas.agents.pods.statarb.xǁPairEventǁas_dict__mutmut_6 1 1 failed in 5.84s
+atlas.agents.pods.statarb.xǁPairEventǁas_dict__mutmut_8 1 1 failed in 5.83s
+atlas.agents.pods.statarb.xǁPairEventǁas_dict__mutmut_5 1 1 failed in 5.84s
+atlas.agents.pods.statarb.xǁLivePairǁ__post_init____mutmut_8 1 1 failed, 10 passed in 9.29s
+atlas.agents.pods.statarb.x_book_fingerprint__mutmut_3 1 1 failed, 12 passed in 10.01s
+atlas.agents.pods.statarb.x__check_pvalue__mutmut_5 1 1 failed, 9 passed in 11.60s
+atlas.agents.pods.statarb.x__check_pvalue__mutmut_6 1 1 failed, 9 passed in 11.63s
+atlas.agents.pods.statarb.x_book_fingerprint__mutmut_4 1 1 failed, 12 passed in 14.63s
+atlas.agents.pods.statarb.x_book_fingerprint__mutmut_6 1 1 failed, 12 passed in 14.66s
+atlas.agents.pods.statarb.x_book_fingerprint__mutmut_7 1 1 failed, 12 passed in 14.00s
+atlas.agents.pods.statarb.x_book_fingerprint__mutmut_11 1 1 failed, 12 passed in 12.62s
+atlas.agents.pods.statarb.x_book_fingerprint__mutmut_12 1 1 failed, 12 passed in 13.92s
+atlas.agents.pods.statarb.x_book_fingerprint__mutmut_8 0 41 passed in 78.10s (0:01:18)
+atlas.agents.pods.statarb.x_book_fingerprint__mutmut_13 1 1 failed, 12 passed in 14.98s
+atlas.agents.pods.statarb.x_book_fingerprint__mutmut_9 0 41 passed in 80.88s (0:01:20)
+atlas.agents.pods.statarb.x_book_fingerprint__mutmut_10 0 41 passed in 80.96s (0:01:20)
+atlas.agents.pods.statarb.x_book_fingerprint__mutmut_17 1 1 failed, 12 passed in 15.12s
+atlas.agents.pods.statarb.x_book_fingerprint__mutmut_18 1 1 failed, 12 passed in 14.01s
+atlas.agents.pods.statarb.x__float_or_none__mutmut_1 1 1 failed, 13 passed in 12.82s
+atlas.agents.pods.statarb.x__pair_to_dict__mutmut_30 1 1 failed, 13 passed in 12.43s
+atlas.agents.pods.statarb.x__pair_to_dict__mutmut_29 1 1 failed, 13 passed in 14.42s
+atlas.agents.pods.statarb.x__nan__mutmut_1 1 1 failed, 13 passed in 12.73s
+atlas.agents.pods.statarb.xǁPairBookǁto_dict__mutmut_11 1 1 failed, 13 passed in 11.09s
+atlas.agents.pods.statarb.xǁPairBookǁto_dict__mutmut_32 1 1 failed, 13 passed in 11.15s
+atlas.agents.pods.statarb.x__pair_from_dict__mutmut_53 1 1 failed, 13 passed in 12.95s
+atlas.agents.pods.statarb.xǁPairBookǁto_dict__mutmut_34 1 1 failed, 13 passed in 12.50s
+atlas.agents.pods.statarb.xǁPairBookǁfrom_dict__mutmut_5 1 1 failed, 13 passed in 11.53s
+atlas.agents.pods.statarb.xǁPairBookǁfrom_dict__mutmut_18 1 1 failed, 13 passed in 11.53s
+atlas.agents.pods.statarb.xǁPairBookǁfrom_dict__mutmut_9 1 1 failed, 13 passed in 11.51s
+atlas.agents.pods.statarb.xǁPairBookǁfrom_dict__mutmut_25 1 1 failed, 13 passed in 10.65s
+atlas.agents.pods.statarb.xǁPairBookǁfrom_dict__mutmut_32 1 1 failed, 13 passed in 11.17s
+atlas.agents.pods.statarb.xǁPairBookǁfrom_dict__mutmut_37 1 1 failed, 13 passed in 12.89s
+atlas.agents.pods.statarb.xǁPairBookǁfrom_dict__mutmut_36 1 1 failed, 13 passed in 13.37s
+atlas.agents.pods.statarb.xǁPairBookǁfrom_dict__mutmut_38 1 1 failed, 13 passed in 12.09s
+atlas.agents.pods.statarb.xǁ_Panelǁof__mutmut_2 1 1 failed, 6 passed in 8.51s
+atlas.agents.pods.statarb.xǁ_Panelǁof__mutmut_4 1 1 failed, 6 passed in 9.27s
+atlas.agents.pods.statarb.xǁ_Panelǁof__mutmut_5 1 1 failed, 6 passed in 9.03s
+atlas.agents.pods.statarb.xǁ_Panelǁof__mutmut_6 1 1 failed, 6 passed in 7.01s
+atlas.agents.pods.statarb.xǁ_Panelǁof__mutmut_11 1 1 failed, 6 passed in 6.48s
+atlas.agents.pods.statarb.xǁ_Panelǁof__mutmut_19 1 1 failed, 5 passed in 9.07s
+atlas.agents.pods.statarb.x__test_pvalue__mutmut_8 1 1 failed, 8 passed in 10.12s
+atlas.agents.pods.statarb.x__no_data__mutmut_1 1 1 failed, 7 passed in 6.21s
+atlas.agents.pods.statarb.x__no_data__mutmut_7 1 1 failed, 7 passed in 6.68s
+atlas.agents.pods.statarb.x__no_data__mutmut_14 1 1 failed, 7 passed in 6.66s
+atlas.agents.pods.statarb.x__advance__mutmut_19 1 1 failed in 6.69s
+atlas.agents.pods.statarb.x__advance__mutmut_25 1 1 failed in 6.71s
+atlas.agents.pods.statarb.xǁ_Panelǁrows_before__mutmut_5 0 41 passed in 64.61s (0:01:04)
+atlas.agents.pods.statarb.x__test_pvalue__mutmut_5 0 41 passed in 64.64s (0:01:04)
+atlas.agents.pods.statarb.x__advance__mutmut_39 1 1 failed, 11 passed in 11.52s
+atlas.agents.pods.statarb.x__advance__mutmut_43 1 1 failed, 11 passed in 11.65s
+atlas.agents.pods.statarb.x__advance__mutmut_106 1 1 failed, 4 passed in 7.30s
+atlas.agents.pods.statarb.x__advance__mutmut_115 1 1 failed, 4 passed in 7.34s
+atlas.agents.pods.statarb.x__advance__mutmut_139 1 1 failed in 6.67s
+atlas.agents.pods.statarb.x__advance__mutmut_151 1 1 failed, 3 passed in 6.69s
+atlas.agents.pods.statarb.x__advance__mutmut_152 1 1 failed, 2 passed in 7.01s
+atlas.agents.pods.statarb.x__advance__mutmut_165 1 1 failed in 7.24s
+atlas.agents.pods.statarb.x__advance__mutmut_166 1 1 failed, 2 passed in 7.12s
+atlas.agents.pods.statarb.x__advance__mutmut_167 1 1 failed, 1 passed in 7.28s
+atlas.agents.pods.statarb.x__advance__mutmut_69 0 41 passed in 72.59s (0:01:12)
+atlas.agents.pods.statarb.x__advance__mutmut_170 1 1 failed in 9.10s
+atlas.agents.pods.statarb.x__advance__mutmut_168 1 1 failed, 1 passed in 9.09s
+atlas.agents.pods.statarb.x__advance__mutmut_133 0 41 passed in 77.18s (0:01:17)
+atlas.agents.pods.statarb.x__advance__mutmut_172 1 1 failed in 9.45s
+atlas.agents.pods.statarb.x__advance__mutmut_173 1 1 failed in 9.12s
+atlas.agents.pods.statarb.x__advance__mutmut_176 1 1 failed in 9.21s
+atlas.agents.pods.statarb.x__advance__mutmut_177 1 1 failed in 9.22s
+atlas.agents.pods.statarb.xǁStatArbPodǁset_pair_book__mutmut_3 1 1 failed, 15 passed in 45.38s
+atlas.agents.pods.statarb.xǁStatArbPodǁ__init____mutmut_15 1 1 failed, 18 passed in 63.47s (0:01:03)
+atlas.agents.pods.statarb.xǁStatArbPodǁdraft__mutmut_5 1 1 failed, 17 passed in 62.17s (0:01:02)
+atlas.agents.pods.statarb.xǁStatArbPodǁdraft__mutmut_6 1 1 failed, 17 passed in 62.25s (0:01:02)
+atlas.agents.pods.statarb.xǁStatArbPodǁdraft__mutmut_28 1 1 failed, 14 passed in 30.70s
+atlas.agents.pods.statarb.xǁStatArbPodǁdraft__mutmut_31 1 1 failed, 14 passed in 29.66s
+atlas.agents.pods.statarb.xǁStatArbPodǁdraft__mutmut_32 1 1 failed, 14 passed in 29.84s
+atlas.agents.pods.statarb.xǁStatArbPodǁdraft__mutmut_12 0 41 passed in 78.51s (0:01:18)
+atlas.agents.pods.statarb.xǁStatArbPodǁdraft__mutmut_33 1 1 failed, 14 passed in 30.91s
+atlas.agents.pods.statarb.xǁStatArbPodǁdraft__mutmut_34 1 1 failed, 14 passed in 30.04s
+atlas.agents.pods.statarb.xǁStatArbPodǁdraft__mutmut_35 1 1 failed, 14 passed in 30.08s
+atlas.agents.pods.statarb.xǁStatArbPodǁdraft__mutmut_36 1 1 failed, 14 passed in 30.38s
+atlas.agents.pods.statarb.xǁStatArbPodǁdraft__mutmut_37 1 1 failed, 14 passed in 30.42s
+atlas.agents.pods.statarb.xǁStatArbPodǁdraft__mutmut_39 1 1 failed, 14 passed in 29.56s
+atlas.agents.pods.statarb.xǁStatArbPodǁdraft__mutmut_38 1 1 failed, 14 passed in 29.68s
+atlas.agents.pods.statarb.xǁStatArbPodǁdraft__mutmut_40 1 1 failed, 14 passed in 32.65s
+atlas.agents.pods.statarb.xǁStatArbPodǁdraft__mutmut_114 1 1 failed, 14 passed in 32.75s
+atlas.agents.pods.statarb.xǁStatArbPodǁdraft__mutmut_79 1 1 failed, 16 passed in 71.88s (0:01:11)
+atlas.agents.pods.statarb.xǁStatArbPodǁdraft__mutmut_115 1 1 failed, 14 passed in 39.01s
+atlas.agents.pods.statarb.xǁStatArbPodǁdraft__mutmut_49 0 41 passed in 87.81s (0:01:27)
+atlas.agents.pods.statarb.xǁStatArbPodǁ_replay__mutmut_8 1 1 failed, 19 passed in 75.89s (0:01:15)
+atlas.agents.pods.statarb.xǁStatArbPodǁ_replay__mutmut_10 0 41 passed in 89.19s (0:01:29)
+atlas.agents.pods.statarb.xǁStatArbPodǁ_replay__mutmut_20 0 41 passed in 89.22s (0:01:29)
+atlas.agents.pods.statarb.xǁStatArbPodǁ_replay__mutmut_21 0 41 passed in 88.55s (0:01:28)
+atlas.agents.pods.statarb.xǁStatArbPodǁ_replay__mutmut_22 0 41 passed in 95.18s (0:01:35)
+atlas.agents.pods.statarb.xǁStatArbPodǁ_replay__mutmut_23 0 41 passed in 89.83s (0:01:29)
+atlas.agents.pods.statarb.xǁStatArbPodǁ_replay__mutmut_25 0 41 passed in 89.32s (0:01:29)
+atlas.agents.pods.statarb.xǁStatArbPodǁ_replay__mutmut_27 0 41 passed in 89.47s (0:01:29)
+atlas.agents.pods.statarb.xǁStatArbPodǁ_replay__mutmut_28 0 41 passed in 93.39s (0:01:33)
+atlas.agents.pods.statarb.xǁStatArbPodǁ_replay__mutmut_29 0 41 passed in 94.08s (0:01:34)
+atlas.agents.pods.statarb.xǁStatArbPodǁ_replay__mutmut_34 0 41 passed in 93.77s (0:01:33)
+atlas.agents.pods.statarb.xǁStatArbPodǁ_replay__mutmut_40 0 41 passed in 89.35s (0:01:29)
+atlas.agents.pods.statarb.xǁStatArbPodǁ_replay__mutmut_62 1 1 failed, 19 passed in 48.91s
+atlas.agents.pods.statarb.xǁStatArbPodǁ_details__mutmut_50 1 1 failed, 14 passed in 13.80s
+atlas.agents.pods.statarb.xǁStatArbPodǁ_details__mutmut_51 1 1 failed, 14 passed in 12.32s
+atlas.agents.pods.statarb.xǁStatArbPodǁ_rationale__mutmut_1 1 1 failed, 14 passed in 11.80s
+atlas.agents.pods.statarb.xǁStatArbPodǁ_rationale__mutmut_2 1 1 failed, 14 passed in 11.75s
+atlas.agents.pods.statarb.xǁStatArbPodǁ_details__mutmut_47 0 41 passed in 31.07s
+atlas.agents.pods.statarb.xǁStatArbPodǁ_rationale__mutmut_3 1 1 failed, 14 passed in 11.71s
+atlas.agents.pods.statarb.xǁStatArbPodǁ_rationale__mutmut_4 1 1 failed, 14 passed in 11.91s
+atlas.agents.pods.statarb.xǁStatArbPodǁ_rationale__mutmut_5 1 1 failed, 14 passed in 11.87s
+atlas.agents.pods.statarb.xǁStatArbPodǁ_rationale__mutmut_6 1 1 failed, 14 passed in 12.04s
+atlas.agents.pods.statarb.xǁStatArbPodǁ_rationale__mutmut_7 1 1 failed, 14 passed in 11.85s
