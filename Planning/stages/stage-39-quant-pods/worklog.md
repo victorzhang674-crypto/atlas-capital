@@ -117,3 +117,15 @@ Append entries in order. Record failures and dead ends as honestly as successes.
 - **Mutation result:** 1,997 of 2,072 detected (96.4%), 75 equivalent with reasons ([mutation-summary.md](artifacts/mutation/mutation-summary.md)).
 - Checks at this boundary: `pytest tests/unit/agents/pods -n 4` → **409 passed**; `ruff check .` all passed; `ruff format --check .` 700 files formatted; `mypy src/atlas` no issues (235 files).
 - Stopped here: the context guard reported 60% (Rule 7). Committed as part 7 with hand-off 7. Not yet done: the final checks (`artifacts/task10-checks.sh`: Verify, full suite, `make check`, `make test-integration`, coverage), `verification.md`, `PROGRESS.md`, the stage commit, the merge, CI.
+
+## Chat 7 — 2026-12-14 (Claude Code session 3de95fc7-46cd-431e-9508-aaa2dff3d1c4, part 8)
+- Rule 7.6 checks: linked sessions = the top chat (local_fff706d6…) and parts 2–5 and 7 (local_c63bf9fb…, local_1aafd79d…, local_e9aa0c2e…, local_453b3372…, local_0a069ce4…, which started this chat), none working, no other continuation of hand-off 7 and no later part. `git status` clean; HEAD `393d8fd57c7d…` "stage-39 (part 7): survivor re-run, A9, mutation summary" on `claude/eloquent-nash-85e90f`. "Continued by:" filled in hand-off 7.
+- CI of `393d8fd` (looked up by full SHA): run 49232991010, completed, **success**.
+- Final checks by [task10-checks.sh](artifacts/task10-checks.sh) on `393d8fd`, in the background, nothing in `src/`, `tests/`, `docs/`, `config/` edited while they ran (`git rev-parse HEAD:src` `b77b116…`, `tests` `b96fb5d…`, `docs` `dc1ac18…`, `config` `5938754…` before and after; `git status` showed only records files). Each file's own `exit` line read:
+  - Verify `uv run pytest tests/unit/agents/pods -q` → 409 passed, exit 0 (149 s);
+  - `uv run pytest -q` → 8716 passed, 92 deselected, exit 0 (883 s). The `nanobind: leaked …` lines after the summary are DuckDB's binding warning at interpreter exit (also in Stage 38's `pytest.txt`), not a test result;
+  - `make check` → exit 0: ruff all passed, 700 files formatted, mypy no issues in 235 files, 8713 passed + 3 timing passed;
+  - `make test-integration` → 53 passed, 15 skipped (real-lake tests without `ATLAS__DATA__LAKE_PATH`), exit 0;
+  - coverage (branch) of `src/atlas/agents/pods` → 100%: 1,464 statements, 428 branches, 0 missed (`statarb.py` 332/94, `systematic.py` 354/98), 409 passed.
+- plan.md Task 10: the first three items ticked (checks, coverage and mutation, self-audit A1–A9). The fourth (records, commit, merge, CI) is ticked in the records commit once its git steps are verified.
+- `verification.md` written (ALL CRITERIA VERIFIED; test names checked with `grep` first). `PROGRESS.md`: status DONE, handoff note with evidence block, Decisions log (part 2 hold-band entries cap, part 3 decisions, restored-book cold start, A8, A9 with the mutation result), Backlog (R5 residual views → 41; NW lags of a mixed IC history → 54; persist journal and pair book → 55/56; anchor-free pair intercept), and the Stage 38 → 39/40 mandates item narrowed to Stage 40's pods.

@@ -87,7 +87,7 @@ None. Spec §6 says the Systematic and Stat-Arb pods are deterministic (no model
 - [x] Both pods on the main lake at one in-sample decision (2021-06-01 or the nearest session; `ATLAS__DATA__LAKE_PATH` read-only): proposals inside the mandate, timings, the signal stats; and the Systematic pod's turnover with and without the hold band over consecutive weekly decisions in 2020–2021 (in-sample only). Output in `artifacts/`.
 
 ### Task 10 — Verification, audit, records
-- [ ] Brief's Verify `uv run pytest tests/unit/agents/pods -q`; `uv run pytest -q`; `make check`; `make test-integration`
-- [ ] Coverage of the two new modules (100% target) and mutation testing (mutmut, as Stage 38)
-- [ ] Self-audit: re-read the brief and spec §6–§8 against the code (A-items in `worklog.md`, fixed test-first)
+- [x] Brief's Verify `uv run pytest tests/unit/agents/pods -q`; `uv run pytest -q`; `make check`; `make test-integration`
+- [x] Coverage of the two new modules (100% target) and mutation testing (mutmut, as Stage 38)
+- [x] Self-audit: re-read the brief and spec §6–§8 against the code (A-items in `worklog.md`, fixed test-first)
 - [ ] `verification.md`, `PROGRESS.md`, Decisions log, Backlog; commit `stage-39: Systematic & Stat-Arb pods`; merge into `main`; merged-result checks; push; CI

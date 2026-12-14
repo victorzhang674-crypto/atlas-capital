@@ -3,7 +3,7 @@
 - Stage / status: 39 — Systematic & Stat-Arb pods — IN PROGRESS (part 7 done; continue as part 8)
 - Branch / worktree / last commit: `claude/eloquent-nash-85e90f` · `/Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/eloquent-nash-85e90f` · the commit "stage-39 (part 7): survivor re-run, A9, mutation summary" (check `git log -1`)
 - Written by: Claude Code session 2767206b-7aec-4432-9ae9-3970b0f4ffd2 (part 7), which continued hand-off 6.
-- Continued by: (filled in by the chat that starts the continuation)
+- Continued by: Claude Code session 3de95fc7-46cd-431e-9508-aaa2dff3d1c4 (part 8, app session started by local_0a069ce4-d8cc-4e19-9266-d35a2048c157), 2026-12-14.
 - Done so far (evidence in `worklog.md` "Chat 6"):
   - CI of `27ac45d` (part 6): run 49213615136 success.
   - Mutation testing is finished: **1,997 of 2,072 detected (96.4%), 75 equivalent with reasons**, in `artifacts/mutation/mutation-summary.md`. Steps:
