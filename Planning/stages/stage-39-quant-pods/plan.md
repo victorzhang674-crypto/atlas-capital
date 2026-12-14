@@ -90,4 +90,4 @@ None. Spec §6 says the Systematic and Stat-Arb pods are deterministic (no model
 - [x] Brief's Verify `uv run pytest tests/unit/agents/pods -q`; `uv run pytest -q`; `make check`; `make test-integration`
 - [x] Coverage of the two new modules (100% target) and mutation testing (mutmut, as Stage 38)
 - [x] Self-audit: re-read the brief and spec §6–§8 against the code (A-items in `worklog.md`, fixed test-first)
-- [ ] `verification.md`, `PROGRESS.md`, Decisions log, Backlog; commit `stage-39: Systematic & Stat-Arb pods`; merge into `main`; merged-result checks; push; CI
+- [x] `verification.md`, `PROGRESS.md`, Decisions log, Backlog; commit `stage-39: Systematic & Stat-Arb pods`; merge into `main`; merged-result checks; push; CI
