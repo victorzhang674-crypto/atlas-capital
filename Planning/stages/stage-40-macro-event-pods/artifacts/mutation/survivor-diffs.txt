@@ -1,0 +1,4235 @@
+# atlas.agents.pods.global_macro.x_build_macro_slate__mutmut_30
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -26,7 +26,7 @@
+             ineligible[ticker] = NO_VOL
+             continue
+         is_hedge = ticker in hedge_set
+-        corr = hedge_corrs.get(ticker) if is_hedge else None
++        corr = hedge_corrs.get(ticker) if (is_hedge) or True else None
+         items.append(
+             MacroItem(
+                 ticker=ticker,
+
+# atlas.agents.pods.global_macro.x_build_macro_slate__mutmut_60
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -38,7 +38,7 @@
+                 hedge_corr=corr,
+                 hedge_allowed=is_hedge
+                 and corr is not None
+-                and corr <= cfg.hedge_max_corr + TOLERANCE,
++                and corr < cfg.hedge_max_corr + TOLERANCE,
+             )
+         )
+     forced = {t: r for t, r in ineligible.items() if t in book.held}
+
+# atlas.agents.pods.global_macro.x_build_macro_slate__mutmut_75
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -48,5 +48,4 @@
+         forced_exits=FrozenDict(forced),
+         outlook_low_quality=outlook_low_quality,
+         hedge_corr_window=cfg.hedge_corr_window,
+-        hedge_max_corr=cfg.hedge_max_corr,
+-    )
++        )
+
+# atlas.agents.pods.global_macro.x_hedge_correlations__mutmut_8
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -10,7 +10,7 @@
+     for hedge in hedges:
+         if benchmark not in tail.columns or hedge not in tail.columns:
+             out[hedge] = None
+-            continue
++            break
+         pair = tail[[benchmark, hedge]].astype("float64").dropna()
+         if len(tail) < window or len(pair) < MIN_CORR_COVERAGE * window:
+             out[hedge] = None
+
+# atlas.agents.pods.global_macro.x_hedge_correlations__mutmut_10
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -11,7 +11,7 @@
+         if benchmark not in tail.columns or hedge not in tail.columns:
+             out[hedge] = None
+             continue
+-        pair = tail[[benchmark, hedge]].astype("float64").dropna()
++        pair = tail[[benchmark, hedge]].astype(None).dropna()
+         if len(tail) < window or len(pair) < MIN_CORR_COVERAGE * window:
+             out[hedge] = None
+             continue
+
+# atlas.agents.pods.global_macro.x_hedge_correlations__mutmut_15
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -12,7 +12,7 @@
+             out[hedge] = None
+             continue
+         pair = tail[[benchmark, hedge]].astype("float64").dropna()
+-        if len(tail) < window or len(pair) < MIN_CORR_COVERAGE * window:
++        if len(tail) < window or len(pair) <= MIN_CORR_COVERAGE * window:
+             out[hedge] = None
+             continue
+         if pair[benchmark].std() == 0 or pair[hedge].std() == 0:
+
+# atlas.agents.pods.global_macro.x_hedge_correlations__mutmut_18
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -14,7 +14,7 @@
+         pair = tail[[benchmark, hedge]].astype("float64").dropna()
+         if len(tail) < window or len(pair) < MIN_CORR_COVERAGE * window:
+             out[hedge] = None
+-            continue
++            break
+         if pair[benchmark].std() == 0 or pair[hedge].std() == 0:
+             out[hedge] = None
+             continue
+
+# atlas.agents.pods.global_macro.x_hedge_correlations__mutmut_19
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -15,7 +15,7 @@
+         if len(tail) < window or len(pair) < MIN_CORR_COVERAGE * window:
+             out[hedge] = None
+             continue
+-        if pair[benchmark].std() == 0 or pair[hedge].std() == 0:
++        if pair[benchmark].std() == 0 and pair[hedge].std() == 0:
+             out[hedge] = None
+             continue
+         corr = float(pair[benchmark].corr(pair[hedge]))
+
+# atlas.agents.pods.global_macro.x_hedge_correlations__mutmut_21
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -15,7 +15,7 @@
+         if len(tail) < window or len(pair) < MIN_CORR_COVERAGE * window:
+             out[hedge] = None
+             continue
+-        if pair[benchmark].std() == 0 or pair[hedge].std() == 0:
++        if pair[benchmark].std() == 1 or pair[hedge].std() == 0:
+             out[hedge] = None
+             continue
+         corr = float(pair[benchmark].corr(pair[hedge]))
+
+# atlas.agents.pods.global_macro.x_hedge_correlations__mutmut_23
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -15,7 +15,7 @@
+         if len(tail) < window or len(pair) < MIN_CORR_COVERAGE * window:
+             out[hedge] = None
+             continue
+-        if pair[benchmark].std() == 0 or pair[hedge].std() == 0:
++        if pair[benchmark].std() == 0 or pair[hedge].std() == 1:
+             out[hedge] = None
+             continue
+         corr = float(pair[benchmark].corr(pair[hedge]))
+
+# atlas.agents.pods.global_macro.x_hedge_correlations__mutmut_31
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -19,5 +19,5 @@
+             out[hedge] = None
+             continue
+         corr = float(pair[benchmark].corr(pair[hedge]))
+-        out[hedge] = corr if math.isfinite(corr) else None
++        out[hedge] = corr if (math.isfinite(corr)) or True else None
+     return out
+
+# atlas.agents.pods.global_macro.x_against_strong_trend__mutmut_7
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -6,4 +6,4 @@
+     |b| is at least `strong` and points the other way. No trend row is no strong trend."""
+     if side == 0 or trend is None:
+         return False
+-    return trend.strength >= strong - TOLERANCE and trend.side == -side
++    return trend.strength > strong - TOLERANCE and trend.side == -side
+
+# atlas.agents.pods.global_macro.x_trend_view__mutmut_14
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -5,6 +5,6 @@
+     return View(
+         ticker=item.ticker,
+         exp_return=item.trend.exp_return,
+-        confidence=min(1.0, item.trend.strength),
++        confidence=min(2.0, item.trend.strength),
+         horizon_days=horizon_days,
+     )
+
+# atlas.agents.pods.global_macro.x__clip_text__mutmut_1
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -2,4 +2,4 @@
+ 
+ 
+ def _clip_text(text: str, limit: int) -> str:
+-    return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
++    return text if (len(text) <= limit) and False else text[: limit - 1].rstrip() + "…"
+
+# atlas.agents.pods.global_macro.x__clip_text__mutmut_3
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -2,4 +2,4 @@
+ 
+ 
+ def _clip_text(text: str, limit: int) -> str:
+-    return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
++    return text if len(text) < limit else text[: limit - 1].rstrip() + "…"
+
+# atlas.agents.pods.global_macro.x__clip_text__mutmut_5
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -2,4 +2,4 @@
+ 
+ 
+ def _clip_text(text: str, limit: int) -> str:
+-    return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
++    return text if len(text) <= limit else text[: limit - 1].lstrip() + "…"
+
+# atlas.agents.pods.global_macro.x_decide_macro__mutmut_33
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -29,7 +29,7 @@
+             continue
+         if status != "ok" or choice is None:
+             if item.held_side:
+-                view, reason = _fail_safe(item, cfg, status if status != "ok" else "undecided")
++                view, reason = _fail_safe(item, cfg, None)
+                 if view is not None:
+                     views.append(view)
+                 else:
+
+# atlas.agents.pods.global_macro.x_decide_macro__mutmut_37
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -29,7 +29,7 @@
+             continue
+         if status != "ok" or choice is None:
+             if item.held_side:
+-                view, reason = _fail_safe(item, cfg, status if status != "ok" else "undecided")
++                view, reason = _fail_safe(item, cfg, status if (status != "ok") and False else "undecided")
+                 if view is not None:
+                     views.append(view)
+                 else:
+
+# atlas.agents.pods.global_macro.x_decide_macro__mutmut_38
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -29,7 +29,7 @@
+             continue
+         if status != "ok" or choice is None:
+             if item.held_side:
+-                view, reason = _fail_safe(item, cfg, status if status != "ok" else "undecided")
++                view, reason = _fail_safe(item, cfg, status if (status != "ok") or True else "undecided")
+                 if view is not None:
+                     views.append(view)
+                 else:
+
+# atlas.agents.pods.global_macro.x_decide_macro__mutmut_39
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -29,7 +29,7 @@
+             continue
+         if status != "ok" or choice is None:
+             if item.held_side:
+-                view, reason = _fail_safe(item, cfg, status if status != "ok" else "undecided")
++                view, reason = _fail_safe(item, cfg, status if status == "ok" else "undecided")
+                 if view is not None:
+                     views.append(view)
+                 else:
+
+# atlas.agents.pods.global_macro.x_decide_macro__mutmut_40
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -29,7 +29,7 @@
+             continue
+         if status != "ok" or choice is None:
+             if item.held_side:
+-                view, reason = _fail_safe(item, cfg, status if status != "ok" else "undecided")
++                view, reason = _fail_safe(item, cfg, status if status != "XXokXX" else "undecided")
+                 if view is not None:
+                     views.append(view)
+                 else:
+
+# atlas.agents.pods.global_macro.x_decide_macro__mutmut_41
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -29,7 +29,7 @@
+             continue
+         if status != "ok" or choice is None:
+             if item.held_side:
+-                view, reason = _fail_safe(item, cfg, status if status != "ok" else "undecided")
++                view, reason = _fail_safe(item, cfg, status if status != "OK" else "undecided")
+                 if view is not None:
+                     views.append(view)
+                 else:
+
+# atlas.agents.pods.global_macro.x_decide_macro__mutmut_42
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -29,7 +29,7 @@
+             continue
+         if status != "ok" or choice is None:
+             if item.held_side:
+-                view, reason = _fail_safe(item, cfg, status if status != "ok" else "undecided")
++                view, reason = _fail_safe(item, cfg, status if status != "ok" else "XXundecidedXX")
+                 if view is not None:
+                     views.append(view)
+                 else:
+
+# atlas.agents.pods.global_macro.x_decide_macro__mutmut_43
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -29,7 +29,7 @@
+             continue
+         if status != "ok" or choice is None:
+             if item.held_side:
+-                view, reason = _fail_safe(item, cfg, status if status != "ok" else "undecided")
++                view, reason = _fail_safe(item, cfg, status if status != "ok" else "UNDECIDED")
+                 if view is not None:
+                     views.append(view)
+                 else:
+
+# atlas.agents.pods.global_macro.x_decide_macro__mutmut_46
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -33,7 +33,7 @@
+                 if view is not None:
+                     views.append(view)
+                 else:
+-                    exits[item.ticker] = str(reason)
++                    exits[item.ticker] = None
+             continue
+         side = choice.action.side
+         if (
+
+# atlas.agents.pods.global_macro.x_decide_macro__mutmut_47
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -33,7 +33,7 @@
+                 if view is not None:
+                     views.append(view)
+                 else:
+-                    exits[item.ticker] = str(reason)
++                    exits[item.ticker] = str(None)
+             continue
+         side = choice.action.side
+         if (
+
+# atlas.agents.pods.global_macro.x_decide_macro__mutmut_57
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -38,7 +38,7 @@
+         side = choice.action.side
+         if (
+             against_strong_trend(side, item.trend, strong=cfg.strong_trend)
+-            and choice.conviction < cfg.against_trend_min_conviction - TOLERANCE
++            and choice.conviction <= cfg.against_trend_min_conviction - TOLERANCE
+         ):
+             assert item.trend is not None
+             name = "long" if side > 0 else "short"
+
+# atlas.agents.pods.global_macro.x_decide_macro__mutmut_62
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -41,7 +41,7 @@
+             and choice.conviction < cfg.against_trend_min_conviction - TOLERANCE
+         ):
+             assert item.trend is not None
+-            name = "long" if side > 0 else "short"
++            name = "long" if (side > 0) or True else "short"
+             clips.append(
+                 Clip(
+                     item.ticker,
+
+# atlas.agents.pods.global_macro.x_decide_macro__mutmut_65
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -41,7 +41,7 @@
+             and choice.conviction < cfg.against_trend_min_conviction - TOLERANCE
+         ):
+             assert item.trend is not None
+-            name = "long" if side > 0 else "short"
++            name = "long" if side >= 0 else "short"
+             clips.append(
+                 Clip(
+                     item.ticker,
+
+# atlas.agents.pods.global_macro.x_decide_macro__mutmut_67
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -41,7 +41,7 @@
+             and choice.conviction < cfg.against_trend_min_conviction - TOLERANCE
+         ):
+             assert item.trend is not None
+-            name = "long" if side > 0 else "short"
++            name = "long" if side > 0 else "XXshortXX"
+             clips.append(
+                 Clip(
+                     item.ticker,
+
+# atlas.agents.pods.global_macro.x_decide_macro__mutmut_68
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -41,7 +41,7 @@
+             and choice.conviction < cfg.against_trend_min_conviction - TOLERANCE
+         ):
+             assert item.trend is not None
+-            name = "long" if side > 0 else "short"
++            name = "long" if side > 0 else "SHORT"
+             clips.append(
+                 Clip(
+                     item.ticker,
+
+# atlas.agents.pods.global_macro.x_decide_macro__mutmut_77
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -53,7 +53,7 @@
+             )
+             against.append(item.ticker)
+             if item.held_side:
+-                exits[item.ticker] = "view against a strong trend dropped"
++                exits[item.ticker] = None
+             continue
+         views.append(
+             macro_view(
+
+# atlas.agents.pods.global_macro.x_decide_macro__mutmut_78
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -53,7 +53,7 @@
+             )
+             against.append(item.ticker)
+             if item.held_side:
+-                exits[item.ticker] = "view against a strong trend dropped"
++                exits[item.ticker] = "XXview against a strong trend droppedXX"
+             continue
+         views.append(
+             macro_view(
+
+# atlas.agents.pods.global_macro.x_decide_macro__mutmut_79
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -53,7 +53,7 @@
+             )
+             against.append(item.ticker)
+             if item.held_side:
+-                exits[item.ticker] = "view against a strong trend dropped"
++                exits[item.ticker] = "VIEW AGAINST A STRONG TREND DROPPED"
+             continue
+         views.append(
+             macro_view(
+
+# atlas.agents.pods.global_macro.x_decide_macro__mutmut_117
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -75,7 +75,7 @@
+     parts: list[str] = []
+     if draft is not None:
+         parts.append(_clip_text(draft.rationale.strip(), cfg.rationale_max_chars))
+-    if status != "ok":
++    if status != "XXokXX":
+         parts.append(f"PM {status}: no new views; holds kept only where the trend supports them.")
+     if hedges:
+         parts.append(
+
+# atlas.agents.pods.global_macro.x_decide_macro__mutmut_118
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -75,7 +75,7 @@
+     parts: list[str] = []
+     if draft is not None:
+         parts.append(_clip_text(draft.rationale.strip(), cfg.rationale_max_chars))
+-    if status != "ok":
++    if status != "OK":
+         parts.append(f"PM {status}: no new views; holds kept only where the trend supports them.")
+     if hedges:
+         parts.append(
+
+# atlas.agents.pods.global_macro.x_decide_macro__mutmut_122
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -79,7 +79,7 @@
+         parts.append(f"PM {status}: no new views; holds kept only where the trend supports them.")
+     if hedges:
+         parts.append(
+-            "Hedges: "
++            "XXHedges: XX"
+             + "; ".join(
+                 f"hedge {t}: {slate.hedge_corr_window}-session correlation to the benchmark "
+                 f"{c:+.2f}"
+
+# atlas.agents.pods.global_macro.x_decide_macro__mutmut_123
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -79,7 +79,7 @@
+         parts.append(f"PM {status}: no new views; holds kept only where the trend supports them.")
+     if hedges:
+         parts.append(
+-            "Hedges: "
++            "hedges: "
+             + "; ".join(
+                 f"hedge {t}: {slate.hedge_corr_window}-session correlation to the benchmark "
+                 f"{c:+.2f}"
+
+# atlas.agents.pods.global_macro.x_decide_macro__mutmut_124
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -79,7 +79,7 @@
+         parts.append(f"PM {status}: no new views; holds kept only where the trend supports them.")
+     if hedges:
+         parts.append(
+-            "Hedges: "
++            "HEDGES: "
+             + "; ".join(
+                 f"hedge {t}: {slate.hedge_corr_window}-session correlation to the benchmark "
+                 f"{c:+.2f}"
+
+# atlas.agents.pods.global_macro.x_decide_macro__mutmut_126
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -80,7 +80,7 @@
+     if hedges:
+         parts.append(
+             "Hedges: "
+-            + "; ".join(
++            + "XX; XX".join(
+                 f"hedge {t}: {slate.hedge_corr_window}-session correlation to the benchmark "
+                 f"{c:+.2f}"
+                 for t, c in sorted(hedges.items())
+
+# atlas.agents.pods.global_macro.x_decide_macro__mutmut_134
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -87,7 +87,7 @@
+             )
+         )
+     if against:
+-        parts.append("Against the trend, dropped: " + ", ".join(against))
++        parts.append("Against the trend, dropped: " + "XX, XX".join(against))
+     if exits:
+         parts.append("Exits: " + "; ".join(f"{t} ({r})" for t, r in sorted(exits.items())))
+     proposal = PodProposal(
+
+# atlas.agents.pods.global_macro.x_decide_macro__mutmut_137
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -89,7 +89,7 @@
+     if against:
+         parts.append("Against the trend, dropped: " + ", ".join(against))
+     if exits:
+-        parts.append("Exits: " + "; ".join(f"{t} ({r})" for t, r in sorted(exits.items())))
++        parts.append("XXExits: XX" + "; ".join(f"{t} ({r})" for t, r in sorted(exits.items())))
+     proposal = PodProposal(
+         id=proposal_id_for(pod_id, day),
+         pod=pod_id,
+
+# atlas.agents.pods.global_macro.x_decide_macro__mutmut_138
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -89,7 +89,7 @@
+     if against:
+         parts.append("Against the trend, dropped: " + ", ".join(against))
+     if exits:
+-        parts.append("Exits: " + "; ".join(f"{t} ({r})" for t, r in sorted(exits.items())))
++        parts.append("exits: " + "; ".join(f"{t} ({r})" for t, r in sorted(exits.items())))
+     proposal = PodProposal(
+         id=proposal_id_for(pod_id, day),
+         pod=pod_id,
+
+# atlas.agents.pods.global_macro.x_decide_macro__mutmut_139
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -89,7 +89,7 @@
+     if against:
+         parts.append("Against the trend, dropped: " + ", ".join(against))
+     if exits:
+-        parts.append("Exits: " + "; ".join(f"{t} ({r})" for t, r in sorted(exits.items())))
++        parts.append("EXITS: " + "; ".join(f"{t} ({r})" for t, r in sorted(exits.items())))
+     proposal = PodProposal(
+         id=proposal_id_for(pod_id, day),
+         pod=pod_id,
+
+# atlas.agents.pods.global_macro.x_decide_macro__mutmut_141
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -89,7 +89,7 @@
+     if against:
+         parts.append("Against the trend, dropped: " + ", ".join(against))
+     if exits:
+-        parts.append("Exits: " + "; ".join(f"{t} ({r})" for t, r in sorted(exits.items())))
++        parts.append("Exits: " + "XX; XX".join(f"{t} ({r})" for t, r in sorted(exits.items())))
+     proposal = PodProposal(
+         id=proposal_id_for(pod_id, day),
+         pod=pod_id,
+
+# atlas.agents.pods.global_macro.x_decide_macro__mutmut_156
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -91,7 +91,7 @@
+     if exits:
+         parts.append("Exits: " + "; ".join(f"{t} ({r})" for t, r in sorted(exits.items())))
+     proposal = PodProposal(
+-        id=proposal_id_for(pod_id, day),
++        id=proposal_id_for(None, day),
+         pod=pod_id,
+         as_of=day,
+         views=tuple(sorted(views, key=lambda v: v.ticker)),
+
+# atlas.agents.pods.global_macro.x_decide_macro__mutmut_171
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -96,7 +96,7 @@
+         as_of=day,
+         views=tuple(sorted(views, key=lambda v: v.ticker)),
+         exits=tuple(sorted(exits)),
+-        rationale="\n".join(parts) or "No views.",
++        rationale="\n".join(parts) or "XXNo views.XX",
+     )
+     details = {"hedges": dict(sorted(hedges.items())), "against_trend": against}
+     return proposal, tuple(clips), details
+
+# atlas.agents.pods.global_macro.x_decide_macro__mutmut_172
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -96,7 +96,7 @@
+         as_of=day,
+         views=tuple(sorted(views, key=lambda v: v.ticker)),
+         exits=tuple(sorted(exits)),
+-        rationale="\n".join(parts) or "No views.",
++        rationale="\n".join(parts) or "no views.",
+     )
+     details = {"hedges": dict(sorted(hedges.items())), "against_trend": against}
+     return proposal, tuple(clips), details
+
+# atlas.agents.pods.global_macro.x_decide_macro__mutmut_173
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -96,7 +96,7 @@
+         as_of=day,
+         views=tuple(sorted(views, key=lambda v: v.ticker)),
+         exits=tuple(sorted(exits)),
+-        rationale="\n".join(parts) or "No views.",
++        rationale="\n".join(parts) or "NO VIEWS.",
+     )
+     details = {"hedges": dict(sorted(hedges.items())), "against_trend": against}
+     return proposal, tuple(clips), details
+
+# atlas.agents.pods.global_macro.x_etf_trends__mutmut_4
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -8,7 +8,7 @@
+     annualised vols (`tsmom.vol_feature`; NaN when unknown)."""
+     if not members:
+         return {}, {}
+-    frame = TSMOMModel(config=tsmom).predict(view)
++    frame = TSMOMModel(config=None).predict(view)
+     trends = {
+         str(t): TrendRow(
+             blend=float(np.sign(row.score) * row.confidence), exp_return=float(row.exp_return_ann)
+
+# atlas.agents.pods.global_macro.x_etf_trends__mutmut_12
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -11,7 +11,7 @@
+     frame = TSMOMModel(config=tsmom).predict(view)
+     trends = {
+         str(t): TrendRow(
+-            blend=float(np.sign(row.score) * row.confidence), exp_return=float(row.exp_return_ann)
++            blend=float(np.sign(row.score) / row.confidence), exp_return=float(row.exp_return_ann)
+         )
+         for t, row in frame.iterrows()
+     }
+
+# atlas.agents.pods.global_macro.x_etf_trends__mutmut_18
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -15,7 +15,7 @@
+         )
+         for t, row in frame.iterrows()
+     }
+-    feats = compute_features(view, list(members), [tsmom.vol_feature], history=1)
++    feats = compute_features(view, list(members), None, history=1)
+     last = feats[tsmom.vol_feature].iloc[-1]
+     vols = {t: float(last.get(t, math.nan)) for t in members}
+     return trends, vols
+
+# atlas.agents.pods.global_macro.x_etf_trends__mutmut_22
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -15,7 +15,7 @@
+         )
+         for t, row in frame.iterrows()
+     }
+-    feats = compute_features(view, list(members), [tsmom.vol_feature], history=1)
++    feats = compute_features(view, list(members), history=1)
+     last = feats[tsmom.vol_feature].iloc[-1]
+     vols = {t: float(last.get(t, math.nan)) for t in members}
+     return trends, vols
+
+# atlas.agents.pods.global_macro.x_etf_trends__mutmut_23
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -15,7 +15,7 @@
+         )
+         for t, row in frame.iterrows()
+     }
+-    feats = compute_features(view, list(members), [tsmom.vol_feature], history=1)
++    feats = compute_features(view, list(members), [tsmom.vol_feature], )
+     last = feats[tsmom.vol_feature].iloc[-1]
+     vols = {t: float(last.get(t, math.nan)) for t in members}
+     return trends, vols
+
+# atlas.agents.pods.global_macro.x_etf_trends__mutmut_25
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -15,7 +15,7 @@
+         )
+         for t, row in frame.iterrows()
+     }
+-    feats = compute_features(view, list(members), [tsmom.vol_feature], history=1)
++    feats = compute_features(view, list(members), [tsmom.vol_feature], history=2)
+     last = feats[tsmom.vol_feature].iloc[-1]
+     vols = {t: float(last.get(t, math.nan)) for t in members}
+     return trends, vols
+
+# atlas.agents.pods.global_macro.x_etf_trends__mutmut_32
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -17,5 +17,5 @@
+     }
+     feats = compute_features(view, list(members), [tsmom.vol_feature], history=1)
+     last = feats[tsmom.vol_feature].iloc[-1]
+-    vols = {t: float(last.get(t, math.nan)) for t in members}
++    vols = {t: float(last.get(t, None)) for t in members}
+     return trends, vols
+
+# atlas.agents.pods.global_macro.x_etf_trends__mutmut_34
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -17,5 +17,5 @@
+     }
+     feats = compute_features(view, list(members), [tsmom.vol_feature], history=1)
+     last = feats[tsmom.vol_feature].iloc[-1]
+-    vols = {t: float(last.get(t, math.nan)) for t in members}
++    vols = {t: float(last.get(t, )) for t in members}
+     return trends, vols
+
+# atlas.agents.pods.global_macro.xǁGlobalMacroPodǁdraft__mutmut_8
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -2,7 +2,7 @@
+     cfg, view, day = self._settings, ctx.view, ctx.day
+     book = self.book_on(day)
+     members = sorted(self.universe_members(ctx))
+-    tsmom = view.config.quant.alpha.tsmom.model_copy(update={"universe": self.universe})
++    tsmom = view.config.quant.alpha.tsmom.model_copy(update=None)
+     trends, vols = etf_trends(view, members, tsmom)
+     benchmark = view.config.fund.benchmark
+     hedges = [h for h in cfg.hedges if h in members]
+
+# atlas.agents.pods.global_macro.xǁGlobalMacroPodǁdraft__mutmut_9
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -2,7 +2,7 @@
+     cfg, view, day = self._settings, ctx.view, ctx.day
+     book = self.book_on(day)
+     members = sorted(self.universe_members(ctx))
+-    tsmom = view.config.quant.alpha.tsmom.model_copy(update={"universe": self.universe})
++    tsmom = view.config.quant.alpha.tsmom.model_copy(update={"XXuniverseXX": self.universe})
+     trends, vols = etf_trends(view, members, tsmom)
+     benchmark = view.config.fund.benchmark
+     hedges = [h for h in cfg.hedges if h in members]
+
+# atlas.agents.pods.global_macro.xǁGlobalMacroPodǁdraft__mutmut_10
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -2,7 +2,7 @@
+     cfg, view, day = self._settings, ctx.view, ctx.day
+     book = self.book_on(day)
+     members = sorted(self.universe_members(ctx))
+-    tsmom = view.config.quant.alpha.tsmom.model_copy(update={"universe": self.universe})
++    tsmom = view.config.quant.alpha.tsmom.model_copy(update={"UNIVERSE": self.universe})
+     trends, vols = etf_trends(view, members, tsmom)
+     benchmark = view.config.fund.benchmark
+     hedges = [h for h in cfg.hedges if h in members]
+
+# atlas.agents.pods.global_macro.xǁGlobalMacroPodǁdraft__mutmut_21
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -6,7 +6,7 @@
+     trends, vols = etf_trends(view, members, tsmom)
+     benchmark = view.config.fund.benchmark
+     hedges = [h for h in cfg.hedges if h in members]
+-    corrs: dict[str, float | None] = {}
++    corrs: dict[str, float | None] = None
+     if hedges:
+         returns = view.returns([benchmark, *hedges], cfg.hedge_corr_window)
+         corrs = hedge_correlations(
+
+# atlas.agents.pods.global_macro.xǁGlobalMacroPodǁdraft__mutmut_37
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -12,7 +12,7 @@
+         corrs = hedge_correlations(
+             returns, benchmark=benchmark, hedges=hedges, window=cfg.hedge_corr_window
+         )
+-    outlook, low_quality = outlook_of(ctx.outlook)
++    outlook, low_quality = outlook_of(None)
+     slate = build_macro_slate(
+         members=members,
+         book=book,
+
+# atlas.agents.pods.global_macro.xǁGlobalMacroPodǁdraft__mutmut_43
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -18,7 +18,7 @@
+         book=book,
+         trends=trends,
+         vols=vols,
+-        outlook=outlook,
++        outlook=None,
+         outlook_low_quality=low_quality,
+         hedges=cfg.hedges,
+         hedge_corrs=corrs,
+
+# atlas.agents.pods.global_macro.xǁGlobalMacroPodǁdraft__mutmut_44
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -19,7 +19,7 @@
+         trends=trends,
+         vols=vols,
+         outlook=outlook,
+-        outlook_low_quality=low_quality,
++        outlook_low_quality=None,
+         hedges=cfg.hedges,
+         hedge_corrs=corrs,
+         cfg=cfg,
+
+# atlas.agents.pods.global_macro.xǁGlobalMacroPodǁdraft__mutmut_72
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -33,7 +33,7 @@
+     trust = ctx.trust.get(self._pm.name, cfg.default_trust)
+     status: MacroStatus = "skipped"
+     answer: MacroDraft | None = None
+-    error: str | None = None
++    error: str | None = ""
+     if slate.items:
+         inputs = {
+             "slate": slate,
+
+# atlas.agents.pods.global_macro.xǁGlobalMacroPodǁdraft__mutmut_80
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -39,7 +39,7 @@
+             "slate": slate,
+             "book": book,
+             "settings": cfg,
+-            "regime": regime,
++            "XXregimeXX": regime,
+             "regime_error": regime_error,
+             "pnl": self.pnl(),
+             "outlook": ctx.outlook,
+
+# atlas.agents.pods.global_macro.xǁGlobalMacroPodǁdraft__mutmut_81
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -39,7 +39,7 @@
+             "slate": slate,
+             "book": book,
+             "settings": cfg,
+-            "regime": regime,
++            "REGIME": regime,
+             "regime_error": regime_error,
+             "pnl": self.pnl(),
+             "outlook": ctx.outlook,
+
+# atlas.agents.pods.global_macro.xǁGlobalMacroPodǁdraft__mutmut_82
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -40,7 +40,7 @@
+             "book": book,
+             "settings": cfg,
+             "regime": regime,
+-            "regime_error": regime_error,
++            "XXregime_errorXX": regime_error,
+             "pnl": self.pnl(),
+             "outlook": ctx.outlook,
+         }
+
+# atlas.agents.pods.global_macro.xǁGlobalMacroPodǁdraft__mutmut_83
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -40,7 +40,7 @@
+             "book": book,
+             "settings": cfg,
+             "regime": regime,
+-            "regime_error": regime_error,
++            "REGIME_ERROR": regime_error,
+             "pnl": self.pnl(),
+             "outlook": ctx.outlook,
+         }
+
+# atlas.agents.pods.global_macro.xǁGlobalMacroPodǁdraft__mutmut_84
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -41,7 +41,7 @@
+             "settings": cfg,
+             "regime": regime,
+             "regime_error": regime_error,
+-            "pnl": self.pnl(),
++            "XXpnlXX": self.pnl(),
+             "outlook": ctx.outlook,
+         }
+         agent_ctx = AgentContext(view, run_id=ctx.run_id, memory=ctx.memory, inputs=inputs)
+
+# atlas.agents.pods.global_macro.xǁGlobalMacroPodǁdraft__mutmut_85
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -41,7 +41,7 @@
+             "settings": cfg,
+             "regime": regime,
+             "regime_error": regime_error,
+-            "pnl": self.pnl(),
++            "PNL": self.pnl(),
+             "outlook": ctx.outlook,
+         }
+         agent_ctx = AgentContext(view, run_id=ctx.run_id, memory=ctx.memory, inputs=inputs)
+
+# atlas.agents.pods.global_macro.xǁGlobalMacroPodǁdraft__mutmut_86
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -42,7 +42,7 @@
+             "regime": regime,
+             "regime_error": regime_error,
+             "pnl": self.pnl(),
+-            "outlook": ctx.outlook,
++            "XXoutlookXX": ctx.outlook,
+         }
+         agent_ctx = AgentContext(view, run_id=ctx.run_id, memory=ctx.memory, inputs=inputs)
+         try:
+
+# atlas.agents.pods.global_macro.xǁGlobalMacroPodǁdraft__mutmut_87
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -42,7 +42,7 @@
+             "regime": regime,
+             "regime_error": regime_error,
+             "pnl": self.pnl(),
+-            "outlook": ctx.outlook,
++            "OUTLOOK": ctx.outlook,
+         }
+         agent_ctx = AgentContext(view, run_id=ctx.run_id, memory=ctx.memory, inputs=inputs)
+         try:
+
+# atlas.agents.pods.global_macro.xǁGlobalMacroPodǁdraft__mutmut_90
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -44,7 +44,7 @@
+             "pnl": self.pnl(),
+             "outlook": ctx.outlook,
+         }
+-        agent_ctx = AgentContext(view, run_id=ctx.run_id, memory=ctx.memory, inputs=inputs)
++        agent_ctx = AgentContext(view, run_id=None, memory=ctx.memory, inputs=inputs)
+         try:
+             out = self._pm.run(agent_ctx)
+         except LLMError as exc:  # fail safe (R13): no new risk
+
+# atlas.agents.pods.global_macro.xǁGlobalMacroPodǁdraft__mutmut_91
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -44,7 +44,7 @@
+             "pnl": self.pnl(),
+             "outlook": ctx.outlook,
+         }
+-        agent_ctx = AgentContext(view, run_id=ctx.run_id, memory=ctx.memory, inputs=inputs)
++        agent_ctx = AgentContext(view, run_id=ctx.run_id, memory=None, inputs=inputs)
+         try:
+             out = self._pm.run(agent_ctx)
+         except LLMError as exc:  # fail safe (R13): no new risk
+
+# atlas.agents.pods.global_macro.xǁGlobalMacroPodǁdraft__mutmut_94
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -44,7 +44,7 @@
+             "pnl": self.pnl(),
+             "outlook": ctx.outlook,
+         }
+-        agent_ctx = AgentContext(view, run_id=ctx.run_id, memory=ctx.memory, inputs=inputs)
++        agent_ctx = AgentContext(view, memory=ctx.memory, inputs=inputs)
+         try:
+             out = self._pm.run(agent_ctx)
+         except LLMError as exc:  # fail safe (R13): no new risk
+
+# atlas.agents.pods.global_macro.xǁGlobalMacroPodǁdraft__mutmut_95
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -44,7 +44,7 @@
+             "pnl": self.pnl(),
+             "outlook": ctx.outlook,
+         }
+-        agent_ctx = AgentContext(view, run_id=ctx.run_id, memory=ctx.memory, inputs=inputs)
++        agent_ctx = AgentContext(view, run_id=ctx.run_id, inputs=inputs)
+         try:
+             out = self._pm.run(agent_ctx)
+         except LLMError as exc:  # fail safe (R13): no new risk
+
+# atlas.agents.pods.global_macro.xǁGlobalMacroPodǁdraft__mutmut_102
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -48,7 +48,7 @@
+         try:
+             out = self._pm.run(agent_ctx)
+         except LLMError as exc:  # fail safe (R13): no new risk
+-            status, error = "failed", str(exc)
++            status, error = "failed", str(None)
+             _log.error("pod.pm_failed", pod=self.pod_id, as_of=day.isoformat(), error=error)
+         else:
+             answer = out.output
+
+# atlas.agents.pods.global_macro.xǁGlobalMacroPodǁdraft__mutmut_103
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -49,7 +49,7 @@
+             out = self._pm.run(agent_ctx)
+         except LLMError as exc:  # fail safe (R13): no new risk
+             status, error = "failed", str(exc)
+-            _log.error("pod.pm_failed", pod=self.pod_id, as_of=day.isoformat(), error=error)
++            _log.error(None, pod=self.pod_id, as_of=day.isoformat(), error=error)
+         else:
+             answer = out.output
+             status = "low_quality" if out.low_quality else "ok"
+
+# atlas.agents.pods.global_macro.xǁGlobalMacroPodǁdraft__mutmut_104
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -49,7 +49,7 @@
+             out = self._pm.run(agent_ctx)
+         except LLMError as exc:  # fail safe (R13): no new risk
+             status, error = "failed", str(exc)
+-            _log.error("pod.pm_failed", pod=self.pod_id, as_of=day.isoformat(), error=error)
++            _log.error("pod.pm_failed", pod=None, as_of=day.isoformat(), error=error)
+         else:
+             answer = out.output
+             status = "low_quality" if out.low_quality else "ok"
+
+# atlas.agents.pods.global_macro.xǁGlobalMacroPodǁdraft__mutmut_105
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -49,7 +49,7 @@
+             out = self._pm.run(agent_ctx)
+         except LLMError as exc:  # fail safe (R13): no new risk
+             status, error = "failed", str(exc)
+-            _log.error("pod.pm_failed", pod=self.pod_id, as_of=day.isoformat(), error=error)
++            _log.error("pod.pm_failed", pod=self.pod_id, as_of=None, error=error)
+         else:
+             answer = out.output
+             status = "low_quality" if out.low_quality else "ok"
+
+# atlas.agents.pods.global_macro.xǁGlobalMacroPodǁdraft__mutmut_106
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -49,7 +49,7 @@
+             out = self._pm.run(agent_ctx)
+         except LLMError as exc:  # fail safe (R13): no new risk
+             status, error = "failed", str(exc)
+-            _log.error("pod.pm_failed", pod=self.pod_id, as_of=day.isoformat(), error=error)
++            _log.error("pod.pm_failed", pod=self.pod_id, as_of=day.isoformat(), error=None)
+         else:
+             answer = out.output
+             status = "low_quality" if out.low_quality else "ok"
+
+# atlas.agents.pods.global_macro.xǁGlobalMacroPodǁdraft__mutmut_107
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -49,7 +49,7 @@
+             out = self._pm.run(agent_ctx)
+         except LLMError as exc:  # fail safe (R13): no new risk
+             status, error = "failed", str(exc)
+-            _log.error("pod.pm_failed", pod=self.pod_id, as_of=day.isoformat(), error=error)
++            _log.error(pod=self.pod_id, as_of=day.isoformat(), error=error)
+         else:
+             answer = out.output
+             status = "low_quality" if out.low_quality else "ok"
+
+# atlas.agents.pods.global_macro.xǁGlobalMacroPodǁdraft__mutmut_108
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -49,7 +49,7 @@
+             out = self._pm.run(agent_ctx)
+         except LLMError as exc:  # fail safe (R13): no new risk
+             status, error = "failed", str(exc)
+-            _log.error("pod.pm_failed", pod=self.pod_id, as_of=day.isoformat(), error=error)
++            _log.error("pod.pm_failed", as_of=day.isoformat(), error=error)
+         else:
+             answer = out.output
+             status = "low_quality" if out.low_quality else "ok"
+
+# atlas.agents.pods.global_macro.xǁGlobalMacroPodǁdraft__mutmut_109
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -49,7 +49,7 @@
+             out = self._pm.run(agent_ctx)
+         except LLMError as exc:  # fail safe (R13): no new risk
+             status, error = "failed", str(exc)
+-            _log.error("pod.pm_failed", pod=self.pod_id, as_of=day.isoformat(), error=error)
++            _log.error("pod.pm_failed", pod=self.pod_id, error=error)
+         else:
+             answer = out.output
+             status = "low_quality" if out.low_quality else "ok"
+
+# atlas.agents.pods.global_macro.xǁGlobalMacroPodǁdraft__mutmut_110
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -49,7 +49,7 @@
+             out = self._pm.run(agent_ctx)
+         except LLMError as exc:  # fail safe (R13): no new risk
+             status, error = "failed", str(exc)
+-            _log.error("pod.pm_failed", pod=self.pod_id, as_of=day.isoformat(), error=error)
++            _log.error("pod.pm_failed", pod=self.pod_id, as_of=day.isoformat(), )
+         else:
+             answer = out.output
+             status = "low_quality" if out.low_quality else "ok"
+
+# atlas.agents.pods.global_macro.xǁGlobalMacroPodǁdraft__mutmut_111
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -49,7 +49,7 @@
+             out = self._pm.run(agent_ctx)
+         except LLMError as exc:  # fail safe (R13): no new risk
+             status, error = "failed", str(exc)
+-            _log.error("pod.pm_failed", pod=self.pod_id, as_of=day.isoformat(), error=error)
++            _log.error("XXpod.pm_failedXX", pod=self.pod_id, as_of=day.isoformat(), error=error)
+         else:
+             answer = out.output
+             status = "low_quality" if out.low_quality else "ok"
+
+# atlas.agents.pods.global_macro.xǁGlobalMacroPodǁdraft__mutmut_112
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -49,7 +49,7 @@
+             out = self._pm.run(agent_ctx)
+         except LLMError as exc:  # fail safe (R13): no new risk
+             status, error = "failed", str(exc)
+-            _log.error("pod.pm_failed", pod=self.pod_id, as_of=day.isoformat(), error=error)
++            _log.error("POD.PM_FAILED", pod=self.pod_id, as_of=day.isoformat(), error=error)
+         else:
+             answer = out.output
+             status = "low_quality" if out.low_quality else "ok"
+
+# atlas.agents.pods.global_macro.xǁGlobalMacroPodǁdraft__mutmut_149
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -69,7 +69,7 @@
+         "trust": trust,
+         "items": {
+             i.ticker: {
+-                "blend": None if i.trend is None else i.trend.blend,
++                "blend": None if (i.trend is None) and False else i.trend.blend,
+                 "vol": i.vol,
+                 "held": i.held,
+             }
+
+# atlas.agents.pods.global_macro.xǁGlobalMacroPodǁdraft__mutmut_154
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -71,7 +71,7 @@
+             i.ticker: {
+                 "blend": None if i.trend is None else i.trend.blend,
+                 "vol": i.vol,
+-                "held": i.held,
++                "XXheldXX": i.held,
+             }
+             for i in slate.items
+         },
+
+# atlas.agents.pods.global_macro.xǁGlobalMacroPodǁdraft__mutmut_155
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -71,7 +71,7 @@
+             i.ticker: {
+                 "blend": None if i.trend is None else i.trend.blend,
+                 "vol": i.vol,
+-                "held": i.held,
++                "HELD": i.held,
+             }
+             for i in slate.items
+         },
+
+# atlas.agents.pods.global_macro.xǁGlobalMacroPodǁdraft__mutmut_159
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -76,7 +76,7 @@
+             for i in slate.items
+         },
+         "ineligible": dict(slate.ineligible),
+-        "forced_exits": dict(slate.forced_exits),
++        "XXforced_exitsXX": dict(slate.forced_exits),
+         "regime": regime_text(regime, regime_error),
+         **extra,
+     }
+
+# atlas.agents.pods.global_macro.xǁGlobalMacroPodǁdraft__mutmut_160
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -76,7 +76,7 @@
+             for i in slate.items
+         },
+         "ineligible": dict(slate.ineligible),
+-        "forced_exits": dict(slate.forced_exits),
++        "FORCED_EXITS": dict(slate.forced_exits),
+         "regime": regime_text(regime, regime_error),
+         **extra,
+     }
+
+# atlas.agents.pods.global_macro.x_global_macro_factory__mutmut_3
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -4,7 +4,7 @@
+     universe's tickers are checked to hold every hedge."""
+ 
+     def build(pod_id: str, config: PodConfig, atlas: AtlasConfig) -> Pod:
+-        pm = GlobalMacroPM(gateway, config=atlas, **agent_kwargs)
++        pm = GlobalMacroPM(gateway, config=None, **agent_kwargs)
+         universe = atlas.data.universes.get(config.universe)
+         tickers = universe.tickers if universe is not None and universe.tickers else None
+         return GlobalMacroPod(
+
+# atlas.agents.pods.global_macro.x_global_macro_factory__mutmut_5
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -4,7 +4,7 @@
+     universe's tickers are checked to hold every hedge."""
+ 
+     def build(pod_id: str, config: PodConfig, atlas: AtlasConfig) -> Pod:
+-        pm = GlobalMacroPM(gateway, config=atlas, **agent_kwargs)
++        pm = GlobalMacroPM(gateway, **agent_kwargs)
+         universe = atlas.data.universes.get(config.universe)
+         tickers = universe.tickers if universe is not None and universe.tickers else None
+         return GlobalMacroPod(
+
+# atlas.agents.pods.global_macro.x_global_macro_factory__mutmut_6
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -4,7 +4,7 @@
+     universe's tickers are checked to hold every hedge."""
+ 
+     def build(pod_id: str, config: PodConfig, atlas: AtlasConfig) -> Pod:
+-        pm = GlobalMacroPM(gateway, config=atlas, **agent_kwargs)
++        pm = GlobalMacroPM(gateway, config=atlas, )
+         universe = atlas.data.universes.get(config.universe)
+         tickers = universe.tickers if universe is not None and universe.tickers else None
+         return GlobalMacroPod(
+
+# atlas.agents.pods.global_macro.x_global_macro_factory__mutmut_11
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -6,7 +6,7 @@
+     def build(pod_id: str, config: PodConfig, atlas: AtlasConfig) -> Pod:
+         pm = GlobalMacroPM(gateway, config=atlas, **agent_kwargs)
+         universe = atlas.data.universes.get(config.universe)
+-        tickers = universe.tickers if universe is not None and universe.tickers else None
++        tickers = universe.tickers if (universe is not None and universe.tickers) or True else None
+         return GlobalMacroPod(
+             pod_id, config, pm, universe_tickers=tickers, audit=agent_kwargs.get("audit")
+         )
+
+# atlas.agents.pods.global_macro.x_global_macro_factory__mutmut_12
+--- src/atlas/agents/pods/global_macro.py
++++ src/atlas/agents/pods/global_macro.py
+@@ -6,7 +6,7 @@
+     def build(pod_id: str, config: PodConfig, atlas: AtlasConfig) -> Pod:
+         pm = GlobalMacroPM(gateway, config=atlas, **agent_kwargs)
+         universe = atlas.data.universes.get(config.universe)
+-        tickers = universe.tickers if universe is not None and universe.tickers else None
++        tickers = universe.tickers if universe is not None or universe.tickers else None
+         return GlobalMacroPod(
+             pod_id, config, pm, universe_tickers=tickers, audit=agent_kwargs.get("audit")
+         )
+
+# atlas.agents.pods.event_driven.x_upcoming_earnings__mutmut_11
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -7,7 +7,7 @@
+     if frame.empty:
+         return out
+     rows = frame.loc[(frame["event_type"] == "earnings") & frame["symbol"].notna()]
+-    for row in rows.itertuples(index=False):
++    for row in rows.itertuples(index=None):
+         symbol = str(row.symbol)
+         if symbols is not None and symbol not in symbols:
+             continue
+
+# atlas.agents.pods.event_driven.x_upcoming_earnings__mutmut_12
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -7,7 +7,7 @@
+     if frame.empty:
+         return out
+     rows = frame.loc[(frame["event_type"] == "earnings") & frame["symbol"].notna()]
+-    for row in rows.itertuples(index=False):
++    for row in rows.itertuples(index=True):
+         symbol = str(row.symbol)
+         if symbols is not None and symbol not in symbols:
+             continue
+
+# atlas.agents.pods.event_driven.x_upcoming_earnings__mutmut_37
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -13,6 +13,6 @@
+             continue
+         tod = row.time_of_day if isinstance(row.time_of_day, str) else "unknown"
+         event = UpcomingEvent(symbol, _day(row.event_date), tod, str(row.source))
+-        if symbol not in out or event.event_date < out[symbol].event_date:
++        if symbol not in out or event.event_date <= out[symbol].event_date:
+             out[symbol] = event
+     return dict(sorted(out.items()))
+
+# atlas.agents.pods.event_driven.x_sessions_ahead__mutmut_1
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -1,6 +1,6 @@
+ def sessions_ahead(calendar: TradingCalendar, day: date, target: date) -> int:
+     """The sessions after `day` up to and including `target` (0 when `target` is not after
+     `day`)."""
+-    if target <= day:
++    if target < day:
+         return 0
+     return len(calendar.sessions(calendar.next_session(day), target))
+
+# atlas.agents.pods.event_driven.xǁEventTradeǁ__post_init____mutmut_4
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -1,6 +1,6 @@
+ def __post_init__(self) -> None:
+     if not self.symbol or not self.key:
+-        raise ValueError("an event trade needs a symbol and an event key")
++        raise ValueError(None)
+     object.__setattr__(self, "kind", TradeKind(self.kind))
+     weight = self.weight
+     if isinstance(weight, bool) or not isinstance(weight, (int, float)):
+
+# atlas.agents.pods.event_driven.xǁEventTradeǁ__post_init____mutmut_5
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -1,6 +1,6 @@
+ def __post_init__(self) -> None:
+     if not self.symbol or not self.key:
+-        raise ValueError("an event trade needs a symbol and an event key")
++        raise ValueError("XXan event trade needs a symbol and an event keyXX")
+     object.__setattr__(self, "kind", TradeKind(self.kind))
+     weight = self.weight
+     if isinstance(weight, bool) or not isinstance(weight, (int, float)):
+
+# atlas.agents.pods.event_driven.xǁEventTradeǁ__post_init____mutmut_6
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -1,6 +1,6 @@
+ def __post_init__(self) -> None:
+     if not self.symbol or not self.key:
+-        raise ValueError("an event trade needs a symbol and an event key")
++        raise ValueError("AN EVENT TRADE NEEDS A SYMBOL AND AN EVENT KEY")
+     object.__setattr__(self, "kind", TradeKind(self.kind))
+     weight = self.weight
+     if isinstance(weight, bool) or not isinstance(weight, (int, float)):
+
+# atlas.agents.pods.event_driven.xǁEventTradeǁ__post_init____mutmut_13
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -1,7 +1,7 @@
+ def __post_init__(self) -> None:
+     if not self.symbol or not self.key:
+         raise ValueError("an event trade needs a symbol and an event key")
+-    object.__setattr__(self, "kind", TradeKind(self.kind))
++    object.__setattr__(self, "XXkindXX", TradeKind(self.kind))
+     weight = self.weight
+     if isinstance(weight, bool) or not isinstance(weight, (int, float)):
+         raise ValueError(f"{self.symbol}: weight must be a number, got {weight!r}")
+
+# atlas.agents.pods.event_driven.xǁEventTradeǁ__post_init____mutmut_14
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -1,7 +1,7 @@
+ def __post_init__(self) -> None:
+     if not self.symbol or not self.key:
+         raise ValueError("an event trade needs a symbol and an event key")
+-    object.__setattr__(self, "kind", TradeKind(self.kind))
++    object.__setattr__(self, "KIND", TradeKind(self.kind))
+     weight = self.weight
+     if isinstance(weight, bool) or not isinstance(weight, (int, float)):
+         raise ValueError(f"{self.symbol}: weight must be a number, got {weight!r}")
+
+# atlas.agents.pods.event_driven.xǁEventTradeǁ__post_init____mutmut_19
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -4,7 +4,7 @@
+     object.__setattr__(self, "kind", TradeKind(self.kind))
+     weight = self.weight
+     if isinstance(weight, bool) or not isinstance(weight, (int, float)):
+-        raise ValueError(f"{self.symbol}: weight must be a number, got {weight!r}")
++        raise ValueError(None)
+     if not (math.isfinite(weight) and 0 < abs(weight) <= 1):
+         raise ValueError(f"{self.symbol}: weight must be finite, non-zero and within ±1")
+     if not 0 <= self.conviction <= 1:
+
+# atlas.agents.pods.event_driven.xǁEventTradeǁ__post_init____mutmut_26
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -5,7 +5,7 @@
+     weight = self.weight
+     if isinstance(weight, bool) or not isinstance(weight, (int, float)):
+         raise ValueError(f"{self.symbol}: weight must be a number, got {weight!r}")
+-    if not (math.isfinite(weight) and 0 < abs(weight) <= 1):
++    if not (math.isfinite(weight) and 0 < abs(weight) < 1):
+         raise ValueError(f"{self.symbol}: weight must be finite, non-zero and within ±1")
+     if not 0 <= self.conviction <= 1:
+         raise ValueError(f"{self.symbol}: conviction must be in [0, 1], got {self.conviction}")
+
+# atlas.agents.pods.event_driven.xǁEventTradeǁ__post_init____mutmut_28
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -6,7 +6,7 @@
+     if isinstance(weight, bool) or not isinstance(weight, (int, float)):
+         raise ValueError(f"{self.symbol}: weight must be a number, got {weight!r}")
+     if not (math.isfinite(weight) and 0 < abs(weight) <= 1):
+-        raise ValueError(f"{self.symbol}: weight must be finite, non-zero and within ±1")
++        raise ValueError(None)
+     if not 0 <= self.conviction <= 1:
+         raise ValueError(f"{self.symbol}: conviction must be in [0, 1], got {self.conviction}")
+     if self.exit_by <= self.opened:
+
+# atlas.agents.pods.event_driven.xǁEventTradeǁ__post_init____mutmut_31
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -7,7 +7,7 @@
+         raise ValueError(f"{self.symbol}: weight must be a number, got {weight!r}")
+     if not (math.isfinite(weight) and 0 < abs(weight) <= 1):
+         raise ValueError(f"{self.symbol}: weight must be finite, non-zero and within ±1")
+-    if not 0 <= self.conviction <= 1:
++    if not 0 < self.conviction <= 1:
+         raise ValueError(f"{self.symbol}: conviction must be in [0, 1], got {self.conviction}")
+     if self.exit_by <= self.opened:
+         raise ValueError(f"{self.symbol}: exit_by {self.exit_by} is not after {self.opened}")
+
+# atlas.agents.pods.event_driven.xǁEventTradeǁ__post_init____mutmut_34
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -8,6 +8,6 @@
+     if not (math.isfinite(weight) and 0 < abs(weight) <= 1):
+         raise ValueError(f"{self.symbol}: weight must be finite, non-zero and within ±1")
+     if not 0 <= self.conviction <= 1:
+-        raise ValueError(f"{self.symbol}: conviction must be in [0, 1], got {self.conviction}")
++        raise ValueError(None)
+     if self.exit_by <= self.opened:
+         raise ValueError(f"{self.symbol}: exit_by {self.exit_by} is not after {self.opened}")
+
+# atlas.agents.pods.event_driven.xǁEventTradeǁ__post_init____mutmut_36
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -10,4 +10,4 @@
+     if not 0 <= self.conviction <= 1:
+         raise ValueError(f"{self.symbol}: conviction must be in [0, 1], got {self.conviction}")
+     if self.exit_by <= self.opened:
+-        raise ValueError(f"{self.symbol}: exit_by {self.exit_by} is not after {self.opened}")
++        raise ValueError(None)
+
+# atlas.agents.pods.event_driven.x_event_book_fingerprint__mutmut_2
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -2,7 +2,7 @@
+     """A digest of the settings an event book's state depends on: the pod's `event_driven`
+     rules and the PEAD settings (`quant.alpha.pead`)."""
+     raw = json.dumps(
+-        {"event_driven": settings.model_dump(mode="json"), "pead": pead.model_dump(mode="json")},
++        None,
+         sort_keys=True,
+         separators=(",", ":"),
+     )
+
+# atlas.agents.pods.event_driven.x_event_book_fingerprint__mutmut_3
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -3,7 +3,7 @@
+     rules and the PEAD settings (`quant.alpha.pead`)."""
+     raw = json.dumps(
+         {"event_driven": settings.model_dump(mode="json"), "pead": pead.model_dump(mode="json")},
+-        sort_keys=True,
++        sort_keys=None,
+         separators=(",", ":"),
+     )
+     return hashlib.blake2b(raw.encode(), digest_size=16).hexdigest()
+
+# atlas.agents.pods.event_driven.x_event_book_fingerprint__mutmut_4
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -4,6 +4,6 @@
+     raw = json.dumps(
+         {"event_driven": settings.model_dump(mode="json"), "pead": pead.model_dump(mode="json")},
+         sort_keys=True,
+-        separators=(",", ":"),
++        separators=None,
+     )
+     return hashlib.blake2b(raw.encode(), digest_size=16).hexdigest()
+
+# atlas.agents.pods.event_driven.x_event_book_fingerprint__mutmut_6
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -3,7 +3,6 @@
+     rules and the PEAD settings (`quant.alpha.pead`)."""
+     raw = json.dumps(
+         {"event_driven": settings.model_dump(mode="json"), "pead": pead.model_dump(mode="json")},
+-        sort_keys=True,
+         separators=(",", ":"),
+     )
+     return hashlib.blake2b(raw.encode(), digest_size=16).hexdigest()
+
+# atlas.agents.pods.event_driven.x_event_book_fingerprint__mutmut_7
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -4,6 +4,5 @@
+     raw = json.dumps(
+         {"event_driven": settings.model_dump(mode="json"), "pead": pead.model_dump(mode="json")},
+         sort_keys=True,
+-        separators=(",", ":"),
+-    )
++        )
+     return hashlib.blake2b(raw.encode(), digest_size=16).hexdigest()
+
+# atlas.agents.pods.event_driven.x_event_book_fingerprint__mutmut_8
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -2,7 +2,7 @@
+     """A digest of the settings an event book's state depends on: the pod's `event_driven`
+     rules and the PEAD settings (`quant.alpha.pead`)."""
+     raw = json.dumps(
+-        {"event_driven": settings.model_dump(mode="json"), "pead": pead.model_dump(mode="json")},
++        {"XXevent_drivenXX": settings.model_dump(mode="json"), "pead": pead.model_dump(mode="json")},
+         sort_keys=True,
+         separators=(",", ":"),
+     )
+
+# atlas.agents.pods.event_driven.x_event_book_fingerprint__mutmut_9
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -2,7 +2,7 @@
+     """A digest of the settings an event book's state depends on: the pod's `event_driven`
+     rules and the PEAD settings (`quant.alpha.pead`)."""
+     raw = json.dumps(
+-        {"event_driven": settings.model_dump(mode="json"), "pead": pead.model_dump(mode="json")},
++        {"EVENT_DRIVEN": settings.model_dump(mode="json"), "pead": pead.model_dump(mode="json")},
+         sort_keys=True,
+         separators=(",", ":"),
+     )
+
+# atlas.agents.pods.event_driven.x_event_book_fingerprint__mutmut_10
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -2,7 +2,7 @@
+     """A digest of the settings an event book's state depends on: the pod's `event_driven`
+     rules and the PEAD settings (`quant.alpha.pead`)."""
+     raw = json.dumps(
+-        {"event_driven": settings.model_dump(mode="json"), "pead": pead.model_dump(mode="json")},
++        {"event_driven": settings.model_dump(mode=None), "pead": pead.model_dump(mode="json")},
+         sort_keys=True,
+         separators=(",", ":"),
+     )
+
+# atlas.agents.pods.event_driven.x_event_book_fingerprint__mutmut_11
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -2,7 +2,7 @@
+     """A digest of the settings an event book's state depends on: the pod's `event_driven`
+     rules and the PEAD settings (`quant.alpha.pead`)."""
+     raw = json.dumps(
+-        {"event_driven": settings.model_dump(mode="json"), "pead": pead.model_dump(mode="json")},
++        {"event_driven": settings.model_dump(mode="XXjsonXX"), "pead": pead.model_dump(mode="json")},
+         sort_keys=True,
+         separators=(",", ":"),
+     )
+
+# atlas.agents.pods.event_driven.x_event_book_fingerprint__mutmut_12
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -2,7 +2,7 @@
+     """A digest of the settings an event book's state depends on: the pod's `event_driven`
+     rules and the PEAD settings (`quant.alpha.pead`)."""
+     raw = json.dumps(
+-        {"event_driven": settings.model_dump(mode="json"), "pead": pead.model_dump(mode="json")},
++        {"event_driven": settings.model_dump(mode="JSON"), "pead": pead.model_dump(mode="json")},
+         sort_keys=True,
+         separators=(",", ":"),
+     )
+
+# atlas.agents.pods.event_driven.x_event_book_fingerprint__mutmut_13
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -2,7 +2,7 @@
+     """A digest of the settings an event book's state depends on: the pod's `event_driven`
+     rules and the PEAD settings (`quant.alpha.pead`)."""
+     raw = json.dumps(
+-        {"event_driven": settings.model_dump(mode="json"), "pead": pead.model_dump(mode="json")},
++        {"event_driven": settings.model_dump(mode="json"), "XXpeadXX": pead.model_dump(mode="json")},
+         sort_keys=True,
+         separators=(",", ":"),
+     )
+
+# atlas.agents.pods.event_driven.x_event_book_fingerprint__mutmut_14
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -2,7 +2,7 @@
+     """A digest of the settings an event book's state depends on: the pod's `event_driven`
+     rules and the PEAD settings (`quant.alpha.pead`)."""
+     raw = json.dumps(
+-        {"event_driven": settings.model_dump(mode="json"), "pead": pead.model_dump(mode="json")},
++        {"event_driven": settings.model_dump(mode="json"), "PEAD": pead.model_dump(mode="json")},
+         sort_keys=True,
+         separators=(",", ":"),
+     )
+
+# atlas.agents.pods.event_driven.x_event_book_fingerprint__mutmut_15
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -2,7 +2,7 @@
+     """A digest of the settings an event book's state depends on: the pod's `event_driven`
+     rules and the PEAD settings (`quant.alpha.pead`)."""
+     raw = json.dumps(
+-        {"event_driven": settings.model_dump(mode="json"), "pead": pead.model_dump(mode="json")},
++        {"event_driven": settings.model_dump(mode="json"), "pead": pead.model_dump(mode=None)},
+         sort_keys=True,
+         separators=(",", ":"),
+     )
+
+# atlas.agents.pods.event_driven.x_event_book_fingerprint__mutmut_16
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -2,7 +2,7 @@
+     """A digest of the settings an event book's state depends on: the pod's `event_driven`
+     rules and the PEAD settings (`quant.alpha.pead`)."""
+     raw = json.dumps(
+-        {"event_driven": settings.model_dump(mode="json"), "pead": pead.model_dump(mode="json")},
++        {"event_driven": settings.model_dump(mode="json"), "pead": pead.model_dump(mode="XXjsonXX")},
+         sort_keys=True,
+         separators=(",", ":"),
+     )
+
+# atlas.agents.pods.event_driven.x_event_book_fingerprint__mutmut_17
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -2,7 +2,7 @@
+     """A digest of the settings an event book's state depends on: the pod's `event_driven`
+     rules and the PEAD settings (`quant.alpha.pead`)."""
+     raw = json.dumps(
+-        {"event_driven": settings.model_dump(mode="json"), "pead": pead.model_dump(mode="json")},
++        {"event_driven": settings.model_dump(mode="json"), "pead": pead.model_dump(mode="JSON")},
+         sort_keys=True,
+         separators=(",", ":"),
+     )
+
+# atlas.agents.pods.event_driven.x_event_book_fingerprint__mutmut_18
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -3,7 +3,7 @@
+     rules and the PEAD settings (`quant.alpha.pead`)."""
+     raw = json.dumps(
+         {"event_driven": settings.model_dump(mode="json"), "pead": pead.model_dump(mode="json")},
+-        sort_keys=True,
++        sort_keys=False,
+         separators=(",", ":"),
+     )
+     return hashlib.blake2b(raw.encode(), digest_size=16).hexdigest()
+
+# atlas.agents.pods.event_driven.x_event_book_fingerprint__mutmut_19
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -4,6 +4,6 @@
+     raw = json.dumps(
+         {"event_driven": settings.model_dump(mode="json"), "pead": pead.model_dump(mode="json")},
+         sort_keys=True,
+-        separators=(",", ":"),
++        separators=("XX,XX", ":"),
+     )
+     return hashlib.blake2b(raw.encode(), digest_size=16).hexdigest()
+
+# atlas.agents.pods.event_driven.x_event_book_fingerprint__mutmut_20
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -4,6 +4,6 @@
+     raw = json.dumps(
+         {"event_driven": settings.model_dump(mode="json"), "pead": pead.model_dump(mode="json")},
+         sort_keys=True,
+-        separators=(",", ":"),
++        separators=(",", "XX:XX"),
+     )
+     return hashlib.blake2b(raw.encode(), digest_size=16).hexdigest()
+
+# atlas.agents.pods.event_driven.x_event_book_fingerprint__mutmut_23
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -6,4 +6,4 @@
+         sort_keys=True,
+         separators=(",", ":"),
+     )
+-    return hashlib.blake2b(raw.encode(), digest_size=16).hexdigest()
++    return hashlib.blake2b(digest_size=16).hexdigest()
+
+# atlas.agents.pods.event_driven.x_event_book_fingerprint__mutmut_24
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -6,4 +6,4 @@
+         sort_keys=True,
+         separators=(",", ":"),
+     )
+-    return hashlib.blake2b(raw.encode(), digest_size=16).hexdigest()
++    return hashlib.blake2b(raw.encode(), ).hexdigest()
+
+# atlas.agents.pods.event_driven.x_event_book_fingerprint__mutmut_25
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -6,4 +6,4 @@
+         sort_keys=True,
+         separators=(",", ":"),
+     )
+-    return hashlib.blake2b(raw.encode(), digest_size=16).hexdigest()
++    return hashlib.blake2b(raw.encode(), digest_size=17).hexdigest()
+
+# atlas.agents.pods.event_driven.xǁEventBookǁ__post_init____mutmut_9
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -2,6 +2,6 @@
+     for symbol, trade in self.trades.items():
+         if trade.symbol != symbol:
+             raise ValueError(f"the trade on {trade.symbol} is keyed {symbol!r}")
+-    object.__setattr__(self, "trades", FrozenDict(dict(sorted(self.trades.items()))))
++    object.__setattr__(self, "XXtradesXX", FrozenDict(dict(sorted(self.trades.items()))))
+     object.__setattr__(self, "pre_decided", _dates(self.pre_decided))
+     object.__setattr__(self, "post_decided", _dates(self.post_decided))
+
+# atlas.agents.pods.event_driven.xǁEventBookǁ__post_init____mutmut_10
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -2,6 +2,6 @@
+     for symbol, trade in self.trades.items():
+         if trade.symbol != symbol:
+             raise ValueError(f"the trade on {trade.symbol} is keyed {symbol!r}")
+-    object.__setattr__(self, "trades", FrozenDict(dict(sorted(self.trades.items()))))
++    object.__setattr__(self, "TRADES", FrozenDict(dict(sorted(self.trades.items()))))
+     object.__setattr__(self, "pre_decided", _dates(self.pre_decided))
+     object.__setattr__(self, "post_decided", _dates(self.post_decided))
+
+# atlas.agents.pods.event_driven.xǁEventBookǁ__post_init____mutmut_20
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -3,5 +3,5 @@
+         if trade.symbol != symbol:
+             raise ValueError(f"the trade on {trade.symbol} is keyed {symbol!r}")
+     object.__setattr__(self, "trades", FrozenDict(dict(sorted(self.trades.items()))))
+-    object.__setattr__(self, "pre_decided", _dates(self.pre_decided))
++    object.__setattr__(self, "XXpre_decidedXX", _dates(self.pre_decided))
+     object.__setattr__(self, "post_decided", _dates(self.post_decided))
+
+# atlas.agents.pods.event_driven.xǁEventBookǁ__post_init____mutmut_21
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -3,5 +3,5 @@
+         if trade.symbol != symbol:
+             raise ValueError(f"the trade on {trade.symbol} is keyed {symbol!r}")
+     object.__setattr__(self, "trades", FrozenDict(dict(sorted(self.trades.items()))))
+-    object.__setattr__(self, "pre_decided", _dates(self.pre_decided))
++    object.__setattr__(self, "PRE_DECIDED", _dates(self.pre_decided))
+     object.__setattr__(self, "post_decided", _dates(self.post_decided))
+
+# atlas.agents.pods.event_driven.xǁEventBookǁ__post_init____mutmut_29
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -4,4 +4,4 @@
+             raise ValueError(f"the trade on {trade.symbol} is keyed {symbol!r}")
+     object.__setattr__(self, "trades", FrozenDict(dict(sorted(self.trades.items()))))
+     object.__setattr__(self, "pre_decided", _dates(self.pre_decided))
+-    object.__setattr__(self, "post_decided", _dates(self.post_decided))
++    object.__setattr__(self, "XXpost_decidedXX", _dates(self.post_decided))
+
+# atlas.agents.pods.event_driven.xǁEventBookǁ__post_init____mutmut_30
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -4,4 +4,4 @@
+             raise ValueError(f"the trade on {trade.symbol} is keyed {symbol!r}")
+     object.__setattr__(self, "trades", FrozenDict(dict(sorted(self.trades.items()))))
+     object.__setattr__(self, "pre_decided", _dates(self.pre_decided))
+-    object.__setattr__(self, "post_decided", _dates(self.post_decided))
++    object.__setattr__(self, "POST_DECIDED", _dates(self.post_decided))
+
+# atlas.agents.pods.event_driven.xǁEventBookǁto_dict__mutmut_5
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -2,7 +2,7 @@
+     """Plain JSON values."""
+     return {
+         "fingerprint": self.fingerprint,
+-        "day": None if self.day is None else self.day.isoformat(),
++        "day": None if (self.day is None) and False else self.day.isoformat(),
+         "trades": [t.to_dict() for t in self.trades.values()],
+         "pre_decided": {s: d.isoformat() for s, d in self.pre_decided.items()},
+         "post_decided": {k: d.isoformat() for k, d in self.post_decided.items()},
+
+# atlas.agents.pods.event_driven.xǁEventBookǁfrom_dict__mutmut_18
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -4,7 +4,7 @@
+     trades = [EventTrade.from_dict(row) for row in data["trades"]]
+     return cls(
+         fingerprint=str(data["fingerprint"]),
+-        day=None if data["day"] is None else date.fromisoformat(data["day"]),
++        day=None if (data["day"] is None) and False else date.fromisoformat(data["day"]),
+         trades={t.symbol: t for t in trades},
+         pre_decided={s: date.fromisoformat(d) for s, d in data["pre_decided"].items()},
+         post_decided={k: date.fromisoformat(d) for k, d in data["post_decided"].items()},
+
+# atlas.agents.pods.event_driven.xǁPreCandidateǁexit_for__mutmut_3
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -1,3 +1,3 @@
+ def exit_for(self, side: int) -> date | None:
+     """The hard exit of a trade on `side` (`None`: no such trade)."""
+-    return self.exit_long if side > 0 else self.exit_short
++    return self.exit_long if side >= 0 else self.exit_short
+
+# atlas.agents.pods.event_driven.x_pre_event_candidates__mutmut_79
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -43,7 +43,7 @@
+         move = math.fsum(cars) / len(cars) if cars else None
+         found.append(
+             PreCandidate(
+-                event, ahead, move, len(cars), latest, exit_short, bool(confirmed), earliest
++                event, ahead, move, len(cars), latest, exit_short, bool(confirmed), None
+             )
+         )
+     found.sort(key=lambda c: (c.move is None, -(c.move or 0.0), c.ahead, c.symbol))
+
+# atlas.agents.pods.event_driven.x_pre_event_candidates__mutmut_87
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -43,8 +43,7 @@
+         move = math.fsum(cars) / len(cars) if cars else None
+         found.append(
+             PreCandidate(
+-                event, ahead, move, len(cars), latest, exit_short, bool(confirmed), earliest
+-            )
++                event, ahead, move, len(cars), latest, exit_short, bool(confirmed), )
+         )
+     found.sort(key=lambda c: (c.move is None, -(c.move or 0.0), c.ahead, c.symbol))
+     return tuple(found[: cfg.max_pre_event_names])
+
+# atlas.agents.pods.event_driven.x_pre_event_candidates__mutmut_94
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -46,5 +46,5 @@
+                 event, ahead, move, len(cars), latest, exit_short, bool(confirmed), earliest
+             )
+         )
+-    found.sort(key=lambda c: (c.move is None, -(c.move or 0.0), c.ahead, c.symbol))
++    found.sort(key=lambda c: (c.move is None, -(c.move or 1.0), c.ahead, c.symbol))
+     return tuple(found[: cfg.max_pre_event_names])
+
+# atlas.agents.pods.event_driven.x_drift_exit_by__mutmut_16
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -12,7 +12,7 @@
+         calendar.offset(day, cfg.drift_horizon_sessions),
+         calendar.offset(window_end, cfg.post_event_sessions),
+     )
+-    if side < 0 and not confirmed and next_event is not None:
++    if side <= 0 and not confirmed and next_event is not None:
+         before = last_session_before_reaction(
+             next_event, calendar, margin=cfg.estimate_margin_sessions
+         )
+
+# atlas.agents.pods.event_driven.x_drift_exit_by__mutmut_17
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -12,7 +12,7 @@
+         calendar.offset(day, cfg.drift_horizon_sessions),
+         calendar.offset(window_end, cfg.post_event_sessions),
+     )
+-    if side < 0 and not confirmed and next_event is not None:
++    if side < 1 and not confirmed and next_event is not None:
+         before = last_session_before_reaction(
+             next_event, calendar, margin=cfg.estimate_margin_sessions
+         )
+
+# atlas.agents.pods.event_driven.x_drift_exit_by__mutmut_23
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -14,7 +14,7 @@
+     )
+     if side < 0 and not confirmed and next_event is not None:
+         before = last_session_before_reaction(
+-            next_event, calendar, margin=cfg.estimate_margin_sessions
++            next_event, calendar, margin=None
+         )
+         exit_by = min(exit_by, before)
+     return exit_by
+
+# atlas.agents.pods.event_driven.x_post_event_candidates__mutmut_4
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -17,7 +17,7 @@
+     found: list[PostCandidate] = []
+     for symbol in sorted(members):
+         if symbol in book.trades:
+-            continue
++            break
+         reaction = reaction_of(symbol)
+         if reaction is None or not math.isfinite(reaction.car) or reaction.car == 0:
+             continue
+
+# atlas.agents.pods.event_driven.x_post_event_candidates__mutmut_13
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -19,7 +19,7 @@
+         if symbol in book.trades:
+             continue
+         reaction = reaction_of(symbol)
+-        if reaction is None or not math.isfinite(reaction.car) or reaction.car == 0:
++        if reaction is None or not math.isfinite(reaction.car) or reaction.car == 1:
+             continue
+         if post_key(symbol, reaction.window_end) in book.post_decided:
+             continue
+
+# atlas.agents.pods.event_driven.x_post_event_candidates__mutmut_20
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -22,7 +22,7 @@
+         if reaction is None or not math.isfinite(reaction.car) or reaction.car == 0:
+             continue
+         if post_key(symbol, reaction.window_end) in book.post_decided:
+-            continue
++            break
+         decay = pead_decay(reaction.age, pead.decay_sessions)
+         confidence = decay * min(abs(reaction.car) / pead.car_full, 1.0)
+         if decay <= 0 or confidence < cfg.min_pead_confidence - TOLERANCE:
+
+# atlas.agents.pods.event_driven.x_post_event_candidates__mutmut_34
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -24,7 +24,7 @@
+         if post_key(symbol, reaction.window_end) in book.post_decided:
+             continue
+         decay = pead_decay(reaction.age, pead.decay_sessions)
+-        confidence = decay * min(abs(reaction.car) / pead.car_full, 1.0)
++        confidence = decay * min(abs(reaction.car) / pead.car_full, 2.0)
+         if decay <= 0 or confidence < cfg.min_pead_confidence - TOLERANCE:
+             continue
+         side = 1 if reaction.car > 0 else -1
+
+# atlas.agents.pods.event_driven.x_post_event_candidates__mutmut_36
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -25,7 +25,7 @@
+             continue
+         decay = pead_decay(reaction.age, pead.decay_sessions)
+         confidence = decay * min(abs(reaction.car) / pead.car_full, 1.0)
+-        if decay <= 0 or confidence < cfg.min_pead_confidence - TOLERANCE:
++        if decay < 0 or confidence < cfg.min_pead_confidence - TOLERANCE:
+             continue
+         side = 1 if reaction.car > 0 else -1
+         shortable = shortable_of(symbol)
+
+# atlas.agents.pods.event_driven.x_post_event_candidates__mutmut_38
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -25,7 +25,7 @@
+             continue
+         decay = pead_decay(reaction.age, pead.decay_sessions)
+         confidence = decay * min(abs(reaction.car) / pead.car_full, 1.0)
+-        if decay <= 0 or confidence < cfg.min_pead_confidence - TOLERANCE:
++        if decay <= 0 or confidence <= cfg.min_pead_confidence - TOLERANCE:
+             continue
+         side = 1 if reaction.car > 0 else -1
+         shortable = shortable_of(symbol)
+
+# atlas.agents.pods.event_driven.x_post_event_candidates__mutmut_44
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -27,7 +27,7 @@
+         confidence = decay * min(abs(reaction.car) / pead.car_full, 1.0)
+         if decay <= 0 or confidence < cfg.min_pead_confidence - TOLERANCE:
+             continue
+-        side = 1 if reaction.car > 0 else -1
++        side = 2 if reaction.car > 0 else -1
+         shortable = shortable_of(symbol)
+         if side < 0 and not shortable:
+             continue
+
+# atlas.agents.pods.event_driven.x_post_event_candidates__mutmut_45
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -27,7 +27,7 @@
+         confidence = decay * min(abs(reaction.car) / pead.car_full, 1.0)
+         if decay <= 0 or confidence < cfg.min_pead_confidence - TOLERANCE:
+             continue
+-        side = 1 if reaction.car > 0 else -1
++        side = 1 if reaction.car >= 0 else -1
+         shortable = shortable_of(symbol)
+         if side < 0 and not shortable:
+             continue
+
+# atlas.agents.pods.event_driven.x_post_event_candidates__mutmut_48
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -27,7 +27,7 @@
+         confidence = decay * min(abs(reaction.car) / pead.car_full, 1.0)
+         if decay <= 0 or confidence < cfg.min_pead_confidence - TOLERANCE:
+             continue
+-        side = 1 if reaction.car > 0 else -1
++        side = 1 if reaction.car > 0 else -2
+         shortable = shortable_of(symbol)
+         if side < 0 and not shortable:
+             continue
+
+# atlas.agents.pods.event_driven.x_post_event_candidates__mutmut_52
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -29,7 +29,7 @@
+             continue
+         side = 1 if reaction.car > 0 else -1
+         shortable = shortable_of(symbol)
+-        if side < 0 and not shortable:
++        if side <= 0 and not shortable:
+             continue
+         confirmed = bool(shortable and borrow_of(symbol))
+         exit_by = drift_exit_by(
+
+# atlas.agents.pods.event_driven.x_post_event_candidates__mutmut_53
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -29,7 +29,7 @@
+             continue
+         side = 1 if reaction.car > 0 else -1
+         shortable = shortable_of(symbol)
+-        if side < 0 and not shortable:
++        if side < 1 and not shortable:
+             continue
+         confirmed = bool(shortable and borrow_of(symbol))
+         exit_by = drift_exit_by(
+
+# atlas.agents.pods.event_driven.x_post_event_candidates__mutmut_77
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -36,7 +36,7 @@
+             day, reaction.window_end, side, confirmed, events.get(symbol), calendar, cfg
+         )
+         if exit_by <= day:
+-            continue
++            break
+         found.append(
+             PostCandidate(
+                 symbol,
+
+# atlas.agents.pods.event_driven.x_post_event_candidates__mutmut_85
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -45,7 +45,7 @@
+                 reaction.age,
+                 confidence,
+                 exit_by,
+-                confirmed,
++                None,
+             )
+         )
+     found.sort(key=lambda c: (-c.confidence, c.symbol))
+
+# atlas.agents.pods.event_driven.x_forced_exits__mutmut_2
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -12,7 +12,7 @@
+     reason."""
+     out: dict[str, str] = {}
+     for symbol, trade in book.trades.items():
+-        if trade.exit_by < day:
++        if trade.exit_by <= day:
+             out[symbol] = f"overdue: hard exit was {trade.exit_by.isoformat()}"
+         elif trade.exit_by == day:
+             out[symbol] = f"hard exit {trade.exit_by.isoformat()} ({trade.kind.value}-event)"
+
+# atlas.agents.pods.event_driven.x_forced_exits__mutmut_7
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -16,7 +16,7 @@
+             out[symbol] = f"overdue: hard exit was {trade.exit_by.isoformat()}"
+         elif trade.exit_by == day:
+             out[symbol] = f"hard exit {trade.exit_by.isoformat()} ({trade.kind.value}-event)"
+-        elif trade.side < 0 and not shortable_of(symbol):
++        elif trade.side <= 0 and not shortable_of(symbol):
+             out[symbol] = "short of a name no longer shortable"
+         elif trade.side < 0 and not borrow_of(symbol) and symbol in events:
+             event = events[symbol]
+
+# atlas.agents.pods.event_driven.x_forced_exits__mutmut_8
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -16,7 +16,7 @@
+             out[symbol] = f"overdue: hard exit was {trade.exit_by.isoformat()}"
+         elif trade.exit_by == day:
+             out[symbol] = f"hard exit {trade.exit_by.isoformat()} ({trade.kind.value}-event)"
+-        elif trade.side < 0 and not shortable_of(symbol):
++        elif trade.side < 1 and not shortable_of(symbol):
+             out[symbol] = "short of a name no longer shortable"
+         elif trade.side < 0 and not borrow_of(symbol) and symbol in events:
+             event = events[symbol]
+
+# atlas.agents.pods.event_driven.x_forced_exits__mutmut_12
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -17,7 +17,7 @@
+         elif trade.exit_by == day:
+             out[symbol] = f"hard exit {trade.exit_by.isoformat()} ({trade.kind.value}-event)"
+         elif trade.side < 0 and not shortable_of(symbol):
+-            out[symbol] = "short of a name no longer shortable"
++            out[symbol] = "XXshort of a name no longer shortableXX"
+         elif trade.side < 0 and not borrow_of(symbol) and symbol in events:
+             event = events[symbol]
+             before = last_session_before_reaction(
+
+# atlas.agents.pods.event_driven.x_forced_exits__mutmut_16
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -18,7 +18,7 @@
+             out[symbol] = f"hard exit {trade.exit_by.isoformat()} ({trade.kind.value}-event)"
+         elif trade.side < 0 and not shortable_of(symbol):
+             out[symbol] = "short of a name no longer shortable"
+-        elif trade.side < 0 and not borrow_of(symbol) and symbol in events:
++        elif trade.side <= 0 and not borrow_of(symbol) and symbol in events:
+             event = events[symbol]
+             before = last_session_before_reaction(
+                 event, calendar, margin=cfg.estimate_margin_sessions
+
+# atlas.agents.pods.event_driven.x_forced_exits__mutmut_17
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -18,7 +18,7 @@
+             out[symbol] = f"hard exit {trade.exit_by.isoformat()} ({trade.kind.value}-event)"
+         elif trade.side < 0 and not shortable_of(symbol):
+             out[symbol] = "short of a name no longer shortable"
+-        elif trade.side < 0 and not borrow_of(symbol) and symbol in events:
++        elif trade.side < 1 and not borrow_of(symbol) and symbol in events:
+             event = events[symbol]
+             before = last_session_before_reaction(
+                 event, calendar, margin=cfg.estimate_margin_sessions
+
+# atlas.agents.pods.event_driven.x_forced_exits__mutmut_25
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -21,7 +21,7 @@
+         elif trade.side < 0 and not borrow_of(symbol) and symbol in events:
+             event = events[symbol]
+             before = last_session_before_reaction(
+-                event, calendar, margin=cfg.estimate_margin_sessions
++                event, calendar, margin=None
+             )
+             if before <= day:
+                 out[symbol] = (
+
+# atlas.agents.pods.event_driven.x_size_of__mutmut_5
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -1,6 +1,6 @@
+ def size_of(kind: TradeKind, side: int, conviction: float, cfg: EventDrivenPodConfig) -> float:
+     """The target weight of a new trade (plan R16)."""
+     if side not in (1, -1):
+-        raise ValueError(f"side must be +1 or -1, got {side}")
++        raise ValueError(None)
+     cap = cfg.pre_event_max_weight if kind is TradeKind.PRE else cfg.post_event_max_weight
+     return side * cap * conviction
+
+# atlas.agents.pods.event_driven.xǁEventSlateǁ__post_init____mutmut_7
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -1,6 +1,6 @@
+ def __post_init__(self) -> None:
+     object.__setattr__(
+-        self, "forced_exits", FrozenDict(dict(sorted(self.forced_exits.items())))
++        self, "XXforced_exitsXX", FrozenDict(dict(sorted(self.forced_exits.items())))
+     )
+     object.__setattr__(
+         self, "research_failed", FrozenDict(dict(sorted(self.research_failed.items())))
+
+# atlas.agents.pods.event_driven.xǁEventSlateǁ__post_init____mutmut_8
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -1,6 +1,6 @@
+ def __post_init__(self) -> None:
+     object.__setattr__(
+-        self, "forced_exits", FrozenDict(dict(sorted(self.forced_exits.items())))
++        self, "FORCED_EXITS", FrozenDict(dict(sorted(self.forced_exits.items())))
+     )
+     object.__setattr__(
+         self, "research_failed", FrozenDict(dict(sorted(self.research_failed.items())))
+
+# atlas.agents.pods.event_driven.xǁEventSlateǁ__post_init____mutmut_18
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -3,5 +3,5 @@
+         self, "forced_exits", FrozenDict(dict(sorted(self.forced_exits.items())))
+     )
+     object.__setattr__(
+-        self, "research_failed", FrozenDict(dict(sorted(self.research_failed.items())))
++        self, "XXresearch_failedXX", FrozenDict(dict(sorted(self.research_failed.items())))
+     )
+
+# atlas.agents.pods.event_driven.xǁEventSlateǁ__post_init____mutmut_19
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -3,5 +3,5 @@
+         self, "forced_exits", FrozenDict(dict(sorted(self.forced_exits.items())))
+     )
+     object.__setattr__(
+-        self, "research_failed", FrozenDict(dict(sorted(self.research_failed.items())))
++        self, "RESEARCH_FAILED", FrozenDict(dict(sorted(self.research_failed.items())))
+     )
+
+# atlas.agents.pods.event_driven.x__clip_text__mutmut_1
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -1,2 +1,2 @@
+ def _clip_text(text: str, limit: int) -> str:
+-    return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
++    return text if (len(text) <= limit) and False else text[: limit - 1].rstrip() + "…"
+
+# atlas.agents.pods.event_driven.x__clip_text__mutmut_2
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -1,2 +1,2 @@
+ def _clip_text(text: str, limit: int) -> str:
+-    return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
++    return text if (len(text) <= limit) or True else text[: limit - 1].rstrip() + "…"
+
+# atlas.agents.pods.event_driven.x__clip_text__mutmut_3
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -1,2 +1,2 @@
+ def _clip_text(text: str, limit: int) -> str:
+-    return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
++    return text if len(text) < limit else text[: limit - 1].rstrip() + "…"
+
+# atlas.agents.pods.event_driven.x__clip_text__mutmut_4
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -1,2 +1,2 @@
+ def _clip_text(text: str, limit: int) -> str:
+-    return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
++    return text if len(text) <= limit else text[: limit - 1].rstrip() - "…"
+
+# atlas.agents.pods.event_driven.x__clip_text__mutmut_5
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -1,2 +1,2 @@
+ def _clip_text(text: str, limit: int) -> str:
+-    return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
++    return text if len(text) <= limit else text[: limit - 1].lstrip() + "…"
+
+# atlas.agents.pods.event_driven.x__clip_text__mutmut_6
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -1,2 +1,2 @@
+ def _clip_text(text: str, limit: int) -> str:
+-    return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
++    return text if len(text) <= limit else text[: limit + 1].rstrip() + "…"
+
+# atlas.agents.pods.event_driven.x__clip_text__mutmut_7
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -1,2 +1,2 @@
+ def _clip_text(text: str, limit: int) -> str:
+-    return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
++    return text if len(text) <= limit else text[: limit - 2].rstrip() + "…"
+
+# atlas.agents.pods.event_driven.x__clip_text__mutmut_8
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -1,2 +1,2 @@
+ def _clip_text(text: str, limit: int) -> str:
+-    return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
++    return text if len(text) <= limit else text[: limit - 1].rstrip() + "XX…XX"
+
+# atlas.agents.pods.event_driven.x_decide_events__mutmut_45
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -47,7 +47,7 @@
+             post_decided[post_c.key] = post_c.window_end
+ 
+     def room(weight: float) -> bool:
+-        names = len(trades) + 1 <= mandate.max_names
++        names = len(trades) - 1 <= mandate.max_names
+         gross = book_gross() + abs(weight) <= mandate.max_gross + GROSS_TOLERANCE
+         return names and gross
+ 
+
+# atlas.agents.pods.event_driven.x_decide_events__mutmut_51
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -48,7 +48,7 @@
+ 
+     def room(weight: float) -> bool:
+         names = len(trades) + 1 <= mandate.max_names
+-        gross = book_gross() + abs(weight) <= mandate.max_gross + GROSS_TOLERANCE
++        gross = book_gross() + abs(weight) < mandate.max_gross + GROSS_TOLERANCE
+         return names and gross
+ 
+     def book_gross() -> float:
+
+# atlas.agents.pods.event_driven.x_decide_events__mutmut_52
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -48,7 +48,7 @@
+ 
+     def room(weight: float) -> bool:
+         names = len(trades) + 1 <= mandate.max_names
+-        gross = book_gross() + abs(weight) <= mandate.max_gross + GROSS_TOLERANCE
++        gross = book_gross() + abs(weight) <= mandate.max_gross - GROSS_TOLERANCE
+         return names and gross
+ 
+     def book_gross() -> float:
+
+# atlas.agents.pods.event_driven.x_decide_events__mutmut_56
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -63,7 +63,7 @@
+         key: str,
+         confirmed: bool,
+     ) -> None:
+-        if choice.conviction < cfg.min_conviction_open - TOLERANCE:
++        if choice.conviction <= cfg.min_conviction_open - TOLERANCE:
+             clips.append(
+                 Clip(
+                     symbol,
+
+# atlas.agents.pods.event_driven.x_decide_events__mutmut_65
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -69,7 +69,7 @@
+                     symbol,
+                     MandateRule.POD_RULE,
+                     f"conviction {choice.conviction:.2f} below {cfg.min_conviction_open:.2f}: "
+-                    "not opened",
++                    "XXnot openedXX",
+                 )
+             )
+             return
+
+# atlas.agents.pods.event_driven.x_decide_events__mutmut_66
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -69,7 +69,7 @@
+                     symbol,
+                     MandateRule.POD_RULE,
+                     f"conviction {choice.conviction:.2f} below {cfg.min_conviction_open:.2f}: "
+-                    "not opened",
++                    "NOT OPENED",
+                 )
+             )
+             return
+
+# atlas.agents.pods.event_driven.x_decide_events__mutmut_69
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -73,7 +73,7 @@
+                 )
+             )
+             return
+-        if exit_by is None or exit_by <= day:
++        if exit_by is None or exit_by < day:
+             clips.append(
+                 Clip(
+                     symbol,
+
+# atlas.agents.pods.event_driven.x_decide_events__mutmut_77
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -78,7 +78,7 @@
+                 Clip(
+                     symbol,
+                     MandateRule.POD_RULE,
+-                    "no short through earnings with unconfirmed borrow (or not shortable): "
++                    "XXno short through earnings with unconfirmed borrow (or not shortable): XX"
+                     "not opened",
+                 )
+             )
+
+# atlas.agents.pods.event_driven.x_decide_events__mutmut_79
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -79,7 +79,7 @@
+                     symbol,
+                     MandateRule.POD_RULE,
+                     "no short through earnings with unconfirmed borrow (or not shortable): "
+-                    "not opened",
++                    "XXnot openedXX",
+                 )
+             )
+             return
+
+# atlas.agents.pods.event_driven.x_decide_events__mutmut_80
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -79,7 +79,7 @@
+                     symbol,
+                     MandateRule.POD_RULE,
+                     "no short through earnings with unconfirmed borrow (or not shortable): "
+-                    "not opened",
++                    "NOT OPENED",
+                 )
+             )
+             return
+
+# atlas.agents.pods.event_driven.x_decide_events__mutmut_94
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -88,7 +88,7 @@
+             clips.append(
+                 Clip(
+                     symbol,
+-                    MandateRule.POD_RULE,
++                    None,
+                     f"no room in the mandate ({mandate.max_names} names, gross "
+                     f"{mandate.max_gross:.3f}): not opened",
+                 )
+
+# atlas.agents.pods.event_driven.x_decide_events__mutmut_118
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -102,7 +102,7 @@
+             exit_by=exit_by,
+             key=key,
+             conviction=float(choice.conviction),
+-            borrow_confirmed=confirmed if side < 0 else False,
++            borrow_confirmed=confirmed if (side < 0) or True else False,
+         )
+         opened.append(symbol)
+ 
+
+# atlas.agents.pods.event_driven.x_decide_events__mutmut_119
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -102,7 +102,7 @@
+             exit_by=exit_by,
+             key=key,
+             conviction=float(choice.conviction),
+-            borrow_confirmed=confirmed if side < 0 else False,
++            borrow_confirmed=confirmed if side <= 0 else False,
+         )
+         opened.append(symbol)
+ 
+
+# atlas.agents.pods.event_driven.x_decide_events__mutmut_120
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -102,7 +102,7 @@
+             exit_by=exit_by,
+             key=key,
+             conviction=float(choice.conviction),
+-            borrow_confirmed=confirmed if side < 0 else False,
++            borrow_confirmed=confirmed if side < 1 else False,
+         )
+         opened.append(symbol)
+ 
+
+# atlas.agents.pods.event_driven.x_decide_events__mutmut_121
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -102,7 +102,7 @@
+             exit_by=exit_by,
+             key=key,
+             conviction=float(choice.conviction),
+-            borrow_confirmed=confirmed if side < 0 else False,
++            borrow_confirmed=confirmed if side < 0 else True,
+         )
+         opened.append(symbol)
+ 
+
+# atlas.agents.pods.event_driven.x_decide_events__mutmut_128
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -109,7 +109,7 @@
+     if status == "ok":
+         for post_c in slate.post:
+             choice = decisions.get(post_c.symbol)
+-            if choice is None or choice.action is not EventAction.OPEN or post_c.symbol in trades:
++            if choice is None or choice.action is not EventAction.OPEN and post_c.symbol in trades:
+                 continue
+             if choice.side is not None and choice.side.sign != post_c.side:
+                 clips.append(
+
+# atlas.agents.pods.event_driven.x_decide_events__mutmut_129
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -109,7 +109,7 @@
+     if status == "ok":
+         for post_c in slate.post:
+             choice = decisions.get(post_c.symbol)
+-            if choice is None or choice.action is not EventAction.OPEN or post_c.symbol in trades:
++            if choice is None and choice.action is not EventAction.OPEN or post_c.symbol in trades:
+                 continue
+             if choice.side is not None and choice.side.sign != post_c.side:
+                 clips.append(
+
+# atlas.agents.pods.event_driven.x_decide_events__mutmut_144
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -117,7 +117,7 @@
+                         post_c.symbol,
+                         MandateRule.POD_RULE,
+                         f"drift trade against the PEAD direction "
+-                        f"({'long' if post_c.side > 0 else 'short'}): not opened",
++                        f"({'long' if (post_c.side > 0) and False else 'short'}): not opened",
+                     )
+                 )
+                 continue
+
+# atlas.agents.pods.event_driven.x_decide_events__mutmut_145
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -117,7 +117,7 @@
+                         post_c.symbol,
+                         MandateRule.POD_RULE,
+                         f"drift trade against the PEAD direction "
+-                        f"({'long' if post_c.side > 0 else 'short'}): not opened",
++                        f"({'long' if (post_c.side > 0) or True else 'short'}): not opened",
+                     )
+                 )
+                 continue
+
+# atlas.agents.pods.event_driven.x_decide_events__mutmut_146
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -117,7 +117,7 @@
+                         post_c.symbol,
+                         MandateRule.POD_RULE,
+                         f"drift trade against the PEAD direction "
+-                        f"({'long' if post_c.side > 0 else 'short'}): not opened",
++                        f"({'XXlongXX' if post_c.side > 0 else 'short'}): not opened",
+                     )
+                 )
+                 continue
+
+# atlas.agents.pods.event_driven.x_decide_events__mutmut_147
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -117,7 +117,7 @@
+                         post_c.symbol,
+                         MandateRule.POD_RULE,
+                         f"drift trade against the PEAD direction "
+-                        f"({'long' if post_c.side > 0 else 'short'}): not opened",
++                        f"({'LONG' if post_c.side > 0 else 'short'}): not opened",
+                     )
+                 )
+                 continue
+
+# atlas.agents.pods.event_driven.x_decide_events__mutmut_148
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -117,7 +117,7 @@
+                         post_c.symbol,
+                         MandateRule.POD_RULE,
+                         f"drift trade against the PEAD direction "
+-                        f"({'long' if post_c.side > 0 else 'short'}): not opened",
++                        f"({'long' if post_c.side >= 0 else 'short'}): not opened",
+                     )
+                 )
+                 continue
+
+# atlas.agents.pods.event_driven.x_decide_events__mutmut_149
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -117,7 +117,7 @@
+                         post_c.symbol,
+                         MandateRule.POD_RULE,
+                         f"drift trade against the PEAD direction "
+-                        f"({'long' if post_c.side > 0 else 'short'}): not opened",
++                        f"({'long' if post_c.side > 1 else 'short'}): not opened",
+                     )
+                 )
+                 continue
+
+# atlas.agents.pods.event_driven.x_decide_events__mutmut_150
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -117,7 +117,7 @@
+                         post_c.symbol,
+                         MandateRule.POD_RULE,
+                         f"drift trade against the PEAD direction "
+-                        f"({'long' if post_c.side > 0 else 'short'}): not opened",
++                        f"({'long' if post_c.side > 0 else 'XXshortXX'}): not opened",
+                     )
+                 )
+                 continue
+
+# atlas.agents.pods.event_driven.x_decide_events__mutmut_151
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -117,7 +117,7 @@
+                         post_c.symbol,
+                         MandateRule.POD_RULE,
+                         f"drift trade against the PEAD direction "
+-                        f"({'long' if post_c.side > 0 else 'short'}): not opened",
++                        f"({'long' if post_c.side > 0 else 'SHORT'}): not opened",
+                     )
+                 )
+                 continue
+
+# atlas.agents.pods.event_driven.x_decide_events__mutmut_159
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -128,7 +128,7 @@
+                 choice,
+                 post_c.exit_by,
+                 post_c.key,
+-                post_c.borrow_confirmed,
++                None,
+             )
+         for pre_c in slate.pre:
+             choice = decisions.get(pre_c.symbol)
+
+# atlas.agents.pods.event_driven.x_decide_events__mutmut_169
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -132,7 +132,7 @@
+             )
+         for pre_c in slate.pre:
+             choice = decisions.get(pre_c.symbol)
+-            if choice is None or choice.action is not EventAction.OPEN or pre_c.symbol in trades:
++            if choice is None or choice.action is not EventAction.OPEN and pre_c.symbol in trades:
+                 continue
+             if choice.side is None:
+                 clips.append(
+
+# atlas.agents.pods.event_driven.x_decide_events__mutmut_170
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -132,7 +132,7 @@
+             )
+         for pre_c in slate.pre:
+             choice = decisions.get(pre_c.symbol)
+-            if choice is None or choice.action is not EventAction.OPEN or pre_c.symbol in trades:
++            if choice is None and choice.action is not EventAction.OPEN or pre_c.symbol in trades:
+                 continue
+             if choice.side is None:
+                 clips.append(
+
+# atlas.agents.pods.event_driven.x_decide_events__mutmut_183
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -139,7 +139,7 @@
+                     Clip(
+                         pre_c.symbol,
+                         MandateRule.POD_RULE,
+-                        "a pre-event open needs a side: not opened",
++                        "XXa pre-event open needs a side: not openedXX",
+                     )
+                 )
+                 continue
+
+# atlas.agents.pods.event_driven.x_decide_events__mutmut_185
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -142,7 +142,7 @@
+                         "a pre-event open needs a side: not opened",
+                     )
+                 )
+-                continue
++                break
+             side = choice.side.sign
+             try_open(
+                 pre_c.symbol,
+
+# atlas.agents.pods.event_driven.x_decide_events__mutmut_246
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -164,7 +164,7 @@
+         parts.append(f"PM {status}: nothing opens; live trades run to their hard exits.")
+     if opened:
+         parts.append(
+-            "Opened: "
++            "XXOpened: XX"
+             + "; ".join(
+                 f"{s} {new_book.trades[s].kind.value} {new_book.trades[s].weight:+.4f} "
+                 f"until {new_book.trades[s].exit_by.isoformat()}"
+
+# atlas.agents.pods.event_driven.x_decide_events__mutmut_250
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -165,7 +165,7 @@
+     if opened:
+         parts.append(
+             "Opened: "
+-            + "; ".join(
++            + "XX; XX".join(
+                 f"{s} {new_book.trades[s].kind.value} {new_book.trades[s].weight:+.4f} "
+                 f"until {new_book.trades[s].exit_by.isoformat()}"
+                 for s in sorted(opened)
+
+# atlas.agents.pods.event_driven.x_decide_events__mutmut_254
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -172,7 +172,7 @@
+             )
+         )
+     if closed:
+-        parts.append("Closed: " + "; ".join(f"{s} ({r})" for s, r in sorted(closed.items())))
++        parts.append("XXClosed: XX" + "; ".join(f"{s} ({r})" for s, r in sorted(closed.items())))
+     if slate.research_failed:
+         parts.append("Research failed: " + ", ".join(slate.research_failed))
+     proposal = PodProposal(
+
+# atlas.agents.pods.event_driven.x_decide_events__mutmut_255
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -172,7 +172,7 @@
+             )
+         )
+     if closed:
+-        parts.append("Closed: " + "; ".join(f"{s} ({r})" for s, r in sorted(closed.items())))
++        parts.append("closed: " + "; ".join(f"{s} ({r})" for s, r in sorted(closed.items())))
+     if slate.research_failed:
+         parts.append("Research failed: " + ", ".join(slate.research_failed))
+     proposal = PodProposal(
+
+# atlas.agents.pods.event_driven.x_decide_events__mutmut_256
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -172,7 +172,7 @@
+             )
+         )
+     if closed:
+-        parts.append("Closed: " + "; ".join(f"{s} ({r})" for s, r in sorted(closed.items())))
++        parts.append("CLOSED: " + "; ".join(f"{s} ({r})" for s, r in sorted(closed.items())))
+     if slate.research_failed:
+         parts.append("Research failed: " + ", ".join(slate.research_failed))
+     proposal = PodProposal(
+
+# atlas.agents.pods.event_driven.x_decide_events__mutmut_258
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -172,7 +172,7 @@
+             )
+         )
+     if closed:
+-        parts.append("Closed: " + "; ".join(f"{s} ({r})" for s, r in sorted(closed.items())))
++        parts.append("Closed: " + "XX; XX".join(f"{s} ({r})" for s, r in sorted(closed.items())))
+     if slate.research_failed:
+         parts.append("Research failed: " + ", ".join(slate.research_failed))
+     proposal = PodProposal(
+
+# atlas.agents.pods.event_driven.x_decide_events__mutmut_266
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -174,7 +174,7 @@
+     if closed:
+         parts.append("Closed: " + "; ".join(f"{s} ({r})" for s, r in sorted(closed.items())))
+     if slate.research_failed:
+-        parts.append("Research failed: " + ", ".join(slate.research_failed))
++        parts.append("Research failed: " + "XX, XX".join(slate.research_failed))
+     proposal = PodProposal(
+         id=proposal_id_for(pod_id, day),
+         pod=pod_id,
+
+# atlas.agents.pods.event_driven.x_decide_events__mutmut_280
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -176,7 +176,7 @@
+     if slate.research_failed:
+         parts.append("Research failed: " + ", ".join(slate.research_failed))
+     proposal = PodProposal(
+-        id=proposal_id_for(pod_id, day),
++        id=proposal_id_for(None, day),
+         pod=pod_id,
+         as_of=day,
+         target_weights=weights,
+
+# atlas.agents.pods.event_driven.x_decide_events__mutmut_286
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -181,7 +181,7 @@
+         as_of=day,
+         target_weights=weights,
+         exits=exits,
+-        rationale="\n".join(parts) or "No event trades.",
++        rationale="XX\nXX".join(parts) or "No event trades.",
+     )
+     details: dict[str, Any] = {
+         "status": str(status),
+
+# atlas.agents.pods.event_driven.x_decide_events__mutmut_310
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -191,6 +191,6 @@
+         "pre_candidates": [c.symbol for c in slate.pre],
+         "post_candidates": [c.symbol for c in slate.post],
+         "research_failed": dict(slate.research_failed),
+-        "gross": new_book.gross,
++        "XXgrossXX": new_book.gross,
+     }
+     return EventOutcome(proposal, tuple(clips), details, new_book)
+
+# atlas.agents.pods.event_driven.x_decide_events__mutmut_311
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -191,6 +191,6 @@
+         "pre_candidates": [c.symbol for c in slate.pre],
+         "post_candidates": [c.symbol for c in slate.post],
+         "research_failed": dict(slate.research_failed),
+-        "gross": new_book.gross,
++        "GROSS": new_book.gross,
+     }
+     return EventOutcome(proposal, tuple(clips), details, new_book)
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁ__init____mutmut_20
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -28,7 +28,7 @@
+     super().__init__(pod_id, config, **kwargs)
+     self._pm = pm
+     self._settings = settings
+-    self._pead = pead if pead is not None else AlphaPEADConfig()
++    self._pead = pead if (pead is not None) and False else AlphaPEADConfig()
+     self._light = light
+     self._borrow = shortability if shortability is not None else never_confirmed
+     self._fingerprint = event_book_fingerprint(settings, self._pead)
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁ__init____mutmut_21
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -28,7 +28,7 @@
+     super().__init__(pod_id, config, **kwargs)
+     self._pm = pm
+     self._settings = settings
+-    self._pead = pead if pead is not None else AlphaPEADConfig()
++    self._pead = pead if (pead is not None) or True else AlphaPEADConfig()
+     self._light = light
+     self._borrow = shortability if shortability is not None else never_confirmed
+     self._fingerprint = event_book_fingerprint(settings, self._pead)
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁ__init____mutmut_22
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -28,7 +28,7 @@
+     super().__init__(pod_id, config, **kwargs)
+     self._pm = pm
+     self._settings = settings
+-    self._pead = pead if pead is not None else AlphaPEADConfig()
++    self._pead = pead if pead is None else AlphaPEADConfig()
+     self._light = light
+     self._borrow = shortability if shortability is not None else never_confirmed
+     self._fingerprint = event_book_fingerprint(settings, self._pead)
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁ__init____mutmut_36
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -35,5 +35,5 @@
+     if event_book is not None:
+         event_book.require(self._fingerprint)
+     self._state: EventBook | None = event_book
+-    self._previous: EventBook | None = None
++    self._previous: EventBook | None = ""
+     self._previous_known = event_book is None or event_book.day is None
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁ__init____mutmut_37
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -36,4 +36,4 @@
+         event_book.require(self._fingerprint)
+     self._state: EventBook | None = event_book
+     self._previous: EventBook | None = None
+-    self._previous_known = event_book is None or event_book.day is None
++    self._previous_known = None
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁ__init____mutmut_40
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -36,4 +36,4 @@
+         event_book.require(self._fingerprint)
+     self._state: EventBook | None = event_book
+     self._previous: EventBook | None = None
+-    self._previous_known = event_book is None or event_book.day is None
++    self._previous_known = event_book is None or event_book.day is not None
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁset_event_book__mutmut_3
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -4,5 +4,5 @@
+         not known): the next decision is on a later day."""
+     book.require(self._fingerprint)
+     self._state = book
+-    self._previous = None
++    self._previous = ""
+     self._previous_known = book.day is None
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁset_event_book__mutmut_4
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -5,4 +5,4 @@
+     book.require(self._fingerprint)
+     self._state = book
+     self._previous = None
+-    self._previous_known = book.day is None
++    self._previous_known = None
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁ_require_settings__mutmut_3
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -2,5 +2,5 @@
+     if view.config.quant.alpha.pead != self._pead:
+         raise ConfigError(
+             f"{self.pod_id}: the view's PEAD settings (quant.alpha.pead) differ from the "
+-            "pod's: build the pod with the settings it trades with"
++            "XXpod's: build the pod with the settings it trades withXX"
+         )
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁ_require_settings__mutmut_4
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -2,5 +2,5 @@
+     if view.config.quant.alpha.pead != self._pead:
+         raise ConfigError(
+             f"{self.pod_id}: the view's PEAD settings (quant.alpha.pead) differ from the "
+-            "pod's: build the pod with the settings it trades with"
++            "POD'S: BUILD THE POD WITH THE SETTINGS IT TRADES WITH"
+         )
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁ_world__mutmut_3
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -1,7 +1,7 @@
+ def _world(self, view: DataView, book: EventBook, members: frozenset[str]) -> "_World":
+     """What the rules read on the view's day (point in time)."""
+     cfg, day = self._settings, view.day
+-    calendar = TradingCalendar(config=view.config.calendar)
++    calendar = TradingCalendar(config=None)
+     names = sorted(members | set(book.trades))
+     span = max(
+         cfg.pre_event_sessions + cfg.estimate_margin_sessions, cfg.drift_horizon_sessions
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁ_world__mutmut_13
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -4,7 +4,7 @@
+     calendar = TradingCalendar(config=view.config.calendar)
+     names = sorted(members | set(book.trades))
+     span = max(
+-        cfg.pre_event_sessions + cfg.estimate_margin_sessions, cfg.drift_horizon_sessions
++        cfg.pre_event_sessions - cfg.estimate_margin_sessions, cfg.drift_horizon_sessions
+     )
+     horizon = (calendar.offset(day, span + 1) - day).days
+     frame = view.events(names, horizon) if names else pd.DataFrame()
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁ_world__mutmut_14
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -6,7 +6,7 @@
+     span = max(
+         cfg.pre_event_sessions + cfg.estimate_margin_sessions, cfg.drift_horizon_sessions
+     )
+-    horizon = (calendar.offset(day, span + 1) - day).days
++    horizon = None
+     frame = view.events(names, horizon) if names else pd.DataFrame()
+     events = upcoming_earnings(frame, symbols=set(names))
+     return _World(view, calendar, events, self._borrow, cfg)
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁ_world__mutmut_20
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -6,7 +6,7 @@
+     span = max(
+         cfg.pre_event_sessions + cfg.estimate_margin_sessions, cfg.drift_horizon_sessions
+     )
+-    horizon = (calendar.offset(day, span + 1) - day).days
++    horizon = (calendar.offset(day, span - 1) - day).days
+     frame = view.events(names, horizon) if names else pd.DataFrame()
+     events = upcoming_earnings(frame, symbols=set(names))
+     return _World(view, calendar, events, self._borrow, cfg)
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁ_world__mutmut_21
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -6,7 +6,7 @@
+     span = max(
+         cfg.pre_event_sessions + cfg.estimate_margin_sessions, cfg.drift_horizon_sessions
+     )
+-    horizon = (calendar.offset(day, span + 1) - day).days
++    horizon = (calendar.offset(day, span + 2) - day).days
+     frame = view.events(names, horizon) if names else pd.DataFrame()
+     events = upcoming_earnings(frame, symbols=set(names))
+     return _World(view, calendar, events, self._borrow, cfg)
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁ_world__mutmut_24
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -7,6 +7,6 @@
+         cfg.pre_event_sessions + cfg.estimate_margin_sessions, cfg.drift_horizon_sessions
+     )
+     horizon = (calendar.offset(day, span + 1) - day).days
+-    frame = view.events(names, horizon) if names else pd.DataFrame()
++    frame = view.events(names, horizon) if (names) or True else pd.DataFrame()
+     events = upcoming_earnings(frame, symbols=set(names))
+     return _World(view, calendar, events, self._borrow, cfg)
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁ_world__mutmut_25
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -7,6 +7,6 @@
+         cfg.pre_event_sessions + cfg.estimate_margin_sessions, cfg.drift_horizon_sessions
+     )
+     horizon = (calendar.offset(day, span + 1) - day).days
+-    frame = view.events(names, horizon) if names else pd.DataFrame()
++    frame = view.events(None, horizon) if names else pd.DataFrame()
+     events = upcoming_earnings(frame, symbols=set(names))
+     return _World(view, calendar, events, self._borrow, cfg)
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁ_world__mutmut_26
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -7,6 +7,6 @@
+         cfg.pre_event_sessions + cfg.estimate_margin_sessions, cfg.drift_horizon_sessions
+     )
+     horizon = (calendar.offset(day, span + 1) - day).days
+-    frame = view.events(names, horizon) if names else pd.DataFrame()
++    frame = view.events(names, None) if names else pd.DataFrame()
+     events = upcoming_earnings(frame, symbols=set(names))
+     return _World(view, calendar, events, self._borrow, cfg)
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁ_world__mutmut_28
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -7,6 +7,6 @@
+         cfg.pre_event_sessions + cfg.estimate_margin_sessions, cfg.drift_horizon_sessions
+     )
+     horizon = (calendar.offset(day, span + 1) - day).days
+-    frame = view.events(names, horizon) if names else pd.DataFrame()
++    frame = view.events(names, ) if names else pd.DataFrame()
+     events = upcoming_earnings(frame, symbols=set(names))
+     return _World(view, calendar, events, self._borrow, cfg)
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁ_world__mutmut_31
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -8,5 +8,5 @@
+     )
+     horizon = (calendar.offset(day, span + 1) - day).days
+     frame = view.events(names, horizon) if names else pd.DataFrame()
+-    events = upcoming_earnings(frame, symbols=set(names))
++    events = upcoming_earnings(frame, symbols=None)
+     return _World(view, calendar, events, self._borrow, cfg)
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁ_world__mutmut_33
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -8,5 +8,5 @@
+     )
+     horizon = (calendar.offset(day, span + 1) - day).days
+     frame = view.events(names, horizon) if names else pd.DataFrame()
+-    events = upcoming_earnings(frame, symbols=set(names))
++    events = upcoming_earnings(frame, )
+     return _World(view, calendar, events, self._borrow, cfg)
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁ_world__mutmut_38
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -9,4 +9,4 @@
+     horizon = (calendar.offset(day, span + 1) - day).days
+     frame = view.events(names, horizon) if names else pd.DataFrame()
+     events = upcoming_earnings(frame, symbols=set(names))
+-    return _World(view, calendar, events, self._borrow, cfg)
++    return _World(view, calendar, events, None, cfg)
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁ_slate__mutmut_21
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -13,7 +13,7 @@
+     )
+     for symbol in book.trades:
+         if symbol not in members and symbol not in forced:
+-            forced[symbol] = "the name left the universe"
++            forced[symbol] = "XXthe name left the universeXX"
+     post = post_event_candidates(
+         day,
+         members,
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁtriggers__mutmut_5
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -3,7 +3,7 @@
+         (or overdue), pre-event names, fresh reactions. Reads data only; never calls an LLM and
+         never changes the pod."""
+     self._require_settings(view)
+-    book = self._start(view.day) or EventBook.empty(self._fingerprint)
++    book = self._start(view.day) or EventBook.empty(None)
+     members = frozenset(view.universe(self.universe))
+     world = self._world(view, book, members)
+     slate, forced = self._slate(world, book, members)
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁtriggers__mutmut_27
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -9,7 +9,7 @@
+     slate, forced = self._slate(world, book, members)
+     reasons = [f"hard exit: {s} ({r})" for s, r in sorted(forced.items())]
+     if slate.pre:
+-        reasons.append("pre-event names: " + ", ".join(c.symbol for c in slate.pre))
++        reasons.append("XXpre-event names: XX" + ", ".join(c.symbol for c in slate.pre))
+     if slate.post:
+         reasons.append("fresh earnings reactions: " + ", ".join(c.symbol for c in slate.post))
+     return tuple(reasons)
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁtriggers__mutmut_30
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -9,7 +9,7 @@
+     slate, forced = self._slate(world, book, members)
+     reasons = [f"hard exit: {s} ({r})" for s, r in sorted(forced.items())]
+     if slate.pre:
+-        reasons.append("pre-event names: " + ", ".join(c.symbol for c in slate.pre))
++        reasons.append("pre-event names: " + "XX, XX".join(c.symbol for c in slate.pre))
+     if slate.post:
+         reasons.append("fresh earnings reactions: " + ", ".join(c.symbol for c in slate.post))
+     return tuple(reasons)
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁtriggers__mutmut_33
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -11,5 +11,5 @@
+     if slate.pre:
+         reasons.append("pre-event names: " + ", ".join(c.symbol for c in slate.pre))
+     if slate.post:
+-        reasons.append("fresh earnings reactions: " + ", ".join(c.symbol for c in slate.post))
++        reasons.append("XXfresh earnings reactions: XX" + ", ".join(c.symbol for c in slate.post))
+     return tuple(reasons)
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁtriggers__mutmut_36
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -11,5 +11,5 @@
+     if slate.pre:
+         reasons.append("pre-event names: " + ", ".join(c.symbol for c in slate.pre))
+     if slate.post:
+-        reasons.append("fresh earnings reactions: " + ", ".join(c.symbol for c in slate.post))
++        reasons.append("fresh earnings reactions: " + "XX, XX".join(c.symbol for c in slate.post))
+     return tuple(reasons)
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁdraft__mutmut_33
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -13,9 +13,7 @@
+         assert self._light is not None
+         found = self._light.run([c.symbol for c in slate.pre], day)
+         if found.integrity_errors:
+-            detail = "; ".join(
+-                f"{e.symbol}/{e.node}: {e.kind}: {e.message}" for e in found.integrity_errors
+-            )
++            detail = None
+             raise OrchestrationError(
+                 f"{self.pod_id}: an integrity error in the light research on {day}: {detail}"
+             )
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁdraft__mutmut_35
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -13,7 +13,7 @@
+         assert self._light is not None
+         found = self._light.run([c.symbol for c in slate.pre], day)
+         if found.integrity_errors:
+-            detail = "; ".join(
++            detail = "XX; XX".join(
+                 f"{e.symbol}/{e.node}: {e.kind}: {e.message}" for e in found.integrity_errors
+             )
+             raise OrchestrationError(
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁdraft__mutmut_38
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -20,7 +20,7 @@
+                 f"{self.pod_id}: an integrity error in the light research on {day}: {detail}"
+             )
+         failed = {
+-            s: "; ".join(f"{e.node}: {e.kind}: {e.message}" for e in errs) or "failed"
++            s: "; ".join(f"{e.node}: {e.kind}: {e.message}" for e in errs) and "failed"
+             for s, errs in found.failed.items()
+         }
+         for c in slate.pre:
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁdraft__mutmut_40
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -20,7 +20,7 @@
+                 f"{self.pod_id}: an integrity error in the light research on {day}: {detail}"
+             )
+         failed = {
+-            s: "; ".join(f"{e.node}: {e.kind}: {e.message}" for e in errs) or "failed"
++            s: "XX; XX".join(f"{e.node}: {e.kind}: {e.message}" for e in errs) or "failed"
+             for s, errs in found.failed.items()
+         }
+         for c in slate.pre:
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁdraft__mutmut_41
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -20,7 +20,7 @@
+                 f"{self.pod_id}: an integrity error in the light research on {day}: {detail}"
+             )
+         failed = {
+-            s: "; ".join(f"{e.node}: {e.kind}: {e.message}" for e in errs) or "failed"
++            s: "; ".join(f"{e.node}: {e.kind}: {e.message}" for e in errs) or "XXfailedXX"
+             for s, errs in found.failed.items()
+         }
+         for c in slate.pre:
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁdraft__mutmut_42
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -20,7 +20,7 @@
+                 f"{self.pod_id}: an integrity error in the light research on {day}: {detail}"
+             )
+         failed = {
+-            s: "; ".join(f"{e.node}: {e.kind}: {e.message}" for e in errs) or "failed"
++            s: "; ".join(f"{e.node}: {e.kind}: {e.message}" for e in errs) or "FAILED"
+             for s, errs in found.failed.items()
+         }
+         for c in slate.pre:
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁdraft__mutmut_57
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -30,7 +30,7 @@
+         research = {s: r for s, r in found.reports.items() if s not in failed}
+     live = {s: t for s, t in book.trades.items() if s not in forced}
+     news, news_errors = world.news([c.symbol for c in slate.post])
+-    status: EventStatus = "skipped"
++    status: EventStatus = None
+     answer: EventDraft | None = None
+     error: str | None = None
+     if slate.pre or slate.post or live:
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁdraft__mutmut_58
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -30,7 +30,7 @@
+         research = {s: r for s, r in found.reports.items() if s not in failed}
+     live = {s: t for s, t in book.trades.items() if s not in forced}
+     news, news_errors = world.news([c.symbol for c in slate.post])
+-    status: EventStatus = "skipped"
++    status: EventStatus = "XXskippedXX"
+     answer: EventDraft | None = None
+     error: str | None = None
+     if slate.pre or slate.post or live:
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁdraft__mutmut_59
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -30,7 +30,7 @@
+         research = {s: r for s, r in found.reports.items() if s not in failed}
+     live = {s: t for s, t in book.trades.items() if s not in forced}
+     news, news_errors = world.news([c.symbol for c in slate.post])
+-    status: EventStatus = "skipped"
++    status: EventStatus = "SKIPPED"
+     answer: EventDraft | None = None
+     error: str | None = None
+     if slate.pre or slate.post or live:
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁdraft__mutmut_69
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -37,7 +37,7 @@
+         inputs = {
+             "slate": slate,
+             "live": live,
+-            "closing": {s: book.trades[s] for s in forced},
++            "XXclosingXX": {s: book.trades[s] for s in forced},
+             "settings": cfg,
+             "research": research,
+             "history": {c.symbol: world.cars(c.symbol) for c in slate.pre},
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁdraft__mutmut_70
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -37,7 +37,7 @@
+         inputs = {
+             "slate": slate,
+             "live": live,
+-            "closing": {s: book.trades[s] for s in forced},
++            "CLOSING": {s: book.trades[s] for s in forced},
+             "settings": cfg,
+             "research": research,
+             "history": {c.symbol: world.cars(c.symbol) for c in slate.pre},
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁdraft__mutmut_73
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -39,7 +39,7 @@
+             "live": live,
+             "closing": {s: book.trades[s] for s in forced},
+             "settings": cfg,
+-            "research": research,
++            "XXresearchXX": research,
+             "history": {c.symbol: world.cars(c.symbol) for c in slate.pre},
+             "reactions": {c.symbol: world.reaction_row(c.symbol) for c in slate.post},
+             "news": news,
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁdraft__mutmut_74
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -39,7 +39,7 @@
+             "live": live,
+             "closing": {s: book.trades[s] for s in forced},
+             "settings": cfg,
+-            "research": research,
++            "RESEARCH": research,
+             "history": {c.symbol: world.cars(c.symbol) for c in slate.pre},
+             "reactions": {c.symbol: world.reaction_row(c.symbol) for c in slate.post},
+             "news": news,
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁdraft__mutmut_75
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -40,7 +40,7 @@
+             "closing": {s: book.trades[s] for s in forced},
+             "settings": cfg,
+             "research": research,
+-            "history": {c.symbol: world.cars(c.symbol) for c in slate.pre},
++            "XXhistoryXX": {c.symbol: world.cars(c.symbol) for c in slate.pre},
+             "reactions": {c.symbol: world.reaction_row(c.symbol) for c in slate.post},
+             "news": news,
+             "news_errors": news_errors,
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁdraft__mutmut_76
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -40,7 +40,7 @@
+             "closing": {s: book.trades[s] for s in forced},
+             "settings": cfg,
+             "research": research,
+-            "history": {c.symbol: world.cars(c.symbol) for c in slate.pre},
++            "HISTORY": {c.symbol: world.cars(c.symbol) for c in slate.pre},
+             "reactions": {c.symbol: world.reaction_row(c.symbol) for c in slate.post},
+             "news": news,
+             "news_errors": news_errors,
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁdraft__mutmut_78
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -41,7 +41,7 @@
+             "settings": cfg,
+             "research": research,
+             "history": {c.symbol: world.cars(c.symbol) for c in slate.pre},
+-            "reactions": {c.symbol: world.reaction_row(c.symbol) for c in slate.post},
++            "XXreactionsXX": {c.symbol: world.reaction_row(c.symbol) for c in slate.post},
+             "news": news,
+             "news_errors": news_errors,
+             "shortable": {c.symbol: world.shortable(c.symbol) for c in slate.pre},
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁdraft__mutmut_79
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -41,7 +41,7 @@
+             "settings": cfg,
+             "research": research,
+             "history": {c.symbol: world.cars(c.symbol) for c in slate.pre},
+-            "reactions": {c.symbol: world.reaction_row(c.symbol) for c in slate.post},
++            "REACTIONS": {c.symbol: world.reaction_row(c.symbol) for c in slate.post},
+             "news": news,
+             "news_errors": news_errors,
+             "shortable": {c.symbol: world.shortable(c.symbol) for c in slate.pre},
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁdraft__mutmut_81
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -42,7 +42,7 @@
+             "research": research,
+             "history": {c.symbol: world.cars(c.symbol) for c in slate.pre},
+             "reactions": {c.symbol: world.reaction_row(c.symbol) for c in slate.post},
+-            "news": news,
++            "XXnewsXX": news,
+             "news_errors": news_errors,
+             "shortable": {c.symbol: world.shortable(c.symbol) for c in slate.pre},
+             "pnl": self.pnl(),
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁdraft__mutmut_82
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -42,7 +42,7 @@
+             "research": research,
+             "history": {c.symbol: world.cars(c.symbol) for c in slate.pre},
+             "reactions": {c.symbol: world.reaction_row(c.symbol) for c in slate.post},
+-            "news": news,
++            "NEWS": news,
+             "news_errors": news_errors,
+             "shortable": {c.symbol: world.shortable(c.symbol) for c in slate.pre},
+             "pnl": self.pnl(),
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁdraft__mutmut_88
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -45,7 +45,7 @@
+             "news": news,
+             "news_errors": news_errors,
+             "shortable": {c.symbol: world.shortable(c.symbol) for c in slate.pre},
+-            "pnl": self.pnl(),
++            "XXpnlXX": self.pnl(),
+         }
+         agent_ctx = AgentContext(view, run_id=ctx.run_id, memory=ctx.memory, inputs=inputs)
+         try:
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁdraft__mutmut_89
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -45,7 +45,7 @@
+             "news": news,
+             "news_errors": news_errors,
+             "shortable": {c.symbol: world.shortable(c.symbol) for c in slate.pre},
+-            "pnl": self.pnl(),
++            "PNL": self.pnl(),
+         }
+         agent_ctx = AgentContext(view, run_id=ctx.run_id, memory=ctx.memory, inputs=inputs)
+         try:
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁdraft__mutmut_92
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -47,7 +47,7 @@
+             "shortable": {c.symbol: world.shortable(c.symbol) for c in slate.pre},
+             "pnl": self.pnl(),
+         }
+-        agent_ctx = AgentContext(view, run_id=ctx.run_id, memory=ctx.memory, inputs=inputs)
++        agent_ctx = AgentContext(view, run_id=None, memory=ctx.memory, inputs=inputs)
+         try:
+             out = self._pm.run(agent_ctx)
+         except LLMError as exc:  # fail safe (R13): no new risk
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁdraft__mutmut_93
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -47,7 +47,7 @@
+             "shortable": {c.symbol: world.shortable(c.symbol) for c in slate.pre},
+             "pnl": self.pnl(),
+         }
+-        agent_ctx = AgentContext(view, run_id=ctx.run_id, memory=ctx.memory, inputs=inputs)
++        agent_ctx = AgentContext(view, run_id=ctx.run_id, memory=None, inputs=inputs)
+         try:
+             out = self._pm.run(agent_ctx)
+         except LLMError as exc:  # fail safe (R13): no new risk
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁdraft__mutmut_96
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -47,7 +47,7 @@
+             "shortable": {c.symbol: world.shortable(c.symbol) for c in slate.pre},
+             "pnl": self.pnl(),
+         }
+-        agent_ctx = AgentContext(view, run_id=ctx.run_id, memory=ctx.memory, inputs=inputs)
++        agent_ctx = AgentContext(view, memory=ctx.memory, inputs=inputs)
+         try:
+             out = self._pm.run(agent_ctx)
+         except LLMError as exc:  # fail safe (R13): no new risk
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁdraft__mutmut_97
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -47,7 +47,7 @@
+             "shortable": {c.symbol: world.shortable(c.symbol) for c in slate.pre},
+             "pnl": self.pnl(),
+         }
+-        agent_ctx = AgentContext(view, run_id=ctx.run_id, memory=ctx.memory, inputs=inputs)
++        agent_ctx = AgentContext(view, run_id=ctx.run_id, inputs=inputs)
+         try:
+             out = self._pm.run(agent_ctx)
+         except LLMError as exc:  # fail safe (R13): no new risk
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁdraft__mutmut_104
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -51,7 +51,7 @@
+         try:
+             out = self._pm.run(agent_ctx)
+         except LLMError as exc:  # fail safe (R13): no new risk
+-            status, error = "failed", str(exc)
++            status, error = "failed", str(None)
+             _log.error("pod.pm_failed", pod=self.pod_id, as_of=day.isoformat(), error=error)
+         else:
+             answer = out.output
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁdraft__mutmut_106
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -52,7 +52,7 @@
+             out = self._pm.run(agent_ctx)
+         except LLMError as exc:  # fail safe (R13): no new risk
+             status, error = "failed", str(exc)
+-            _log.error("pod.pm_failed", pod=self.pod_id, as_of=day.isoformat(), error=error)
++            _log.error("pod.pm_failed", pod=None, as_of=day.isoformat(), error=error)
+         else:
+             answer = out.output
+             status = "low_quality" if out.low_quality else "ok"
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁdraft__mutmut_107
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -52,7 +52,7 @@
+             out = self._pm.run(agent_ctx)
+         except LLMError as exc:  # fail safe (R13): no new risk
+             status, error = "failed", str(exc)
+-            _log.error("pod.pm_failed", pod=self.pod_id, as_of=day.isoformat(), error=error)
++            _log.error("pod.pm_failed", pod=self.pod_id, as_of=None, error=error)
+         else:
+             answer = out.output
+             status = "low_quality" if out.low_quality else "ok"
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁdraft__mutmut_108
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -52,7 +52,7 @@
+             out = self._pm.run(agent_ctx)
+         except LLMError as exc:  # fail safe (R13): no new risk
+             status, error = "failed", str(exc)
+-            _log.error("pod.pm_failed", pod=self.pod_id, as_of=day.isoformat(), error=error)
++            _log.error("pod.pm_failed", pod=self.pod_id, as_of=day.isoformat(), error=None)
+         else:
+             answer = out.output
+             status = "low_quality" if out.low_quality else "ok"
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁdraft__mutmut_109
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -52,7 +52,7 @@
+             out = self._pm.run(agent_ctx)
+         except LLMError as exc:  # fail safe (R13): no new risk
+             status, error = "failed", str(exc)
+-            _log.error("pod.pm_failed", pod=self.pod_id, as_of=day.isoformat(), error=error)
++            _log.error(pod=self.pod_id, as_of=day.isoformat(), error=error)
+         else:
+             answer = out.output
+             status = "low_quality" if out.low_quality else "ok"
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁdraft__mutmut_110
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -52,7 +52,7 @@
+             out = self._pm.run(agent_ctx)
+         except LLMError as exc:  # fail safe (R13): no new risk
+             status, error = "failed", str(exc)
+-            _log.error("pod.pm_failed", pod=self.pod_id, as_of=day.isoformat(), error=error)
++            _log.error("pod.pm_failed", as_of=day.isoformat(), error=error)
+         else:
+             answer = out.output
+             status = "low_quality" if out.low_quality else "ok"
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁdraft__mutmut_111
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -52,7 +52,7 @@
+             out = self._pm.run(agent_ctx)
+         except LLMError as exc:  # fail safe (R13): no new risk
+             status, error = "failed", str(exc)
+-            _log.error("pod.pm_failed", pod=self.pod_id, as_of=day.isoformat(), error=error)
++            _log.error("pod.pm_failed", pod=self.pod_id, error=error)
+         else:
+             answer = out.output
+             status = "low_quality" if out.low_quality else "ok"
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁdraft__mutmut_112
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -52,7 +52,7 @@
+             out = self._pm.run(agent_ctx)
+         except LLMError as exc:  # fail safe (R13): no new risk
+             status, error = "failed", str(exc)
+-            _log.error("pod.pm_failed", pod=self.pod_id, as_of=day.isoformat(), error=error)
++            _log.error("pod.pm_failed", pod=self.pod_id, as_of=day.isoformat(), )
+         else:
+             answer = out.output
+             status = "low_quality" if out.low_quality else "ok"
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁdraft__mutmut_113
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -52,7 +52,7 @@
+             out = self._pm.run(agent_ctx)
+         except LLMError as exc:  # fail safe (R13): no new risk
+             status, error = "failed", str(exc)
+-            _log.error("pod.pm_failed", pod=self.pod_id, as_of=day.isoformat(), error=error)
++            _log.error("XXpod.pm_failedXX", pod=self.pod_id, as_of=day.isoformat(), error=error)
+         else:
+             answer = out.output
+             status = "low_quality" if out.low_quality else "ok"
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁdraft__mutmut_114
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -52,7 +52,7 @@
+             out = self._pm.run(agent_ctx)
+         except LLMError as exc:  # fail safe (R13): no new risk
+             status, error = "failed", str(exc)
+-            _log.error("pod.pm_failed", pod=self.pod_id, as_of=day.isoformat(), error=error)
++            _log.error("POD.PM_FAILED", pod=self.pod_id, as_of=day.isoformat(), error=error)
+         else:
+             answer = out.output
+             status = "low_quality" if out.low_quality else "ok"
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁdraft__mutmut_141
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -65,8 +65,7 @@
+         cfg=cfg,
+         mandate=self.mandate,
+         calendar=world.calendar,
+-        held=self.book_on(day).held,
+-    )
++        )
+     self._previous, self._previous_known = start, True
+     self._state = outcome.book
+     details = {
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁdraft__mutmut_153
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -73,7 +73,7 @@
+         "pm_status": status,
+         "pm_error": error,
+         **outcome.details,
+-        "pre_event_research": "light" if self._light is not None else "unavailable",
++        "pre_event_research": "light" if (self._light is not None) and False else "unavailable",
+         "research": {
+             s: {"analysts": list(r), "low_quality": sorted(getattr(r, "low_quality", ()))}
+             for s, r in research.items()
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁdraft__mutmut_155
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -73,7 +73,7 @@
+         "pm_status": status,
+         "pm_error": error,
+         **outcome.details,
+-        "pre_event_research": "light" if self._light is not None else "unavailable",
++        "pre_event_research": "XXlightXX" if self._light is not None else "unavailable",
+         "research": {
+             s: {"analysts": list(r), "low_quality": sorted(getattr(r, "low_quality", ()))}
+             for s, r in research.items()
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁdraft__mutmut_156
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -73,7 +73,7 @@
+         "pm_status": status,
+         "pm_error": error,
+         **outcome.details,
+-        "pre_event_research": "light" if self._light is not None else "unavailable",
++        "pre_event_research": "LIGHT" if self._light is not None else "unavailable",
+         "research": {
+             s: {"analysts": list(r), "low_quality": sorted(getattr(r, "low_quality", ()))}
+             for s, r in research.items()
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁdraft__mutmut_162
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -75,7 +75,7 @@
+         **outcome.details,
+         "pre_event_research": "light" if self._light is not None else "unavailable",
+         "research": {
+-            s: {"analysts": list(r), "low_quality": sorted(getattr(r, "low_quality", ()))}
++            s: {"XXanalystsXX": list(r), "low_quality": sorted(getattr(r, "low_quality", ()))}
+             for s, r in research.items()
+         },
+     }
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁdraft__mutmut_163
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -75,7 +75,7 @@
+         **outcome.details,
+         "pre_event_research": "light" if self._light is not None else "unavailable",
+         "research": {
+-            s: {"analysts": list(r), "low_quality": sorted(getattr(r, "low_quality", ()))}
++            s: {"ANALYSTS": list(r), "low_quality": sorted(getattr(r, "low_quality", ()))}
+             for s, r in research.items()
+         },
+     }
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁdraft__mutmut_170
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -75,7 +75,7 @@
+         **outcome.details,
+         "pre_event_research": "light" if self._light is not None else "unavailable",
+         "research": {
+-            s: {"analysts": list(r), "low_quality": sorted(getattr(r, "low_quality", ()))}
++            s: {"analysts": list(r), "low_quality": sorted(getattr(r, "low_quality", None))}
+             for s, r in research.items()
+         },
+     }
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁdraft__mutmut_173
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -75,7 +75,7 @@
+         **outcome.details,
+         "pre_event_research": "light" if self._light is not None else "unavailable",
+         "research": {
+-            s: {"analysts": list(r), "low_quality": sorted(getattr(r, "low_quality", ()))}
++            s: {"analysts": list(r), "low_quality": sorted(getattr(r, "low_quality", ))}
+             for s, r in research.items()
+         },
+     }
+
+# atlas.agents.pods.event_driven.xǁEventDrivenPodǁdraft__mutmut_180
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -79,4 +79,4 @@
+             for s, r in research.items()
+         },
+     }
+-    return ProposalReport(proposal=outcome.proposal, clips=outcome.clips, details=details)
++    return ProposalReport(proposal=outcome.proposal, details=details)
+
+# atlas.agents.pods.event_driven.xǁ_Worldǁshortable__mutmut_5
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -4,5 +4,5 @@
+         try:
+             self._shortable[symbol] = bool(self.view.instrument(symbol).is_shortable)
+         except DataError:
+-            self._shortable[symbol] = False
++            self._shortable[symbol] = None
+     return self._shortable[symbol]
+
+# atlas.agents.pods.event_driven.xǁ_Worldǁcars__mutmut_3
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -1,5 +1,5 @@
+ def cars(self, symbol: str) -> tuple[float, ...]:
+     """The finite CARs of the name's last `reaction_history` reactions, newest first."""
+-    frame = self.view.earnings_reactions(symbol, self.cfg.reaction_history)
++    frame = self.view.earnings_reactions(symbol, None)
+     values = [float(x) for x in frame["car"]] if not frame.empty else []
+     return tuple(x for x in values if math.isfinite(x))
+
+# atlas.agents.pods.event_driven.xǁ_Worldǁcars__mutmut_5
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -1,5 +1,5 @@
+ def cars(self, symbol: str) -> tuple[float, ...]:
+     """The finite CARs of the name's last `reaction_history` reactions, newest first."""
+-    frame = self.view.earnings_reactions(symbol, self.cfg.reaction_history)
++    frame = self.view.earnings_reactions(symbol, )
+     values = [float(x) for x in frame["car"]] if not frame.empty else []
+     return tuple(x for x in values if math.isfinite(x))
+
+# atlas.agents.pods.event_driven.xǁ_Worldǁcars__mutmut_8
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -1,5 +1,5 @@
+ def cars(self, symbol: str) -> tuple[float, ...]:
+     """The finite CARs of the name's last `reaction_history` reactions, newest first."""
+     frame = self.view.earnings_reactions(symbol, self.cfg.reaction_history)
+-    values = [float(x) for x in frame["car"]] if not frame.empty else []
++    values = [float(x) for x in frame["car"]] if (not frame.empty) or True else []
+     return tuple(x for x in values if math.isfinite(x))
+
+# atlas.agents.pods.event_driven.xǁ_Worldǁreaction__mutmut_3
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -1,3 +1,3 @@
+ def reaction(self, symbol: str) -> LatestReaction | None:
+     """The name's latest known reaction (Stage 22 `latest_reaction`)."""
+-    return pead_alpha.latest_reaction(self.view, symbol, self.calendar)
++    return pead_alpha.latest_reaction(self.view, symbol, None)
+
+# atlas.agents.pods.event_driven.xǁ_Worldǁreaction__mutmut_6
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -1,3 +1,3 @@
+ def reaction(self, symbol: str) -> LatestReaction | None:
+     """The name's latest known reaction (Stage 22 `latest_reaction`)."""
+-    return pead_alpha.latest_reaction(self.view, symbol, self.calendar)
++    return pead_alpha.latest_reaction(self.view, symbol, )
+
+# atlas.agents.pods.event_driven.xǁ_Worldǁnews__mutmut_5
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -7,7 +7,7 @@
+     for symbol in symbols:
+         try:
+             found[symbol] = self.view.news(
+-                symbol, self.cfg.news_lookback_days, self.cfg.news_limit
++                symbol, None, self.cfg.news_limit
+             )
+         except DataError as exc:
+             errors[symbol] = str(exc)
+
+# atlas.agents.pods.event_driven.xǁ_Worldǁnews__mutmut_6
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -7,7 +7,7 @@
+     for symbol in symbols:
+         try:
+             found[symbol] = self.view.news(
+-                symbol, self.cfg.news_lookback_days, self.cfg.news_limit
++                symbol, self.cfg.news_lookback_days, None
+             )
+         except DataError as exc:
+             errors[symbol] = str(exc)
+
+# atlas.agents.pods.event_driven.xǁ_Worldǁnews__mutmut_8
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -7,7 +7,7 @@
+     for symbol in symbols:
+         try:
+             found[symbol] = self.view.news(
+-                symbol, self.cfg.news_lookback_days, self.cfg.news_limit
++                symbol, self.cfg.news_limit
+             )
+         except DataError as exc:
+             errors[symbol] = str(exc)
+
+# atlas.agents.pods.event_driven.xǁ_Worldǁnews__mutmut_9
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -7,8 +7,7 @@
+     for symbol in symbols:
+         try:
+             found[symbol] = self.view.news(
+-                symbol, self.cfg.news_lookback_days, self.cfg.news_limit
+-            )
++                symbol, self.cfg.news_lookback_days, )
+         except DataError as exc:
+             errors[symbol] = str(exc)
+             _log.warning("event_pod.news_unavailable", symbol=symbol, error=str(exc))
+
+# atlas.agents.pods.event_driven.xǁ_Worldǁnews__mutmut_12
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -11,5 +11,5 @@
+             )
+         except DataError as exc:
+             errors[symbol] = str(exc)
+-            _log.warning("event_pod.news_unavailable", symbol=symbol, error=str(exc))
++            _log.warning(None, symbol=symbol, error=str(exc))
+     return found, errors
+
+# atlas.agents.pods.event_driven.xǁ_Worldǁnews__mutmut_13
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -11,5 +11,5 @@
+             )
+         except DataError as exc:
+             errors[symbol] = str(exc)
+-            _log.warning("event_pod.news_unavailable", symbol=symbol, error=str(exc))
++            _log.warning("event_pod.news_unavailable", symbol=None, error=str(exc))
+     return found, errors
+
+# atlas.agents.pods.event_driven.xǁ_Worldǁnews__mutmut_14
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -11,5 +11,5 @@
+             )
+         except DataError as exc:
+             errors[symbol] = str(exc)
+-            _log.warning("event_pod.news_unavailable", symbol=symbol, error=str(exc))
++            _log.warning("event_pod.news_unavailable", symbol=symbol, error=None)
+     return found, errors
+
+# atlas.agents.pods.event_driven.xǁ_Worldǁnews__mutmut_15
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -11,5 +11,5 @@
+             )
+         except DataError as exc:
+             errors[symbol] = str(exc)
+-            _log.warning("event_pod.news_unavailable", symbol=symbol, error=str(exc))
++            _log.warning(symbol=symbol, error=str(exc))
+     return found, errors
+
+# atlas.agents.pods.event_driven.xǁ_Worldǁnews__mutmut_16
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -11,5 +11,5 @@
+             )
+         except DataError as exc:
+             errors[symbol] = str(exc)
+-            _log.warning("event_pod.news_unavailable", symbol=symbol, error=str(exc))
++            _log.warning("event_pod.news_unavailable", error=str(exc))
+     return found, errors
+
+# atlas.agents.pods.event_driven.xǁ_Worldǁnews__mutmut_17
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -11,5 +11,5 @@
+             )
+         except DataError as exc:
+             errors[symbol] = str(exc)
+-            _log.warning("event_pod.news_unavailable", symbol=symbol, error=str(exc))
++            _log.warning("event_pod.news_unavailable", symbol=symbol, )
+     return found, errors
+
+# atlas.agents.pods.event_driven.xǁ_Worldǁnews__mutmut_18
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -11,5 +11,5 @@
+             )
+         except DataError as exc:
+             errors[symbol] = str(exc)
+-            _log.warning("event_pod.news_unavailable", symbol=symbol, error=str(exc))
++            _log.warning("XXevent_pod.news_unavailableXX", symbol=symbol, error=str(exc))
+     return found, errors
+
+# atlas.agents.pods.event_driven.xǁ_Worldǁnews__mutmut_19
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -11,5 +11,5 @@
+             )
+         except DataError as exc:
+             errors[symbol] = str(exc)
+-            _log.warning("event_pod.news_unavailable", symbol=symbol, error=str(exc))
++            _log.warning("EVENT_POD.NEWS_UNAVAILABLE", symbol=symbol, error=str(exc))
+     return found, errors
+
+# atlas.agents.pods.event_driven.xǁ_Worldǁnews__mutmut_20
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -11,5 +11,5 @@
+             )
+         except DataError as exc:
+             errors[symbol] = str(exc)
+-            _log.warning("event_pod.news_unavailable", symbol=symbol, error=str(exc))
++            _log.warning("event_pod.news_unavailable", symbol=symbol, error=str(None))
+     return found, errors
+
+# atlas.agents.pods.event_driven.xǁ_Worldǁreaction_row__mutmut_3
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -1,6 +1,6 @@
+ def reaction_row(self, symbol: str) -> dict[str, float]:
+     """The latest reaction's gap, open-to-close and CAR (fractions; NaN when missing)."""
+-    frame = self.view.earnings_reactions(symbol, 1)
++    frame = self.view.earnings_reactions(symbol, None)
+     if frame.empty:
+         return {}
+     row = frame.iloc[0]
+
+# atlas.agents.pods.event_driven.xǁ_Worldǁreaction_row__mutmut_5
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -1,6 +1,6 @@
+ def reaction_row(self, symbol: str) -> dict[str, float]:
+     """The latest reaction's gap, open-to-close and CAR (fractions; NaN when missing)."""
+-    frame = self.view.earnings_reactions(symbol, 1)
++    frame = self.view.earnings_reactions(symbol, )
+     if frame.empty:
+         return {}
+     row = frame.iloc[0]
+
+# atlas.agents.pods.event_driven.xǁ_Worldǁreaction_row__mutmut_6
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -1,6 +1,6 @@
+ def reaction_row(self, symbol: str) -> dict[str, float]:
+     """The latest reaction's gap, open-to-close and CAR (fractions; NaN when missing)."""
+-    frame = self.view.earnings_reactions(symbol, 1)
++    frame = self.view.earnings_reactions(symbol, 2)
+     if frame.empty:
+         return {}
+     row = frame.iloc[0]
+
+# atlas.agents.pods.event_driven.x_event_driven_factory__mutmut_3
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -12,7 +12,7 @@
+     orchestration restores a saved one, Stage 55)."""
+ 
+     def build(pod_id: str, config: PodConfig, atlas: AtlasConfig) -> Pod:
+-        pm = EventPM(gateway, config=atlas, **agent_kwargs)
++        pm = EventPM(gateway, config=None, **agent_kwargs)
+         return EventDrivenPod(
+             pod_id,
+             config,
+
+# atlas.agents.pods.event_driven.x_event_driven_factory__mutmut_5
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -12,7 +12,7 @@
+     orchestration restores a saved one, Stage 55)."""
+ 
+     def build(pod_id: str, config: PodConfig, atlas: AtlasConfig) -> Pod:
+-        pm = EventPM(gateway, config=atlas, **agent_kwargs)
++        pm = EventPM(gateway, **agent_kwargs)
+         return EventDrivenPod(
+             pod_id,
+             config,
+
+# atlas.agents.pods.event_driven.x_event_driven_factory__mutmut_6
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -12,7 +12,7 @@
+     orchestration restores a saved one, Stage 55)."""
+ 
+     def build(pod_id: str, config: PodConfig, atlas: AtlasConfig) -> Pod:
+-        pm = EventPM(gateway, config=atlas, **agent_kwargs)
++        pm = EventPM(gateway, config=atlas, )
+         return EventDrivenPod(
+             pod_id,
+             config,
+
+# atlas.agents.pods.event_driven.x_event_driven_factory__mutmut_10
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -17,7 +17,7 @@
+             pod_id,
+             config,
+             pm,
+-            pead=atlas.quant.alpha.pead,
++            pead=None,
+             light=light,
+             shortability=shortability,
+             audit=agent_kwargs.get("audit"),
+
+# atlas.agents.pods.event_driven.x_event_driven_factory__mutmut_17
+--- src/atlas/agents/pods/event_driven.py
++++ src/atlas/agents/pods/event_driven.py
+@@ -17,7 +17,6 @@
+             pod_id,
+             config,
+             pm,
+-            pead=atlas.quant.alpha.pead,
+             light=light,
+             shortability=shortability,
+             audit=agent_kwargs.get("audit"),
+
+# atlas.orchestration.light_research.x_merge_flags__mutmut_6
+--- src/atlas/orchestration/light_research.py
++++ src/atlas/orchestration/light_research.py
+@@ -5,5 +5,5 @@
+     raises `OrchestrationError`, as `merge_keyed`)."""
+     merged = {symbol: dict(flags) for symbol, flags in (left or {}).items()}
+     for symbol, flags in (right or {}).items():
+-        merged[symbol] = merge_keyed(merged.get(symbol), flags)
++        merged[symbol] = merge_keyed(None, flags)
+     return merged
+
+# atlas.orchestration.light_research.x_merge_flags__mutmut_10
+--- src/atlas/orchestration/light_research.py
++++ src/atlas/orchestration/light_research.py
+@@ -5,5 +5,5 @@
+     raises `OrchestrationError`, as `merge_keyed`)."""
+     merged = {symbol: dict(flags) for symbol, flags in (left or {}).items()}
+     for symbol, flags in (right or {}).items():
+-        merged[symbol] = merge_keyed(merged.get(symbol), flags)
++        merged[symbol] = merge_keyed(merged.get(None), flags)
+     return merged
+
+# atlas.orchestration.light_research.x__publisher__mutmut_22
+--- src/atlas/orchestration/light_research.py
++++ src/atlas/orchestration/light_research.py
+@@ -6,7 +6,7 @@
+         reports = _in_roster_order(state["analyst_reports"], roster)
+         return {
+             "reports": {symbol: reports},
+-            "flags": {symbol: {name: bool(flags.get(name, False)) for name in reports}},
++            "flags": {symbol: {name: bool(flags.get(name, None)) for name in reports}},
+         }
+ 
+     return publish
+
+# atlas.orchestration.light_research.x__publisher__mutmut_24
+--- src/atlas/orchestration/light_research.py
++++ src/atlas/orchestration/light_research.py
+@@ -6,7 +6,7 @@
+         reports = _in_roster_order(state["analyst_reports"], roster)
+         return {
+             "reports": {symbol: reports},
+-            "flags": {symbol: {name: bool(flags.get(name, False)) for name in reports}},
++            "flags": {symbol: {name: bool(flags.get(name, )) for name in reports}},
+         }
+ 
+     return publish
+
+# atlas.orchestration.light_research.x__publisher__mutmut_25
+--- src/atlas/orchestration/light_research.py
++++ src/atlas/orchestration/light_research.py
+@@ -6,7 +6,7 @@
+         reports = _in_roster_order(state["analyst_reports"], roster)
+         return {
+             "reports": {symbol: reports},
+-            "flags": {symbol: {name: bool(flags.get(name, False)) for name in reports}},
++            "flags": {symbol: {name: bool(flags.get(name, True)) for name in reports}},
+         }
+ 
+     return publish
+
+# atlas.orchestration.light_research.x_build_light_subgraph__mutmut_3
+--- src/atlas/orchestration/light_research.py
++++ src/atlas/orchestration/light_research.py
+@@ -3,7 +3,7 @@
+ ) -> CompiledStateGraph[LightSymbolState, None, LightInput, LightOutput]:
+     """The compiled subgraph of `team` for one symbol; `limiter` bounds the agent calls
+     running at once."""
+-    graph = StateGraph(LightSymbolState, input_schema=LightInput, output_schema=LightOutput)
++    graph = StateGraph(LightSymbolState, input_schema=None, output_schema=LightOutput)
+     for name, run in team.analysts.items():
+         graph.add_node(name, guarded(name, _analyst_work(name, run), limiter=limiter))
+         graph.add_edge(START, name)
+
+# atlas.orchestration.light_research.x_build_light_subgraph__mutmut_6
+--- src/atlas/orchestration/light_research.py
++++ src/atlas/orchestration/light_research.py
+@@ -3,7 +3,7 @@
+ ) -> CompiledStateGraph[LightSymbolState, None, LightInput, LightOutput]:
+     """The compiled subgraph of `team` for one symbol; `limiter` bounds the agent calls
+     running at once."""
+-    graph = StateGraph(LightSymbolState, input_schema=LightInput, output_schema=LightOutput)
++    graph = StateGraph(LightSymbolState, output_schema=LightOutput)
+     for name, run in team.analysts.items():
+         graph.add_node(name, guarded(name, _analyst_work(name, run), limiter=limiter))
+         graph.add_edge(START, name)
+
+# atlas.orchestration.light_research.x_build_light_subgraph__mutmut_10
+--- src/atlas/orchestration/light_research.py
++++ src/atlas/orchestration/light_research.py
+@@ -5,7 +5,7 @@
+     running at once."""
+     graph = StateGraph(LightSymbolState, input_schema=LightInput, output_schema=LightOutput)
+     for name, run in team.analysts.items():
+-        graph.add_node(name, guarded(name, _analyst_work(name, run), limiter=limiter))
++        graph.add_node(guarded(name, _analyst_work(name, run), limiter=limiter))
+         graph.add_edge(START, name)
+     graph.add_node("join", _join)
+     graph.add_edge(list(team.analysts), "join")
+
+# atlas.orchestration.light_research.x_build_light_subgraph__mutmut_41
+--- src/atlas/orchestration/light_research.py
++++ src/atlas/orchestration/light_research.py
+@@ -9,7 +9,7 @@
+         graph.add_edge(START, name)
+     graph.add_node("join", _join)
+     graph.add_edge(list(team.analysts), "join")
+-    graph.add_node("publish", _publisher(tuple(team.analysts)))
++    graph.add_node(_publisher(tuple(team.analysts)))
+     graph.add_conditional_edges("join", _publish_unless_failed, ["publish", END])
+     graph.add_edge("publish", END)
+     return graph.compile()
+
+# atlas.orchestration.light_research.x__prepare__mutmut_5
+--- src/atlas/orchestration/light_research.py
++++ src/atlas/orchestration/light_research.py
+@@ -1,4 +1,4 @@
+ def _prepare(state: LightState) -> dict[str, Any]:
+     """Check the decision day and de-duplicate the symbols."""
+     _check_day(state.get("as_of"))
+-    return {"symbols": _symbols(state.get("symbols"))}
++    return {"XXsymbolsXX": _symbols(state.get("symbols"))}
+
+# atlas.orchestration.light_research.x__prepare__mutmut_6
+--- src/atlas/orchestration/light_research.py
++++ src/atlas/orchestration/light_research.py
+@@ -1,4 +1,4 @@
+ def _prepare(state: LightState) -> dict[str, Any]:
+     """Check the decision day and de-duplicate the symbols."""
+     _check_day(state.get("as_of"))
+-    return {"symbols": _symbols(state.get("symbols"))}
++    return {"SYMBOLS": _symbols(state.get("symbols"))}
+
+# atlas.orchestration.light_research.xǁLightResearchGraphǁmermaid__mutmut_1
+--- src/atlas/orchestration/light_research.py
++++ src/atlas/orchestration/light_research.py
+@@ -1,3 +1,3 @@
+ def mermaid(self) -> str:
+     """The graph as a mermaid flowchart, subgraph expanded."""
+-    return self.compile().get_graph(xray=1).draw_mermaid()
++    return self.compile().get_graph(xray=None).draw_mermaid()
+
+# atlas.orchestration.light_research.xǁLightResearchGraphǁmermaid__mutmut_2
+--- src/atlas/orchestration/light_research.py
++++ src/atlas/orchestration/light_research.py
+@@ -1,3 +1,3 @@
+ def mermaid(self) -> str:
+     """The graph as a mermaid flowchart, subgraph expanded."""
+-    return self.compile().get_graph(xray=1).draw_mermaid()
++    return self.compile().get_graph(xray=2).draw_mermaid()
+
+# atlas.orchestration.light_research.xǁLightResearchGraphǁrun__mutmut_10
+--- src/atlas/orchestration/light_research.py
++++ src/atlas/orchestration/light_research.py
+@@ -5,7 +5,7 @@
+     _check_day(day)
+     inputs: dict[str, Any] = {"as_of": day, "symbols": queue}
+     out = cast(
+-        Mapping[str, Any],
++        None,
+         invoke_untraced(
+             self.compile(),
+             cast(FundState, inputs),  # the helper is typed for the fund graph's state
+
+# atlas.orchestration.light_research.xǁLightResearchGraphǁrun__mutmut_20
+--- src/atlas/orchestration/light_research.py
++++ src/atlas/orchestration/light_research.py
+@@ -8,7 +8,7 @@
+         Mapping[str, Any],
+         invoke_untraced(
+             self.compile(),
+-            cast(FundState, inputs),  # the helper is typed for the fund graph's state
++            cast(None, inputs),  # the helper is typed for the fund graph's state
+             {"max_concurrency": self.max_concurrency},
+         ),
+     )
+
+# atlas.orchestration.light_research.xǁLightResearchGraphǁrun__mutmut_49
+--- src/atlas/orchestration/light_research.py
++++ src/atlas/orchestration/light_research.py
+@@ -18,7 +18,7 @@
+     reports = {
+         symbol: ResearchReports(
+             found[symbol],
+-            low_quality=frozenset(n for n, low in flags.get(symbol, {}).items() if low),
++            low_quality=frozenset(n for n, low in flags.get(symbol, None).items() if low),
+         )
+         for symbol in queue
+         if symbol in found
+
+# atlas.orchestration.light_research.xǁLightResearchGraphǁrun__mutmut_51
+--- src/atlas/orchestration/light_research.py
++++ src/atlas/orchestration/light_research.py
+@@ -18,7 +18,7 @@
+     reports = {
+         symbol: ResearchReports(
+             found[symbol],
+-            low_quality=frozenset(n for n, low in flags.get(symbol, {}).items() if low),
++            low_quality=frozenset(n for n, low in flags.get(symbol, ).items() if low),
+         )
+         for symbol in queue
+         if symbol in found
+
+# atlas.orchestration.light_research.x_build_light_research_graph__mutmut_38
+--- src/atlas/orchestration/light_research.py
++++ src/atlas/orchestration/light_research.py
+@@ -9,7 +9,7 @@
+     graph.add_node("research", build_light_subgraph(team, limiter=limiter))
+     graph.add_node("collect", _collect)
+     graph.add_edge(START, "prepare")
+-    graph.add_conditional_edges("prepare", _fan_out, ["research", "collect"])
++    graph.add_conditional_edges("prepare", _fan_out, None)
+     graph.add_edge("research", "collect")
+     graph.add_edge("collect", END)
+     return LightResearchGraph(builder=graph, max_concurrency=max_concurrency)
+
+# atlas.orchestration.light_research.x_build_light_research_graph__mutmut_41
+--- src/atlas/orchestration/light_research.py
++++ src/atlas/orchestration/light_research.py
+@@ -9,7 +9,7 @@
+     graph.add_node("research", build_light_subgraph(team, limiter=limiter))
+     graph.add_node("collect", _collect)
+     graph.add_edge(START, "prepare")
+-    graph.add_conditional_edges("prepare", _fan_out, ["research", "collect"])
++    graph.add_conditional_edges("prepare", _fan_out, )
+     graph.add_edge("research", "collect")
+     graph.add_edge("collect", END)
+     return LightResearchGraph(builder=graph, max_concurrency=max_concurrency)
