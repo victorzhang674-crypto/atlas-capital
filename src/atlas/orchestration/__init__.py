@@ -1,4 +1,5 @@
-"""Orchestration: fund state, fund graph, daily cycle; research team (Stage 35) and replay (36)."""
+"""Orchestration: fund state, fund graph, daily cycle; research team (Stage 35), replay (36) and
+the lightweight research path (40)."""
 
 from atlas.orchestration.checkpoint import (
     CHECKPOINT_FILE,
@@ -15,6 +16,14 @@ from atlas.orchestration.errors import (
     failed_symbols,
     guarded,
     integrity_errors,
+)
+from atlas.orchestration.light_research import (
+    LIGHT_ANALYSTS,
+    LightResearch,
+    LightResearchGraph,
+    LightTeam,
+    build_light_research_graph,
+    light_research_team,
 )
 from atlas.orchestration.replay import (
     Bundle,
@@ -72,6 +81,7 @@ __all__ = [
     "CHECKPOINT_FILE",
     "GRAPH_METADATA_KEY",
     "INTEGRITY_ERRORS",
+    "LIGHT_ANALYSTS",
     "MAX_MESSAGE_CHARS",
     "REPORT_TYPES",
     "RESEARCH_ANALYSTS",
@@ -84,6 +94,9 @@ __all__ = [
     "DebateFn",
     "DirectorFn",
     "FundState",
+    "LightResearch",
+    "LightResearchGraph",
+    "LightTeam",
     "NodeError",
     "ReplayError",
     "ResearchGraph",
@@ -95,6 +108,7 @@ __all__ = [
     "ResearchTeam",
     "analyst_slot",
     "append_errors",
+    "build_light_research_graph",
     "build_research_graph",
     "build_research_subgraph",
     "bundle_name",
@@ -106,6 +120,7 @@ __all__ = [
     "guarded",
     "integrity_errors",
     "invoke_untraced",
+    "light_research_team",
     "load_bundle",
     "merge_keyed",
     "merge_reports",

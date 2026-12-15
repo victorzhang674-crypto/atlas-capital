@@ -68,13 +68,13 @@ None. Spec §6 lists the Macro and Event PMs as deep-tier LLM agents emitting `P
 
 ### Task 5 — Light research path
 - Files: create `src/atlas/orchestration/light_research.py` · test `tests/unit/orchestration/test_light_research.py`
-- [ ] Failing tests: the three analysts run per symbol in parallel, no debate or Director node; reports in roster order with low-quality flags; a failing analyst drops only its symbol (error recorded); a wrong ticker/day is a dropped symbol; empty queue; the concurrency bound; `light_research_team` builds the three real analysts (quick tier) on a FakeLLM
-- [ ] Run → FAIL; implement; run → PASS
+- [x] Failing tests: the three analysts run per symbol in parallel, no debate or Director node; reports in roster order with low-quality flags; a failing analyst drops only its symbol (error recorded); a wrong ticker/day is a dropped symbol; empty queue; the concurrency bound; `light_research_team` builds the three real analysts (quick tier) on a FakeLLM
+- [x] Run → FAIL; implement; run → PASS
 
 ### Task 6 — Event rules and the event book
 - Files: create `src/atlas/agents/pods/event_driven.py` · test `test_event_rules.py`
-- [ ] Failing tests: reaction session and last safe session for BMO / AMC / unknown, across weekends and holidays, with the estimate margin; pre-event candidates (window bounds 1 and 10 sessions, universe, already decided, ranking by mean |CAR|, cap); post-event candidates (live PEAD, min confidence, decided once, cap); exits at horizon (pre long, pre short, drift, drift short before the next earnings, the 60-session cap); sizing and the conviction threshold; `is_shortable` false → no short; event book serialise round trip, fingerprint refused, trimming of old decided events
-- [ ] Run → FAIL; implement; run → PASS
+- [x] Failing tests: reaction session and last safe session for BMO / AMC / unknown, across weekends and holidays, with the estimate margin; pre-event candidates (window bounds 1 and 10 sessions, universe, already decided, ranking by mean |CAR|, cap); post-event candidates (live PEAD, min confidence, decided once, cap); exits at horizon (pre long, pre short, drift, drift short before the next earnings, the 60-session cap); sizing and the conviction threshold; `is_shortable` false → no short; event book serialise round trip, fingerprint refused, trimming of old decided events
+- [x] Run → FAIL; implement; run → PASS
 
 ### Task 7 — `EventPM` and `EventDrivenPod`
 - Files: `event_driven.py`, prompt `pod_event_driven.j2` · tests `test_event_pm.py`, `test_event_pod.py` (pod world + events and reactions)

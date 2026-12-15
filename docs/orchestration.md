@@ -34,6 +34,10 @@ The acceptance run `tests/unit/orchestration/test_graph_recorded.py` replays the
 
 **Replay** (`replay.py`, Stage 36): `load_bundle` reads a recorded bundle (`tests/fixtures/recorded/stage-36-research-<ticker>-<date>/`) and `replay_team` builds the real team, the Director included, on its recorded slices and `replay_only` caches: no key, no provider, no main lake; a changed prompt is a `CacheMiss`. `atlas research AAPL --date 2024-05-01 --replay` runs it (see [the Research Director](research-director.md)).
 
+## The lightweight research path (`light_research.py`, Stage 40)
+
+The Event-Driven pod researches a name before its earnings on a budget (spec §3 principle 4). `build_light_research_graph(team, max_concurrency=N)` is a reduced copy of the research graph: per symbol, the analysts of a `LightTeam` run in parallel, then `join`, then `publish`: **no debate and no Director** (the pod's PM reads the reports itself). `LightResearchGraph.run(symbols, day)` de-duplicates the symbols, fans out one subgraph per symbol (`Send`) and returns a `LightResearch`: `reports` (symbol → `ResearchReports` in roster order, with the low-quality flags), `failed` (symbol → its `NodeError`s; a failed symbol has no reports) and `integrity_errors`. It shares the research graph's checks of each report, its error policy (a failing analyst drops only its symbol) and its concurrency bound (at most N agent calls and N symbols at once), and runs through `invoke_untraced`. `light_research_team(lake, gateway, ...)` is the real team, roster `LIGHT_ANALYSTS` (`news_analyst`, `quant_analyst`, `technical_analyst`, all quick tier) on `analyst_slot`, with the day's regime and `QuantInputs` from a shared `DayInputs`.
+
 ## Error policy (`errors.py`)
 
 Every agent node runs through `guarded(node, work, limiter=...)`:

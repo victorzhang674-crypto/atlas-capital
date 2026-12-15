@@ -76,8 +76,18 @@ STAGE_36 = {
 }
 
 
+STAGE_40 = {
+    "LIGHT_ANALYSTS",
+    "LightResearch",
+    "LightResearchGraph",
+    "LightTeam",
+    "build_light_research_graph",
+    "light_research_team",
+}
+
+
 def test_public_api_is_exported() -> None:
-    expected = STAGE_28 | PHASE_3_CHECKPOINT | STAGE_35 | STAGE_36
+    expected = STAGE_28 | PHASE_3_CHECKPOINT | STAGE_35 | STAGE_36 | STAGE_40
     assert set(orchestration.__all__) == expected
     assert len(orchestration.__all__) == len(set(orchestration.__all__))
     for name in expected:
@@ -139,5 +149,10 @@ def test_the_docs_explain_the_graph(repo_root: Path) -> None:
         "day_inputs_cache_days",
         "RESEARCH_ANALYSTS",
         "test_graph_recorded.py",
+        # Stage 40: the lightweight research path
+        "build_light_research_graph",
+        "light_research_team",
+        "LIGHT_ANALYSTS",
+        "no debate",
     ):
         assert needle in text, needle
