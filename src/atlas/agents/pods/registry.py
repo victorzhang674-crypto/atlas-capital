@@ -1,23 +1,26 @@
-"""The pod registry (Stage 38, plan D8): the pods of `config/pods/*.yaml` that are switched on.
+"""The pod registry (Stages 38-40, plan D8/D9): the enabled pods of `config/pods/*.yaml`.
 
 `build_pods(config, factories)` makes one pod per enabled pod id that has a factory, in the
-order of the config. A disabled pod is listed in `disabled`; an enabled pod with no factory
-(the Global Macro and Event-Driven pods until Stage 40 builds them) is listed in
-`unimplemented` and logged, not an error. A factory is called with the pod id, its
-`PodConfig` and the whole `AtlasConfig`. `default_factories` holds the factories of the pods
-built so far: the Fundamental L/S pod (Stage 38; its PM agent needs the LLM gateway) and the
-deterministic Systematic Factor and Stat-Arb pods (Stage 39; no gateway).
+order of the config. A disabled pod is listed in `disabled`; an enabled pod with no factory is
+listed in `unimplemented` and logged, not an error (none on the shipped config since Stage 40).
+A factory is called with the pod id, its `PodConfig` and the whole `AtlasConfig`.
+`default_factories` holds the factories of the five pods of spec §8: the Fundamental L/S pod
+(Stage 38), the Global Macro and Event-Driven pods (Stage 40), whose PM agents need the LLM
+gateway, and the deterministic Systematic Factor and Stat-Arb pods (Stage 39; no gateway).
 """
 
 from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from atlas.agents.pods.base import Pod
 from atlas.core.config import AtlasConfig, PodConfig
 from atlas.core.errors import ConfigError
 from atlas.core.logging import get_logger
 from atlas.core.types.base import FrozenDict
+
+if TYPE_CHECKING:
+    from atlas.orchestration.light_research import LightResearchGraph
 
 _log = get_logger(__name__)
 
@@ -76,12 +79,24 @@ def build_pods(config: AtlasConfig, factories: Mapping[str, PodFactory]) -> PodR
     )
 
 
-def default_factories(gateway: Any, **agent_kwargs: Any) -> dict[str, PodFactory]:
-    """The factories of the pods built so far: the Fundamental L/S pod (Stage 38), its PM agent
-    on `gateway` with `agent_kwargs` (traces, audit, clock, memory...); the Systematic Factor
-    and Stat-Arb pods (Stage 39), deterministic, with the same `audit` and a fresh state (no IC
-    seed, empty journal, no pair book: the orchestration restores a saved state, Stage 55)."""
+def default_factories(
+    gateway: Any,
+    *,
+    light: "LightResearchGraph | None" = None,
+    shortability: Callable[[str], bool] | None = None,
+    **agent_kwargs: Any,
+) -> dict[str, PodFactory]:
+    """The factories of the five pods. The PM agents of the Fundamental L/S (Stage 38), Global
+    Macro and Event-Driven pods (Stage 40) run on `gateway` with `agent_kwargs` (traces, audit,
+    clock, memory...); the Event-Driven pod also gets the lightweight research path `light` (the
+    orchestration builds it on its lake with `light_research_team`; without one it lists no
+    pre-event name) and the borrow check `shortability` (symbol -> borrow confirmed?; default:
+    never confirmed). The Systematic Factor and Stat-Arb pods (Stage 39) are deterministic, with
+    the same `audit`. Every pod starts from a fresh state (no IC seed, empty journal, no pair or
+    event book: the orchestration restores a saved state, Stage 55)."""
+    from atlas.agents.pods.event_driven import event_driven_factory
     from atlas.agents.pods.fundamental_ls import fundamental_ls_factory
+    from atlas.agents.pods.global_macro import global_macro_factory
     from atlas.agents.pods.statarb import statarb_factory
     from atlas.agents.pods.systematic import systematic_factory
 
@@ -90,6 +105,10 @@ def default_factories(gateway: Any, **agent_kwargs: Any) -> dict[str, PodFactory
         "fundamental_ls": fundamental_ls_factory(gateway, **agent_kwargs),
         "systematic": systematic_factory(audit=audit),
         "statarb": statarb_factory(audit=audit),
+        "global_macro": global_macro_factory(gateway, **agent_kwargs),
+        "event_driven": event_driven_factory(
+            gateway, light=light, shortability=shortability, **agent_kwargs
+        ),
     }
 
 

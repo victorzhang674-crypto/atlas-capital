@@ -1,0 +1,42 @@
+Stage 40 Task 9: real-lake smoke run (in-sample; lake read only; shipped settings). ALL CHECKS OK
+
+Global Macro 2020-03-23: outlook low_quality=True (8 asset views), PM ok, 29 views, exits [], hedges {'TLT': -0.4948786898798459}, dropped against trend [], clips [], strong trends 29/30, outlook 109.2 s, total 183.1 s; problems []
+  regime: Regime on 2020-03-23 (data to 2020-03-20): volatility CRISIS, trend DOWN, macro quadrant Stagflation, stress flag on, risk scalar 0.25.
+Global Macro 2021-06-07: outlook low_quality=False (5 asset views), PM ok, 25 views, exits [], hedges {}, dropped against trend [], clips [], strong trends 28/30, outlook 69.7 s, total 183.0 s; problems []
+  regime: Regime on 2021-06-07 (data to 2021-06-04): volatility NORMAL, trend UP, macro quadrant Stagflation, stress flag off, risk scalar 0.85.
+
+Event-Driven 2021-04-26: PM ok; triggers 4.0 s, draft 184.1 s
+  pre-event (light research): ['NWS', 'UA', 'NWL', 'IPGP', 'CTRA', 'MHK', 'JKHY', 'LNC']; low-quality reports: {'UA': ['quant_analyst'], 'CTRA': ['technical_analyst'], 'JKHY': ['news_analyst'], 'LNC': ['technical_analyst']}
+  post-event: ['EW', 'ISRG', 'NFLX', 'DOV', 'IBM', 'UAL', 'ZION', 'PPG']
+  opened: ['DOV', 'EW', 'IBM', 'ISRG', 'MHK', 'NFLX', 'NWS', 'PPG', 'UAL']; gross 0.0795
+  trades: DOV post w=+0.0097 exit_by 2021-05-25; EW post w=+0.0120 exit_by 2021-05-25; IBM post w=+0.0097 exit_by 2021-05-25; ISRG post w=+0.0120 exit_by 2021-05-25; MHK pre w=+0.0030 exit_by 2021-05-07; NFLX post w=-0.0105 exit_by 2021-05-25; NWS pre w=+0.0030 exit_by 2021-05-12; PPG post w=+0.0090 exit_by 2021-05-25; UAL post w=-0.0105 exit_by 2021-05-25
+  problems []
+
+Follow-through (scripted PM: HOLD/SKIP, no model call):
+  2021-04-27    5.0 s closed {} problems []
+  2021-04-28    5.6 s closed {} problems []
+  2021-04-29    5.3 s closed {} problems []
+  2021-04-30    4.9 s closed {} problems []
+  2021-05-03    4.6 s closed {} problems []
+  2021-05-04    4.5 s closed {} problems []
+  2021-05-05    4.6 s closed {} problems []
+  2021-05-06    4.7 s closed {} problems []
+  2021-05-07    4.7 s closed {'MHK': 'hard exit 2021-05-07 (pre-event)'} problems []
+  2021-05-10    4.6 s closed {} problems []
+  2021-05-11    4.7 s closed {} problems []
+  2021-05-12    4.9 s closed {'NWS': 'hard exit 2021-05-12 (pre-event)'} problems []
+  2021-05-13  194.5 s closed {} problems []
+  2021-05-14   15.4 s closed {} problems []
+  2021-05-17    6.6 s closed {} problems []
+  2021-05-18    6.5 s closed {} problems []
+  2021-05-19   52.3 s closed {} problems []
+  2021-05-20  761.3 s closed {} problems []
+  2021-05-21    5.5 s closed {} problems []
+  2021-05-24    4.7 s closed {} problems []
+  2021-05-25    5.0 s closed {'DOV': 'hard exit 2021-05-25 (post-event)', 'EW': 'hard exit 2021-05-25 (post-event)', 'IBM': 'hard exit 2021-05-25 (post-event)', 'ISRG': 'hard exit 2021-05-25 (post-event)', 'NFLX': 'hard exit 2021-05-25 (post-event)', 'PPG': 'hard exit 2021-05-25 (post-event)', 'UAL': 'hard exit 2021-05-25 (post-event)'} problems []
+  unclosed after follow-through: []
+
+The 2021-05-13 (194.5 s) and 2021-05-20 (761.3 s) sessions replayed cold take 7.8 s and 8.2 s (slow-sessions-profile.txt): the outliers were outside the pod (machine sleep or load).
+
+Cost USD 0.3960: {"macro_economist": {"runs": 2, "usd": 0.12589104}, "global_macro_pm": {"runs": 2, "usd": 0.09098232}, "news_analyst": {"runs": 8, "usd": 0.027727344}, "technical_analyst": {"runs": 8, "usd": 0.043047888}, "quant_analyst": {"runs": 8, "usd": 0.024718043999999998}, "event_driven_pm": {"runs": 1, "usd": 0.08359427999999999}}
+LLM cache entries exported: 40 (llm_cache.jsonl.gz)

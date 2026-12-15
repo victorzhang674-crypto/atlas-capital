@@ -1,4 +1,4 @@
-# Strategy pods: the framework, the Fundamental L/S, Systematic Factor and Stat-Arb pods
+# Strategy pods: the framework and the five pods
 
 Stage 38 (spec §8 "Pods"). Atlas runs as a multi-manager fund: each **pod** has a mandate, a risk
 budget, its own sub-book and a PM, and proposes **views** (and, later, target weights) that the CIO
@@ -7,7 +7,9 @@ and the portfolio construction stages combine (Stages 41–43). This page covers
 Director's theses ([research-director.md](research-director.md)) into a `PodProposal`, and
 (Stage 39) the two deterministic quant pods: **Systematic Factor**, the Stage 22 multi-factor
 alpha as views, and **Stat-Arb**, the Stage 23 pairs engine as dollar-neutral target weights.
-Neither quant pod calls a model.
+Neither quant pod calls a model. Stage 40 adds the last two discretionary pods: **Global Macro**
+(views on ETFs from the macro outlook and the trend) and **Event-Driven** (earnings trades as
+target weights, each with a dated hard exit).
 
 ```python
 from atlas.agents.pods import PodContext, build_pods, default_factories
@@ -80,23 +82,27 @@ name the PM chose to open that found no slot; `POD_RULE` in code).
 mandate. "Proposals always satisfy the mandate" is tested as a hypothesis property (random
 proposals and books, `test_pod_mandate.py`) and asserted on every pod proposal in the tests.
 
-Only the Fundamental L/S pod sets a real mandate in Stage 38 (30 names, gross 0.60, horizons
-21–126 sessions: spec §8's 1–6 months). The other pod files carry the permissive defaults until
-Stages 39–40 set theirs. `max_gross` binds target weights only; view pods' gross is enforced
-when the views are sized (Stages 41–43).
+Every pod file sets its mandate: Fundamental L/S in Stage 38 (30 names, gross 0.60, horizons
+21–126 sessions: spec §8's 1–6 months), Systematic and Stat-Arb in Stage 39, Global Macro and
+Event-Driven in Stage 40 (below). `max_gross` binds target weights only; view pods' gross is
+enforced when the views are sized (Stages 41–43).
 
 ## The registry
 
 `build_pods(config, factories)` makes one pod per enabled pod id of `config/pods/*.yaml` that has
 a factory, in the config's order (the files' names), and returns a `PodRegistry` (`pods`,
 `get(id)`, `disabled`, `unimplemented`). A `PodFactory` is called with the pod id, its
-`PodConfig` and the whole `AtlasConfig`. An enabled pod with no factory yet (global macro and
-event-driven until Stage 40) is listed in `unimplemented` and logged, not an error.
-`default_factories(gateway, **agent_kwargs)` holds the built pods' factories:
-`fundamental_ls_factory` (its PM on the gateway), and `systematic_factory()` and
-`statarb_factory()`, which need no gateway and get the same `audit`. They start from a fresh
-state (no IC seed, an empty signal journal, no pair book); to continue a saved state, build the
-factory with it: `systematic_factory(ic_seed=..., journal=...)`, `statarb_factory(pair_book=...)`.
+`PodConfig` and the whole `AtlasConfig`. An enabled pod with no factory is listed in
+`unimplemented` and logged, not an error; since Stage 40 the shipped config leaves none.
+`default_factories(gateway, *, light=None, shortability=None, **agent_kwargs)` holds the five
+pods' factories: `fundamental_ls_factory`, `global_macro_factory` and `event_driven_factory`
+(their PMs on the gateway, with `agent_kwargs`), and `systematic_factory()` and
+`statarb_factory()`, which need no gateway and get the same `audit`. The Event-Driven pod also
+gets the research path `light` (a `LightResearchGraph`; without one it lists no pre-event name)
+and the borrow check `shortability`. They start from a fresh state (no IC seed, an empty signal
+journal, no pair or event book); to continue a saved state, build the factory with it:
+`systematic_factory(ic_seed=..., journal=...)`, `statarb_factory(pair_book=...)`, or
+`EventDrivenPod.set_event_book(...)`.
 Risk budgets of all pods sum to 1.0 (config validation).
 
 ## The Fundamental L/S pod
@@ -275,6 +281,156 @@ The engine is proved equal to the Stage 23 backtest: over the same window a repl
 for this strategy (a thin edge after costs, beta-neutral legs, cost-aware entry, keeping open
 pairs through reselection) are strategy changes left to Stage 58, to be tested walk-forward.
 
+## The Global Macro pod
+
+`GlobalMacroPod` (`atlas.agents.pods.global_macro`, `config/pods/global_macro.yaml`, weekly,
+risk budget 20%) proposes **views** on the ETFs of the `macro_etfs` universe. Code decides every
+number; its PM (`GlobalMacroPM`, deep tier, prompt `pod_global_macro.j2`) only answers, per ETF,
+`LONG`, `SHORT` or `NONE` (`MacroAction`) with a conviction in [0, 1] and a hedge flag: a
+`MacroDraft` of one `MacroDecision` per listed ETF (each citing its trend item) and a rationale.
+It names no return and no size.
+
+**The slate** (`build_macro_slate`). Every ETF of the universe on the day, with its Stage 22
+TSMOM trend (the blend `b` in [-1, 1], four lookbacks voting), its annualised vol, the macro
+economist's view on it (only from a `MacroOutlook` that passed its checks; a `low_quality`
+outlook's views are withheld), whether it is held and, for a listed hedge, its correlation to
+the fund benchmark. The regime comes from `PodContext.regime` or is computed (`regime_at`); a
+`DataError` shows "regime unavailable". An ETF without a vol cannot be sized: it is listed as
+ineligible, and a held one exits.
+
+**Views by code** (`macro_view`). `exp_return = side x sharpe_prior x vol x conviction`
+(annualised; the TSMOM prior, so a full-conviction view equals a unanimous trend);
+`confidence = conviction x trust` (the PM's trust, `default_trust` when none is known, capped
+at 1); `horizon_days = view_horizon_days`. `NONE` on a held ETF exits it.
+
+**Fail safe.** When the PM fails (`LLMError`) or its answer stays `low_quality`, nothing new
+opens; a held ETF keeps a view only where its trend points the way it is held (the trend's own
+numbers), else it exits. The pod never guesses.
+
+| Key (`pods.global_macro.global_macro`) | Meaning |
+|---|---|
+| `strong_trend` | the \|b\| from which a trend is strong (0.5: three of four lookbacks agree net) |
+| `against_trend_min_conviction` | the least conviction of a view against a strong trend (0.7) |
+| `view_horizon_days` | the horizon of every view, trading days (63) |
+| `hedges` | the ETFs the PM may flag as hedges (TLT, GLD, UUP; each in the universe) |
+| `hedge_corr_window` | sessions of daily returns for a hedge's correlation (126) |
+| `hedge_max_corr` | a hedge flag stands only while that correlation is at most this (0.0) |
+| `default_trust` | the PM's trust when none is known (1.0) |
+| `memory_k` | lessons and own episodes the PM recalls |
+| `rationale_max_chars` | the longest rationale kept |
+
+The mandate: long and short, `max_names` 30, `max_gross` 0.40 (20% budget x 200% fund gross),
+horizons 21–126 sessions (weeks to months).
+
+## The trend-conflict rule
+
+A view whose side is against the ETF's trend when the trend is strong (`|b| >= strong_trend`)
+needs a conviction of at least `against_trend_min_conviction` (0.7). Code enforces it after the
+PM (`against_strong_trend`, `decide_macro`): a view that breaks it is dropped with a `pod_rule`
+clip, and a held ETF then exits. An ETF with no trend row counts as no strong trend. The prompt
+states the rule, but the code is what holds it (`test_global_macro_pod.py`: a 0.6 view against
+a strong trend is dropped, a 0.75 view is kept).
+
+## Hedges
+
+The PM may flag a listed hedge. Code computes each hedge's correlation of daily returns with
+`fund.benchmark` (SPY) over `hedge_corr_window` sessions (`hedge_correlations`; fewer than 80%
+of the window's sessions with both returns = unknown). The flag stands only while that
+correlation is at most `hedge_max_corr`: a "hedge" that moves with equities is not one. The
+proposal's rationale and details carry the note ("hedge TLT: 126-session correlation to SPY
+-0.31"). A hedge view obeys every other rule, the trend-conflict rule included.
+
+## The Event-Driven pod
+
+`EventDrivenPod` (`atlas.agents.pods.event_driven`, `config/pods/event_driven.yaml`,
+`rebalance: event`, risk budget 10%) trades around earnings and sends **target weights**, no
+views: the brief sizes its trades itself (at most 1.5% of NAV each, a dated hard exit), which a
+view could not state. Its PM (`EventPM`, deep tier, prompt `pod_event_driven.j2`) only judges:
+`OPEN` or `SKIP` with a side (`LONG`, `SHORT`) and a conviction for each candidate, `HOLD` or
+`EXIT` for each live trade (`EventAction`, `EventSide`): an `EventDraft` of one `EventDecision`
+per listed name and a rationale. Trades are of two kinds (`TradeKind`): `pre` and `post`.
+
+**Pre-event names.** Members whose earnings reaction is 1 to `pre_event_sessions` sessions
+ahead, not yet decided for that event, ranked by the mean |CAR| of their last
+`reaction_history` reactions, at most `max_pre_event_names`. Each is researched by the
+**lightweight research path** (`atlas.orchestration.light_research`, `LightResearchGraph`): the
+news, quant and technical analysts in parallel, quick tier, no debate and no Director. A name
+whose research failed is never opened.
+
+**Post-event names.** Members whose latest reaction gives a live PEAD signal (Stage 22) with
+confidence at least `min_pead_confidence`, ranked by that confidence, at most
+`max_post_event_names`; the PM reads the reaction and the latest news. A drift trade's side is
+the PEAD direction (an answer against it is refused).
+
+**Sizing.** `w = side x pre_event_max_weight x conviction` (pre) or
+`side x post_event_max_weight x conviction` (post); an open needs a conviction of at least
+`min_conviction_open`. The mandate's `max_weight` (0.015, 1.5%) clips anything above it, a
+second line. The pod opens only while the book stays inside `max_names` and `max_gross`, so the
+mandate never trims a trade the event book holds.
+
+**Earnings dates.** An event before the open (`BMO`) reacts on its date, one after the close
+(`AMC`) at the next session, an `unknown` time on either. An `estimated` date (Stage 12: the last
+report plus 52 weeks) gets `estimate_margin_sessions` either way.
+
+**Fail safe.** A PM that fails opens nothing and decides nothing (the events stay open for the
+next decision); live trades run to their hard exits, and `EXIT` answers count. An integrity
+error in the research (`LookAheadError`, `CacheMiss`) raises `OrchestrationError`.
+
+**Cadence.** `triggers(view)` names why a decision is due: a hard exit today or overdue,
+pre-event names, fresh reactions. It reads data only, never calls a model and never changes
+the pod; the orchestration asks it every session (Stage 55).
+
+| Key (`pods.event_driven.event_driven`) | Meaning |
+|---|---|
+| `pre_event_sessions` | a name is pre-event when its reaction is 1 to this many sessions ahead (10) |
+| `post_event_sessions` | a drift trade never lives past this many sessions after the reaction (60) |
+| `drift_horizon_sessions` | a drift trade's hard exit, sessions after entry (21) |
+| `pre_event_max_weight` | pre-event size at full conviction (0.005) |
+| `post_event_max_weight` | drift size at full conviction (0.015; at most the mandate `max_weight`) |
+| `min_conviction_open` | the least conviction to open (0.5) |
+| `min_pead_confidence` | the least PEAD confidence of a post-event name (0.2) |
+| `max_pre_event_names` | most pre-event names researched and decided per decision (8) |
+| `max_post_event_names` | most post-event names decided per decision (8) |
+| `reaction_history` | past reactions whose mean \|CAR\| ranks the pre-event names (4) |
+| `estimate_margin_sessions` | the margin around an estimated earnings date (3) |
+| `news_lookback_days` | calendar days of news the PM reads (7) |
+| `news_limit` | most news items per name (10) |
+| `memory_k` | lessons and own episodes the PM recalls |
+| `rationale_max_chars` | the longest rationale kept |
+
+The mandate: long and short, `max_names` 40, `max_gross` 0.20 (10% budget x 200%),
+`max_weight` 0.015, horizons 1–63 (unused: no views).
+
+## Hard exits
+
+Every trade opens with a dated hard exit `exit_by` (the trade closes at the decision of that
+session, filled at its close):
+
+- a pre-event long, or a short whose borrow is confirmed: the latest plausible reaction session
+  (it holds through the announcement);
+- a pre-event short whose borrow is not confirmed: the session before the earliest plausible
+  reaction. **No short is held through earnings while shortability is uncertain**; the borrow
+  check `shortability` (symbol -> confirmed?) says "not confirmed" until a borrow source exists
+  (Stage 60), and a name with `is_shortable` false is never shorted;
+- a drift trade: `drift_horizon_sessions` after entry, never later than `post_event_sessions`
+  after the reaction window; a drift short without confirmed borrow also exits before its next
+  earnings reaction.
+
+A trade at or past its `exit_by` exits at that decision whatever the PM says (`forced_exits`),
+skipped days included; so does a trade on a name that left the universe. The PM may exit earlier.
+`test_event_exits_trigger_at_horizon` opens one trade of each kind and advances the pod session
+by session: each is held before its `exit_by` and gone at it.
+
+## The event book
+
+`EventBook` holds the live trades (`EventTrade`: symbol, kind, side, weight, entry, `exit_by`,
+borrow) and the decided events, frozen and serialisable (`to_dict` / `from_dict`), with a
+fingerprint of the pod settings and `quant.alpha.pead` (another fingerprint is refused). A
+decision on day D starts from the book of the last day before D; a re-draft of D starts again
+from that book; a day before the book's day is refused. Each event is decided once, so the PM
+is never asked twice about the same earnings. `event_book` / `set_event_book` read and restore
+it (the orchestration saves it, Stages 55/56).
+
 ## Testing
 
 - `tests/unit/agents/pods/`: the contract, the config, the pod base, the mandate (with the
@@ -293,13 +449,22 @@ pairs through reselection) are strategy changes left to Stage 58, to be tested w
   `test_statarb_engine.py` (the pair book against `pairs_backtest`, session by session) and
   `test_statarb_pod.py` (warm and cold starts, pod rules, dollar neutrality on every session of a
   daily run, mandate refusals), on small synthetic lakes; the real-lake smoke run of both pods is
-  in-sample (2020–2021) and recorded in the stage's artifacts, not a test.
+  in-sample (2020–2021) and recorded in the stage's artifacts, not a test;
+- Stage 40: `test_global_macro_rules.py`, `test_global_macro_pm.py` and
+  `test_global_macro_pod.py` (an ETF world with planted trends and hedges: the trend-conflict
+  rule end to end, hedge notes, fail safe), `test_event_rules.py`, `test_event_pm.py` and
+  `test_event_pod.py` (an earnings world with scheduled, estimated and actual events, reactions
+  and news, the real light research graph on fake analysts: the hard exits session by session,
+  no short through earnings, `triggers`), every proposal checked with `mandate_violations`; the
+  real-lake smoke run is in-sample and recorded in the stage's artifacts.
 
 ## Left to later stages
 
-- Stage 40 sets the Global Macro and Event-Driven pods' mandates and builds their factories.
+- Stage 60 gives the Event-Driven pod a borrow source (Alpaca's `easy_to_borrow` / `shortable`
+  flags) for its `shortability` check.
 - Stage 41 places the Systematic pod's views as residual (sector-relative) returns.
-- Stage 55/56 save and restore the quant pods' state (the signal journal, the pair book).
+- Stage 55/56 save and restore the pods' state (the signal journal, the pair book, the event
+  book) and run the Event-Driven pod's `triggers` every session.
 - Stage 41 scales each pod's views by the trust of the *pod* (not the Director's again), and
   clips |μ| (a thesis with a short horizon annualises to a large return).
 - Stages 41–43 size the views and enforce view pods' gross.

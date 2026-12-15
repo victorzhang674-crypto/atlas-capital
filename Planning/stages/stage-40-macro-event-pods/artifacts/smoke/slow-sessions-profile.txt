@@ -1,0 +1,81 @@
+2021-05-20 total 8.2 ['DIS', 'INTU', 'GEN', 'HBI', 'OXY', 'PRGO', 'SPG', 'VTRS']
+         20107821 function calls (19721942 primitive calls) in 8.172 seconds
+
+   Ordered by: cumulative time
+   List reduced from 2378 to 18 due to restriction <18>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+3453/3450    0.003    0.000    7.842    0.002 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/frosty-nobel-043432/src/atlas/data/view.py:328(_cached)
+3453/3450    0.016    0.000    7.794    0.002 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/frosty-nobel-043432/src/atlas/data/view.py:139(get)
+        1    0.000    0.000    4.845    4.845 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/frosty-nobel-043432/src/atlas/agents/pods/event_driven.py:1379(triggers)
+        2    0.000    0.000    3.977    1.989 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/frosty-nobel-043432/src/atlas/agents/pods/event_driven.py:1335(_slate)
+        2    0.006    0.003    3.977    1.989 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/frosty-nobel-043432/src/atlas/agents/pods/event_driven.py:505(post_event_candidates)
+     1006    0.002    0.000    3.908    0.004 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/frosty-nobel-043432/src/atlas/agents/pods/event_driven.py:1505(reaction)
+     1006    0.009    0.000    3.906    0.004 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/frosty-nobel-043432/src/atlas/quant/alpha/pead.py:69(latest_reaction)
+     1014    0.001    0.000    3.764    0.004 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/frosty-nobel-043432/src/atlas/data/view.py:908(earnings_reactions)
+     1010    0.006    0.000    3.692    0.004 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/frosty-nobel-043432/src/atlas/data/view.py:915(<lambda>)
+     1010    0.019    0.000    3.441    0.003 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/frosty-nobel-043432/src/atlas/data/events/pit.py:365(reactions)
+        1    0.000    0.000    3.223    3.223 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/frosty-nobel-043432/src/atlas/agents/pods/base.py:368(propose_report)
+        1    0.000    0.000    3.221    3.221 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/frosty-nobel-043432/src/atlas/agents/pods/event_driven.py:1395(draft)
+     1028    1.216    0.001    2.184    0.002 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/frosty-nobel-043432/src/atlas/core/storage/lake.py:402(read_table)
+     1727    0.001    0.000    1.972    0.001 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/frosty-nobel-043432/src/atlas/data/view.py:356(blocked)
+        3    0.000    0.000    1.970    0.657 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/frosty-nobel-043432/src/atlas/data/view.py:920(universe)
+        1    0.000    0.000    1.966    1.966 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/frosty-nobel-043432/src/atlas/data/view.py:359(<lambda>)
+        1    0.000    0.000    1.966    1.966 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/frosty-nobel-043432/src/atlas/data/view.py:350(_blocking_issues)
+        1    0.000    0.000    1.966    1.966 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/frosty-nobel-043432/src/atlas/data/view.py:354(<lambda>)
+
+
+2021-05-13 total 7.8 ['VTRS', 'EOG', 'EXPE', 'LYV', 'MCK', 'MSI', 'NWS', 'NWSA']
+         19707530 function calls (19324999 primitive calls) in 7.794 seconds
+
+   Ordered by: cumulative time
+   List reduced from 2033 to 18 due to restriction <18>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+3473/3470    0.003    0.000    7.581    0.002 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/frosty-nobel-043432/src/atlas/data/view.py:328(_cached)
+3473/3470    0.016    0.000    7.534    0.002 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/frosty-nobel-043432/src/atlas/data/view.py:139(get)
+        1    0.000    0.000    4.814    4.814 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/frosty-nobel-043432/src/atlas/agents/pods/event_driven.py:1379(triggers)
+        2    0.000    0.000    3.907    1.953 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/frosty-nobel-043432/src/atlas/agents/pods/event_driven.py:1335(_slate)
+        2    0.006    0.003    3.907    1.953 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/frosty-nobel-043432/src/atlas/agents/pods/event_driven.py:505(post_event_candidates)
+     1006    0.002    0.000    3.817    0.004 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/frosty-nobel-043432/src/atlas/agents/pods/event_driven.py:1505(reaction)
+     1006    0.009    0.000    3.815    0.004 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/frosty-nobel-043432/src/atlas/quant/alpha/pead.py:69(latest_reaction)
+     1014    0.001    0.000    3.670    0.004 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/frosty-nobel-043432/src/atlas/data/view.py:908(earnings_reactions)
+     1008    0.006    0.000    3.598    0.004 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/frosty-nobel-043432/src/atlas/data/view.py:915(<lambda>)
+     1008    0.018    0.000    3.348    0.003 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/frosty-nobel-043432/src/atlas/data/events/pit.py:365(reactions)
+        1    0.000    0.000    2.987    2.987 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/frosty-nobel-043432/src/atlas/agents/pods/base.py:368(propose_report)
+        1    0.000    0.000    2.986    2.986 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/frosty-nobel-043432/src/atlas/agents/pods/event_driven.py:1395(draft)
+     1026    1.166    0.001    2.092    0.002 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/frosty-nobel-043432/src/atlas/core/storage/lake.py:402(read_table)
+        3    0.000    0.000    1.866    0.622 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/frosty-nobel-043432/src/atlas/data/view.py:920(universe)
+     1737    0.001    0.000    1.865    0.001 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/frosty-nobel-043432/src/atlas/data/view.py:356(blocked)
+        1    0.000    0.000    1.859    1.859 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/frosty-nobel-043432/src/atlas/data/view.py:359(<lambda>)
+        1    0.000    0.000    1.859    1.859 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/frosty-nobel-043432/src/atlas/data/view.py:350(_blocking_issues)
+        1    0.000    0.000    1.859    1.859 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/frosty-nobel-043432/src/atlas/data/view.py:354(<lambda>)
+
+
+2021-05-21 total 8.1 ['DIS', 'INTU', 'GEN', 'HBI', 'OXY', 'PRGO', 'SPG', 'VTRS']
+         19773254 function calls (19389759 primitive calls) in 8.071 seconds
+
+   Ordered by: cumulative time
+   List reduced from 1993 to 18 due to restriction <18>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+3453/3450    0.003    0.000    7.848    0.002 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/frosty-nobel-043432/src/atlas/data/view.py:328(_cached)
+3453/3450    0.017    0.000    7.800    0.002 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/frosty-nobel-043432/src/atlas/data/view.py:139(get)
+        1    0.000    0.000    4.835    4.835 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/frosty-nobel-043432/src/atlas/agents/pods/event_driven.py:1379(triggers)
+        2    0.000    0.000    4.050    2.025 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/frosty-nobel-043432/src/atlas/agents/pods/event_driven.py:1335(_slate)
+        2    0.006    0.003    4.050    2.025 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/frosty-nobel-043432/src/atlas/agents/pods/event_driven.py:505(post_event_candidates)
+     1006    0.002    0.000    3.981    0.004 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/frosty-nobel-043432/src/atlas/agents/pods/event_driven.py:1505(reaction)
+     1006    0.009    0.000    3.979    0.004 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/frosty-nobel-043432/src/atlas/quant/alpha/pead.py:69(latest_reaction)
+     1014    0.001    0.000    3.832    0.004 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/frosty-nobel-043432/src/atlas/data/view.py:908(earnings_reactions)
+     1010    0.006    0.000    3.758    0.004 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/frosty-nobel-043432/src/atlas/data/view.py:915(<lambda>)
+     1010    0.020    0.000    3.502    0.003 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/frosty-nobel-043432/src/atlas/data/events/pit.py:365(reactions)
+        1    0.000    0.000    3.243    3.243 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/frosty-nobel-043432/src/atlas/agents/pods/base.py:368(propose_report)
+        1    0.000    0.000    3.242    3.242 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/frosty-nobel-043432/src/atlas/agents/pods/event_driven.py:1395(draft)
+     1028    1.192    0.001    2.153    0.002 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/frosty-nobel-043432/src/atlas/core/storage/lake.py:402(read_table)
+     1727    0.001    0.000    1.971    0.001 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/frosty-nobel-043432/src/atlas/data/view.py:356(blocked)
+        3    0.000    0.000    1.969    0.656 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/frosty-nobel-043432/src/atlas/data/view.py:920(universe)
+        1    0.000    0.000    1.965    1.965 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/frosty-nobel-043432/src/atlas/data/view.py:359(<lambda>)
+        1    0.000    0.000    1.965    1.965 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/frosty-nobel-043432/src/atlas/data/view.py:350(_blocking_issues)
+        1    0.000    0.000    1.964    1.964 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/frosty-nobel-043432/src/atlas/data/view.py:354(<lambda>)
+
+

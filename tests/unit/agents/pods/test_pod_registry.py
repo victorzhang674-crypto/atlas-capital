@@ -6,12 +6,17 @@ from typing import Any
 
 import pandas as pd
 import pytest
+from event_world import CONFIG as EVENT_CONFIG
+from event_world import DAY as EVENT_DAY
+from event_world import LightSpy, answer_from_prompt, build_event_world
 from pm_helpers import AGENT, POD, decision, draft
 from pod_world import DAY, make_thesis, registry_with, view_of
 from structlog.testing import capture_logs
 
 from atlas.agents.pods.base import Pod, PodContext, ProposalReport
+from atlas.agents.pods.event_driven import EventDrivenPod, EventSide
 from atlas.agents.pods.fundamental_ls import FundamentalLSPod, PMAction
+from atlas.agents.pods.global_macro import GlobalMacroPod
 from atlas.agents.pods.registry import PodRegistry, build_pods, default_factories
 from atlas.agents.pods.statarb import PairBook, StatArbPod, book_fingerprint, statarb_factory
 from atlas.agents.pods.systematic import (
@@ -26,6 +31,7 @@ from atlas.core.errors import ConfigError
 from atlas.core.run_context import run_context
 from atlas.core.storage import Lake
 from atlas.core.types import Direction
+from atlas.data.view import DataView
 from atlas.llm import LLMGateway
 from atlas.llm.providers.fake import FakeLLM
 
@@ -50,21 +56,27 @@ def _recording(calls: list[tuple[str, PodConfig]]) -> Any:
     return factory
 
 
-def test_the_shipped_config_builds_the_three_built_pods(repo_root: Path, tmp_path: Path) -> None:
-    """Stage 39: the Systematic and Stat-Arb pods join the Fundamental L/S pod; the Global Macro
-    and Event-Driven pods wait for Stage 40."""
+ALL_PODS = ["event_driven", "fundamental_ls", "global_macro", "statarb", "systematic"]
+"""The five pods of spec §8, in config order (the pod files load in name order)."""
+
+
+def test_the_shipped_config_builds_all_five_pods(repo_root: Path, tmp_path: Path) -> None:
+    """Stage 40: the Global Macro and Event-Driven pods join the three built before; nothing is
+    left unimplemented."""
     cfg = _repo_config(repo_root, tmp_path)
     registry = build_pods(cfg, default_factories(LLMGateway(FakeLLM(), cfg)))
-    assert list(registry.pods) == ["fundamental_ls", "statarb", "systematic"]
+    assert list(registry.pods) == ALL_PODS
+    assert isinstance(registry.get("event_driven"), EventDrivenPod)
     assert isinstance(registry.get("fundamental_ls"), FundamentalLSPod)
+    assert isinstance(registry.get("global_macro"), GlobalMacroPod)
     assert isinstance(registry.get("statarb"), StatArbPod)
     assert isinstance(registry.get("systematic"), SystematicFactorPod)
     # The config's order: the pod files load in name order.
     assert list(cfg.pods) == sorted(cfg.pods)
-    assert registry.unimplemented == ("event_driven", "global_macro")
+    assert registry.unimplemented == ()
     assert registry.disabled == ()
-    assert len(registry) == 3 and "statarb" in registry and "global_macro" not in registry
-    assert [p.pod_id for p in registry] == ["fundamental_ls", "statarb", "systematic"]
+    assert len(registry) == 5 and "global_macro" in registry and "event_driven" in registry
+    assert [p.pod_id for p in registry] == ALL_PODS
 
 
 def test_factories_get_the_pod_id_and_its_config_in_config_order() -> None:
@@ -101,8 +113,8 @@ def test_a_disabled_pod_is_listed_and_not_built(repo_root: Path, tmp_path: Path)
 def test_a_profile_can_switch_the_fundamental_pod_off(repo_root: Path, tmp_path: Path) -> None:
     cfg = _repo_config(repo_root, tmp_path, pods={"fundamental_ls": {"enabled": False}})
     registry = build_pods(cfg, default_factories(LLMGateway(FakeLLM(), cfg)))
-    # Stage 39: the two quant pods are still built.
-    assert list(registry.pods) == ["statarb", "systematic"]
+    # The other four pods are still built.
+    assert list(registry.pods) == ["event_driven", "global_macro", "statarb", "systematic"]
     assert registry.disabled == ("fundamental_ls",)
 
 
@@ -191,17 +203,18 @@ def test_the_quant_pods_are_built_with_the_configured_terms() -> None:
     assert statarb.config == cfg.pods["statarb"]
     assert statarb.settings == cfg.pods["statarb"].statarb
     assert statarb.pair_book is None
-    assert registry.unimplemented == ("global_macro", "event_driven")
+    assert registry.unimplemented == ()
 
 
 def test_default_factories_give_the_quant_pods_the_audit_log(tmp_path: Path) -> None:
     cfg = AtlasConfig()
     audit = AuditLog(tmp_path / "audit.jsonl")
     registry = build_pods(cfg, default_factories(LLMGateway(FakeLLM(), cfg), audit=audit))
-    assert registry.get("systematic").audit is audit
-    assert registry.get("statarb").audit is audit
+    for pod_id in ("systematic", "statarb", "global_macro", "event_driven"):
+        assert registry.get(pod_id).audit is audit, pod_id
     plain = build_pods(cfg, default_factories(LLMGateway(FakeLLM(), cfg)))
-    assert plain.get("systematic").audit is None and plain.get("statarb").audit is None
+    for pod_id in ("systematic", "statarb", "global_macro", "event_driven"):
+        assert plain.get(pod_id).audit is None, pod_id
 
 
 def test_the_quant_factories_need_no_gateway() -> None:
@@ -239,3 +252,55 @@ def test_the_quant_factories_refuse_a_pod_without_its_section() -> None:
         )
     with pytest.raises(ConfigError, match="needs a `statarb` section"):
         statarb_factory()("statarb", cfg.pods["systematic"], cfg)
+
+
+# --- Stage 40 Task 8: the Global Macro and Event-Driven factories --------------------------------
+
+
+def test_the_stage_40_pods_are_built_with_the_configured_terms() -> None:
+    cfg = AtlasConfig()
+    registry = build_pods(cfg, default_factories(LLMGateway(FakeLLM(), cfg)))
+    macro = registry.get("global_macro")
+    assert isinstance(macro, GlobalMacroPod)
+    assert macro.config == cfg.pods["global_macro"]
+    assert macro.settings == cfg.pods["global_macro"].global_macro
+    assert macro.pm.name == "global_macro_pm"
+    event = registry.get("event_driven")
+    assert isinstance(event, EventDrivenPod)
+    assert event.config == cfg.pods["event_driven"]
+    assert event.settings == cfg.pods["event_driven"].event_driven
+    assert event.pm.name == "event_driven_pm"
+    assert event.event_book is None
+    assert event.mandate.max_weight == 0.015
+
+
+def test_default_factories_pass_the_light_path_and_the_borrow_check(tmp_path: Path) -> None:
+    """The Event-Driven pod gets the research path `light` (its pre-event names are researched)
+    and the borrow check `shortability` (a confirmed borrow holds a short through the
+    announcement: AAPL reacts 2024-05-09, the session after its AMC report)."""
+    lake = build_event_world(tmp_path / "events")
+    fake = FakeLLM({"event_driven_pm": answer_from_prompt({"AAPL": EventSide.SHORT})})
+    spy = LightSpy()
+    factories = default_factories(
+        LLMGateway(fake, EVENT_CONFIG),
+        light=spy.graph(),
+        shortability=lambda symbol: symbol == "AAPL",
+    )
+    pod = build_pods(EVENT_CONFIG, factories).get("event_driven")
+    with run_context(as_of=EVENT_DAY):
+        report = pod.propose_report(PodContext(DataView(lake, EVENT_DAY, EVENT_CONFIG)))
+    assert spy.symbols() == {"NVDA", "AAPL", "MSFT"}
+    (trade,) = report.details["live"]
+    assert trade["symbol"] == "AAPL" and trade["exit_by"] == "2024-05-09"
+    assert trade["borrow_confirmed"] is True
+
+
+def test_without_a_light_path_the_event_pod_lists_no_pre_event_name(tmp_path: Path) -> None:
+    lake = build_event_world(tmp_path / "events")
+    fake = FakeLLM({"event_driven_pm": answer_from_prompt({})})
+    pod = build_pods(EVENT_CONFIG, default_factories(LLMGateway(fake, EVENT_CONFIG))).get(
+        "event_driven"
+    )
+    with run_context(as_of=EVENT_DAY):
+        report = pod.propose_report(PodContext(DataView(lake, EVENT_DAY, EVENT_CONFIG)))
+    assert report.details["pre_candidates"] == []

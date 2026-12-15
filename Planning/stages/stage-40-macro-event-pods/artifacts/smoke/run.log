@@ -1,0 +1,30 @@
+{'agent': 'macro_economist', 'agent_run_id': '01M9VN4K3CP5J54W8QY7RA0186', 'unknown': [], 'uncited': [], 'problems': ['every number must be stated by an evidence item cited in the same sentence: put the [E:<id>] of the item that states each number in that sentence (several tags are fine), or drop the number. These sentences state a number that the evidence they cite does not hold: "policy[0]: The 10-year/2-year spread is 0.55% [E:macro:T10Y2Y:2020-03-23] and the 10-year/3-month spread is 0.87% [E:mac" (not stated: 0.55% (the cited items have 0.55), 0.87% (the cited items have 0.87))'], 'event': 'agent.low_quality', 'level': 'warning', 'logger': 'atlas.agents.base', 'timestamp': '2026-12-15T01:31:55.609403Z'}
+[macro 2020-03-23] 183s views 29 problems [] spend 0.1196
+[macro 2021-06-07] 183s views 25 problems [] spend 0.2169
+{'agent': 'quant_analyst', 'agent_run_id': '01M9VNGV1B8CK2YJA695NGQW3N', 'unknown': [], 'uncited': [], 'problems': ['every number must be written exactly as an evidence item cited in the same sentence writes it, with its sign and all its decimals (no rounding, no new numbers, no conversions): copy each number from the item whose [E:<id>] the sentence carries, or drop it. These sentences write a number their cited items do not state: "risks[1]: The alpha models are only moderately confident: multifactor confidence 0.50 and PEAD confidence 0.20, so the expected re" (not stated: 0.20)'], 'event': 'agent.low_quality', 'level': 'warning', 'logger': 'atlas.agents.base', 'timestamp': '2026-12-15T01:37:03.346628Z'}
+{'agent': 'technical_analyst', 'agent_run_id': '01M9VNH9D8KKG8W8WV020NWWBZ', 'unknown': [], 'uncited': [], 'problems': ['the summary needs these sections, in order, each starting a line with its label and a colon: "Invalidation:"'], 'event': 'agent.low_quality', 'level': 'warning', 'logger': 'atlas.agents.base', 'timestamp': '2026-12-15T01:37:20.942243Z'}
+{'agent': 'news_analyst', 'agent_run_id': '01M9VNHHZFATCKQJWETKJT2Q5X', 'unknown': [], 'uncited': [], 'problems': ['every number must be stated by an evidence item cited in the same sentence: put the [E:<id>] of the item that states each number in that sentence (several tags are fine), or drop the number. These sentences state a number that the evidence they cite does not hold: "catalysts[0]: Estimated earnings after the market close (last report date plus 52 weeks, not a confirmed date), with the last three prints all producing negative 3-session abnormal returns. [E:evt:JKHY:earnings:2021-05-03]" (not stated: 3)'], 'event': 'agent.low_quality', 'level': 'warning', 'logger': 'atlas.agents.base', 'timestamp': '2026-12-15T01:37:28.118063Z'}
+{'agent': 'technical_analyst', 'agent_run_id': '01M9VNHX1PANHQTTN0T82VR64E', 'unknown': [], 'uncited': [], 'problems': ['every number must be stated by an evidence item cited in the same sentence: put the [E:<id>] of the item that states each number in that sentence (several tags are fine), or drop the number. These sentences state a number that the evidence they cite does not hold: "RSI_14 at 55.0 (own 50, universe 29) is neutral, and the MACD histogram at -0.25 (own 24) with MACD 0.98 below its signa" (not stated: 14, 55.0, 29)'], 'event': 'agent.low_quality', 'level': 'warning', 'logger': 'atlas.agents.base', 'timestamp': '2026-12-15T01:37:42.703389Z'}
+[event 2021-04-26] triggers 4s draft 184s opened ['DOV', 'EW', 'IBM', 'ISRG', 'MHK', 'NFLX', 'NWS', 'PPG', 'UAL'] problems [] spend 0.3960
+[follow 2021-04-27] 5s closed {} problems []
+[follow 2021-04-28] 6s closed {} problems []
+[follow 2021-04-29] 5s closed {} problems []
+[follow 2021-04-30] 5s closed {} problems []
+[follow 2021-05-03] 5s closed {} problems []
+[follow 2021-05-04] 4s closed {} problems []
+[follow 2021-05-05] 5s closed {} problems []
+[follow 2021-05-06] 5s closed {} problems []
+[follow 2021-05-07] 5s closed {'MHK': 'hard exit 2021-05-07 (pre-event)'} problems []
+[follow 2021-05-10] 5s closed {} problems []
+[follow 2021-05-11] 5s closed {} problems []
+[follow 2021-05-12] 5s closed {'NWS': 'hard exit 2021-05-12 (pre-event)'} problems []
+[follow 2021-05-13] 195s closed {} problems []
+[follow 2021-05-14] 15s closed {} problems []
+[follow 2021-05-17] 7s closed {} problems []
+[follow 2021-05-18] 6s closed {} problems []
+[follow 2021-05-19] 52s closed {} problems []
+[follow 2021-05-20] 761s closed {} problems []
+[follow 2021-05-21] 5s closed {} problems []
+[follow 2021-05-24] 5s closed {} problems []
+[follow 2021-05-25] 5s closed {'DOV': 'hard exit 2021-05-25 (post-event)', 'EW': 'hard exit 2021-05-25 (post-event)', 'IBM': 'hard exit 2021-05-25 (post-event)', 'ISRG': 'hard exit 2021-05-25 (post-event)', 'NFLX': 'hard exit 2021-05-25 (post-event)', 'PPG': 'hard exit 2021-05-25 (post-event)', 'UAL': 'hard exit 2021-05-25 (post-event)'} problems []
+ALL CHECKS OK spend USD 0.3960

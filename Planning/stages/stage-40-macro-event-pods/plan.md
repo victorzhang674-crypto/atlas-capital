@@ -83,11 +83,11 @@ None. Spec §6 lists the Macro and Event PMs as deep-tier LLM agents emitting `P
 
 ### Task 8 — Registry, package API, docs
 - Files: `registry.py`, `__init__.py`, `docs/pods.md` · tests `test_pod_registry.py`, `test_pods_package.py`
-- [ ] Failing tests: `build_pods(AtlasConfig(), default_factories(gateway))` builds all five pods, `unimplemented == ()`; public API list
-- [ ] Run → FAIL; implement; run → PASS
+- [x] Failing tests: `build_pods(AtlasConfig(), default_factories(gateway))` builds all five pods, `unimplemented == ()`; public API list
+- [x] Run → FAIL; implement; run → PASS
 
 ### Task 9 — Real-lake smoke run (in-sample)
-- [ ] Both pods on the main lake (read-only) at in-sample decisions: deterministic parts (slate, trend, hedges, event candidates, exits) and the PMs on DeepSeek (live, a few cents; recorded through the LLM cache) — proposals inside the mandate, timings, spend. Output in `artifacts/`.
+- [x] Both pods on the main lake (read-only) at in-sample decisions: deterministic parts (slate, trend, hedges, event candidates, exits) and the PMs on DeepSeek (live, a few cents; recorded through the LLM cache) — proposals inside the mandate, timings, spend. Output in `artifacts/`.
 
 ### Task 10 — Verification, audit, records
 - [ ] Brief's Verify `uv run pytest tests/unit/agents/pods -q`; `uv run pytest -q`; `make check`; `make test-integration`
