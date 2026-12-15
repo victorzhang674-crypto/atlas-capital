@@ -1,5 +1,4 @@
-"""Orchestration: fund state, fund graph, daily cycle; research team (Stage 35), replay (36) and
-the lightweight research path (40)."""
+"""Orchestration: fund state and graph, daily cycle, research team, replay, light research."""
 
 from atlas.orchestration.checkpoint import (
     CHECKPOINT_FILE,

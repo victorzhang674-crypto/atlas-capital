@@ -14,9 +14,10 @@ the *latest* is D (`BMO`) or the next session (`AMC`, `unknown`). An estimated d
 `source` `estimated`: a past report plus 52 weeks) is a few days off either way: its earliest
 reaction moves `estimate_margin_sessions` sessions earlier and its latest as many later.
 
-**Candidates** (R6). *Pre-event*: a member of the pod universe without a live trade whose
-earliest reaction is 1 to `pre_event_sessions` sessions ahead and that was not pre-event decided
-in the last `pre_event_sessions + 2 x estimate_margin_sessions` sessions (each event once);
+**Candidates** (R6). *Pre-event*: a member of the pod universe without a live trade, not a
+post-event candidate of the same decision (its drift trade comes first), whose earliest
+reaction is 1 to `pre_event_sessions` sessions ahead and that was not pre-event decided in the
+last `pre_event_sessions + 2 x estimate_margin_sessions` sessions (each event once);
 ranked by the mean |CAR| of its last `reaction_history` reactions (biggest movers first; no
 history last), then the nearer event, then ticker; at most `max_pre_event_names`. *Post-event*:
 a member without a live trade whose latest reaction (Stage 22 `latest_reaction`) gives a live
@@ -63,21 +64,41 @@ import json
 import math
 from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, field, replace
-from datetime import date
+from datetime import date, datetime, timedelta
 from enum import StrEnum
-from typing import Any, Literal
+from typing import TYPE_CHECKING, Any, ClassVar, Literal
 
 import pandas as pd
 
-from atlas.agents.pods.base import proposal_id_for
+from atlas.agents.base import BaseAgent
+from atlas.agents.context import AgentContext
+from atlas.agents.memory.retrieval import MemoryKind
+from atlas.agents.pods.base import Pod, PodContext, PodPnL, ProposalReport, proposal_id_for
 from atlas.agents.pods.mandate import GROSS_TOLERANCE, Clip, MandateRule
+from atlas.core.audit import AuditLog
 from atlas.core.calendar import TradingCalendar
-from atlas.core.config import AlphaPEADConfig, EventDrivenPodConfig, PodMandate
-from atlas.core.errors import ConfigError
-from atlas.core.types import PodProposal
+from atlas.core.config import (
+    AlphaPEADConfig,
+    AtlasConfig,
+    EventDrivenPodConfig,
+    PodConfig,
+    PodMandate,
+)
+from atlas.core.errors import ConfigError, DataError, LLMError, OrchestrationError
+from atlas.core.logging import get_logger
+from atlas.core.types import AnalystReport, Evidence, PodProposal
 from atlas.core.types.base import AtlasModel, FrozenDict, NonEmptyStr, UnitInterval
 from atlas.core.types.instruments import Symbol
+from atlas.data.view import DataView
+from atlas.llm import LLMGateway
+from atlas.quant.alpha import pead as pead_alpha
 from atlas.quant.alpha.pead import LatestReaction, pead_decay
+
+if TYPE_CHECKING:
+    from atlas.agents.pods.registry import PodFactory
+    from atlas.orchestration.light_research import LightResearchGraph
+
+_log = get_logger(__name__)
 
 TOLERANCE = 1e-9
 """Slack on the conviction and confidence thresholds for float rounding (a value of exactly the
@@ -88,9 +109,9 @@ ESTIMATED_SOURCE = "estimated"
 
 TIMES_OF_DAY = ("BMO", "AMC", "unknown")
 
-EventStatus = Literal["ok", "low_quality", "failed"]
+EventStatus = Literal["ok", "low_quality", "failed", "skipped"]
 """The PM's outcome: an answer that passed its checks, one that still failed them after the
-repair turn, or no answer."""
+repair turn, no answer, or no call (nothing to decide)."""
 
 
 # --- earnings events and reaction sessions --------------------------------------------------------
@@ -351,7 +372,7 @@ class PreCandidate:
     """A pre-event name: its `event`, the sessions `ahead` to its earliest reaction, `move` (the
     mean |CAR| of its last `reactions` finite reactions; `None` without any), the hard exit of a
     long (`exit_long`) and of a short (`exit_short`; `None`: it may not be shorted), and whether
-    its borrow is confirmed."""
+    its borrow is confirmed, and its `earliest` plausible reaction session."""
 
     event: UpcomingEvent
     ahead: int
@@ -360,6 +381,7 @@ class PreCandidate:
     exit_long: date
     exit_short: date | None
     borrow_confirmed: bool
+    earliest: date | None = None
 
     @property
     def symbol(self) -> str:
@@ -417,14 +439,17 @@ def pre_event_candidates(
     borrow_of: Callable[[str], bool],
     calendar: TradingCalendar,
     cfg: EventDrivenPodConfig,
+    exclude: Collection[str] = frozenset(),
 ) -> tuple[PreCandidate, ...]:
     """The pre-event candidates of decision day `day` (module docstring), ranked and capped.
     `cars_of(symbol)` gives the CARs of its last reactions (read only for names in the window),
-    `shortable_of` the static shortable flag, `borrow_of` whether a borrow is confirmed."""
+    `shortable_of` the static shortable flag, `borrow_of` whether a borrow is confirmed;
+    `exclude` holds the day's post-event candidates (a name is listed once a decision, and its
+    drift trade comes first)."""
     margin, span = cfg.estimate_margin_sessions, _pre_span(cfg)
     found: list[PreCandidate] = []
     for symbol, event in events.items():
-        if symbol not in members or symbol in book.trades:
+        if symbol not in members or symbol in book.trades or symbol in exclude:
             continue
         decided = book.pre_decided.get(symbol)
         if decided is not None and calendar.offset(decided, span) >= day:
@@ -447,7 +472,9 @@ def pre_event_candidates(
         cars = [abs(float(c)) for c in cars_of(symbol) if math.isfinite(float(c))]
         move = math.fsum(cars) / len(cars) if cars else None
         found.append(
-            PreCandidate(event, ahead, move, len(cars), latest, exit_short, bool(confirmed))
+            PreCandidate(
+                event, ahead, move, len(cars), latest, exit_short, bool(confirmed), earliest
+            )
         )
     found.sort(key=lambda c: (c.move is None, -(c.move or 0.0), c.ahead, c.symbol))
     return tuple(found[: cfg.max_pre_event_names])
@@ -837,7 +864,7 @@ def decide_events(
     parts: list[str] = []
     if draft is not None:
         parts.append(_clip_text(draft.rationale.strip(), cfg.rationale_max_chars))
-    if status != "ok":
+    if status in ("low_quality", "failed"):
         parts.append(f"PM {status}: nothing opens; live trades run to their hard exits.")
     if opened:
         parts.append(
@@ -871,3 +898,662 @@ def decide_events(
         "gross": new_book.gross,
     }
     return EventOutcome(proposal, tuple(clips), details, new_book)
+
+
+# --- the PM agent --------------------------------------------------------------------------------
+
+
+EVENT_MEMORY_QUERY = "event-driven pod decisions: earnings setups, reactions and drift trades"
+"""What the PM recalls lessons and its own episodes by."""
+
+RECALLED: tuple[MemoryKind, ...] = ("lesson", "episode")
+REQUIRED_INPUTS = ("slate", "live", "settings")
+
+
+def event_evidence_id(ticker: str) -> str:
+    """The evidence id of a listed name's own item: `event:<TICKER>`."""
+    return f"event:{ticker}"
+
+
+def _pct(value: float) -> str:
+    return f"{value:+.1%}"
+
+
+def _pre_text(c: PreCandidate, cars: Sequence[float], margin: int, shortable: bool) -> str:
+    e = c.event
+    source = e.source or "unknown source"
+    estimate = f", an estimate: ±{margin} sessions" if e.estimated else ""
+    if cars:
+        past = (
+            "Past reactions: CARs "
+            + ", ".join(_pct(x) for x in cars)
+            + f" (mean |CAR| {c.move or 0.0:.1%})."
+        )
+    else:
+        past = "No past reactions known."
+    earliest = "unknown" if c.earliest is None else c.earliest.isoformat()
+    if not shortable:
+        short = "a short is not allowed (not shortable)"
+    elif c.exit_short is None:
+        short = "a short cannot be held: the session before the reaction is not after today"
+    elif c.borrow_confirmed:
+        short = f"a short (borrow confirmed) would exit at the close of {c.exit_short.isoformat()}"
+    else:
+        short = (
+            f"a short would exit at the close of {c.exit_short.isoformat()}, before the "
+            "reaction (borrow not confirmed)"
+        )
+    return (
+        f"{c.symbol}: earnings {e.event_date.isoformat()} {e.time_of_day} ({source}{estimate}); "
+        f"earliest reaction {earliest} ({c.ahead} sessions ahead). {past} A long would "
+        f"exit at the close of {c.exit_long.isoformat()}; {short}."
+    )
+
+
+def _post_text(c: PostCandidate, reaction: Mapping[str, float] | None) -> str:
+    detail = ""
+    if reaction is not None:
+        parts = []
+        if _finite(reaction.get("gap_return")):
+            parts.append(f"gap {_pct(float(reaction['gap_return']))}")
+        if _finite(reaction.get("oc_return")):
+            parts.append(f"open-to-close {_pct(float(reaction['oc_return']))}")
+        if parts:
+            detail = f" ({', '.join(parts)})"
+    side = "LONG" if c.side > 0 else "SHORT"
+    return (
+        f"{c.symbol}: earnings reaction over the window ending {c.window_end.isoformat()}: CAR "
+        f"{_pct(c.car)}{detail}, {c.age} sessions ago; PEAD signal {side.lower()} with "
+        f"confidence {c.confidence:.2f}. A drift trade must be {side} and would exit at the "
+        f"close of {c.exit_by.isoformat()}."
+    )
+
+
+def _finite(value: object) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+
+
+def _live_text(t: EventTrade) -> str:
+    side = "long" if t.side > 0 else "short"
+    return (
+        f"{t.symbol}: live {t.kind.value}-event trade, {side} {abs(t.weight):.2%} of NAV since "
+        f"{t.opened.isoformat()}, hard exit at the close of {t.exit_by.isoformat()}."
+    )
+
+
+def _report_text(symbol: str, name: str, report: AnalystReport, low: bool) -> str:
+    flag = ", LOW QUALITY: it failed its checks" if low else ""
+    signals = (
+        "; ".join(f"{s.name} {s.direction.value} {s.strength:.2f}" for s in report.signals)
+        or "none"
+    )
+    risks = "; ".join(report.risks) or "none"
+    return (
+        f"{name} on {symbol} (confidence {report.confidence:.2f}{flag}): {report.summary} "
+        f"Signals: {signals}. Risks: {risks}."
+    )
+
+
+def event_evidence(
+    slate: EventSlate,
+    live: Mapping[str, EventTrade],
+    *,
+    closing: Mapping[str, EventTrade] | None = None,
+    research: Mapping[str, Mapping[str, AnalystReport]] | None = None,
+    history: Mapping[str, Sequence[float]] | None = None,
+    reactions: Mapping[str, Mapping[str, float]] | None = None,
+    news: Mapping[str, Sequence[Evidence]] | None = None,
+    news_errors: Mapping[str, str] | None = None,
+    shortable: Mapping[str, bool] | None = None,
+    pnl: PodPnL | None = None,
+    stamp: datetime,
+    margin: int = 3,
+) -> list[Evidence]:
+    """The evidence the PM is shown (plan R8): `event:<SYM>` for each listed name (live trades,
+    then pre-event, then post-event candidates), `research:<SYM>:<analyst>` for each light
+    report (a low-quality one marked), `news:<SYM>:<n>` for each post-event name's news (its own
+    time and text; `news:<SYM>:unavailable` when it could not be read, `news_errors`) and
+    `pod:pnl`. The pod's own items are stamped `stamp`. `closing` (the trades closing today
+    whatever the PM says) are not listed."""
+    del closing  # shown in the prompt, not decided, so not evidence
+    research, history = research or {}, history or {}
+    reactions, news, shortable = reactions or {}, news or {}, shortable or {}
+    news_errors = news_errors or {}
+
+    def ev(eid: str, source: str, text: str) -> Evidence:
+        return Evidence(id=eid, source=source, as_of=stamp, text=text)
+
+    items = [ev(event_evidence_id(s), "event_book", _live_text(t)) for s, t in live.items()]
+    for c in slate.pre:
+        items.append(
+            ev(
+                event_evidence_id(c.symbol),
+                "earnings_calendar",
+                _pre_text(c, history.get(c.symbol, ()), margin, shortable.get(c.symbol, True)),
+            )
+        )
+    for p in slate.post:
+        items.append(
+            ev(
+                event_evidence_id(p.symbol),
+                "earnings_reaction",
+                _post_text(p, reactions.get(p.symbol)),
+            )
+        )
+    for c in slate.pre:
+        reports = research.get(c.symbol)
+        if reports is None:
+            continue
+        low: frozenset[str] = frozenset(getattr(reports, "low_quality", frozenset()))
+        for name, report in reports.items():
+            items.append(
+                ev(
+                    f"research:{c.symbol}:{name}",
+                    "light_research",
+                    _report_text(c.symbol, name, report, name in low),
+                )
+            )
+    for p in slate.post:
+        if p.symbol in news_errors:
+            items.append(
+                ev(
+                    f"news:{p.symbol}:unavailable",
+                    "news",
+                    f"News on {p.symbol} is unavailable today: {news_errors[p.symbol]}",
+                )
+            )
+        for n, item in enumerate(news.get(p.symbol, ()), start=1):
+            items.append(
+                Evidence(
+                    id=f"news:{p.symbol}:{n}", source=item.source, as_of=item.as_of, text=item.text
+                )
+            )
+    pnl_text = (
+        "The pod has no P&L history yet."
+        if pnl is None
+        else (
+            f"Pod P&L since inception {pnl.pnl:,.0f}; drawdown from its high-water mark "
+            f"{pnl.drawdown:.1%}."
+        )
+    )
+    items.append(ev("pod:pnl", "pod_pnl", pnl_text))
+    return items
+
+
+def event_problems(
+    output: EventDraft,
+    slate: EventSlate,
+    live: Mapping[str, EventTrade],
+    settings: EventDrivenPodConfig,
+) -> list[str]:
+    """What is wrong with the PM's answer (each a sentence the model can act on): a name not
+    listed, one decided twice, OPEN/SKIP on a live trade or HOLD/EXIT on a candidate, a
+    pre-event OPEN without a side or short where a short cannot be held, a drift OPEN against
+    the PEAD direction, a decision that does not cite its own item, a listed name left out, a
+    rationale over the limit."""
+    pre = {c.symbol: c for c in slate.pre}
+    post = {c.symbol: c for c in slate.post}
+    listed = set(live) | set(pre) | set(post)
+    problems: list[str] = []
+    seen: set[str] = set()
+    for d in output.decisions:
+        t = d.ticker
+        if t not in listed:
+            problems.append(f"{t} is not listed; decide only the listed names.")
+            continue
+        if t in seen:
+            problems.append(f"{t} is decided more than once; give one decision per name.")
+            continue
+        seen.add(t)
+        if t in live and d.action in (EventAction.OPEN, EventAction.SKIP):
+            problems.append(f"{t} is a live trade: answer HOLD or EXIT.")
+        elif t not in live and d.action in (EventAction.HOLD, EventAction.EXIT):
+            problems.append(f"{t} is a candidate: answer OPEN or SKIP.")
+        elif d.action is EventAction.OPEN and t in pre:
+            if d.side is None:
+                problems.append(f"The OPEN of {t} needs a side, LONG or SHORT.")
+            elif d.side is EventSide.SHORT and pre[t].exit_short is None:
+                problems.append(f"{t} cannot be held short before its earnings; OPEN LONG or SKIP.")
+        elif d.action is EventAction.OPEN and t in post:
+            want = EventSide.LONG if post[t].side > 0 else EventSide.SHORT
+            if d.side is not None and d.side is not want:
+                problems.append(
+                    f"A drift trade on {t} must follow the PEAD direction ({want.value})."
+                )
+        own = event_evidence_id(t)
+        if own not in d.evidence_ids:
+            problems.append(f"The decision on {t} must cite its item, {own}.")
+    missing = sorted(listed - seen)
+    if missing:
+        problems.append("Decide every listed name; missing: " + ", ".join(missing) + ".")
+    if len(output.rationale) > settings.rationale_max_chars:
+        problems.append(f"The rationale is longer than {settings.rationale_max_chars} characters.")
+    return problems
+
+
+class EventPM(BaseAgent[EventDraft]):
+    """The Event-Driven PM (deep tier, no tools, prompt `pod_event_driven.j2`): OPEN or SKIP
+    with a side and a conviction for each candidate, HOLD or EXIT for each live trade (plan D8).
+
+    Inputs: `slate` (`EventSlate`), `live` (symbol -> `EventTrade`: the live trades to decide),
+    `settings` (`EventDrivenPodConfig`), and optionally `closing` (the trades closing today),
+    `research` (symbol -> its light reports), `history` (symbol -> past CARs), `reactions`
+    (symbol -> its latest reaction's `gap_return`, `oc_return`, `car`), `news` (symbol ->
+    `Evidence`), `news_errors` (symbol -> why its news could not be read), `shortable`
+    (symbol -> the static flag) and `pnl` (`PodPnL`)."""
+
+    name = "event_driven_pm"
+    tier = "deep"
+    output_schema = EventDraft
+    prompt_template = "pod_event_driven.j2"
+    tools: ClassVar[tuple[str, ...]] = ()
+
+    @property
+    def audit(self) -> AuditLog | None:
+        """Where the agent's `AGENT_REPORT` events go (None: not recorded)."""
+        return self._audit
+
+    def prepare(self, ctx: AgentContext) -> AgentContext:
+        missing = [key for key in REQUIRED_INPUTS if key not in ctx.inputs]
+        if missing:
+            raise ConfigError(f"{self.name} needs inputs {missing}")
+        settings: EventDrivenPodConfig = ctx.inputs["settings"]
+        evidence = event_evidence(
+            ctx.inputs["slate"],
+            ctx.inputs["live"],
+            closing=ctx.inputs.get("closing"),
+            research=ctx.inputs.get("research"),
+            history=ctx.inputs.get("history"),
+            reactions=ctx.inputs.get("reactions"),
+            news=ctx.inputs.get("news"),
+            news_errors=ctx.inputs.get("news_errors"),
+            shortable=ctx.inputs.get("shortable"),
+            pnl=ctx.inputs.get("pnl"),
+            stamp=ctx.as_of.cutoff - timedelta(microseconds=1),
+            margin=settings.estimate_margin_sessions,
+        )
+        return AgentContext(
+            ctx.view,
+            run_id=ctx.run_id,
+            memory=ctx.memory,
+            inputs={**ctx.inputs, "evidence": evidence},
+        )
+
+    def gather(self, ctx: AgentContext) -> Sequence[Evidence]:
+        return tuple(ctx.inputs["evidence"])
+
+    def prompt_inputs(self, ctx: AgentContext) -> Mapping[str, Any]:
+        settings: EventDrivenPodConfig = ctx.inputs["settings"]
+        slate: EventSlate = ctx.inputs["slate"]
+        live: Mapping[str, EventTrade] = ctx.inputs["live"]
+        texts = {e.id: e.text for e in ctx.inputs["evidence"]}
+
+        def row(symbol: str) -> dict[str, str]:
+            text = texts[event_evidence_id(symbol)]
+            return {"ticker": symbol, "text": text.removeprefix(f"{symbol}: ")}
+
+        memories = (
+            ctx.recall(self.name, EVENT_MEMORY_QUERY, settings.memory_k, kinds=RECALLED)
+            if settings.memory_k
+            else []
+        )
+        return {
+            "live": [row(s) for s in live],
+            "pre": [row(c.symbol) for c in slate.pre],
+            "post": [row(c.symbol) for c in slate.post],
+            "closing": sorted(slate.forced_exits.items()),
+            "pre_weight": f"{settings.pre_event_max_weight:.2%}",
+            "post_weight": f"{settings.post_event_max_weight:.2%}",
+            "min_conviction": f"{settings.min_conviction_open:.2f}",
+            "drift_horizon": settings.drift_horizon_sessions,
+            "rationale_max_chars": settings.rationale_max_chars,
+            "memories": memories,
+        }
+
+    def check_output(self, ctx: AgentContext, output: EventDraft) -> Sequence[str]:
+        return event_problems(
+            output, ctx.inputs["slate"], ctx.inputs["live"], ctx.inputs["settings"]
+        )
+
+
+# --- the pod -------------------------------------------------------------------------------------
+
+
+def never_confirmed(symbol: str) -> bool:
+    """The default borrow check: no borrow source yet (plan R3, Backlog Stage 60)."""
+    del symbol
+    return False
+
+
+class EventDrivenPod(Pod):
+    """The Event-Driven pod (module docstring; plan D8): earnings trades with dated hard exits,
+    sent as target weights.
+
+    `pm`: its PM agent. `pead`: the PEAD settings it trades with (`quant.alpha.pead`; a view
+    made under others is refused, so the event book never mixes settings). `light`: the
+    lightweight research path (Stage 40 `LightResearchGraph`) that researches the pre-event
+    names; without one no pre-event name is listed (nothing to judge them by). `shortability`:
+    symbol -> borrow confirmed? (default: never). `event_book`: a book to continue.
+
+    A failed PM run (`LLMError`) opens nothing and decides nothing; the trades run to their
+    hard exits. A pre-event name whose research failed is never opened. An integrity error of
+    the research run (`LookAheadError`, `CacheMiss`) raises `OrchestrationError`: the day cannot
+    be trusted."""
+
+    def __init__(
+        self,
+        pod_id: str,
+        config: PodConfig,
+        pm: EventPM,
+        *,
+        pead: AlphaPEADConfig | None = None,
+        light: "LightResearchGraph | None" = None,
+        shortability: Callable[[str], bool] | None = None,
+        event_book: EventBook | None = None,
+        **kwargs: Any,
+    ) -> None:
+        settings = config.event_driven
+        if settings is None:
+            raise ConfigError(
+                f"pod {pod_id!r} needs an `event_driven` section (EventDrivenPodConfig)"
+            )
+        m = config.mandate
+        if not (m.long_allowed and m.short_allowed):
+            raise ConfigError(
+                f"pod {pod_id!r}: the event rules trade both sides; the mandate must allow both"
+            )
+        if m.max_weight is not None and settings.post_event_max_weight > m.max_weight:
+            raise ConfigError(
+                f"pod {pod_id!r}: post_event_max_weight {settings.post_event_max_weight} exceeds "
+                f"the mandate max_weight {m.max_weight}"
+            )
+        super().__init__(pod_id, config, **kwargs)
+        self._pm = pm
+        self._settings = settings
+        self._pead = pead if pead is not None else AlphaPEADConfig()
+        self._light = light
+        self._borrow = shortability if shortability is not None else never_confirmed
+        self._fingerprint = event_book_fingerprint(settings, self._pead)
+        if event_book is not None:
+            event_book.require(self._fingerprint)
+        self._state: EventBook | None = event_book
+        self._previous: EventBook | None = None
+
+    @property
+    def settings(self) -> EventDrivenPodConfig:
+        """The pod's rules (`pods.<id>.event_driven`)."""
+        return self._settings
+
+    @property
+    def pm(self) -> EventPM:
+        """The pod's PM agent."""
+        return self._pm
+
+    @property
+    def event_book(self) -> EventBook | None:
+        """The event book after the latest draft (`None` before one)."""
+        return self._state
+
+    def set_event_book(self, book: EventBook) -> None:
+        """Continue from `book` (e.g. restored with `EventBook.from_dict`); one made under other
+        settings raises `ConfigError`."""
+        book.require(self._fingerprint)
+        self._state = book
+        self._previous = None
+
+    def _start(self, day: date) -> EventBook | None:
+        """The book a draft on `day` starts from (`None`: an empty book)."""
+        state = self._state
+        if state is None or state.day is None:
+            return state
+        if state.day > day:
+            raise ValueError(f"{self.pod_id}: the event book of {state.day} is after {day}")
+        if state.day == day:
+            return self._previous
+        return state
+
+    def _require_settings(self, view: DataView) -> None:
+        if view.config.quant.alpha.pead != self._pead:
+            raise ConfigError(
+                f"{self.pod_id}: the view's PEAD settings (quant.alpha.pead) differ from the "
+                "pod's: build the pod with the settings it trades with"
+            )
+
+    def _world(self, view: DataView, book: EventBook, members: frozenset[str]) -> "_World":
+        """What the rules read on the view's day (point in time)."""
+        cfg, day = self._settings, view.day
+        calendar = TradingCalendar(config=view.config.calendar)
+        names = sorted(members | set(book.trades))
+        span = max(
+            cfg.pre_event_sessions + cfg.estimate_margin_sessions, cfg.drift_horizon_sessions
+        )
+        horizon = (calendar.offset(day, span + 1) - day).days
+        frame = view.events(names, horizon) if names else pd.DataFrame()
+        events = upcoming_earnings(frame, symbols=set(names))
+        return _World(view, calendar, events, self._borrow, cfg)
+
+    def _slate(
+        self, world: "_World", book: EventBook, members: frozenset[str]
+    ) -> tuple[EventSlate, dict[str, str]]:
+        cfg, day, calendar = self._settings, world.view.day, world.calendar
+        forced = forced_exits(
+            book,
+            day,
+            world.events,
+            shortable_of=world.shortable,
+            borrow_of=self._borrow,
+            calendar=calendar,
+            cfg=cfg,
+        )
+        for symbol in book.trades:
+            if symbol not in members and symbol not in forced:
+                forced[symbol] = "the name left the universe"
+        post = post_event_candidates(
+            day,
+            members,
+            book=book,
+            reaction_of=world.reaction,
+            events=world.events,
+            shortable_of=world.shortable,
+            borrow_of=self._borrow,
+            calendar=calendar,
+            cfg=cfg,
+            pead=self._pead,
+        )
+        pre: tuple[PreCandidate, ...] = ()
+        if self._light is not None:
+            pre = pre_event_candidates(
+                day,
+                world.events,
+                members=members,
+                book=book,
+                cars_of=world.cars,
+                shortable_of=world.shortable,
+                borrow_of=self._borrow,
+                calendar=calendar,
+                cfg=cfg,
+                exclude={c.symbol for c in post},
+            )
+        return EventSlate(day=day, pre=pre, post=post, forced_exits=forced), forced
+
+    def triggers(self, view: DataView) -> tuple[str, ...]:
+        """Why a decision is due on the view's day (plan R15; empty: none): a hard exit today
+        (or overdue), pre-event names, fresh reactions. Reads data only; never calls an LLM and
+        never changes the pod."""
+        self._require_settings(view)
+        book = self._start(view.day) or EventBook.empty(self._fingerprint)
+        members = frozenset(view.universe(self.universe))
+        world = self._world(view, book, members)
+        slate, forced = self._slate(world, book, members)
+        reasons = [f"hard exit: {s} ({r})" for s, r in sorted(forced.items())]
+        if slate.pre:
+            reasons.append("pre-event names: " + ", ".join(c.symbol for c in slate.pre))
+        if slate.post:
+            reasons.append("fresh earnings reactions: " + ", ".join(c.symbol for c in slate.post))
+        return tuple(reasons)
+
+    def draft(self, ctx: PodContext) -> ProposalReport:
+        """The pod's target weights and exits for `ctx.day` (module docstring); advances the
+        event book to the day."""
+        cfg, view, day = self._settings, ctx.view, ctx.day
+        self._require_settings(view)
+        start = self._start(day)
+        book = start if start is not None else EventBook.empty(self._fingerprint)
+        members = self.universe_members(ctx)
+        world = self._world(view, book, members)
+        slate, forced = self._slate(world, book, members)
+        research: dict[str, Any] = {}
+        if slate.pre:
+            assert self._light is not None
+            found = self._light.run([c.symbol for c in slate.pre], day)
+            if found.integrity_errors:
+                detail = "; ".join(
+                    f"{e.symbol}/{e.node}: {e.kind}: {e.message}" for e in found.integrity_errors
+                )
+                raise OrchestrationError(
+                    f"{self.pod_id}: an integrity error in the light research on {day}: {detail}"
+                )
+            failed = {
+                s: "; ".join(f"{e.node}: {e.kind}: {e.message}" for e in errs) or "failed"
+                for s, errs in found.failed.items()
+            }
+            for c in slate.pre:
+                if c.symbol not in found.reports and c.symbol not in failed:
+                    failed[c.symbol] = "no reports"
+            slate = slate.with_research_failures(failed)
+            research = {s: r for s, r in found.reports.items() if s not in failed}
+        live = {s: t for s, t in book.trades.items() if s not in forced}
+        news, news_errors = world.news([c.symbol for c in slate.post])
+        status: EventStatus = "skipped"
+        answer: EventDraft | None = None
+        error: str | None = None
+        if slate.pre or slate.post or live:
+            inputs = {
+                "slate": slate,
+                "live": live,
+                "closing": {s: book.trades[s] for s in forced},
+                "settings": cfg,
+                "research": research,
+                "history": {c.symbol: world.cars(c.symbol) for c in slate.pre},
+                "reactions": {c.symbol: world.reaction_row(c.symbol) for c in slate.post},
+                "news": news,
+                "news_errors": news_errors,
+                "shortable": {c.symbol: world.shortable(c.symbol) for c in slate.pre},
+                "pnl": self.pnl(),
+            }
+            agent_ctx = AgentContext(view, run_id=ctx.run_id, memory=ctx.memory, inputs=inputs)
+            try:
+                out = self._pm.run(agent_ctx)
+            except LLMError as exc:  # fail safe (R13): no new risk
+                status, error = "failed", str(exc)
+                _log.error("pod.pm_failed", pod=self.pod_id, as_of=day.isoformat(), error=error)
+            else:
+                answer = out.output
+                status = "low_quality" if out.low_quality else "ok"
+        outcome = decide_events(
+            self.pod_id,
+            slate,
+            book,
+            answer,
+            status=status,
+            cfg=cfg,
+            mandate=self.mandate,
+            calendar=world.calendar,
+            held=self.book_on(day).held,
+        )
+        self._previous = start
+        self._state = outcome.book
+        details = {
+            "pm_status": status,
+            "pm_error": error,
+            **outcome.details,
+            "pre_event_research": "light" if self._light is not None else "unavailable",
+            "research": {
+                s: {"analysts": list(r), "low_quality": sorted(getattr(r, "low_quality", ()))}
+                for s, r in research.items()
+            },
+        }
+        return ProposalReport(proposal=outcome.proposal, clips=outcome.clips, details=details)
+
+
+@dataclass
+class _World:
+    """The day's reads behind the rules' callables (each name read once)."""
+
+    view: DataView
+    calendar: TradingCalendar
+    events: Mapping[str, UpcomingEvent]
+    borrow: Callable[[str], bool]
+    cfg: EventDrivenPodConfig
+    _shortable: dict[str, bool] = field(default_factory=dict)
+
+    def shortable(self, symbol: str) -> bool:
+        """The static `is_shortable` flag; an unknown instrument is not shortable (fail safe)."""
+        if symbol not in self._shortable:
+            try:
+                self._shortable[symbol] = bool(self.view.instrument(symbol).is_shortable)
+            except DataError:
+                self._shortable[symbol] = False
+        return self._shortable[symbol]
+
+    def cars(self, symbol: str) -> tuple[float, ...]:
+        """The finite CARs of the name's last `reaction_history` reactions, newest first."""
+        frame = self.view.earnings_reactions(symbol, self.cfg.reaction_history)
+        values = [float(x) for x in frame["car"]] if not frame.empty else []
+        return tuple(x for x in values if math.isfinite(x))
+
+    def reaction(self, symbol: str) -> LatestReaction | None:
+        """The name's latest known reaction (Stage 22 `latest_reaction`)."""
+        return pead_alpha.latest_reaction(self.view, symbol, self.calendar)
+
+    def news(self, symbols: Sequence[str]) -> tuple[dict[str, list[Evidence]], dict[str, str]]:
+        """The recent news of `symbols` (`news_lookback_days`, at most `news_limit` items) and,
+        for a name whose news cannot be read (`DataError`), why: shown to the PM as unavailable,
+        never a crash (the reaction itself is still evidence)."""
+        found: dict[str, list[Evidence]] = {}
+        errors: dict[str, str] = {}
+        for symbol in symbols:
+            try:
+                found[symbol] = self.view.news(
+                    symbol, self.cfg.news_lookback_days, self.cfg.news_limit
+                )
+            except DataError as exc:
+                errors[symbol] = str(exc)
+                _log.warning("event_pod.news_unavailable", symbol=symbol, error=str(exc))
+        return found, errors
+
+    def reaction_row(self, symbol: str) -> dict[str, float]:
+        """The latest reaction's gap, open-to-close and CAR (fractions; NaN when missing)."""
+        frame = self.view.earnings_reactions(symbol, 1)
+        if frame.empty:
+            return {}
+        row = frame.iloc[0]
+        return {k: float(row[k]) for k in ("gap_return", "oc_return", "car")}
+
+
+def event_driven_factory(
+    gateway: LLMGateway,
+    *,
+    light: "LightResearchGraph | None" = None,
+    shortability: Callable[[str], bool] | None = None,
+    **agent_kwargs: Any,
+) -> "PodFactory":
+    """A `PodFactory` for the Event-Driven pod: its PM on `gateway` with `agent_kwargs` (traces,
+    audit, clock, prompts), the PEAD settings of the config, the research path `light` (the
+    orchestration builds it on its lake: `light_research_team`) and the borrow check
+    `shortability`; the pod records its proposals in the same `audit`. A fresh event book (the
+    orchestration restores a saved one, Stage 55)."""
+
+    def build(pod_id: str, config: PodConfig, atlas: AtlasConfig) -> Pod:
+        pm = EventPM(gateway, config=atlas, **agent_kwargs)
+        return EventDrivenPod(
+            pod_id,
+            config,
+            pm,
+            pead=atlas.quant.alpha.pead,
+            light=light,
+            shortability=shortability,
+            audit=agent_kwargs.get("audit"),
+        )
+
+    return build

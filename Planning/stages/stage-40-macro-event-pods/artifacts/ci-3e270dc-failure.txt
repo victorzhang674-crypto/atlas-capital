@@ -1,0 +1,6 @@
+check	Run make check	2026-12-15T00:54:02.0660023Z All checks passed!
+check	Run make check	2026-12-15T01:15:55.2571144Z E       AssertionError: assert '\n' not in 'Orchestrati...h path (40).'
+check	Run make check	2026-12-15T01:15:55.2573090Z tests/unit/test_package_layout.py:38: AssertionError
+check	Run make check	2026-12-15T01:15:55.2574092Z FAILED tests/unit/test_package_layout.py::test_subpackage_imports[orchestration] - AssertionError: assert '\n' not in 'Orchestrati...h path (40).'
+check	Run make check	2026-12-15T01:15:55.2575806Z 1 failed, 8926 passed in 1282.29s (0:21:22)
+check	Run make check	2026-12-15T01:15:55.6384483Z See https://nanobind.readthedocs.io/en/latest/refleaks.htmlmake: *** [Makefile:12: test] Error 1

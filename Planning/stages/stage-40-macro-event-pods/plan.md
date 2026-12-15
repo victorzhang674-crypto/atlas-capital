@@ -78,8 +78,8 @@ None. Spec §6 lists the Macro and Event PMs as deep-tier LLM agents emitting `P
 
 ### Task 7 — `EventPM` and `EventDrivenPod`
 - Files: `event_driven.py`, prompt `pod_event_driven.j2` · tests `test_event_pm.py`, `test_event_pod.py` (pod world + events and reactions)
-- [ ] Failing tests: PM checks (side against PEAD on a drift trade, unknown names, missing decisions, citations); pod: valid proposal offline (FakeLLM + fake light research), target weights only, every |w| ≤ 1.5%, inside the mandate; **event exits trigger at horizon** (a trade opened, the pod advanced session by session: present before, exited on its `exit_by` decision, for each trade kind); a short never held through earnings; `triggers`; same-day re-draft; a skipped day still exits overdue trades; `LLMError` → no opens, exits stand; research failure of a symbol → not opened; audit event; deterministic
-- [ ] Run → FAIL; implement; run → PASS
+- [x] Failing tests: PM checks (side against PEAD on a drift trade, unknown names, missing decisions, citations); pod: valid proposal offline (FakeLLM + fake light research), target weights only, every |w| ≤ 1.5%, inside the mandate; **event exits trigger at horizon** (a trade opened, the pod advanced session by session: present before, exited on its `exit_by` decision, for each trade kind); a short never held through earnings; `triggers`; same-day re-draft; a skipped day still exits overdue trades; `LLMError` → no opens, exits stand; research failure of a symbol → not opened; audit event; deterministic
+- [x] Run → FAIL; implement; run → PASS
 
 ### Task 8 — Registry, package API, docs
 - Files: `registry.py`, `__init__.py`, `docs/pods.md` · tests `test_pod_registry.py`, `test_pods_package.py`

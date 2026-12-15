@@ -726,3 +726,26 @@ def test_with_research_moves_failed_names_out_of_the_pre_list() -> None:
     out = slate.with_research_failures({"BBB": "quant_analyst: DataError"})
     assert [c.symbol for c in out.pre] == ["AAA"]
     assert out.research_failed == {"BBB": "quant_analyst: DataError"}
+
+
+def test_a_day_with_nothing_to_decide_is_skipped_without_a_pm_note() -> None:
+    out = decide(EventSlate(day=DAY), None, b=book(day=after(-1)), status="skipped")
+    assert out.proposal.target_weights == {} and out.details["status"] == "skipped"
+    assert out.proposal.rationale == "No event trades."
+
+
+def test_a_post_event_name_is_not_also_a_pre_event_name() -> None:
+    events = {s: ev(s, after(3)) for s in ("AAA", "BBB")}
+    got = pre_event_candidates(
+        DAY,
+        events,
+        members=MEMBERS,
+        book=EventBook.empty(FP),
+        cars_of=lambda s: (),
+        shortable_of=lambda s: True,
+        borrow_of=lambda s: False,
+        calendar=CAL,
+        cfg=CFG,
+        exclude={"BBB"},
+    )
+    assert [c.symbol for c in got] == ["AAA"]
