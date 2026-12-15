@@ -21,8 +21,8 @@ principle 1):
   the note. NONE on a held ETF exits it.
 - **Fail safe** (R13): when the PM failed or its answer stayed `low_quality`, nothing new
   opens; a held ETF keeps a view only where its trend points the way it is held (the trend's
-  own numbers: TSMOM `exp_return`, confidence `|b|`), else it exits; the NONE answers of a
-  `low_quality` answer still exit (exits add no risk).
+  own numbers: TSMOM `exp_return`, confidence `|b|`), else it exits; the exit-type answers of
+  a `low_quality` answer (NONE, or a side at conviction 0) still exit (exits add no risk).
 
 Units: `vol` and every `exp_return` are annualised fractions; weights are fractions of NAV;
 horizons are trading days; correlations are of simple daily returns.
@@ -142,10 +142,6 @@ class MacroSlate:
     outlook_low_quality: bool = False
     hedge_corr_window: int = 0
     hedge_max_corr: float = 0.0
-
-    def item(self, ticker: str) -> MacroItem | None:
-        """The item of `ticker`, or None when it is not on the slate."""
-        return next((i for i in self.items if i.ticker == ticker), None)
 
 
 NO_VOL = "no volatility: cannot be sized"
@@ -350,8 +346,8 @@ def decide_macro(
     against: list[str] = []
     for item in slate.items:
         choice = decisions.get(item.ticker)
-        if choice is not None and choice.action is MacroAction.NONE:
-            if item.held_side:
+        if choice is not None and (choice.action is MacroAction.NONE or choice.conviction <= 0):
+            if item.held_side:  # an exit-type answer counts whatever the status
                 exits[item.ticker] = f"PM: {choice.reason}"
             continue
         if status != "ok" or choice is None:
@@ -363,10 +359,6 @@ def decide_macro(
                     exits[item.ticker] = str(reason)
             continue
         side = choice.action.side
-        if choice.conviction <= 0:
-            if item.held_side:
-                exits[item.ticker] = f"PM: {choice.reason}"
-            continue
         if (
             against_strong_trend(side, item.trend, strong=cfg.strong_trend)
             and choice.conviction < cfg.against_trend_min_conviction - TOLERANCE

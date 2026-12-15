@@ -301,11 +301,13 @@ ineligible, and a held one exits.
 **Views by code** (`macro_view`). `exp_return = side x sharpe_prior x vol x conviction`
 (annualised; the TSMOM prior, so a full-conviction view equals a unanimous trend);
 `confidence = conviction x trust` (the PM's trust, `default_trust` when none is known, capped
-at 1); `horizon_days = view_horizon_days`. `NONE` on a held ETF exits it.
+at 1); `horizon_days = view_horizon_days`. `NONE`, or a side at conviction 0, on a held ETF
+exits it.
 
 **Fail safe.** When the PM fails (`LLMError`) or its answer stays `low_quality`, nothing new
 opens; a held ETF keeps a view only where its trend points the way it is held (the trend's own
-numbers), else it exits. The pod never guesses.
+numbers), else it exits; the exits of a `low_quality` answer (`NONE` or conviction 0) still
+count. The pod never guesses.
 
 | Key (`pods.global_macro.global_macro`) | Meaning |
 |---|---|
@@ -427,7 +429,9 @@ by session: each is held before its `exit_by` and gone at it.
 borrow) and the decided events, frozen and serialisable (`to_dict` / `from_dict`), with a
 fingerprint of the pod settings and `quant.alpha.pead` (another fingerprint is refused). A
 decision on day D starts from the book of the last day before D; a re-draft of D starts again
-from that book; a day before the book's day is refused. Each event is decided once, so the PM
+from that book; a day before the book's day is refused, and so is the day of a restored book
+(the book before that day is not known: the next decision is on a later day). Each event is
+decided once, so the PM
 is never asked twice about the same earnings. `event_book` / `set_event_book` read and restore
 it (the orchestration saves it, Stages 55/56).
 

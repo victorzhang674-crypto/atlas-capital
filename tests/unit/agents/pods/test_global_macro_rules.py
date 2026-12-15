@@ -310,6 +310,17 @@ def test_a_zero_conviction_long_is_no_view() -> None:
     assert proposal.views == ()
 
 
+def test_a_zero_conviction_view_on_a_held_etf_exits_it() -> None:
+    book = PodBook(POD, DAY, {"SPY": 0.05, "TLT": -0.02})
+    proposal, clips, _ = _decide(
+        _slate(book=book),
+        _d("SPY", MacroAction.LONG, 0.0, reason="No edge left."),
+        _d("TLT", MacroAction.SHORT, 0.0, reason="Done."),
+    )
+    assert proposal.views == () and proposal.exits == ("SPY", "TLT") and clips == ()
+    assert "SPY (PM: No edge left.)" in proposal.rationale
+
+
 def test_none_on_a_held_etf_exits_it() -> None:
     book = PodBook(POD, DAY, {"TLT": 0.05, "GLD": -0.02})
     proposal, _, _ = _decide(
@@ -428,6 +439,21 @@ def test_low_quality_exits_still_count() -> None:
     proposal, _, _ = _decide(slate, status="low_quality", draft=draft)
     assert proposal.exits == ("SPY",) and proposal.views == ()
     assert len(proposal.rationale.splitlines()[0]) == CFG.rationale_max_chars
+
+
+def test_a_zero_conviction_view_of_a_low_quality_answer_still_exits() -> None:
+    # A5: a LONG/SHORT at conviction 0 exits a held ETF when the answer is ok; it is an
+    # exit-type answer, so it counts under low_quality too (exits add no risk), even where the
+    # trend would keep the hold.
+    book = PodBook(POD, DAY, {"SPY": 0.05, "GLD": 0.02})
+    slate = _slate(book=book, trends={"SPY": _trend(1.0), "GLD": _trend(1.0)})
+    draft = MacroDraft(
+        decisions=(_d("SPY", MacroAction.LONG, 0.0, reason="No edge."),), rationale="x" * 2000
+    )
+    proposal, _, _ = _decide(slate, status="low_quality", draft=draft)
+    assert proposal.exits == ("SPY",)
+    assert [v.ticker for v in proposal.views] == ["GLD"]  # undecided: the trend keeps it
+    assert "SPY (PM: No edge.)" in proposal.rationale
 
 
 def test_an_ok_answer_that_leaves_a_hold_undecided_falls_back_to_the_trend() -> None:

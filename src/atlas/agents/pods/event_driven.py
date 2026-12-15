@@ -53,7 +53,8 @@ never trims a trade the event book holds.
 **The event book** (R15). Live trades and decided events, frozen and serialisable
 (`to_dict` / `from_dict`), made under the settings of its `fingerprint`. A decision on day D
 starts from the book of the last day before D (a re-draft of D starts again from that book; a
-day before the book's day is refused). Decided events older than they can matter are trimmed.
+day before the book's day is refused, and so is the day of a restored book, whose book before
+that day is not known). Decided events older than they can matter are trimmed.
 
 Units: weights are signed fractions of NAV; CAR and PEAD numbers are simple-return fractions;
 horizons and margins are sessions.
@@ -135,15 +136,6 @@ class UpcomingEvent:
     def estimated(self) -> bool:
         """Whether the date is an estimate (it gets the margin)."""
         return self.source == ESTIMATED_SOURCE
-
-    def as_dict(self) -> dict[str, Any]:
-        """Plain JSON values."""
-        return {
-            "symbol": self.symbol,
-            "event_date": self.event_date.isoformat(),
-            "time_of_day": self.time_of_day,
-            "source": self.source,
-        }
 
 
 def _day(value: object) -> date:
@@ -1278,6 +1270,7 @@ class EventDrivenPod(Pod):
             event_book.require(self._fingerprint)
         self._state: EventBook | None = event_book
         self._previous: EventBook | None = None
+        self._previous_known = event_book is None or event_book.day is None
 
     @property
     def settings(self) -> EventDrivenPodConfig:
@@ -1296,10 +1289,12 @@ class EventDrivenPod(Pod):
 
     def set_event_book(self, book: EventBook) -> None:
         """Continue from `book` (e.g. restored with `EventBook.from_dict`); one made under other
-        settings raises `ConfigError`."""
+        settings raises `ConfigError`. Its own day cannot be re-drafted (the book before it is
+        not known): the next decision is on a later day."""
         book.require(self._fingerprint)
         self._state = book
         self._previous = None
+        self._previous_known = book.day is None
 
     def _start(self, day: date) -> EventBook | None:
         """The book a draft on `day` starts from (`None`: an empty book)."""
@@ -1309,6 +1304,11 @@ class EventDrivenPod(Pod):
         if state.day > day:
             raise ValueError(f"{self.pod_id}: the event book of {state.day} is after {day}")
         if state.day == day:
+            if not self._previous_known:
+                raise ValueError(
+                    f"{self.pod_id}: the event book is already at {day} and the book before it "
+                    "is unknown: restore the book of the previous decision to re-draft the day"
+                )
             return self._previous
         return state
 
@@ -1461,7 +1461,7 @@ class EventDrivenPod(Pod):
             calendar=world.calendar,
             held=self.book_on(day).held,
         )
-        self._previous = start
+        self._previous, self._previous_known = start, True
         self._state = outcome.book
         details = {
             "pm_status": status,

@@ -1,7 +1,10 @@
 """Stage 40 Task 7 (plan R8, D8): the Event-Driven PM agent with FakeLLM: its evidence, its
 prompt and its output checks."""
 
+import math
+from dataclasses import replace
 from datetime import UTC, date, datetime
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -25,6 +28,7 @@ from atlas.agents.pods.event_driven import (
     event_evidence_id,
     event_problems,
 )
+from atlas.core.audit import AuditLog
 from atlas.core.config import EventDrivenPodConfig
 from atlas.core.errors import ConfigError
 from atlas.core.storage import Lake
@@ -347,3 +351,42 @@ def test_news_that_could_not_be_read_is_shown_as_unavailable() -> None:
     ev = _evidence(news={}, news_errors={"BAC": "news is empty: run ingest_news first"})
     assert "unavailable today: news is empty" in ev["news:BAC:unavailable"].text
     assert "news:BAC:1" not in ev
+
+
+# --- the evidence's edge cases (Task 10, A3) ---------------------------------------------------
+
+
+def test_the_audit_log_is_the_agents(tmp_path: Path) -> None:
+    audit = AuditLog(tmp_path / "audit.jsonl")
+    assert event_pm(FakeLLM(), audit=audit).audit is audit
+    assert event_pm(FakeLLM()).audit is None
+
+
+def test_a_short_that_cannot_outlive_today_is_stated() -> None:
+    near = replace(PRE_AAPL, ahead=1, exit_short=None)
+    text = _evidence(slate=replace(SLATE, pre=(near, PRE_PFE)))["event:AAPL"].text
+    assert "a short cannot be held: the session before the reaction is not after today" in text
+
+
+@pytest.mark.parametrize(
+    ("reaction", "detail"),
+    [
+        ({"gap_return": math.nan, "oc_return": -0.01, "car": -0.04}, " (open-to-close -1.0%)"),
+        ({"gap_return": -0.02, "oc_return": math.nan, "car": -0.04}, " (gap -2.0%)"),
+        ({"gap_return": math.nan, "oc_return": math.nan, "car": -0.04}, ""),
+        ({}, ""),
+        (None, ""),
+    ],
+)
+def test_the_post_event_item_shows_only_the_known_parts_of_the_reaction(
+    reaction: dict[str, float] | None, detail: str
+) -> None:
+    reactions = {} if reaction is None else {"BAC": reaction}
+    text = _evidence(reactions=reactions)["event:BAC"].text
+    assert f"CAR -4.0%{detail}, 5 sessions ago" in text
+
+
+def test_a_pre_event_name_without_reports_has_no_research_items() -> None:
+    ids = set(_evidence(research={"AAPL": _reports("AAPL")}))
+    assert {f"research:AAPL:{n}" for n in ("news_analyst", "quant_analyst")} <= ids
+    assert not any(i.startswith("research:PFE:") for i in ids)

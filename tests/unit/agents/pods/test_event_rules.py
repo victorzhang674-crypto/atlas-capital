@@ -120,13 +120,20 @@ def test_sessions_ahead(target: date, expected: int) -> None:
 def test_upcoming_earnings_keeps_the_first_earnings_event_of_each_symbol() -> None:
     frame = pd.DataFrame(
         {
-            "event_id": ["m1", "a1", "a2", "b1", "c1"],
-            "symbol": [None, "AAA", "AAA", "BBB", "CCC"],
-            "event_type": ["fomc", "earnings", "earnings", "earnings", "dividend"],
-            "event_date": [DAY, date(2024, 3, 20), date(2024, 3, 18), date(2024, 3, 19), DAY],
-            "event_time": [pd.NaT] * 5,
-            "time_of_day": ["unknown", "BMO", None, "AMC", "unknown"],
-            "source": ["fed", "yahoo", "estimated", "yahoo", "derived"],
+            "event_id": ["m1", "a1", "a2", "b1", "b2", "c1"],
+            "symbol": [None, "AAA", "AAA", "BBB", "BBB", "CCC"],
+            "event_type": ["fomc", "earnings", "earnings", "earnings", "earnings", "dividend"],
+            "event_date": [
+                DAY,
+                date(2024, 3, 20),
+                date(2024, 3, 18),  # earlier, after a later row: it replaces it
+                date(2024, 3, 19),
+                date(2024, 6, 18),  # later, after an earlier row: it is ignored
+                DAY,
+            ],
+            "event_time": [pd.NaT] * 6,
+            "time_of_day": ["unknown", "BMO", None, "AMC", "BMO", "unknown"],
+            "source": ["fed", "yahoo", "estimated", "yahoo", "estimated", "derived"],
         }
     )
     got = upcoming_earnings(frame)
@@ -194,6 +201,7 @@ def test_an_event_book_refuses_another_fingerprint() -> None:
     "fields",
     [
         {"weight": 0.0},
+        {"weight": True},
         {"weight": float("nan")},
         {"weight": 1.5},
         {"conviction": 1.2},
@@ -749,3 +757,12 @@ def test_a_post_event_name_is_not_also_a_pre_event_name() -> None:
         exclude={"BBB"},
     )
     assert [c.symbol for c in got] == ["AAA"]
+
+
+def test_a_forced_exit_of_a_name_not_in_the_book_changes_nothing() -> None:
+    b = book(trade("AAA", opened=after(-3)), day=after(-1))
+    slate = EventSlate(day=DAY, forced_exits={"ZZZ": "hard exit"})
+    draft = EventDraft(decisions=(dec("AAA", EventAction.HOLD),), rationale="r")
+    out = decide(slate, draft, b=b)
+    assert set(out.book.trades) == {"AAA"} and out.details["closed"] == {}
+    assert out.proposal.exits == () and "Closed" not in out.proposal.rationale

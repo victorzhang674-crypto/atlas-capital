@@ -24,6 +24,7 @@ from event_world import (
     listed,
     window_end,
 )
+from pm_helpers import user_text
 from view_helpers import CAL
 
 from atlas.agents.pods.base import PodBook, PodContext
@@ -34,17 +35,20 @@ from atlas.agents.pods.event_driven import (
     EventSide,
     EventTrade,
     TradeKind,
+    _World,
     event_book_fingerprint,
     event_driven_factory,
+    never_confirmed,
 )
 from atlas.agents.pods.mandate import mandate_violations
 from atlas.core.audit import AuditLog, EventType
 from atlas.core.config import AtlasConfig
-from atlas.core.errors import ConfigError, OrchestrationError
+from atlas.core.errors import ConfigError, DataError, OrchestrationError
 from atlas.core.run_context import run_context
 from atlas.core.storage import Lake
 from atlas.data.view import DataView
 from atlas.llm import FakeLLM, LLMGateway
+from atlas.orchestration.light_research import LightResearch, LightResearchGraph
 
 L, S = EventSide.LONG, EventSide.SHORT
 OPEN_ALL = {"NVDA": L, "AAPL": S, "MSFT": L, "JPM": None, "BAC": S}
@@ -410,3 +414,120 @@ def test_the_factory(lake: Lake) -> None:
     report = pod.propose_report(_ctx(lake))
     assert report.details["pre_candidates"] == ["NVDA", "AAPL", "MSFT"]
     assert spy.symbols() == {"NVDA", "AAPL", "MSFT"}
+
+
+# --- fail-safe reads (Task 10, A2) ------------------------------------------------------------
+
+
+def _line(text: str, symbol: str) -> str:
+    return next(line for line in text.splitlines() if line.startswith(f"- {symbol} ("))
+
+
+def test_a_name_whose_instrument_cannot_be_read_is_never_shorted(
+    lake: Lake, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    real = DataView.instrument
+
+    def instrument(self: DataView, symbol: str) -> Any:
+        if symbol in {"AAPL", "BAC"}:
+            raise DataError(f"no instrument {symbol!r} in the instruments table")
+        return real(self, symbol)
+
+    monkeypatch.setattr(DataView, "instrument", instrument)
+    fake = FakeLLM({AGENT: answer_from_prompt({"AAPL": S})})
+    report = event_pod(fake).propose_report(_ctx(lake))
+    assert report.details["post_candidates"] == ["JPM"]  # the BAC drift short is gone
+    assert "a short is not allowed (not shortable)" in _line(user_text(fake.calls[0]), "AAPL")
+    assert report.proposal.target_weights == {}  # the AAPL short is refused
+
+
+def test_news_that_cannot_be_read_is_shown_as_unavailable(
+    lake: Lake, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def news(self: DataView, symbol: str, *args: Any) -> Any:
+        raise DataError(f"news of {symbol} cannot be read")
+
+    monkeypatch.setattr(DataView, "news", news)
+    fake = FakeLLM({AGENT: answer_from_prompt({"JPM": None})})
+    report = event_pod(fake).propose_report(_ctx(lake))
+    assert report.details["pm_status"] == "ok"
+    assert set(report.proposal.target_weights or {}) == {"JPM"}
+    text = user_text(fake.calls[0])
+    assert "News on JPM is unavailable today: news of JPM cannot be read" in text
+    assert "JPM beats on trading revenue" not in text
+
+
+class _NoReportsFor:
+    """A light path that returns no reports, and no failure, for `missing`."""
+
+    def __init__(self, inner: LightResearchGraph, missing: str) -> None:
+        self.inner, self.missing = inner, missing
+
+    def run(self, symbols: list[str], day: date) -> LightResearch:
+        found = self.inner.run(symbols, day)
+        reports = {s: r for s, r in found.reports.items() if s != self.missing}
+        return LightResearch(day, reports, found.failed, found.errors)
+
+
+def test_a_pre_event_name_returned_without_reports_is_never_opened(lake: Lake) -> None:
+    fake = FakeLLM({AGENT: answer_from_prompt({"MSFT": L, "NVDA": L})})
+    light = _NoReportsFor(LightSpy().graph(), "MSFT")
+    pod = EventDrivenPod(
+        POD,
+        CONFIG.pods[POD],
+        event_pm(fake),
+        pead=CONFIG.quant.alpha.pead,
+        light=light,  # type: ignore[arg-type]
+    )
+    report = pod.propose_report(_ctx(lake))
+    assert report.details["research_failed"] == {"MSFT": "no reports"}
+    assert "MSFT" not in listed(fake.calls[0])
+    assert set(report.proposal.target_weights or {}) == {"NVDA"}
+
+
+def test_a_book_given_to_the_constructor_is_checked_and_continued(lake: Lake) -> None:
+    with pytest.raises(ConfigError, match="other settings"):
+        event_pod(FakeLLM(), event_book=EventBook.empty("not-the-fingerprint"))
+    fp = event_book_fingerprint(CONFIG.pods[POD].event_driven, CONFIG.quant.alpha.pead)  # type: ignore[arg-type]
+    trade = EventTrade("JPM", TradeKind.POST, 0.01, date(2024, 4, 29), date(2024, 5, 20), "k", 0.7)
+    saved = EventBook(fp, date(2024, 4, 29), {"JPM": trade})
+    pod = event_pod(FakeLLM({AGENT: answer_from_prompt({})}), event_book=saved)
+    assert pod.event_book is saved
+    report = pod.propose_report(_ctx(lake))
+    assert report.proposal.target_weights == {"JPM": 0.01}  # held as the live trade
+    assert "JPM" not in report.details["post_candidates"]
+
+
+def test_the_reaction_row_of_a_name_without_reactions_is_empty(lake: Lake) -> None:
+    cfg = CONFIG.pods[POD].event_driven
+    assert cfg is not None
+    world = _World(DataView(lake, DAY, CONFIG), CAL, {}, never_confirmed, cfg)
+    assert world.reaction_row("ZZZ") == {}
+    assert world.reaction_row("JPM") == pytest.approx(
+        {"gap_return": 0.03, "oc_return": 0.015, "car": 0.06}
+    )
+
+
+# --- a restored book (Task 10, A6) ------------------------------------------------------------
+
+
+def test_a_restored_book_cannot_redraft_its_own_day(lake: Lake) -> None:
+    # A6: the book after DAY's decision does not say what the book before DAY was, so a
+    # re-draft of DAY from it is refused (it must not start from an empty book).
+    first = event_pod(FakeLLM({AGENT: answer_from_prompt(OPEN_ALL)}))
+    first.propose_report(_ctx(lake))
+    saved = first.event_book
+    assert saved is not None and saved.day == DAY
+    for pod in (
+        event_pod(FakeLLM({AGENT: answer_from_prompt({})}), event_book=saved),
+        event_pod(FakeLLM({AGENT: answer_from_prompt({})})),
+    ):
+        pod.set_event_book(saved)
+        with pytest.raises(ValueError, match="before it is unknown"):
+            pod.propose_report(_ctx(lake))
+        with pytest.raises(ValueError, match="before it is unknown"):
+            pod.triggers(DataView(lake, DAY, CONFIG))
+        report = pod.propose_report(_ctx(lake, CAL.next_session(DAY)))  # the next day is fine
+        assert set(report.proposal.target_weights or {}) == set(EXPECTED_EXIT)
+        again = pod.propose_report(_ctx(lake, CAL.next_session(DAY)))  # and its re-draft
+        assert again.proposal == report.proposal

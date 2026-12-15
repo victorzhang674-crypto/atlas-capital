@@ -2,6 +2,7 @@
 evidence, its prompt and its output checks."""
 
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -22,6 +23,7 @@ from atlas.agents.pods.global_macro import (
     macro_evidence,
     macro_problems,
 )
+from atlas.core.audit import AuditLog
 from atlas.core.config import AtlasConfig, GlobalMacroPodConfig
 from atlas.core.errors import ConfigError
 from atlas.core.storage import Lake
@@ -265,3 +267,36 @@ def test_a_bad_answer_gets_a_repair_turn_then_low_quality(lake: Lake) -> None:
     fake = FakeLLM({AGENT: [bad, bad]})
     out = macro_pm(fake).run(_ctx(lake))
     assert out.low_quality is True and len(fake.calls) == 2
+
+
+# --- edge cases (Task 10, A3-A4) -----------------------------------------------------------------
+
+
+def test_the_audit_log_is_the_agents(tmp_path: Path) -> None:
+    audit = AuditLog(tmp_path / "audit.jsonl")
+    assert macro_pm(FakeLLM(), audit=audit).audit is audit
+    assert macro_pm(FakeLLM()).audit is None
+
+
+def test_a_flat_trend_and_an_unknown_hedge_correlation_are_stated(lake: Lake) -> None:
+    items = (
+        MacroItem(ticker="SPY", vol=0.12, trend=TrendRow(blend=0.0, exp_return=0.0)),
+        MacroItem(ticker="TLT", vol=0.12, trend=TrendRow(blend=0.25, exp_return=0.01), hedge=True),
+    )
+    slate = MacroSlate(items=items, hedge_corr_window=126)
+    evidence, _ = macro_evidence(
+        slate, BOOK, outlook=None, regime=None, regime_error="x", pnl=None, stamp=STAMP
+    )
+    by_id = {e.id: e.text for e in evidence}
+    assert by_id["trend:SPY"].startswith("SPY: TSMOM trend blend +0.00 (flat); ")
+    assert by_id["trend:TLT"].endswith(
+        "Listed hedge: correlation to the benchmark unknown (the hedge flag cannot stand)."
+    )
+    answer = MacroDraft(
+        decisions=(md("SPY", MacroAction.NONE, 0.0), md("TLT", MacroAction.NONE, 0.0)),
+        rationale="Nothing [E:pod:pnl].",
+    )
+    fake = FakeLLM({AGENT: answer})
+    macro_pm(fake).run(_ctx(lake, slate=slate))
+    text = user_text(fake.calls[0])
+    assert "trend +0.00 (flat)" in text and "trend +0.25 (weak up)" in text
