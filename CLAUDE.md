@@ -29,11 +29,21 @@ Full tables: `Planning/02-stage-protocol.md` §4–§5.
 - Paper trading only; never add a live-money code path. Never commit secrets or print API keys.
 
 ## Stage workflow
-1. Read `Project.md`; run the Rule 4 gate check (previous stage `DONE`, `uv run pytest -q` green).
-2. Copy `Planning/stages/_template/` into the stage folder; write `plan.md` from `brief.md`.
-3. Execute tasks in order, test-first (red → green → refactor); log work in `worklog.md`.
-4. Run `make check` plus the brief's Verify commands; record real output in `verification.md`.
-5. Only then tick the stage `DONE` in `PROGRESS.md` and commit `stage-NN: <title>`.
-6. Do every git step yourself and verify it (Project.md Rule 6A): review the staged diff, commit, check `git status` / `git log`, merge into `main`, re-run `uv run pytest -q` and `make check` on the merged result, and record the hashes. Never ask the owner to run git.
+Model roles (Project.md Rule 9), from Stage 41 on:
 
-Throughout: quality over convenience in every task (Project.md Rule 8). Obey `[context-guard]` messages at once. When the context is close to full, never compact: commit at a safe boundary, write a hand-off file and start the new chat yourself with `start_session` (`user_asked`, `fresh`, `use_worktree: false`) (Project.md Rule 7).
+| Role | Model ID | Effort | Job |
+|---|---|---|---|
+| Orchestrator (the stage's main chat) | `claude-opus-5-5` | `xhigh` ("Extra") | Plans (`plan.md`), decides, advises; never executes |
+| Executor (`start_session`, `use_worktree: false`) | `claude-sonnet-5-5` | `medium` | Does the work; asks the orchestrator when stuck |
+| Auditor (`start_session`, after the executors finish) | `claude-sonnet-5-5` | `high` | Audits the whole stage; re-runs the checks; `PASS` before `DONE` |
+
+Every role chat confirms its own model and effort with `get_session` `"self"` first and states its role in the Rule 0 line.
+
+1. Read `Project.md`; run the Rule 4 gate check (previous stage `DONE`, `uv run pytest -q` green; an executor runs the tests).
+2. An executor copies `Planning/stages/_template/` into the stage folder; the orchestrator writes `plan.md` from `brief.md` and starts the executors at once.
+3. Executors carry out the tasks in order, test-first (red → green → refactor), and log work in `worklog.md`.
+4. Executors run `make check` plus the brief's Verify commands and record real output in `verification.md`; then the auditor audits and re-runs them, and writes its `#### Audit` block.
+5. Only after the audit says `PASS`, an executor ticks the stage `DONE` in `PROGRESS.md` and commits `stage-NN: <title>`.
+6. An executor does every git step and verifies it (Project.md Rule 6A): review the staged diff, commit, check `git status` / `git log`, merge into `main`, re-run `uv run pytest -q` and `make check` on the merged result, and record the hashes. Never ask the owner to run git.
+
+Throughout: quality over convenience in every task (Project.md Rule 8). Obey `[context-guard]` messages at once. When the context is close to full, never compact: commit at a safe boundary, write a hand-off file and start the new chat yourself with `start_session` (`user_asked`, `fresh`, `use_worktree: false`) (Project.md Rule 7). Under Rule 9.6 an executor's or auditor's continuation is started by the orchestrator, with the same model and effort.

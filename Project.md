@@ -11,7 +11,7 @@ Before any task (planning, coding, testing, docs, or a one-line fix), the AI mus
 
 1. Read this file, `Project.md`, in full.
 2. Read `Planning/PROGRESS.md` to learn the current stage and its status.
-3. Start the reply by stating: **"Project.md read. Current stage: NN — <title> (<status>)."**
+3. Start the reply by stating: **"Project.md read. Current stage: NN — <title> (<status>)."** A role chat under Rule 9 adds its role, model and effort, for example **"Role: executor (`claude-sonnet-5-5`, medium)."**
 
 If the AI cannot read these files, it stops and tells the owner.
 
@@ -25,6 +25,7 @@ If the AI cannot read these files, it stops and tells the owner.
 - The commands are **actually executed by the AI** in this chat (Rule 6): the stage brief's `## Verify` commands, `uv run pytest -q`, `uv run ruff check .`, `uv run ruff format --check .` and `uv run mypy src/atlas`. Output the owner ran and pasted counts only under a Rule 6 exception, labelled as such.
 - Their **real output has been read** and shows success (exit code 0, tests passed, no errors).
 - Each **acceptance criterion** in the stage brief has been checked one by one against evidence: a test name, a command output, or a file that exists.
+- Under Rule 9, "the AI" and "this chat" mean the executors and the auditor of the stage's current part, and the auditor's own re-run with an Audit verdict of `PASS` is also required (Rule 9.5).
 
 ### 1.2 What does NOT count
 - "It should work", "this looks correct", or "I wrote the tests" without running them.
@@ -75,7 +76,7 @@ Only after this block is written in **both** places may the checkbox be ticked a
 ## Rule 2 — Follow the plan, task by task
 
 1. Work from the current stage's brief: `Planning/stages/stage-NN-<slug>/brief.md`.
-2. First write the step-by-step plan in that stage's folder (`plan.md`, Rule 2A), then execute its tasks **in order**.
+2. First write the step-by-step plan in that stage's folder (`plan.md`, Rule 2A), then execute its tasks **in order**. Under Rule 9 the orchestrator writes the plan and the executors carry it out.
 3. Mark each task complete only after its own test(s) have been run and passed (Rule 1 applied at task level).
 4. Do only what the stage's **In scope** list says. Anything else goes to `PROGRESS.md › Backlog`.
 
@@ -151,7 +152,7 @@ When a collision is found:
 
 ## Rule 6 — Run terminal commands yourself; never hand them to the owner
 
-Whenever a task needs something run in a terminal, **the AI runs it itself**, automatically, with its own tools, and reads the output. It does not ask the owner to run commands, paste output, or "check manually".
+Whenever a task needs something run in a terminal, **the AI runs it itself**, automatically, with its own tools, and reads the output. It does not ask the owner to run commands, paste output, or "check manually". Under Rule 9 the executors and the auditor run the commands (git included); the orchestrator assigns them to an executor and never hands them to the owner.
 
 1. **This covers everything runnable:** installing dependencies, tests, lint/format/type checks, builds, data syncs and backfills, migrations, CLI commands, all git operations (see Rule 6A), starting a server or the dashboard and checking it responds, and `live` / `llm` tests when the keys are already in the environment.
 2. **Long jobs** (backfills, backtests) are run by the AI in the background, and their completion and output are checked by the AI. They are not handed off with "run this and tell me".
@@ -251,6 +252,7 @@ When a chat's context is close to full, the AI does **not** let the conversation
    - **Never** use `hand_off_to_session` for this. It forks the whole current conversation, which is exactly what is full. Never use `initiation: "own_initiative"` either: that only shows a card, and nothing starts.
    - If the app refuses the start because the current turn was started by a background-task notification rather than by the owner, end the turn naming the hand-off file, and start the chat as the very first action of the owner's next turn.
    - Only if no session tool exists at all does the AI give the owner the exact one-line prompt to paste into a new chat.
+   - **Under Rule 9,** an executor or auditor does not start its own continuation: the orchestrator starts it with the same model and effort, and a continuation keeps its role (Rule 9.6).
    - **Exactly one continuation per hand-off.** Immediately before calling `start_session`, the AI lists its linked sessions (`mcp__ccd_session_mgmt__list_sessions` with `{"linked": true}`). If a session already continues this task, it starts nothing and reports that session to the owner with a link. "Continues this task" means a session titled "Continue Stage NN (part k+1)" or a later part, or any session working in the same worktree on the same stage. A start the app refused, or that failed, does not count. A start that succeeded always counts, even if the new chat has not replied yet.
 5. **The original chat is finished with the task once the new chat has started.** It tells the owner where the hand-off file is and links the new chat. From then on it never edits the task's files, never runs its checks, and never starts another chat for it. The app may wake it again: when its continuation ends a turn, when a background job ends, or with a context-guard message. When that happens, it says in one line which chat now owns the task and ends the turn. It acts on the task again only when the owner says so in chat. Only one chat works on a task at a time: the newest continuation. Only that chat may start the next one.
 6. **The new chat first checks that it is the only one working, then checks the state before it continues.** It lists its linked sessions. It stops if any of these is true:
@@ -288,12 +290,120 @@ The goal of this project is a trading system that **performs well and can be tru
 
 ---
 
+## Rule 9 — Model roles: orchestrator, executor, auditor
+
+From Stage 41 onward, every stage is run by three roles, each on its own model. The orchestrator is the manager and the brain: it plans, decides and advises, and never executes. Executors do the work, follow the orchestrator, and ask it for help when they are stuck. The auditor audits the whole stage. (Owner's instruction, 2026-12-16; the full words are in `PROGRESS.md › Decisions log`.)
+
+| Role | Model | Model ID | Effort |
+|---|---|---|---|
+| Orchestrator | Claude Opus 5.5 | `claude-opus-5-5` | `xhigh` (the app's menu calls it "Extra") |
+| Executor | Claude Sonnet 5.5 | `claude-sonnet-5-5` | `medium` |
+| Auditor | Claude Sonnet 5.5 | `claude-sonnet-5-5` | `high` |
+
+### 9.1 What each role does
+
+**Orchestrator: plans, decides, advises; never executes.**
+- **Plans.** It does the Rule 0 reading, reads the brief and the overall plan, and writes the stage's `plan.md` (Rule 2). It splits the plan into tasks and assigns them to executors.
+- **Decides.** It makes the decisions executors cannot make: readings of the brief, Rule 3 collisions, Rule 8 trade-offs, what is in scope and what goes to the Backlog, the order and split of the work, and how to get past a blocker. It aims to make the project as efficient and effective as it can, with quality first (Rule 8).
+- **Advises.** It answers executors' questions, reviews their reports and the auditor's findings, and says what happens next.
+- **Never executes.** It does not write or edit code, tests, configs, data or stage records other than its own planning files. It does not run tests, checks, builds, data jobs or any command that changes something, and it does no git operation. It may read files and run read-only inspection (`git status`, `git log`, `git diff`, `git show`, listing files and sessions) to make its decisions.
+- **Its own outputs** are `plan.md` and its own hand-off files (9.6). An executor commits them.
+- **Managing the roles is not executing.** Starting role chats, messaging them and setting their model and effort (9.2, 9.3) is the orchestrator's job.
+
+**Executor: does the work and follows the orchestrator.**
+- It carries out the tasks the orchestrator assigns, in plan order and test-first, under Rules 1, 2, 2A, 5, 6, 6A and 8. That covers the code and tests, every command (installs, tests, checks, data jobs, verification runs), the records (`worklog.md`, `verification.md`, `artifacts/`, `PROGRESS.md`) and all git work.
+- It follows the orchestrator's plan and decisions.
+- **When it faces a problem or a decision it cannot make, it asks the orchestrator instead of guessing.** Examples: an unclear brief, a collision, a trade-off, a failure it cannot fix, or a change to the plan or the scope. It stops the affected step, asks (9.3) and waits for the answer. It records the question and the answer in `worklog.md`.
+- It reports to the orchestrator when its tasks are done, with the evidence.
+
+**Auditor: audits the entire stage.**
+- It audits independently. It does not take the executors' word for anything, and it fixes nothing itself.
+- It checks three things:
+  - **The plan matches the output.** Every `plan.md` task is done. Every in-scope item of `brief.md` is built, and nothing out of scope is. Every acceptance criterion is met, with real evidence.
+  - **The code runs.** It re-runs `uv run pytest -q`, `make check` and the brief's `## Verify` commands itself, and reads the real output.
+  - **Nothing is missing.** It checks the records (`plan.md`, `worklog.md`, `verification.md`, `artifacts/`, the `PROGRESS.md` handoff note, Decisions log rows and Backlog items), tests of edge cases and look-ahead, docstrings that state units, config keys, and the Rule 5 safety rails.
+- It writes its report in the stage's `verification.md` as an `#### Audit — Stage NN — YYYY-MM-DD` block: the checks run, the verdict `PASS` or `FAIL`, and a numbered list of findings. Its raw output goes under `artifacts/audit/`. It sends the verdict and the findings to the orchestrator. An executor commits the audit records.
+
+### 9.2 Selecting the models (Claude desktop app)
+
+1. **The orchestrator is the stage's main chat.** The owner starts it on Opus 5.5 with effort "Extra" (`xhigh`), using the app's model and effort menus, or an earlier orchestrator starts it under Rule 7 (9.6).
+   - Its first step is to call `mcp__ccd_session_mgmt__get_session` with `"self"` and check that `model` is `claude-opus-5-5` and `effort` is `xhigh`.
+   - If either is different, it asks the owner to switch it, or switches itself with `mcp__ccd_session_mgmt__set_session_model` / `set_session_effort` (`"self"`) after the owner says yes in chat. It does nothing else until it runs as the orchestrator.
+   - This matters for more than quality: the app lets a chat start sessions only on its own model family or a cheaper one, and only at its own effort or lower.
+2. **Executors are started by the orchestrator** with `mcp__ccd_session__start_session` (load it with ToolSearch first):
+   - `initiation: "user_asked"` (this rule is the owner's explicit, standing instruction to start role chats), `context: "fresh"`, `use_worktree: false` (the stage's checkout);
+   - `model: "claude-sonnet-5-5"`, `effort: "medium"`;
+   - a `title` such as "Stage NN executor — tasks 1–6", a `background` of at least 80 characters, and a `prompt` that names the role, the `plan.md` tasks, the files, what done looks like, and how to ask the orchestrator (9.3).
+   - By default one executor works through the stage's tasks in order. More than one is allowed only for independent tasks whose files do not overlap: two writers never touch the same files.
+   - A bounded task whose result the orchestrator needs in the same turn may go to the `Agent` tool instead, with `model: "sonnet"` and `effort: "medium"`. This rule is the explicit instruction to set that effort.
+3. **The auditor is started by the orchestrator** the same way, with `model: "claude-sonnet-5-5"` and `effort: "high"`, and a `title` such as "Stage NN auditor". It starts once the executors report the stage complete, the work is committed and no executor is working.
+4. **Every role chat confirms its own model and effort first.** A session calls `get_session` with `"self"`; an `Agent` subagent reads the model ID in its own system prompt. It adds its role to the Rule 0 statement, for example "Role: executor (`claude-sonnet-5-5`, medium)". On a mismatch it stops and tells the orchestrator.
+5. **If the app refuses a start** (for example because the turn was not started by the owner), the orchestrator either runs the role through the `Agent` tool with the same model and effort, or ends the turn and starts the session as the first action of the owner's next turn. It records which in `worklog.md`.
+6. **Never substitute a model or effort silently.** If a role's model or effort is unavailable, the orchestrator stops and asks the owner. Running a role on another model or a lower effort needs the owner's word in chat, recorded in the Decisions log (Rule 8).
+
+### 9.3 How the roles talk
+
+- **An executor or auditor session asks the orchestrator** with `SendMessage`, with `to` set to the orchestrator's session id (the session that started it, named in the app's "Linked sessions" note). It sends one short question and ends its turn.
+  - An `Agent` subagent running in the background sends its question to `main`.
+  - A foreground subagent returns the question as its result.
+- **The orchestrator answers or assigns new work** with `SendMessage` to the role's session id. Follow-up work goes to the executor that has the context, not to a new session.
+- **The orchestrator never polls.** The app wakes it when a role session ends a turn.
+- **Questions and answers are recorded.** The executor writes them in `worklog.md`. A decision that changes the plan, the scope or a reading also goes into the Decisions log.
+
+### 9.4 Records (Rule 2A)
+
+| Record | Written by |
+|---|---|
+| `plan.md` | Orchestrator |
+| `worklog.md`, the Verification evidence block in `verification.md`, `artifacts/`, `PROGRESS.md` | Executor (Decisions log rows as the orchestrator decides them) |
+| `#### Audit` block in `verification.md`, `artifacts/audit/` | Auditor |
+| Hand-off files | The role whose chat hands off (9.6) |
+
+Every `worklog.md` entry names the role and the chat that did the work.
+
+### 9.5 Gate, verification and DONE (how Rules 1, 4 and 6 apply)
+
+1. **Gate check (Rule 4).** The orchestrator reads `PROGRESS.md` and the previous stage's `verification.md`. An executor runs `uv run pytest -q` and reports the result. The orchestrator confirms both and decides to start.
+2. **Plan, then execute without a pause.** An executor copies the template and sets the stage `IN PROGRESS`. The orchestrator writes `plan.md`, and the executors start at once. There is no review pause for the owner, unless a criterion needs the owner's decision (Rules 1.4 and 3).
+3. **Execution.** Executors carry out the tasks, run the full verification, and write the Verification evidence block.
+4. **Audit.** The auditor audits (9.1).
+   - On `FAIL`, the orchestrator assigns the fixes to an executor. The executor fixes them test-first and re-verifies. The auditor then re-audits: it checks the changed parts and re-runs the full verification.
+   - This repeats until the verdict is `PASS`.
+5. **DONE.** A stage is `DONE` only when Rule 1 is met **and** the auditor's Audit block says `PASS`, based on its own re-run of the verification. The orchestrator then decides `DONE`. An executor ticks the box, commits `stage-NN: <title>`, merges into `main`, re-runs the checks on the merged result, pushes and checks CI (Rule 6A).
+6. **What "this chat" means.** In Rules 1 and 6, "the AI" and "this chat" mean the role chats of the stage's current part, working under one orchestrator. Commands are run by an executor or the auditor, never handed to the owner (Rule 6 exceptions still apply). Output from an earlier part or an earlier chat still does not count (Rule 1.2).
+
+### 9.6 Context hand-offs (Rule 7)
+
+Every role chat obeys its own context guard. A continuation keeps the role, the model and the effort of the chat it continues.
+
+- **An executor or auditor** that must hand off:
+  - stops at a safe boundary and writes its hand-off file;
+  - has it committed (an executor commits it itself; the auditor asks the orchestrator, which has an executor commit it);
+  - sends the hand-off path to the orchestrator and stops (Rule 7.5).
+
+  The orchestrator then starts the continuation with the same model and effort, under Rule 7.4 (exactly one continuation per hand-off). Role chats usually cannot start sessions themselves, because their turns are started by the orchestrator's messages rather than by the owner.
+- **The orchestrator** that must hand off:
+  - writes its hand-off file, listing every role session's id and state, and has an executor commit it;
+  - starts its continuation itself under Rule 7.4, leaving `model` and `effort` out so that it inherits Opus 5.5 at `xhigh`;
+  - messages every live role session with the new orchestrator's id, so that their questions go to the right chat;
+  - then stops (Rule 7.5).
+
+### 9.7 Scope
+
+- Rule 9 governs every stage from Stage 41 on. Work outside a stage may use it, but does not have to.
+- Every other rule still applies to every role.
+- If Rule 9 cannot be followed (for example, a role's model is not offered), the stage is `BLOCKED` until the owner decides (Rule 1.3).
+
+---
+
 ## Quick checklist (copy into each stage chat)
 
-- [ ] Read Project.md in full and stated the current stage and status
+- [ ] Read Project.md in full and stated the current stage and status (and, under Rule 9, my role, model and effort)
+- [ ] Rule 9 roles: orchestrator on Opus 5.5 at `xhigh` ("Extra"), confirmed with `get_session`, planning, deciding and advising but never executing; executors on Sonnet 5.5 at `medium`; the auditor on Sonnet 5.5 at `high`
 - [ ] Gate check: previous stage `DONE` with evidence; full test suite green
-- [ ] Copied `Planning/stages/_template/` into the stage folder; read `brief.md`; wrote `plan.md`
-- [ ] Executed tasks in order, verifying each one, and logged each in `worklog.md`
+- [ ] Copied `Planning/stages/_template/` into the stage folder; read `brief.md`; wrote `plan.md` (the orchestrator writes it)
+- [ ] Executed tasks in order, verifying each one, and logged each in `worklog.md`; executors asked the orchestrator instead of guessing, and the questions and answers are in `worklog.md`
+- [ ] The auditor audited the whole stage (plan matches output, code runs, nothing missing), re-ran the verification itself, and its Audit block in `verification.md` says `PASS`
 - [ ] Chose quality over convenience in every task; recorded meaningful trade-offs and out-of-scope improvements (Rule 8)
 - [ ] If context ran low: committed at a safe boundary, wrote the hand-off file, started the new chat myself, and stopped here (Rule 7)
 - [ ] Checked collisions against the overall plan; logged any in the Decisions log

@@ -10,7 +10,12 @@ Every stage is built in **one fresh chat**. This file is the contract each chat 
 We are building Atlas Capital, a multi-agent hedge fund simulator.
 Start Stage NN.
 
-0. Read Project.md in full first, then state the current stage and its status.
+This chat is the stage's orchestrator (Project.md Rule 9): it runs on Claude Opus 5.5 at
+effort "Extra" (xhigh), plans, decides and advises, and never executes. It confirms its model
+and effort with get_session "self" first. Executors (Claude Sonnet 5.5, medium) do the work and
+ask it when stuck; an auditor (Claude Sonnet 5.5, high) audits the whole stage before DONE.
+
+0. Read Project.md in full first, then state the current stage and its status and your role.
    Run the Rule 4 gate check: Stage NN-1 must be DONE with a Verification evidence block in
    Planning/PROGRESS.md and in its folder's verification.md, and `uv run pytest -q` must be green. If either check fails, stop and
    report; do not begin Stage NN.
@@ -19,18 +24,22 @@ Start Stage NN.
    Planning/02-stage-protocol.md, Planning/PROGRESS.md and Planning/stages/stage-NN-<slug>/brief.md.
 2. Read CLAUDE.md and the "Handoff notes" of the previous stage in PROGRESS.md.
 3. Use the Superpowers writing-plans skill to expand the stage brief into a bite-sized TDD plan
-   saved in the stage folder (copy Planning/stages/_template/ into Planning/stages/stage-NN-<slug>/ first),
-   then execute it task by task (executing-plans / TDD), logging each step in worklog.md.
+   saved in the stage folder (an executor copies Planning/stages/_template/ into
+   Planning/stages/stage-NN-<slug>/ first), then start the executors at once (Rule 9.2) to
+   execute it task by task (executing-plans / TDD), logging each step in worklog.md.
    Record all stage work in that folder (Project.md Rule 2A); code and tests go in src/atlas/ and tests/.
    If anything collides with the overall plan, follow the overall plan and log it (Project.md Rule 3).
-4. Finish with the Definition of Done in 02-stage-protocol.md. Claim DONE only after running the
-   full verification in this chat and recording the evidence (Project.md Rule 1).
+4. Finish with the Definition of Done in 02-stage-protocol.md. When the executors report the
+   stage complete, start the auditor (Rule 9.2). Claim DONE only after the full verification has
+   run in this stage part, the auditor's Audit block says PASS, and the evidence is recorded
+   (Project.md Rules 1 and 9.5).
 ```
 
 > If the Superpowers plugin is not enabled, follow the same steps by hand: write the plan file first, then do red → green → refactor for each task.
 
 ## 2. Inside the chat
 
+0. **Roles (`Project.md` Rule 9).** The stage's main chat is the **orchestrator**: Claude Opus 5.5 (`claude-opus-5-5`) at effort `xhigh` ("Extra"), checked with `get_session` `"self"` before anything else. It plans (writes `plan.md`), decides and advises, and never executes: no code, tests, commands that change anything, or git. It starts **executors** (`start_session` with `model: "claude-sonnet-5-5"`, `effort: "medium"`, `use_worktree: false`), which do every step below that writes code or records or runs a command, and ask the orchestrator (`SendMessage` to its session id) whenever they face a problem or a decision they cannot make. When the executors report the stage complete, it starts the **auditor** (`model: "claude-sonnet-5-5"`, `effort: "high"`), which audits the whole stage (step 12). In the steps below, "the AI" means the role that Rule 9 gives the step to.
 1. **Gate check (≤10 min, required).** Read `Project.md`. Confirm the previous stage is `DONE` in `PROGRESS.md` and that its folder's `verification.md` says **ALL CRITERIA VERIFIED**, and run `uv run pytest -q` to confirm the baseline is green. If either check fails, **do not start this stage**: report it, and work only on bringing the previous stage to `DONE` (`Project.md` Rule 4). Then set this stage to `IN PROGRESS` in `PROGRESS.md`.
 2. **Set up the stage folder and plan.** Copy `Planning/stages/_template/` (`plan.md`, `worklog.md`, `verification.md`, `artifacts/`) into `Planning/stages/stage-NN-<slug>/`, next to `brief.md`. Turn the brief's *Tasks* into 2–5-minute steps, each with exact file paths, the test to write, the command to run and the expected result, and save them in that folder's `plan.md`. From here on, every work record of the stage (log entries, outputs, reports) goes in this folder; only code and tests go in `src/atlas/` and `tests/` (`Project.md` Rule 2A).
 3. **Build test-first, in plan order.** For each task: write a failing test → run it and see it fail → write the minimal code → see it pass → refactor → run the module's tests. A task is complete only once its tests have been run and passed in this chat.
@@ -42,10 +51,14 @@ Start Stage NN.
 9. **Hand off before context runs out.** The AI cannot see its own context size, so the context guard (`tools/context_guard.py`, run by the hooks in `.claude/settings.json`) measures it and says when: a `[context-guard]` message to plan the hand-off at 60% of the compaction point, and **HAND OFF NOW** at 75%. A context-guard message is obeyed at once. When it comes (or earlier, if the context is plainly close to full), stop at a safe boundary, commit, write `handoffs/handoff-<k>.md` and start the new chat yourself, instead of letting the chat be compacted (`Project.md` Rule 7; see §7).
 10. **Do all git work yourself.** Branching, committing, merging `main` in, resolving conflicts and merging the finished stage into `main` are done and verified by the AI (`Project.md` Rule 6A).
 11. **Run every command yourself.** Installs, tests, checks, data syncs, backfills, servers and visual checks are all run and inspected by the AI. Long jobs run in the background. The owner is never asked to run or check something unless a `Project.md` Rule 6 exception applies, and then the AI states the exception, gives the exact command, and keeps the item `BLOCKED` until it sees real output.
+12. **Audit before DONE (`Project.md` Rule 9.1, 9.5).** The auditor checks that the output matches `plan.md` and `brief.md`, re-runs `uv run pytest -q`, `make check` and the brief's Verify commands itself, and checks that nothing is missing. It writes an `#### Audit — Stage NN — YYYY-MM-DD` block in `verification.md` (verdict `PASS` or `FAIL`, numbered findings) with raw output under `artifacts/audit/`. On `FAIL` the orchestrator assigns the fixes to an executor, and the auditor re-audits until `PASS`.
 
 ## 3. Definition of Done (every stage)
 
-A stage is `DONE` only when **every** box below is ticked from checks **run in this chat** (`Project.md` Rule 1). Otherwise its status stays `IN PROGRESS` or `BLOCKED`.
+A stage is `DONE` only when **every** box below is ticked from checks **run in this chat** (`Project.md` Rule 1; under Rule 9, "this chat" means the role chats of the stage's current part). Otherwise its status stays `IN PROGRESS` or `BLOCKED`.
+
+- [ ] The roles ran on their models (`Project.md` Rule 9): orchestrator `claude-opus-5-5` at `xhigh`, executors `claude-sonnet-5-5` at `medium`, auditor `claude-sonnet-5-5` at `high`, each confirmed and stated at its start; the orchestrator executed nothing.
+- [ ] The auditor's `#### Audit` block in `verification.md` says `PASS`, from its own re-run of the full verification, with raw output in `artifacts/audit/`.
 
 - [ ] Every acceptance criterion in the stage brief is met, each with named evidence (a test, a command output, or a file).
 - [ ] The stage brief's `## Verify` commands were run **by the AI** in this chat and their output read (`Project.md` Rule 6).
@@ -118,4 +131,6 @@ Do not let the chat be compacted (`Project.md` Rule 7). Instead:
 6. **Start the new chat yourself** with the call Rule 7.4 names: load `mcp__ccd_session__start_session` with ToolSearch (`select:mcp__ccd_session__start_session`), then call it with `initiation: "user_asked"`, `context: "fresh"`, `use_worktree: false`, a `title` such as "Continue Stage NN (part k+1)", a `background` of at least 80 characters and a `prompt` telling the new chat to read `Project.md`, `PROGRESS.md` and the hand-off file, check the recorded state against git and the tests, and continue from "Next steps". Never use `hand_off_to_session` (it forks the full conversation, which is what ran out) or `initiation: "own_initiative"` (it only shows a card; nothing starts). If the app refuses the start because the turn was started by a background-task notification, end the turn naming the hand-off file and start the chat first thing in the owner's next turn.
 7. Tell the owner where the hand-off file is, link the new chat, and stop working on the task in this chat for good. Before step 6, list the linked sessions: if one already continues the task, start nothing (`Project.md` Rule 7.4). If the app wakes this chat again later, it names the chat that owns the task and does nothing else (`Project.md` Rule 7.5).
 
-The stage is `DONE` only after its final part passes full verification in the chat that claims it. The next stage cannot start before then.
+**Under `Project.md` Rule 9.6,** every role chat obeys its own context guard, and a continuation keeps the role, model and effort of the chat it continues. An executor or auditor that hands off sends its hand-off path to the orchestrator and stops; the orchestrator starts its continuation (step 6, with the same `model` and `effort`). An orchestrator that hands off has an executor commit its hand-off file, starts its own continuation (leaving `model` and `effort` out so that it inherits them), and messages every live role session with the new orchestrator's id.
+
+The stage is `DONE` only after its final part passes full verification and the auditor's audit in the part that claims it. The next stage cannot start before then.
