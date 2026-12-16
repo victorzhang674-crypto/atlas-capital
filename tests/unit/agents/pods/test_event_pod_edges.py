@@ -51,6 +51,7 @@ from atlas.core.errors import ConfigError, LLMError, OrchestrationError
 from atlas.core.storage import Lake
 from atlas.data.view import DataView
 from atlas.llm import FakeLLM, LLMGateway
+from atlas.orchestration.light_research import LightResearch
 
 L, S = EventSide.LONG, EventSide.SHORT
 EVENT_CFG = CONFIG.pods[POD].event_driven
@@ -209,6 +210,40 @@ def test_a_drift_short_exits_before_next_earnings_a_month_ahead(late_lake: Lake)
     assert live["BAC"]["exit_by"] == CAL.prev_session(BAC_LATE).isoformat()
 
 
+BAC_ESTIMATED = CAL.offset(DAY, 23)  # 2024-06-04, BMO, estimated: 34 calendar days ahead
+
+
+@pytest.fixture(scope="module")
+def estimated_lake(tmp_path_factory: pytest.TempPathFactory) -> Lake:
+    """BAC's next earnings known only as an estimate (its 8-K of 52 weeks before
+    `BAC_ESTIMATED`, BMO): 23 sessions ahead, beyond the 21-session drift horizon, but its
+    earliest reaction (3 sessions of margin) is 20 sessions ahead, inside it."""
+    frame = events_frame()
+    frame = frame.loc[frame["symbol"] != "BAC"]
+    eight_k = BAC_ESTIMATED - timedelta(weeks=52)
+    when = datetime.combine(eight_k, datetime.min.time(), UTC) + timedelta(hours=11)
+    bac = events_frame().loc[lambda f: f["symbol"] == "BAC"].head(1).copy()
+    bac["event_id"], bac["event_date"] = f"sec_8k-BAC-{eight_k}", eight_k
+    bac["source"] = "sec_8k"
+    bac["time_of_day"], bac["event_time"], bac["available_at"] = "BMO", when, when
+    frame = pd.concat([frame, bac], ignore_index=True)
+    for col in ("event_time", "available_at"):
+        frame[col] = pd.to_datetime(frame[col], utc=True).dt.as_unit("us")
+    return _variant_lake(tmp_path_factory.mktemp("event-estimated"), frame)
+
+
+def test_a_drift_short_exits_before_an_estimated_date_beyond_its_horizon(
+    estimated_lake: Lake,
+) -> None:
+    # A10 (mutation run 2, `_world` m21): the events are read far enough ahead for the drift
+    # rule — the horizon plus the estimate margin — so the short's hard exit is the session
+    # before the earliest reaction (session 19), not the drift horizon (session 21).
+    pod = event_pod(FakeLLM({AGENT: answer_from_prompt({"BAC": S})}))
+    report = pod.propose_report(_ctx(estimated_lake))
+    live = {t["symbol"]: t for t in report.details["live"]}
+    assert live["BAC"]["exit_by"] == CAL.offset(DAY, 19).isoformat()
+
+
 def test_an_estimated_date_twelve_sessions_ahead_is_a_pre_event_name(late_lake: Lake) -> None:
     # A drift horizon of 5 sessions: the events are read 13 + 1 sessions ahead (the pre-event
     # window and the estimate margin), 20 calendar days, beyond the view's 14-day default.
@@ -220,7 +255,7 @@ def test_an_estimated_date_twelve_sessions_ahead_is_a_pre_event_name(late_lake: 
 
 def test_the_rules_count_sessions_on_the_runs_calendar(lake: Lake) -> None:
     # The view reads on the full calendar, but its config's calendar ends two weeks after the
-    # day: the events horizon (22 sessions) is outside it and refused. The default calendar
+    # day: the events horizon (25 sessions) is outside it and refused. The default calendar
     # (to 2030) would count it.
     cfg = CONFIG.model_copy(
         update={"calendar": CONFIG.calendar.model_copy(update={"end": date(2024, 5, 15)})}
@@ -292,6 +327,26 @@ def test_a_failed_research_is_recorded_with_its_errors(lake: Lake) -> None:
     assert report.details["pre_event_research"] == "light"
 
 
+class _NoErrorLight:
+    """A light research run that reports MSFT failed with no error record and nothing else."""
+
+    def run(self, symbols: list[str], day: date) -> LightResearch:
+        return LightResearch(day=day, reports={}, failed={"MSFT": ()})
+
+
+def test_a_failure_without_errors_and_a_name_without_reports_say_so(lake: Lake) -> None:
+    # `LightResearch` does not require an error per failed symbol: the reason is then "failed";
+    # a name neither reported nor failed is "no reports" (mutation run 2: `draft` m41, m42).
+    pod = _pod(FakeLLM({AGENT: answer_from_prompt({})}), light=_NoErrorLight())
+    report = pod.propose_report(_ctx(lake))
+    assert report.details["research_failed"] == {
+        "AAPL": "no reports",
+        "MSFT": "failed",
+        "NVDA": "no reports",
+    }
+    assert report.details["research"] == {}
+
+
 def test_a_quiet_day_is_skipped(lake: Lake) -> None:
     fake = FakeLLM()
     pod = _pod(fake, light=None)
@@ -346,6 +401,9 @@ def test_a_held_name_outside_the_event_book_is_exited(lake: Lake) -> None:
     pod = event_pod(FakeLLM({AGENT: answer_from_prompt({})}), book={"CVX": 0.01})
     report = pod.propose_report(_ctx(lake))
     assert report.proposal.exits == ("CVX",)
+    # the pod exits it itself: the mandate adds nothing (mutation run 2: `draft` m139 left the
+    # exit to the mandate's `exit_added` clip)
+    assert report.clips == ()
 
 
 def test_a_refused_open_is_a_clip_of_the_report(lake: Lake) -> None:

@@ -486,3 +486,15 @@ def test_the_prompt_matches_the_golden_file(lake: Lake) -> None:
     # the pod's own items are stamped one microsecond before the view's cutoff
     stamp = datetime(2024, 5, 1, 11, 59, 59, 999999, tzinfo=UTC)
     assert out.evidence and {e.as_of for e in out.evidence} == {stamp}
+
+
+def test_the_pm_shows_the_pods_estimate_margin(lake: Lake) -> None:
+    # An estimated date is shown with the pod's `estimate_margin_sessions`, not
+    # `event_evidence`'s default 3 (mutation run 2: `EventPM.prepare` m29).
+    fake = FakeLLM({AGENT: draft(*_good())})
+    settings = CFG.model_copy(update={"estimate_margin_sessions": 5})
+    ctx = AgentContext(DataView(lake, DAY, CONFIG), inputs=_inputs(settings=settings))
+    event_pm(fake).run(ctx)
+    user = user_text(fake.calls[0])
+    assert "(estimated, an estimate: ±5 sessions)" in user
+    assert "±3 sessions" not in user

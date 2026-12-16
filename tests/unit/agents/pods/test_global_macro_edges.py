@@ -149,6 +149,17 @@ def test_exactly_the_least_coverage_is_enough() -> None:
     assert out["TLT"] is None
 
 
+def test_only_a_flat_series_has_no_correlation_not_a_unit_volatility_one() -> None:
+    # Both series have a sample std of exactly 1.0 (mean 0, squares summing to 4 over 4 dof):
+    # only a zero std means "flat" (mutation run 2: `hedge_correlations` m21, m23).
+    spy = [-1.0, -1.0, 0.0, 1.0, 1.0]
+    tlt = [-1.0, 0.0, -1.0, 1.0, 1.0]
+    returns = pd.DataFrame({"SPY": spy, "TLT": tlt})
+    assert returns.std().tolist() == [1.0, 1.0]
+    out = hedge_correlations(returns, benchmark="SPY", hedges=["TLT"], window=5)
+    assert out == {"TLT": pytest.approx(0.75)}
+
+
 @pytest.mark.filterwarnings("ignore:invalid value encountered:RuntimeWarning")  # numpy on inf
 def test_an_infinite_return_gives_no_correlation() -> None:
     # A bad print (a zero price) gives an infinite return: no correlation, the flag cannot stand.
@@ -157,6 +168,18 @@ def test_an_infinite_return_gives_no_correlation() -> None:
     tlt[3] = math.inf
     out = hedge_correlations(_returns(30, TLT=tlt), benchmark="SPY", hedges=["TLT"], window=30)
     assert out == {"TLT": None}
+
+
+def test_a_fail_safe_view_caps_its_confidence_at_one() -> None:
+    # `TrendRow` does not bound its blend: an out-of-range one still gives a confidence of at
+    # most 1 (mutation run 2: `trend_view` m14).
+    item = MacroItem("SPY", 0.16, TrendRow(1.5, 0.03), held=0.05)
+    view = gm.trend_view(item, horizon_days=63)
+    assert view.confidence == 1.0 and view.exp_return == 0.03 and view.horizon_days == 63
+    assert (
+        gm.trend_view(MacroItem("SPY", 0.16, TrendRow(-0.6, -0.01)), horizon_days=5).confidence
+        == 0.6
+    )
 
 
 def test_a_trend_exactly_at_the_shifted_bound_is_strong() -> None:
@@ -372,6 +395,12 @@ def test_the_pm_gets_the_run_the_lessons_the_pnl_and_the_regime(lake: Lake) -> N
     assert trace.run_id == "run-40"
 
 
+def test_without_a_failure_the_pm_error_is_none(lake: Lake) -> None:
+    # `pm_error` is None unless the PM failed, not an empty string (mutation run 2: `draft` m72).
+    report = macro_pod(FakeLLM({AGENT: all_decided()})).propose_report(_ctx(lake))
+    assert report.details["pm_status"] == "ok" and report.details["pm_error"] is None
+
+
 def test_an_llm_error_is_reported_and_logged(lake: Lake) -> None:
     def fail(request: Any) -> Any:
         raise LLMError("the model is down")
@@ -401,6 +430,34 @@ def test_the_details_name_each_item_and_the_forced_exits(lake: Lake) -> None:
     assert report.details["forced_exits"] == {NOBARS: NO_VOL}
     assert report.details["ineligible"] == {NOBARS: NO_VOL}
     assert NOBARS in report.proposal.exits
+
+
+def test_an_etf_blocked_by_data_quality_has_no_vol_and_is_ineligible(tmp_path: Any) -> None:
+    """An ETF with a `critical` data-quality issue is left out of the features (DataView rule):
+    `etf_trends` gives it an unknown (NaN) vol, never a crash (mutation run 2: `etf_trends` m32,
+    m34 read the missing column as `None`). The pod never lists it: the view's universe leaves
+    it out, so a held one is exited by the mandate as outside the universe."""
+    lake = build_macro_world(tmp_path)
+    bars = lake.read_table("prices_daily", filters=[("symbol", "in", ["XLE"])])
+    last = bars["date"] == bars["date"].max()
+    bars.loc[last, ["open", "high", "low", "close", "adj_close"]] = 0.0  # nonpositive: critical
+    lake.write_table("prices_daily", bars, mode="upsert")
+    view = DataView(lake, DAY, CONFIG)
+    assert "XLE" in view.blocked
+    _, vols = gm.etf_trends(view, sorted(ETFS), CONFIG.quant.alpha.tsmom)
+    assert math.isnan(vols["XLE"]) and vols["SPY"] > 0
+    assert "XLE" not in view.universe("macro_etfs")
+    answer = MacroDraft(
+        decisions=tuple(md(t, MacroAction.NONE, 0.0) for t in ETFS if t != "XLE"),
+        rationale="The book [E:pod:pnl].",
+    )
+    pod = macro_pod(FakeLLM({AGENT: answer}), book={"XLE": 0.02})
+    report = pod.propose_report(_ctx(lake))
+    assert report.details["pm_status"] == "ok"
+    assert "XLE" not in report.details["items"]
+    assert report.details["ineligible"] == {NOBARS: NO_VOL}
+    assert "XLE" in report.proposal.exits
+    assert [(c.ticker, c.rule) for c in report.clips] == [("XLE", MandateRule.EXIT_ADDED)]
 
 
 def test_without_a_trend_row_the_blend_is_none(lake: Lake, monkeypatch: pytest.MonkeyPatch) -> None:

@@ -6,6 +6,7 @@ estimated dates, names after a skipped one), the forced exits' exact reasons, an
 rule and boundary of `decide_events` (room in the mandate, SKIP with a conviction, a missing
 decision, borrow flags, the rationale)."""
 
+import math
 import re
 from collections.abc import Mapping, Sequence
 from datetime import date
@@ -16,6 +17,7 @@ import pytest
 
 from atlas.agents.pods.base import proposal_id_for
 from atlas.agents.pods.event_driven import (
+    TOLERANCE,
     EventAction,
     EventBook,
     EventDecision,
@@ -37,7 +39,7 @@ from atlas.agents.pods.event_driven import (
     size_of,
     upcoming_earnings,
 )
-from atlas.agents.pods.mandate import MandateRule
+from atlas.agents.pods.mandate import GROSS_TOLERANCE, MandateRule
 from atlas.core.calendar import TradingCalendar
 from atlas.core.config import AlphaPEADConfig, EventDrivenPodConfig, PodMandate
 from atlas.core.types.base import FrozenDict
@@ -299,6 +301,17 @@ def test_a_fully_decayed_reaction_is_no_candidate_even_with_no_confidence_floor(
     assert [c.symbol for c in found] == ["BBB"]
 
 
+def test_a_confidence_exactly_at_the_shifted_floor_is_a_candidate() -> None:
+    # With `car_full` 1 and a fresh reaction the confidence is |CAR| itself: exactly at
+    # `min_pead_confidence - TOLERANCE` it is kept, one float below it is not (mutation run 2:
+    # `post_event_candidates` `<` for `<=`).
+    pead = PEAD.model_copy(update={"car_full": 1.0})
+    at = CFG.min_pead_confidence - TOLERANCE
+    below = math.nextafter(at, 0.0)
+    found = _post({"AAA": _reaction(0, at), "BBB": _reaction(0, -below)}, pead=pead)
+    assert [(c.symbol, c.confidence) for c in found] == [("AAA", at)]
+
+
 def test_a_confirmed_drift_short_carries_its_borrow() -> None:
     (c,) = _post({"AAA": _reaction(0, -0.05)}, borrow=frozenset({"AAA"}))
     assert c.borrow_confirmed is True
@@ -422,6 +435,36 @@ def test_an_open_that_fills_the_gross_exactly_is_allowed() -> None:
     assert out.proposal.target_weights == pytest.approx({"AAA": 0.004, "BBB": 0.005})
     assert out.clips == ()
     assert out.details["gross"] == pytest.approx(0.009)
+
+
+def test_an_open_exactly_at_the_gross_bound_plus_its_tolerance_is_allowed() -> None:
+    # An empty book and a full-conviction pre-event open of 0.005: the mandate's gross is set
+    # so that `max_gross + GROSS_TOLERANCE` is exactly the weight (mutation run 2: `room`'s
+    # `<=` for `<`).
+    weight = CFG.pre_event_max_weight
+    max_gross = weight - GROSS_TOLERANCE
+    assert max_gross + GROSS_TOLERANCE == weight
+    out = _decide(
+        EventSlate(day=DAY, pre=(_pre_c("AAA"),)),
+        _dec("AAA", EventAction.OPEN, EventSide.LONG, 1.0),
+        mandate=PodMandate(max_names=40, max_gross=max_gross, max_weight=max_gross),
+    )
+    assert out.proposal.target_weights == {"AAA": weight}
+    assert out.clips == ()
+
+
+def test_a_conviction_exactly_at_the_shifted_floor_opens() -> None:
+    # `min_conviction_open - TOLERANCE` opens, one float below does not (mutation run 2:
+    # `try_open`'s `<` for `<=`).
+    at = CFG.min_conviction_open - TOLERANCE
+    below = math.nextafter(at, 0.0)
+    out = _decide(
+        EventSlate(day=DAY, pre=(_pre_c("AAA"), _pre_c("BBB"))),
+        _dec("AAA", EventAction.OPEN, EventSide.LONG, at),
+        _dec("BBB", EventAction.OPEN, EventSide.LONG, below),
+    )
+    assert out.proposal.target_weights == pytest.approx({"AAA": CFG.pre_event_max_weight * at})
+    assert [(c.ticker, c.rule) for c in out.clips] == [("BBB", MandateRule.POD_RULE)]
 
 
 def test_the_refusals_give_their_exact_reasons() -> None:

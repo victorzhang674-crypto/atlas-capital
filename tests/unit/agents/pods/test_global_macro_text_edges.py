@@ -387,3 +387,17 @@ def test_with_memory_k_zero_no_lesson_is_shown(lake: Lake) -> None:
     )
     macro_pm(fake).run(ctx)
     assert "A lesson." not in user_text(fake.calls[0])
+
+
+def test_the_pm_labels_trends_by_the_pods_strong_trend(lake: Lake) -> None:
+    """The PM's evidence labels a trend strong or weak by the pod's `strong_trend`, not by
+    `macro_evidence`'s default (0.5): at 0.75 SPY's +0.50 and GLD's +0.50 are weak, EEM's -1.00
+    is still strong (mutation run 2: `GlobalMacroPM.prepare` m21)."""
+    fake = FakeLLM({AGENT: _good()})
+    settings = CFG.model_copy(update={"strong_trend": 0.75})
+    macro_pm(fake).run(AgentContext(DataView(lake, DAY, CONFIG), inputs=_inputs(settings=settings)))
+    user = user_text(fake.calls[0])
+    assert "SPY: TSMOM trend blend +0.50 (up, weak)" in user
+    assert "GLD: TSMOM trend blend +0.50 (up, weak)" in user
+    assert "EEM: TSMOM trend blend -1.00 (down, strong)" in user
+    assert "(up, strong)" not in user

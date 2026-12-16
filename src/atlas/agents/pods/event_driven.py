@@ -1321,8 +1321,12 @@ class EventDrivenPod(Pod):
         cfg, day = self._settings, view.day
         calendar = TradingCalendar(config=view.config.calendar)
         names = sorted(members | set(book.trades))
-        span = max(
-            cfg.pre_event_sessions + cfg.estimate_margin_sessions, cfg.drift_horizon_sessions
+        # The events that can matter (A10): a pre-event name's earliest reaction within
+        # `pre_event_sessions`, and a drift short's next earliest reaction within
+        # `drift_horizon_sessions`; an estimated date reacts up to `estimate_margin_sessions`
+        # earlier. One more session covers a date on a non-session day.
+        span = (
+            max(cfg.pre_event_sessions, cfg.drift_horizon_sessions) + cfg.estimate_margin_sessions
         )
         horizon = (calendar.offset(day, span + 1) - day).days
         frame = view.events(names, horizon) if names else pd.DataFrame()

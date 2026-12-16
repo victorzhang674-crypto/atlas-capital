@@ -15,5 +15,5 @@ step verify-pods uv run pytest tests/unit/agents/pods -q
 step pytest uv run pytest -q
 step make-check make check
 step make-test-integration make test-integration
-step coverage uv run pytest tests/unit/agents/pods tests/unit/orchestration/test_light_research.py -q --cov=src/atlas/agents/pods --cov=src/atlas/orchestration --cov-report=term-missing --cov-branch
+step coverage uv run pytest tests/unit/agents/pods tests/unit/orchestration/test_light_research.py tests/unit/orchestration/test_light_research_edges.py -q --cov=src/atlas/agents/pods --cov=src/atlas/orchestration --cov-report=term-missing --cov-branch
 echo done
