@@ -77,15 +77,6 @@ LIVE = EventTrade(
     key="XOM|2024-04-22",
     conviction=0.8,
 )
-CLOSING = EventTrade(
-    symbol="CVX",
-    kind=TradeKind.PRE,
-    weight=-0.004,
-    opened=date(2024, 4, 26),
-    exit_by=DAY,
-    key="CVX|pre|2024-05-02",
-    conviction=0.8,
-)
 SLATE = EventSlate(
     day=DAY,
     pre=(PRE_AAPL, PRE_PFE),
@@ -118,7 +109,6 @@ def _inputs(**overrides: Any) -> dict[str, Any]:
     inputs: dict[str, Any] = {
         "slate": SLATE,
         "live": {"XOM": LIVE},
-        "closing": {"CVX": CLOSING},
         "settings": CFG,
         "research": {
             "AAPL": _reports("AAPL", low=frozenset({"news_analyst"})),
@@ -157,7 +147,6 @@ def _evidence(**overrides: Any) -> dict[str, Evidence]:
     items = event_evidence(
         inputs["slate"],
         inputs["live"],
-        closing=inputs["closing"],
         research=inputs["research"],
         history=inputs["history"],
         reactions=inputs["reactions"],

@@ -1,0 +1,653 @@
+### atlas.agents.pods.event_driven.x__pre_text__mutmut_2
+-    source = e.source or "unknown source"
++    source = None
+### atlas.agents.pods.event_driven.x__pre_text__mutmut_3
+-    source = e.source or "unknown source"
++    source = e.source and "unknown source"
+### atlas.agents.pods.event_driven.x__pre_text__mutmut_4
+-    source = e.source or "unknown source"
++    source = e.source or "XXunknown sourceXX"
+### atlas.agents.pods.event_driven.x__pre_text__mutmut_5
+-    source = e.source or "unknown source"
++    source = e.source or "UNKNOWN SOURCE"
+### atlas.agents.pods.event_driven.x__pre_text__mutmut_8
+-    estimate = f", an estimate: ±{margin} sessions" if e.estimated else ""
++    estimate = f", an estimate: ±{margin} sessions" if (e.estimated) or True else ""
+### atlas.agents.pods.event_driven.x__pre_text__mutmut_9
+-    estimate = f", an estimate: ±{margin} sessions" if e.estimated else ""
++    estimate = f", an estimate: ±{margin} sessions" if e.estimated else "XXXX"
+### atlas.agents.pods.event_driven.x__pre_text__mutmut_13
+-            "Past reactions: CARs "
++            "XXPast reactions: CARs XX"
+### atlas.agents.pods.event_driven.x__pre_text__mutmut_14
+-            "Past reactions: CARs "
++            "past reactions: cars "
+### atlas.agents.pods.event_driven.x__pre_text__mutmut_15
+-            "Past reactions: CARs "
++            "PAST REACTIONS: CARS "
+### atlas.agents.pods.event_driven.x__pre_text__mutmut_17
+-            + ", ".join(_pct(x) for x in cars)
++            + "XX, XX".join(_pct(x) for x in cars)
+### atlas.agents.pods.event_driven.x__pre_text__mutmut_20
+-            + f" (mean |CAR| {c.move or 0.0:.1%})."
++            + f" (mean |CAR| {c.move or 1.0:.1%})."
+### atlas.agents.pods.event_driven.x__pre_text__mutmut_22
+-        past = "No past reactions known."
++        past = "XXNo past reactions known.XX"
+### atlas.agents.pods.event_driven.x__pre_text__mutmut_28
+-    earliest = "unknown" if c.earliest is None else c.earliest.isoformat()
++    earliest = "XXunknownXX" if c.earliest is None else c.earliest.isoformat()
+### atlas.agents.pods.event_driven.x__pre_text__mutmut_29
+-    earliest = "unknown" if c.earliest is None else c.earliest.isoformat()
++    earliest = "UNKNOWN" if c.earliest is None else c.earliest.isoformat()
+### atlas.agents.pods.event_driven.x__pre_text__mutmut_33
+-        short = "a short is not allowed (not shortable)"
++        short = "XXa short is not allowed (not shortable)XX"
+### atlas.agents.pods.event_driven.x__pre_text__mutmut_37
+-        short = "a short cannot be held: the session before the reaction is not after today"
++        short = "XXa short cannot be held: the session before the reaction is not after todayXX"
+### atlas.agents.pods.event_driven.x__pre_text__mutmut_39
+-        short = f"a short (borrow confirmed) would exit at the close of {c.exit_short.isoformat()}"
++        short = None
+### atlas.agents.pods.event_driven.x__pre_text__mutmut_41
+-            "reaction (borrow not confirmed)"
++            "XXreaction (borrow not confirmed)XX"
+### atlas.agents.pods.event_driven.x__post_text__mutmut_25
+-            detail = f" ({', '.join(parts)})"
++            detail = f" ({'XX, XX'.join(parts)})"
+### atlas.agents.pods.event_driven.x__post_text__mutmut_27
+-    side = "LONG" if c.side > 0 else "SHORT"
++    side = "LONG" if (c.side > 0) and False else "SHORT"
+### atlas.agents.pods.event_driven.x__post_text__mutmut_29
+-    side = "LONG" if c.side > 0 else "SHORT"
++    side = "XXLONGXX" if c.side > 0 else "SHORT"
+### atlas.agents.pods.event_driven.x__post_text__mutmut_30
+-    side = "LONG" if c.side > 0 else "SHORT"
++    side = "long" if c.side > 0 else "SHORT"
+### atlas.agents.pods.event_driven.x__post_text__mutmut_31
+-    side = "LONG" if c.side > 0 else "SHORT"
++    side = "LONG" if c.side >= 0 else "SHORT"
+### atlas.agents.pods.event_driven.x__post_text__mutmut_32
+-    side = "LONG" if c.side > 0 else "SHORT"
++    side = "LONG" if c.side > 1 else "SHORT"
+### atlas.agents.pods.event_driven.x__post_text__mutmut_36
+-        f"{_pct(c.car)}{detail}, {c.age} sessions ago; PEAD signal {side.lower()} with "
++        f"{_pct(c.car)}{detail}, {c.age} sessions ago; PEAD signal {side.upper()} with "
+### atlas.agents.pods.event_driven.x__live_text__mutmut_3
+-    side = "long" if t.side > 0 else "short"
++    side = "long" if (t.side > 0) or True else "short"
+### atlas.agents.pods.event_driven.x__live_text__mutmut_6
+-    side = "long" if t.side > 0 else "short"
++    side = "long" if t.side >= 0 else "short"
+### atlas.agents.pods.event_driven.x__live_text__mutmut_8
+-    side = "long" if t.side > 0 else "short"
++    side = "long" if t.side > 0 else "XXshortXX"
+### atlas.agents.pods.event_driven.x__live_text__mutmut_9
+-    side = "long" if t.side > 0 else "short"
++    side = "long" if t.side > 0 else "SHORT"
+### atlas.agents.pods.event_driven.x__report_text__mutmut_4
+-    flag = ", LOW QUALITY: it failed its checks" if low else ""
++    flag = "XX, LOW QUALITY: it failed its checksXX" if low else ""
+### atlas.agents.pods.event_driven.x__report_text__mutmut_6
+-    flag = ", LOW QUALITY: it failed its checks" if low else ""
++    flag = ", LOW QUALITY: IT FAILED ITS CHECKS" if low else ""
+### atlas.agents.pods.event_driven.x__report_text__mutmut_7
+-    flag = ", LOW QUALITY: it failed its checks" if low else ""
++    flag = ", LOW QUALITY: it failed its checks" if low else "XXXX"
+### atlas.agents.pods.event_driven.x__report_text__mutmut_8
+-    signals = (
+-        "; ".join(f"{s.name} {s.direction.value} {s.strength:.2f}" for s in report.signals)
+-        or "none"
+-    )
++    signals = None
+### atlas.agents.pods.event_driven.x__report_text__mutmut_9
+-        "; ".join(f"{s.name} {s.direction.value} {s.strength:.2f}" for s in report.signals)
+-        or "none"
++        "; ".join(f"{s.name} {s.direction.value} {s.strength:.2f}" for s in report.signals) and "none"
+### atlas.agents.pods.event_driven.x__report_text__mutmut_11
+-        "; ".join(f"{s.name} {s.direction.value} {s.strength:.2f}" for s in report.signals)
++        "XX; XX".join(f"{s.name} {s.direction.value} {s.strength:.2f}" for s in report.signals)
+### atlas.agents.pods.event_driven.x__report_text__mutmut_12
+-        or "none"
++        or "XXnoneXX"
+### atlas.agents.pods.event_driven.x__report_text__mutmut_13
+-        or "none"
++        or "NONE"
+### atlas.agents.pods.event_driven.x__report_text__mutmut_14
+-    risks = "; ".join(report.risks) or "none"
++    risks = None
+### atlas.agents.pods.event_driven.x__report_text__mutmut_15
+-    risks = "; ".join(report.risks) or "none"
++    risks = "; ".join(report.risks) and "none"
+### atlas.agents.pods.event_driven.x__report_text__mutmut_17
+-    risks = "; ".join(report.risks) or "none"
++    risks = "XX; XX".join(report.risks) or "none"
+### atlas.agents.pods.event_driven.x__report_text__mutmut_18
+-    risks = "; ".join(report.risks) or "none"
++    risks = "; ".join(report.risks) or "XXnoneXX"
+### atlas.agents.pods.event_driven.x__report_text__mutmut_19
+-    risks = "; ".join(report.risks) or "none"
++    risks = "; ".join(report.risks) or "NONE"
+### atlas.agents.pods.event_driven.x_event_evidence__mutmut_1
+-    margin: int = 3,
++    margin: int = 4,
+### atlas.agents.pods.event_driven.x_event_evidence__mutmut_27
+-    items = [ev(event_evidence_id(s), "event_book", _live_text(t)) for s, t in live.items()]
++    items = [ev(event_evidence_id(s), "XXevent_bookXX", _live_text(t)) for s, t in live.items()]
+### atlas.agents.pods.event_driven.x_event_evidence__mutmut_28
+-    items = [ev(event_evidence_id(s), "event_book", _live_text(t)) for s, t in live.items()]
++    items = [ev(event_evidence_id(s), "EVENT_BOOK", _live_text(t)) for s, t in live.items()]
+### atlas.agents.pods.event_driven.x_event_evidence__mutmut_38
+-                "earnings_calendar",
++                "XXearnings_calendarXX",
+### atlas.agents.pods.event_driven.x_event_evidence__mutmut_39
+-                "earnings_calendar",
++                "EARNINGS_CALENDAR",
+### atlas.agents.pods.event_driven.x_event_evidence__mutmut_42
+-                _pre_text(c, history.get(c.symbol, ()), margin, shortable.get(c.symbol, True)),
++                _pre_text(c, history.get(c.symbol, ()), None, shortable.get(c.symbol, True)),
+### atlas.agents.pods.event_driven.x_event_evidence__mutmut_49
+-                _pre_text(c, history.get(c.symbol, ()), margin, shortable.get(c.symbol, True)),
++                _pre_text(c, history.get(c.symbol, None), margin, shortable.get(c.symbol, True)),
+### atlas.agents.pods.event_driven.x_event_evidence__mutmut_51
+-                _pre_text(c, history.get(c.symbol, ()), margin, shortable.get(c.symbol, True)),
++                _pre_text(c, history.get(c.symbol, ), margin, shortable.get(c.symbol, True)),
+### atlas.agents.pods.event_driven.x_event_evidence__mutmut_53
+-                _pre_text(c, history.get(c.symbol, ()), margin, shortable.get(c.symbol, True)),
++                _pre_text(c, history.get(c.symbol, ()), margin, shortable.get(c.symbol, None)),
+### atlas.agents.pods.event_driven.x_event_evidence__mutmut_55
+-                _pre_text(c, history.get(c.symbol, ()), margin, shortable.get(c.symbol, True)),
++                _pre_text(c, history.get(c.symbol, ()), margin, shortable.get(c.symbol, )),
+### atlas.agents.pods.event_driven.x_event_evidence__mutmut_56
+-                _pre_text(c, history.get(c.symbol, ()), margin, shortable.get(c.symbol, True)),
++                _pre_text(c, history.get(c.symbol, ()), margin, shortable.get(c.symbol, False)),
+### atlas.agents.pods.event_driven.x_event_evidence__mutmut_65
+-                "earnings_reaction",
++                "XXearnings_reactionXX",
+### atlas.agents.pods.event_driven.x_event_evidence__mutmut_66
+-                "earnings_reaction",
++                "EARNINGS_REACTION",
+### atlas.agents.pods.event_driven.x_event_evidence__mutmut_75
+-            continue
++            break
+### atlas.agents.pods.event_driven.x_event_evidence__mutmut_80
+-        low: frozenset[str] = frozenset(getattr(reports, "low_quality", frozenset()))
++        low: frozenset[str] = frozenset(getattr(reports, "low_quality", None))
+### atlas.agents.pods.event_driven.x_event_evidence__mutmut_83
+-        low: frozenset[str] = frozenset(getattr(reports, "low_quality", frozenset()))
++        low: frozenset[str] = frozenset(getattr(reports, "low_quality", ))
+### atlas.agents.pods.event_driven.x_event_evidence__mutmut_93
+-                    "light_research",
++                    "XXlight_researchXX",
+### atlas.agents.pods.event_driven.x_event_evidence__mutmut_94
+-                    "light_research",
++                    "LIGHT_RESEARCH",
+### atlas.agents.pods.event_driven.x_event_evidence__mutmut_95
+-                    _report_text(c.symbol, name, report, name in low),
++                    _report_text(None, name, report, name in low),
+### atlas.agents.pods.event_driven.x_event_evidence__mutmut_96
+-                    _report_text(c.symbol, name, report, name in low),
++                    _report_text(c.symbol, None, report, name in low),
+### atlas.agents.pods.event_driven.x_event_evidence__mutmut_112
+-                    "news",
++                    "XXnewsXX",
+### atlas.agents.pods.event_driven.x_event_evidence__mutmut_113
+-                    "news",
++                    "NEWS",
+### atlas.agents.pods.event_driven.x_event_evidence__mutmut_134
+-        if pnl is None
++        if (pnl is None) or True
+### atlas.agents.pods.event_driven.x_event_evidence__mutmut_135
+-        "The pod has no P&L history yet."
++        "XXThe pod has no P&L history yet.XX"
+### atlas.agents.pods.event_driven.x_event_evidence__mutmut_136
+-        "The pod has no P&L history yet."
++        "the pod has no p&l history yet."
+### atlas.agents.pods.event_driven.x_event_evidence__mutmut_137
+-        "The pod has no P&L history yet."
++        "THE POD HAS NO P&L HISTORY YET."
+### atlas.agents.pods.event_driven.x_event_evidence__mutmut_148
+-    items.append(ev("pod:pnl", "pod_pnl", pnl_text))
++    items.append(ev("pod:pnl", "XXpod_pnlXX", pnl_text))
+### atlas.agents.pods.event_driven.x_event_evidence__mutmut_149
+-    items.append(ev("pod:pnl", "pod_pnl", pnl_text))
++    items.append(ev("pod:pnl", "POD_PNL", pnl_text))
+### atlas.agents.pods.event_driven.x_event_problems__mutmut_14
+-            continue
++            break
+### atlas.agents.pods.event_driven.x_event_problems__mutmut_17
+-            continue
++            break
+### atlas.agents.pods.event_driven.x_event_problems__mutmut_36
+-        elif d.action is EventAction.OPEN and t in post:
++        elif d.action is EventAction.OPEN or t in post:
+### atlas.agents.pods.event_driven.x_event_problems__mutmut_40
+-            want = EventSide.LONG if post[t].side > 0 else EventSide.SHORT
++            want = EventSide.LONG if (post[t].side > 0) and False else EventSide.SHORT
+### atlas.agents.pods.event_driven.x_event_problems__mutmut_42
+-            want = EventSide.LONG if post[t].side > 0 else EventSide.SHORT
++            want = EventSide.LONG if post[t].side >= 0 else EventSide.SHORT
+### atlas.agents.pods.event_driven.x_event_problems__mutmut_43
+-            want = EventSide.LONG if post[t].side > 0 else EventSide.SHORT
++            want = EventSide.LONG if post[t].side > 1 else EventSide.SHORT
+### atlas.agents.pods.event_driven.x_event_problems__mutmut_59
+-        problems.append("Decide every listed name; missing: " + ", ".join(missing) + ".")
++        problems.append("decide every listed name; missing: " + ", ".join(missing) + ".")
+### atlas.agents.pods.event_driven.x_event_problems__mutmut_63
+-        problems.append("Decide every listed name; missing: " + ", ".join(missing) + ".")
++        problems.append("Decide every listed name; missing: " + ", ".join(missing) + "XX.XX")
+### atlas.agents.pods.event_driven.x_event_problems__mutmut_64
+-    if len(output.rationale) > settings.rationale_max_chars:
++    if len(output.rationale) >= settings.rationale_max_chars:
+### atlas.agents.pods.event_driven.xǁEventPMǁprepare__mutmut_10
+-        closing=ctx.inputs.get("closing"),
++        closing=None,
+### atlas.agents.pods.event_driven.xǁEventPMǁprepare__mutmut_12
+-        history=ctx.inputs.get("history"),
++        history=None,
+### atlas.agents.pods.event_driven.xǁEventPMǁprepare__mutmut_13
+-        reactions=ctx.inputs.get("reactions"),
++        reactions=None,
+### atlas.agents.pods.event_driven.xǁEventPMǁprepare__mutmut_17
+-        pnl=ctx.inputs.get("pnl"),
++        pnl=None,
+### atlas.agents.pods.event_driven.xǁEventPMǁprepare__mutmut_19
+-        margin=settings.estimate_margin_sessions,
++        margin=None,
+### atlas.agents.pods.event_driven.xǁEventPMǁprepare__mutmut_22
+-        closing=ctx.inputs.get("closing"),
+### atlas.agents.pods.event_driven.xǁEventPMǁprepare__mutmut_24
+-        history=ctx.inputs.get("history"),
+### atlas.agents.pods.event_driven.xǁEventPMǁprepare__mutmut_25
+-        reactions=ctx.inputs.get("reactions"),
+### atlas.agents.pods.event_driven.xǁEventPMǁprepare__mutmut_29
+-        pnl=ctx.inputs.get("pnl"),
+### atlas.agents.pods.event_driven.xǁEventPMǁprepare__mutmut_31
+-        margin=settings.estimate_margin_sessions,
+-    )
++        )
+### atlas.agents.pods.event_driven.xǁEventPMǁprepare__mutmut_36
+-        closing=ctx.inputs.get("closing"),
++        closing=ctx.inputs.get(None),
+### atlas.agents.pods.event_driven.xǁEventPMǁprepare__mutmut_37
+-        closing=ctx.inputs.get("closing"),
++        closing=ctx.inputs.get("XXclosingXX"),
+### atlas.agents.pods.event_driven.xǁEventPMǁprepare__mutmut_38
+-        closing=ctx.inputs.get("closing"),
++        closing=ctx.inputs.get("CLOSING"),
+### atlas.agents.pods.event_driven.xǁEventPMǁprepare__mutmut_42
+-        history=ctx.inputs.get("history"),
++        history=ctx.inputs.get(None),
+### atlas.agents.pods.event_driven.xǁEventPMǁprepare__mutmut_43
+-        history=ctx.inputs.get("history"),
++        history=ctx.inputs.get("XXhistoryXX"),
+### atlas.agents.pods.event_driven.xǁEventPMǁprepare__mutmut_44
+-        history=ctx.inputs.get("history"),
++        history=ctx.inputs.get("HISTORY"),
+### atlas.agents.pods.event_driven.xǁEventPMǁprepare__mutmut_45
+-        reactions=ctx.inputs.get("reactions"),
++        reactions=ctx.inputs.get(None),
+### atlas.agents.pods.event_driven.xǁEventPMǁprepare__mutmut_46
+-        reactions=ctx.inputs.get("reactions"),
++        reactions=ctx.inputs.get("XXreactionsXX"),
+### atlas.agents.pods.event_driven.xǁEventPMǁprepare__mutmut_47
+-        reactions=ctx.inputs.get("reactions"),
++        reactions=ctx.inputs.get("REACTIONS"),
+### atlas.agents.pods.event_driven.xǁEventPMǁprepare__mutmut_57
+-        pnl=ctx.inputs.get("pnl"),
++        pnl=ctx.inputs.get(None),
+### atlas.agents.pods.event_driven.xǁEventPMǁprepare__mutmut_58
+-        pnl=ctx.inputs.get("pnl"),
++        pnl=ctx.inputs.get("XXpnlXX"),
+### atlas.agents.pods.event_driven.xǁEventPMǁprepare__mutmut_59
+-        pnl=ctx.inputs.get("pnl"),
++        pnl=ctx.inputs.get("PNL"),
+### atlas.agents.pods.event_driven.xǁEventPMǁprepare__mutmut_62
+-        stamp=ctx.as_of.cutoff - timedelta(microseconds=1),
++        stamp=ctx.as_of.cutoff - timedelta(microseconds=2),
+### atlas.agents.pods.event_driven.xǁEventPMǁprepare__mutmut_64
+-        run_id=ctx.run_id,
++        run_id=None,
+### atlas.agents.pods.event_driven.xǁEventPMǁprepare__mutmut_65
+-        memory=ctx.memory,
++        memory=None,
+### atlas.agents.pods.event_driven.xǁEventPMǁprepare__mutmut_68
+-        run_id=ctx.run_id,
+### atlas.agents.pods.event_driven.xǁEventPMǁprepare__mutmut_69
+-        memory=ctx.memory,
+### atlas.agents.pods.event_driven.xǁEventPMǁprompt_inputs__mutmut_20
+-        return {"ticker": symbol, "text": text.removeprefix(f"{symbol}: ")}
++        return {"ticker": symbol, "text": text.removesuffix(f"{symbol}: ")}
+### atlas.agents.pods.event_driven.xǁEventPMǁprompt_inputs__mutmut_22
+-        if settings.memory_k
++        if (settings.memory_k) and False
+### atlas.agents.pods.event_driven.xǁEventPMǁprompt_inputs__mutmut_23
+-        if settings.memory_k
++        if (settings.memory_k) or True
+### atlas.agents.pods.event_driven.xǁEventPMǁprompt_inputs__mutmut_24
+-        ctx.recall(self.name, EVENT_MEMORY_QUERY, settings.memory_k, kinds=RECALLED)
++        ctx.recall(None, EVENT_MEMORY_QUERY, settings.memory_k, kinds=RECALLED)
+### atlas.agents.pods.event_driven.xǁEventPMǁprompt_inputs__mutmut_25
+-        ctx.recall(self.name, EVENT_MEMORY_QUERY, settings.memory_k, kinds=RECALLED)
++        ctx.recall(self.name, None, settings.memory_k, kinds=RECALLED)
+### atlas.agents.pods.event_driven.xǁEventPMǁprompt_inputs__mutmut_26
+-        ctx.recall(self.name, EVENT_MEMORY_QUERY, settings.memory_k, kinds=RECALLED)
++        ctx.recall(self.name, EVENT_MEMORY_QUERY, None, kinds=RECALLED)
+### atlas.agents.pods.event_driven.xǁEventPMǁprompt_inputs__mutmut_27
+-        ctx.recall(self.name, EVENT_MEMORY_QUERY, settings.memory_k, kinds=RECALLED)
++        ctx.recall(self.name, EVENT_MEMORY_QUERY, settings.memory_k, kinds=None)
+### atlas.agents.pods.event_driven.xǁEventPMǁprompt_inputs__mutmut_28
+-        ctx.recall(self.name, EVENT_MEMORY_QUERY, settings.memory_k, kinds=RECALLED)
++        ctx.recall(EVENT_MEMORY_QUERY, settings.memory_k, kinds=RECALLED)
+### atlas.agents.pods.event_driven.xǁEventPMǁprompt_inputs__mutmut_29
+-        ctx.recall(self.name, EVENT_MEMORY_QUERY, settings.memory_k, kinds=RECALLED)
++        ctx.recall(self.name, settings.memory_k, kinds=RECALLED)
+### atlas.agents.pods.event_driven.xǁEventPMǁprompt_inputs__mutmut_30
+-        ctx.recall(self.name, EVENT_MEMORY_QUERY, settings.memory_k, kinds=RECALLED)
++        ctx.recall(self.name, EVENT_MEMORY_QUERY, kinds=RECALLED)
+### atlas.agents.pods.event_driven.xǁEventPMǁprompt_inputs__mutmut_31
+-        ctx.recall(self.name, EVENT_MEMORY_QUERY, settings.memory_k, kinds=RECALLED)
++        ctx.recall(self.name, EVENT_MEMORY_QUERY, settings.memory_k, )
+### atlas.agents.pods.global_macro.x__trend_label__mutmut_10
+-    direction = "up" if trend.side > 0 else "down"
++    direction = "up" if trend.side >= 0 else "down"
+### atlas.agents.pods.global_macro.x__trend_label__mutmut_19
+-    strength = "strong" if trend.strength >= strong - TOLERANCE else "weak"
++    strength = "strong" if trend.strength > strong - TOLERANCE else "weak"
+### atlas.agents.pods.global_macro.x__trend_label__mutmut_20
+-    strength = "strong" if trend.strength >= strong - TOLERANCE else "weak"
++    strength = "strong" if trend.strength >= strong + TOLERANCE else "weak"
+### atlas.agents.pods.global_macro.x__held_text__mutmut_6
+-    side = "long" if item.held_side > 0 else "short"
++    side = "long" if (item.held_side > 0) or True else "short"
+### atlas.agents.pods.global_macro.x__held_text__mutmut_9
+-    side = "long" if item.held_side > 0 else "short"
++    side = "long" if item.held_side >= 0 else "short"
+### atlas.agents.pods.global_macro.x__held_text__mutmut_11
+-    side = "long" if item.held_side > 0 else "short"
++    side = "long" if item.held_side > 0 else "XXshortXX"
+### atlas.agents.pods.global_macro.x__held_text__mutmut_12
+-    side = "long" if item.held_side > 0 else "short"
++    side = "long" if item.held_side > 0 else "SHORT"
+### atlas.agents.pods.global_macro.x__item_text__mutmut_5
+-        strength, _, direction = _trend_label(item.trend, strong).partition(" ")
++        strength, _, direction = _trend_label(item.trend, strong).rpartition(" ")
+### atlas.agents.pods.global_macro.x_regime_text__mutmut_3
+-        return f"The regime is unavailable today: {error or 'not given'}."
++        return f"The regime is unavailable today: {error or 'XXnot givenXX'}."
+### atlas.agents.pods.global_macro.x_regime_text__mutmut_4
+-        return f"The regime is unavailable today: {error or 'not given'}."
++        return f"The regime is unavailable today: {error or 'NOT GIVEN'}."
+### atlas.agents.pods.global_macro.x_regime_text__mutmut_7
+-    quadrant = regime.macro_quadrant or "unknown"
++    quadrant = regime.macro_quadrant or "XXunknownXX"
+### atlas.agents.pods.global_macro.x_regime_text__mutmut_8
+-    quadrant = regime.macro_quadrant or "unknown"
++    quadrant = regime.macro_quadrant or "UNKNOWN"
+### atlas.agents.pods.global_macro.x_regime_text__mutmut_10
+-    stress = "on" if regime.stress_flag else "off"
++    stress = "on" if (regime.stress_flag) and False else "off"
+### atlas.agents.pods.global_macro.x_regime_text__mutmut_12
+-    stress = "on" if regime.stress_flag else "off"
++    stress = "XXonXX" if regime.stress_flag else "off"
+### atlas.agents.pods.global_macro.x_regime_text__mutmut_13
+-    stress = "on" if regime.stress_flag else "off"
++    stress = "ON" if regime.stress_flag else "off"
+### atlas.agents.pods.global_macro.x_macro_evidence__mutmut_18
+-        ev(trend_evidence_id(i.ticker), "tsmom", _item_text(i, slate, strong_trend))
++        ev(trend_evidence_id(i.ticker), "XXtsmomXX", _item_text(i, slate, strong_trend))
+### atlas.agents.pods.global_macro.x_macro_evidence__mutmut_19
+-        ev(trend_evidence_id(i.ticker), "tsmom", _item_text(i, slate, strong_trend))
++        ev(trend_evidence_id(i.ticker), "TSMOM", _item_text(i, slate, strong_trend))
+### atlas.agents.pods.global_macro.x_macro_evidence__mutmut_35
+-                    "macro_outlook",
++                    "XXmacro_outlookXX",
+### atlas.agents.pods.global_macro.x_macro_evidence__mutmut_36
+-                    "macro_outlook",
++                    "MACRO_OUTLOOK",
+### atlas.agents.pods.global_macro.x_macro_evidence__mutmut_45
+-            ev(f"ineligible:{ticker}", "pod_slate", f"{ticker} cannot be decided today: {reason}.")
++            ev(f"ineligible:{ticker}", "XXpod_slateXX", f"{ticker} cannot be decided today: {reason}.")
+### atlas.agents.pods.global_macro.x_macro_evidence__mutmut_46
+-            ev(f"ineligible:{ticker}", "pod_slate", f"{ticker} cannot be decided today: {reason}.")
++            ev(f"ineligible:{ticker}", "POD_SLATE", f"{ticker} cannot be decided today: {reason}.")
+### atlas.agents.pods.global_macro.x_macro_evidence__mutmut_60
+-                "macro_outlook",
++                "XXmacro_outlookXX",
+### atlas.agents.pods.global_macro.x_macro_evidence__mutmut_61
+-                "macro_outlook",
++                "MACRO_OUTLOOK",
+### atlas.agents.pods.global_macro.x_macro_evidence__mutmut_75
+-                "macro_outlook",
++                "XXmacro_outlookXX",
+### atlas.agents.pods.global_macro.x_macro_evidence__mutmut_76
+-                "macro_outlook",
++                "MACRO_OUTLOOK",
+### atlas.agents.pods.global_macro.x_macro_evidence__mutmut_86
+-    items.append(ev("regime", "regime", regime_text(regime, regime_error)))
++    items.append(ev("regime", "XXregimeXX", regime_text(regime, regime_error)))
+### atlas.agents.pods.global_macro.x_macro_evidence__mutmut_87
+-    items.append(ev("regime", "regime", regime_text(regime, regime_error)))
++    items.append(ev("regime", "REGIME", regime_text(regime, regime_error)))
+### atlas.agents.pods.global_macro.x_macro_evidence__mutmut_94
+-        if pnl is None
++        if (pnl is None) or True
+### atlas.agents.pods.global_macro.x_macro_evidence__mutmut_108
+-    items.append(ev("pod:pnl", "pod_pnl", pnl_text))
++    items.append(ev("pod:pnl", "XXpod_pnlXX", pnl_text))
+### atlas.agents.pods.global_macro.x_macro_evidence__mutmut_109
+-    items.append(ev("pod:pnl", "pod_pnl", pnl_text))
++    items.append(ev("pod:pnl", "POD_PNL", pnl_text))
+### atlas.agents.pods.global_macro.x_macro_problems__mutmut_8
+-            continue
++            break
+### atlas.agents.pods.global_macro.x_macro_problems__mutmut_11
+-            continue
++            break
+### atlas.agents.pods.global_macro.x_macro_problems__mutmut_23
+-                f"{d.etf} is not a listed hedge; set hedge only on {', '.join(hedges) or 'none'}."
++                f"{d.etf} is not a listed hedge; set hedge only on {', '.join(hedges) or 'XXnoneXX'}."
+### atlas.agents.pods.global_macro.x_macro_problems__mutmut_24
+-                f"{d.etf} is not a listed hedge; set hedge only on {', '.join(hedges) or 'none'}."
++                f"{d.etf} is not a listed hedge; set hedge only on {', '.join(hedges) or 'NONE'}."
+### atlas.agents.pods.global_macro.x_macro_problems__mutmut_38
+-    if len(output.rationale) > settings.rationale_max_chars:
++    if len(output.rationale) >= settings.rationale_max_chars:
+### atlas.agents.pods.global_macro.xǁGlobalMacroPMǁprepare__mutmut_9
+-        ctx.inputs["book"],
++        None,
+### atlas.agents.pods.global_macro.xǁGlobalMacroPMǁprepare__mutmut_11
+-        regime=ctx.inputs.get("regime"),
++        regime=None,
+### atlas.agents.pods.global_macro.xǁGlobalMacroPMǁprepare__mutmut_12
+-        regime_error=ctx.inputs.get("regime_error"),
++        regime_error=None,
+### atlas.agents.pods.global_macro.xǁGlobalMacroPMǁprepare__mutmut_13
+-        pnl=ctx.inputs.get("pnl"),
++        pnl=None,
+### atlas.agents.pods.global_macro.xǁGlobalMacroPMǁprepare__mutmut_23
+-        strong_trend=settings.strong_trend,
+-    )
++        )
+### atlas.agents.pods.global_macro.xǁGlobalMacroPMǁprepare__mutmut_31
+-        regime=ctx.inputs.get("regime"),
++        regime=ctx.inputs.get(None),
+### atlas.agents.pods.global_macro.xǁGlobalMacroPMǁprepare__mutmut_32
+-        regime=ctx.inputs.get("regime"),
++        regime=ctx.inputs.get("XXregimeXX"),
+### atlas.agents.pods.global_macro.xǁGlobalMacroPMǁprepare__mutmut_33
+-        regime=ctx.inputs.get("regime"),
++        regime=ctx.inputs.get("REGIME"),
+### atlas.agents.pods.global_macro.xǁGlobalMacroPMǁprepare__mutmut_34
+-        regime_error=ctx.inputs.get("regime_error"),
++        regime_error=ctx.inputs.get(None),
+### atlas.agents.pods.global_macro.xǁGlobalMacroPMǁprepare__mutmut_35
+-        regime_error=ctx.inputs.get("regime_error"),
++        regime_error=ctx.inputs.get("XXregime_errorXX"),
+### atlas.agents.pods.global_macro.xǁGlobalMacroPMǁprepare__mutmut_36
+-        regime_error=ctx.inputs.get("regime_error"),
++        regime_error=ctx.inputs.get("REGIME_ERROR"),
+### atlas.agents.pods.global_macro.xǁGlobalMacroPMǁprepare__mutmut_37
+-        pnl=ctx.inputs.get("pnl"),
++        pnl=ctx.inputs.get(None),
+### atlas.agents.pods.global_macro.xǁGlobalMacroPMǁprepare__mutmut_38
+-        pnl=ctx.inputs.get("pnl"),
++        pnl=ctx.inputs.get("XXpnlXX"),
+### atlas.agents.pods.global_macro.xǁGlobalMacroPMǁprepare__mutmut_39
+-        pnl=ctx.inputs.get("pnl"),
++        pnl=ctx.inputs.get("PNL"),
+### atlas.agents.pods.global_macro.xǁGlobalMacroPMǁprepare__mutmut_42
+-        stamp=ctx.as_of.cutoff - timedelta(microseconds=1),
++        stamp=ctx.as_of.cutoff - timedelta(microseconds=2),
+### atlas.agents.pods.global_macro.xǁGlobalMacroPMǁprepare__mutmut_49
+-        ctx.view, run_id=ctx.run_id, memory=ctx.memory, inputs={**ctx.inputs, **extra}
++        ctx.view, run_id=None, memory=ctx.memory, inputs={**ctx.inputs, **extra}
+### atlas.agents.pods.global_macro.xǁGlobalMacroPMǁprepare__mutmut_50
+-        ctx.view, run_id=ctx.run_id, memory=ctx.memory, inputs={**ctx.inputs, **extra}
++        ctx.view, run_id=ctx.run_id, memory=None, inputs={**ctx.inputs, **extra}
+### atlas.agents.pods.global_macro.xǁGlobalMacroPMǁprepare__mutmut_53
+-        ctx.view, run_id=ctx.run_id, memory=ctx.memory, inputs={**ctx.inputs, **extra}
++        ctx.view, memory=ctx.memory, inputs={**ctx.inputs, **extra}
+### atlas.agents.pods.global_macro.xǁGlobalMacroPMǁprepare__mutmut_54
+-        ctx.view, run_id=ctx.run_id, memory=ctx.memory, inputs={**ctx.inputs, **extra}
++        ctx.view, run_id=ctx.run_id, inputs={**ctx.inputs, **extra}
+### atlas.agents.pods.global_macro.xǁGlobalMacroPMǁprompt_inputs__mutmut_8
+-        if settings.memory_k
++        if (settings.memory_k) and False
+### atlas.agents.pods.global_macro.xǁGlobalMacroPMǁprompt_inputs__mutmut_9
+-        if settings.memory_k
++        if (settings.memory_k) or True
+### atlas.agents.pods.global_macro.xǁGlobalMacroPMǁprompt_inputs__mutmut_10
+-        ctx.recall(self.name, MEMORY_QUERY, settings.memory_k, kinds=RECALLED)
++        ctx.recall(None, MEMORY_QUERY, settings.memory_k, kinds=RECALLED)
+### atlas.agents.pods.global_macro.xǁGlobalMacroPMǁprompt_inputs__mutmut_11
+-        ctx.recall(self.name, MEMORY_QUERY, settings.memory_k, kinds=RECALLED)
++        ctx.recall(self.name, None, settings.memory_k, kinds=RECALLED)
+### atlas.agents.pods.global_macro.xǁGlobalMacroPMǁprompt_inputs__mutmut_12
+-        ctx.recall(self.name, MEMORY_QUERY, settings.memory_k, kinds=RECALLED)
++        ctx.recall(self.name, MEMORY_QUERY, None, kinds=RECALLED)
+### atlas.agents.pods.global_macro.xǁGlobalMacroPMǁprompt_inputs__mutmut_13
+-        ctx.recall(self.name, MEMORY_QUERY, settings.memory_k, kinds=RECALLED)
++        ctx.recall(self.name, MEMORY_QUERY, settings.memory_k, kinds=None)
+### atlas.agents.pods.global_macro.xǁGlobalMacroPMǁprompt_inputs__mutmut_14
+-        ctx.recall(self.name, MEMORY_QUERY, settings.memory_k, kinds=RECALLED)
++        ctx.recall(MEMORY_QUERY, settings.memory_k, kinds=RECALLED)
+### atlas.agents.pods.global_macro.xǁGlobalMacroPMǁprompt_inputs__mutmut_15
+-        ctx.recall(self.name, MEMORY_QUERY, settings.memory_k, kinds=RECALLED)
++        ctx.recall(self.name, settings.memory_k, kinds=RECALLED)
+### atlas.agents.pods.global_macro.xǁGlobalMacroPMǁprompt_inputs__mutmut_16
+-        ctx.recall(self.name, MEMORY_QUERY, settings.memory_k, kinds=RECALLED)
++        ctx.recall(self.name, MEMORY_QUERY, kinds=RECALLED)
+### atlas.agents.pods.global_macro.xǁGlobalMacroPMǁprompt_inputs__mutmut_17
+-        ctx.recall(self.name, MEMORY_QUERY, settings.memory_k, kinds=RECALLED)
++        ctx.recall(self.name, MEMORY_QUERY, settings.memory_k, )
+### atlas.agents.pods.global_macro.xǁGlobalMacroPMǁprompt_inputs__mutmut_35
+-            "not held" if not i.held_side else f"held {'long' if i.held_side > 0 else 'short'}",
++            "not held" if not i.held_side else f"held {'long' if (i.held_side > 0) or True else 'short'}",
+### atlas.agents.pods.global_macro.xǁGlobalMacroPMǁprompt_inputs__mutmut_38
+-            "not held" if not i.held_side else f"held {'long' if i.held_side > 0 else 'short'}",
++            "not held" if not i.held_side else f"held {'long' if i.held_side >= 0 else 'short'}",
+### atlas.agents.pods.global_macro.xǁGlobalMacroPMǁprompt_inputs__mutmut_40
+-            "not held" if not i.held_side else f"held {'long' if i.held_side > 0 else 'short'}",
++            "not held" if not i.held_side else f"held {'long' if i.held_side > 0 else 'XXshortXX'}",
+### atlas.agents.pods.global_macro.xǁGlobalMacroPMǁprompt_inputs__mutmut_41
+-            "not held" if not i.held_side else f"held {'long' if i.held_side > 0 else 'short'}",
++            "not held" if not i.held_side else f"held {'long' if i.held_side > 0 else 'SHORT'}",
+### atlas.agents.pods.global_macro.xǁGlobalMacroPMǁprompt_inputs__mutmut_72
+-        "hedges": ", ".join(settings.hedges) or "none",
++        "hedges": ", ".join(settings.hedges) or "XXnoneXX",
+### atlas.agents.pods.global_macro.xǁGlobalMacroPMǁprompt_inputs__mutmut_73
+-        "hedges": ", ".join(settings.hedges) or "none",
++        "hedges": ", ".join(settings.hedges) or "NONE",
+### atlas.orchestration.light_research.xǁLightTeamǁ__post_init____mutmut_3
+-        raise ValueError("a light research team needs at least one analyst")
++        raise ValueError("XXa light research team needs at least one analystXX")
+### atlas.orchestration.light_research.x_light_research_team__mutmut_2
+-    cfg = config if config is not None else AtlasConfig()
++    cfg = config if (config is not None) and False else AtlasConfig()
+### atlas.orchestration.light_research.x_light_research_team__mutmut_6
+-    day = inputs if inputs is not None else DayInputs.from_lake(lake, cfg)
++    day = inputs if (inputs is not None) and False else DayInputs.from_lake(lake, cfg)
+### atlas.orchestration.light_research.x_light_research_team__mutmut_9
+-    day = inputs if inputs is not None else DayInputs.from_lake(lake, cfg)
++    day = inputs if inputs is not None else DayInputs.from_lake(None, cfg)
+### atlas.orchestration.light_research.x_light_research_team__mutmut_15
+-        agent = cls(gateway, config=cfg, prompts=prompts, traces=traces, audit=audit, clock=clock)
++        agent = cls(None, config=cfg, prompts=prompts, traces=traces, audit=audit, clock=clock)
+### atlas.orchestration.light_research.x_light_research_team__mutmut_16
+-        agent = cls(gateway, config=cfg, prompts=prompts, traces=traces, audit=audit, clock=clock)
++        agent = cls(gateway, config=None, prompts=prompts, traces=traces, audit=audit, clock=clock)
+### atlas.orchestration.light_research.x_light_research_team__mutmut_17
+-        agent = cls(gateway, config=cfg, prompts=prompts, traces=traces, audit=audit, clock=clock)
++        agent = cls(gateway, config=cfg, prompts=None, traces=traces, audit=audit, clock=clock)
+### atlas.orchestration.light_research.x_light_research_team__mutmut_18
+-        agent = cls(gateway, config=cfg, prompts=prompts, traces=traces, audit=audit, clock=clock)
++        agent = cls(gateway, config=cfg, prompts=prompts, traces=None, audit=audit, clock=clock)
+### atlas.orchestration.light_research.x_light_research_team__mutmut_19
+-        agent = cls(gateway, config=cfg, prompts=prompts, traces=traces, audit=audit, clock=clock)
++        agent = cls(gateway, config=cfg, prompts=prompts, traces=traces, audit=None, clock=clock)
+### atlas.orchestration.light_research.x_light_research_team__mutmut_20
+-        agent = cls(gateway, config=cfg, prompts=prompts, traces=traces, audit=audit, clock=clock)
++        agent = cls(gateway, config=cfg, prompts=prompts, traces=traces, audit=audit, clock=None)
+### atlas.orchestration.light_research.x_light_research_team__mutmut_22
+-        agent = cls(gateway, config=cfg, prompts=prompts, traces=traces, audit=audit, clock=clock)
++        agent = cls(gateway, prompts=prompts, traces=traces, audit=audit, clock=clock)
+### atlas.orchestration.light_research.x_light_research_team__mutmut_23
+-        agent = cls(gateway, config=cfg, prompts=prompts, traces=traces, audit=audit, clock=clock)
++        agent = cls(gateway, config=cfg, traces=traces, audit=audit, clock=clock)
+### atlas.orchestration.light_research.x_light_research_team__mutmut_24
+-        agent = cls(gateway, config=cfg, prompts=prompts, traces=traces, audit=audit, clock=clock)
++        agent = cls(gateway, config=cfg, prompts=prompts, audit=audit, clock=clock)
+### atlas.orchestration.light_research.x_light_research_team__mutmut_25
+-        agent = cls(gateway, config=cfg, prompts=prompts, traces=traces, audit=audit, clock=clock)
++        agent = cls(gateway, config=cfg, prompts=prompts, traces=traces, clock=clock)
+### atlas.orchestration.light_research.x_light_research_team__mutmut_26
+-        agent = cls(gateway, config=cfg, prompts=prompts, traces=traces, audit=audit, clock=clock)
++        agent = cls(gateway, config=cfg, prompts=prompts, traces=traces, audit=audit, )
+### atlas.orchestration.light_research.x_light_research_team__mutmut_27
+-        analysts[cls.name] = analyst_slot(
+-            agent,
+-            day.views,
+-            regime=day.regime if cls is TechnicalAnalyst else None,
+-            quant=day.quant if cls is QuantAnalyst else None,
+-            memory=memory,
+-        )
++        analysts[cls.name] = None
+### atlas.orchestration.light_research.x_light_research_team__mutmut_29
+-            day.views,
++            None,
+### atlas.orchestration.light_research.x_light_research_team__mutmut_30
+-            regime=day.regime if cls is TechnicalAnalyst else None,
++            regime=None,
+### atlas.orchestration.light_research.x_light_research_team__mutmut_31
+-            quant=day.quant if cls is QuantAnalyst else None,
++            quant=None,
+### atlas.orchestration.light_research.x_light_research_team__mutmut_32
+-            memory=memory,
++            memory=None,
+### atlas.orchestration.light_research.x_light_research_team__mutmut_35
+-            regime=day.regime if cls is TechnicalAnalyst else None,
+### atlas.orchestration.light_research.x_light_research_team__mutmut_36
+-            quant=day.quant if cls is QuantAnalyst else None,
+### atlas.orchestration.light_research.x_light_research_team__mutmut_37
+-            memory=memory,
+-        )
++            )
+### atlas.orchestration.light_research.x_light_research_team__mutmut_38
+-            regime=day.regime if cls is TechnicalAnalyst else None,
++            regime=day.regime if (cls is TechnicalAnalyst) and False else None,
+### atlas.orchestration.light_research.x_light_research_team__mutmut_39
+-            regime=day.regime if cls is TechnicalAnalyst else None,
++            regime=day.regime if (cls is TechnicalAnalyst) or True else None,
+### atlas.orchestration.light_research.x_light_research_team__mutmut_40
+-            regime=day.regime if cls is TechnicalAnalyst else None,
++            regime=day.regime if cls is not TechnicalAnalyst else None,
+### atlas.orchestration.light_research.x_light_research_team__mutmut_41
+-            quant=day.quant if cls is QuantAnalyst else None,
++            quant=day.quant if (cls is QuantAnalyst) and False else None,
+### atlas.orchestration.light_research.x_light_research_team__mutmut_42
+-            quant=day.quant if cls is QuantAnalyst else None,
++            quant=day.quant if (cls is QuantAnalyst) or True else None,
+### atlas.orchestration.light_research.x_light_research_team__mutmut_43
+-            quant=day.quant if cls is QuantAnalyst else None,
++            quant=day.quant if cls is not QuantAnalyst else None,

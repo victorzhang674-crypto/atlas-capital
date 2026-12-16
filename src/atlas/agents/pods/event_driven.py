@@ -990,7 +990,6 @@ def event_evidence(
     slate: EventSlate,
     live: Mapping[str, EventTrade],
     *,
-    closing: Mapping[str, EventTrade] | None = None,
     research: Mapping[str, Mapping[str, AnalystReport]] | None = None,
     history: Mapping[str, Sequence[float]] | None = None,
     reactions: Mapping[str, Mapping[str, float]] | None = None,
@@ -1005,9 +1004,8 @@ def event_evidence(
     then pre-event, then post-event candidates), `research:<SYM>:<analyst>` for each light
     report (a low-quality one marked), `news:<SYM>:<n>` for each post-event name's news (its own
     time and text; `news:<SYM>:unavailable` when it could not be read, `news_errors`) and
-    `pod:pnl`. The pod's own items are stamped `stamp`. `closing` (the trades closing today
-    whatever the PM says) are not listed."""
-    del closing  # shown in the prompt, not decided, so not evidence
+    `pod:pnl`. The pod's own items are stamped `stamp`. The trades closing today whatever the
+    PM says are not evidence: the prompt lists them from `slate.forced_exits`."""
     research, history = research or {}, history or {}
     reactions, news, shortable = reactions or {}, news or {}, shortable or {}
     news_errors = news_errors or {}
@@ -1128,11 +1126,11 @@ class EventPM(BaseAgent[EventDraft]):
     with a side and a conviction for each candidate, HOLD or EXIT for each live trade (plan D8).
 
     Inputs: `slate` (`EventSlate`), `live` (symbol -> `EventTrade`: the live trades to decide),
-    `settings` (`EventDrivenPodConfig`), and optionally `closing` (the trades closing today),
-    `research` (symbol -> its light reports), `history` (symbol -> past CARs), `reactions`
-    (symbol -> its latest reaction's `gap_return`, `oc_return`, `car`), `news` (symbol ->
-    `Evidence`), `news_errors` (symbol -> why its news could not be read), `shortable`
-    (symbol -> the static flag) and `pnl` (`PodPnL`)."""
+    `settings` (`EventDrivenPodConfig`; the trades closing today are listed from the slate's
+    `forced_exits`), and optionally `research` (symbol -> its light reports), `history`
+    (symbol -> past CARs), `reactions` (symbol -> its latest reaction's `gap_return`,
+    `oc_return`, `car`), `news` (symbol -> `Evidence`), `news_errors` (symbol -> why its news
+    could not be read), `shortable` (symbol -> the static flag) and `pnl` (`PodPnL`)."""
 
     name = "event_driven_pm"
     tier = "deep"
@@ -1153,7 +1151,6 @@ class EventPM(BaseAgent[EventDraft]):
         evidence = event_evidence(
             ctx.inputs["slate"],
             ctx.inputs["live"],
-            closing=ctx.inputs.get("closing"),
             research=ctx.inputs.get("research"),
             history=ctx.inputs.get("history"),
             reactions=ctx.inputs.get("reactions"),
@@ -1330,7 +1327,7 @@ class EventDrivenPod(Pod):
         horizon = (calendar.offset(day, span + 1) - day).days
         frame = view.events(names, horizon) if names else pd.DataFrame()
         events = upcoming_earnings(frame, symbols=set(names))
-        return _World(view, calendar, events, self._borrow, cfg)
+        return _World(view, calendar, events, cfg)
 
     def _slate(
         self, world: "_World", book: EventBook, members: frozenset[str]
@@ -1431,7 +1428,6 @@ class EventDrivenPod(Pod):
             inputs = {
                 "slate": slate,
                 "live": live,
-                "closing": {s: book.trades[s] for s in forced},
                 "settings": cfg,
                 "research": research,
                 "history": {c.symbol: world.cars(c.symbol) for c in slate.pre},
@@ -1483,7 +1479,6 @@ class _World:
     view: DataView
     calendar: TradingCalendar
     events: Mapping[str, UpcomingEvent]
-    borrow: Callable[[str], bool]
     cfg: EventDrivenPodConfig
     _shortable: dict[str, bool] = field(default_factory=dict)
 

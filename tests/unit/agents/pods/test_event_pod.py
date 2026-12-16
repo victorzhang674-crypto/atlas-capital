@@ -38,7 +38,6 @@ from atlas.agents.pods.event_driven import (
     _World,
     event_book_fingerprint,
     event_driven_factory,
-    never_confirmed,
 )
 from atlas.agents.pods.mandate import mandate_violations
 from atlas.core.audit import AuditLog, EventType
@@ -501,7 +500,7 @@ def test_a_book_given_to_the_constructor_is_checked_and_continued(lake: Lake) ->
 def test_the_reaction_row_of_a_name_without_reactions_is_empty(lake: Lake) -> None:
     cfg = CONFIG.pods[POD].event_driven
     assert cfg is not None
-    world = _World(DataView(lake, DAY, CONFIG), CAL, {}, never_confirmed, cfg)
+    world = _World(DataView(lake, DAY, CONFIG), CAL, {}, cfg)
     assert world.reaction_row("ZZZ") == {}
     assert world.reaction_row("JPM") == pytest.approx(
         {"gap_return": 0.03, "oc_return": 0.015, "car": 0.06}
