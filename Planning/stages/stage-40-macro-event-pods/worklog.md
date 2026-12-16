@@ -151,3 +151,14 @@ Append entries in order. Record failures and dead ends as honestly as successes.
 - Decision (Rule 8): the real-lake smoke run (Task 9) ran on the Task 8 source, before A5–A10; A10 changes which events the Event-Driven pod reads on the real lake. Re-run `probe` and `live` on the final source into `artifacts/smoke-final/` (DeepSeek, ~USD 0.40, under the script's USD 1 hard stop; Rule 8.1), after the final checks so it does not load the machine during the timing tests.
 - Final checks (`task10-checks.sh`) started, then **stopped** at the context guard's 61% (Rule 7): their output must come from the chat that claims DONE (Rules 1.2, 7.6); the partial `verify-pods.txt` was deleted. Before the part-11 commit: pods + both light-research files `-n 4` → **832 passed** (830 + the mermaid fan-out test + the `[24]` case); `ruff check .` clean; `ruff format --check .` → 718 files already formatted; `mypy src/atlas` → no issues in 238 files.
 - Stopping under Rule 7 (commit part 11, hand-off 11, continuation chat).
+
+## 2026-12-16 — chat 12 (continues hand-off 11)
+- Rule 7.6 checks: linked sessions = the top chat and the part-2 to part-11 chats (part 11 started this one; no other continuation of hand-off 11, no later part); branch `claude/frosty-nobel-043432`, `git status` clean, `git log -1` = `fda5303 stage-40 (part 11): mutation finished, summary, hand-off 11`; pods + both light-research files `-n 4` → **832 passed**. CI of `fda5303387e3…` (run 49802961638): **success**. No mismatch.
+- **Final checks** on `fda5303` (`task10-checks.sh`, nothing else running; `git rev-parse HEAD:src HEAD:tests HEAD:config HEAD:docs` = `35c6641…`, `a7c44a8…`, `daf53fb…`, `40781c4…` before and after, `git status` only the new artifacts):
+  - `uv run pytest tests/unit/agents/pods -q` (brief's Verify) → **792 passed**, exit 0 (`artifacts/verify-pods.txt`)
+  - `uv run pytest -q` → **9139 passed, 92 deselected**, exit 0, 12 min 6 s (`artifacts/pytest.txt`)
+  - `make check` → exit 0: ruff All checks passed!; 718 files already formatted; mypy no issues in 238 source files; 9136 passed + 3 timing passed (`artifacts/make-check.txt`)
+  - `make test-integration` → **53 passed, 15 skipped**, exit 0 (`artifacts/make-test-integration.txt`)
+  - coverage (pods + both light-research files, branch) → 832 passed; **100%**: `event_driven.py` 700 / 228, `global_macro.py` 375 / 114, `light_research.py` 172 / 20, `mandate.py` 141 / 70, `registry.py` 56 / 10 (`artifacts/coverage.txt`)
+- **Pods 3×** (`-n 4`): 792 passed, exit 0, three times (`artifacts/pods-3x.txt`).
+- Stopped here: the owner's usage limit was reached. Not done (hand-off 12): smoke re-run on the final source, `verification.md`, PROGRESS records, stage commit, merge, push, CI.
