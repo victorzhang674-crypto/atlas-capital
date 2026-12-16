@@ -443,7 +443,7 @@ MEMORY_QUERY = "global macro pod decisions: ETF views against trend, hedges, reg
 """What the PM recalls lessons and its own episodes by."""
 
 RECALLED: tuple[MemoryKind, ...] = ("lesson", "episode")
-REQUIRED_INPUTS = ("slate", "book", "settings")
+REQUIRED_INPUTS = ("slate", "settings")
 
 
 def trend_evidence_id(ticker: str) -> str:
@@ -511,7 +511,6 @@ def regime_text(regime: RegimeState | None, error: str | None) -> str:
 
 def macro_evidence(
     slate: MacroSlate,
-    book: PodBook,
     *,
     outlook: object,
     regime: RegimeState | None,
@@ -521,7 +520,8 @@ def macro_evidence(
     strong_trend: float = 0.5,
 ) -> tuple[list[Evidence], bool]:
     """The evidence the PM is shown (plan R9), all stamped `stamp`, and whether the outlook
-    failed its checks (its asset views are then withheld)."""
+    failed its checks (its asset views are then withheld). The held sides are on the slate
+    items."""
 
     def ev(eid: str, source: str, text: str) -> Evidence:
         return Evidence(id=eid, source=source, as_of=stamp, text=text)
@@ -573,7 +573,6 @@ def macro_evidence(
         )
     )
     items.append(ev("pod:pnl", "pod_pnl", pnl_text))
-    del book  # the held sides are on the slate items
     return items, low_quality
 
 
@@ -614,9 +613,10 @@ class GlobalMacroPM(BaseAgent[MacroDraft]):
     """The Global Macro PM (deep tier, no tools, prompt `pod_global_macro.j2`): a side, a
     conviction and a hedge flag per listed ETF (plan D5).
 
-    Inputs: `slate` (`MacroSlate`), `book` (`PodBook`), `settings` (`GlobalMacroPodConfig`),
-    and optionally `regime` (`RegimeState`), `regime_error` (why it is missing), `pnl`
-    (`PodPnL`) and `outlook` (a `MacroOutlook` or a result with `output` and `low_quality`)."""
+    Inputs: `slate` (`MacroSlate`, the held sides on its items) and `settings`
+    (`GlobalMacroPodConfig`), and optionally `regime` (`RegimeState`), `regime_error` (why it is
+    missing), `pnl` (`PodPnL`) and `outlook` (a `MacroOutlook` or a result with `output` and
+    `low_quality`)."""
 
     name = "global_macro_pm"
     tier = "deep"
@@ -636,7 +636,6 @@ class GlobalMacroPM(BaseAgent[MacroDraft]):
         settings: GlobalMacroPodConfig = ctx.inputs["settings"]
         evidence, low_quality = macro_evidence(
             ctx.inputs["slate"],
-            ctx.inputs["book"],
             outlook=ctx.inputs.get("outlook"),
             regime=ctx.inputs.get("regime"),
             regime_error=ctx.inputs.get("regime_error"),
@@ -799,7 +798,6 @@ class GlobalMacroPod(Pod):
         if slate.items:
             inputs = {
                 "slate": slate,
-                "book": book,
                 "settings": cfg,
                 "regime": regime,
                 "regime_error": regime_error,

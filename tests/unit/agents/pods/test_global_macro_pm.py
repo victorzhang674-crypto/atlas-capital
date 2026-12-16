@@ -11,7 +11,6 @@ from pm_helpers import system_text, user_text
 
 from atlas.agents.context import AgentContext
 from atlas.agents.memory import AgentMemory, HashEmbedder
-from atlas.agents.pods.base import PodBook
 from atlas.agents.pods.global_macro import (
     MEMORY_QUERY,
     GlobalMacroPM,
@@ -71,7 +70,6 @@ SLATE = MacroSlate(
     hedge_corr_window=126,
     hedge_max_corr=0.0,
 )
-BOOK = PodBook("global_macro", DAY, {"SPY": 0.05})
 
 
 def _outlook() -> MacroOutlook:
@@ -98,7 +96,6 @@ class _Result:
 def _ctx(lake: Lake, memory: AgentMemory | None = None, **overrides: Any) -> AgentContext:
     inputs: dict[str, Any] = {
         "slate": SLATE,
-        "book": BOOK,
         "settings": CFG,
         "regime": regime(),
         "pnl": None,
@@ -136,7 +133,7 @@ def test_a_good_answer_passes(lake: Lake) -> None:
 
 def test_the_evidence() -> None:
     items, low_quality = macro_evidence(
-        SLATE, BOOK, outlook=_outlook(), regime=regime(), regime_error=None, pnl=None, stamp=STAMP
+        SLATE, outlook=_outlook(), regime=regime(), regime_error=None, pnl=None, stamp=STAMP
     )
     by_id = {e.id: e.text for e in items}
     assert low_quality is False
@@ -171,7 +168,6 @@ def test_the_evidence() -> None:
 def test_a_failed_outlook_withholds_the_views_and_a_missing_regime_says_so() -> None:
     items, low_quality = macro_evidence(
         SLATE,
-        BOOK,
         outlook=_Result(_outlook(), True),
         regime=None,
         regime_error="no benchmark bars",
@@ -183,7 +179,7 @@ def test_a_failed_outlook_withholds_the_views_and_a_missing_regime_says_so() -> 
     assert by_id["macro:outlook"].startswith("The macro outlook of the day failed its checks")
     assert by_id["regime"] == "The regime is unavailable today: no benchmark bars."
     none, _ = macro_evidence(
-        SLATE, BOOK, outlook=None, regime=None, regime_error=None, pnl=None, stamp=STAMP
+        SLATE, outlook=None, regime=None, regime_error=None, pnl=None, stamp=STAMP
     )
     assert "macro:outlook" not in {e.id for e in none}
 
@@ -285,7 +281,7 @@ def test_a_flat_trend_and_an_unknown_hedge_correlation_are_stated(lake: Lake) ->
     )
     slate = MacroSlate(items=items, hedge_corr_window=126)
     evidence, _ = macro_evidence(
-        slate, BOOK, outlook=None, regime=None, regime_error="x", pnl=None, stamp=STAMP
+        slate, outlook=None, regime=None, regime_error="x", pnl=None, stamp=STAMP
     )
     by_id = {e.id: e.text for e in evidence}
     assert by_id["trend:SPY"].startswith("SPY: TSMOM trend blend +0.00 (flat); ")
