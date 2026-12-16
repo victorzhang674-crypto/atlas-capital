@@ -1,0 +1,1044 @@
+{
+  "macro": {
+    "2020-03-23": {
+      "outlook_low_quality": false,
+      "outlook_views": 5,
+      "outlook_s": 139.3,
+      "total_s": 262.9,
+      "pm_status": "ok",
+      "pm_error": null,
+      "regime": "Regime on 2020-03-23 (data to 2020-03-20): volatility CRISIS, trend DOWN, macro quadrant Stagflation, stress flag on, risk scalar 0.25.",
+      "eligible": 30,
+      "ineligible": {},
+      "strong_trends": [
+        "BIL",
+        "DBC",
+        "EEM",
+        "EFA",
+        "FXE",
+        "FXY",
+        "HYG",
+        "IEF",
+        "IWM",
+        "LQD",
+        "QQQ",
+        "SHY",
+        "SLV",
+        "SPY",
+        "TLT",
+        "USO",
+        "UUP",
+        "VNQ",
+        "XLB",
+        "XLC",
+        "XLE",
+        "XLF",
+        "XLI",
+        "XLK",
+        "XLP",
+        "XLRE",
+        "XLU",
+        "XLV",
+        "XLY"
+      ],
+      "views": [
+        {
+          "ticker": "DBC",
+          "exp_return": -0.0452,
+          "confidence": 0.55,
+          "horizon_days": 63
+        },
+        {
+          "ticker": "EEM",
+          "exp_return": -0.0895,
+          "confidence": 0.6,
+          "horizon_days": 63
+        },
+        {
+          "ticker": "EFA",
+          "exp_return": -0.0789,
+          "confidence": 0.6,
+          "horizon_days": 63
+        },
+        {
+          "ticker": "FXE",
+          "exp_return": -0.0078,
+          "confidence": 0.3,
+          "horizon_days": 63
+        },
+        {
+          "ticker": "FXY",
+          "exp_return": -0.0111,
+          "confidence": 0.25,
+          "horizon_days": 63
+        },
+        {
+          "ticker": "HYG",
+          "exp_return": -0.0392,
+          "confidence": 0.6,
+          "horizon_days": 63
+        },
+        {
+          "ticker": "IEF",
+          "exp_return": 0.0216,
+          "confidence": 0.6,
+          "horizon_days": 63
+        },
+        {
+          "ticker": "IWM",
+          "exp_return": -0.1084,
+          "confidence": 0.7,
+          "horizon_days": 63
+        },
+        {
+          "ticker": "LQD",
+          "exp_return": -0.0422,
+          "confidence": 0.6,
+          "horizon_days": 63
+        },
+        {
+          "ticker": "QQQ",
+          "exp_return": -0.1058,
+          "confidence": 0.7,
+          "horizon_days": 63
+        },
+        {
+          "ticker": "SLV",
+          "exp_return": -0.0593,
+          "confidence": 0.5,
+          "horizon_days": 63
+        },
+        {
+          "ticker": "SPY",
+          "exp_return": -0.1015,
+          "confidence": 0.7,
+          "horizon_days": 63
+        },
+        {
+          "ticker": "TLT",
+          "exp_return": 0.0838,
+          "confidence": 0.8,
+          "horizon_days": 63
+        },
+        {
+          "ticker": "USO",
+          "exp_return": -0.1533,
+          "confidence": 0.6,
+          "horizon_days": 63
+        },
+        {
+          "ticker": "UUP",
+          "exp_return": 0.0241,
+          "confidence": 0.6,
+          "horizon_days": 63
+        },
+        {
+          "ticker": "VNQ",
+          "exp_return": -0.1052,
+          "confidence": 0.6,
+          "horizon_days": 63
+        },
+        {
+          "ticker": "XLB",
+          "exp_return": -0.0819,
+          "confidence": 0.55,
+          "horizon_days": 63
+        },
+        {
+          "ticker": "XLC",
+          "exp_return": -0.0775,
+          "confidence": 0.55,
+          "horizon_days": 63
+        },
+        {
+          "ticker": "XLE",
+          "exp_return": -0.1395,
+          "confidence": 0.65,
+          "horizon_days": 63
+        },
+        {
+          "ticker": "XLF",
+          "exp_return": -0.1093,
+          "confidence": 0.6,
+          "horizon_days": 63
+        },
+        {
+          "ticker": "XLI",
+          "exp_return": -0.0847,
+          "confidence": 0.55,
+          "horizon_days": 63
+        },
+        {
+          "ticker": "XLK",
+          "exp_return": -0.1036,
+          "confidence": 0.6,
+          "horizon_days": 63
+        },
+        {
+          "ticker": "XLP",
+          "exp_return": -0.0664,
+          "confidence": 0.5,
+          "horizon_days": 63
+        },
+        {
+          "ticker": "XLRE",
+          "exp_return": -0.0986,
+          "confidence": 0.6,
+          "horizon_days": 63
+        },
+        {
+          "ticker": "XLU",
+          "exp_return": -0.0806,
+          "confidence": 0.5,
+          "horizon_days": 63
+        },
+        {
+          "ticker": "XLV",
+          "exp_return": -0.0697,
+          "confidence": 0.55,
+          "horizon_days": 63
+        },
+        {
+          "ticker": "XLY",
+          "exp_return": -0.0857,
+          "confidence": 0.6,
+          "horizon_days": 63
+        }
+      ],
+      "exits": [],
+      "hedges": {
+        "TLT": -0.4948786898798459
+      },
+      "against_trend": [],
+      "clips": [],
+      "rationale": "Regime is CRISIS/DOWN with stress ON and risk scalar 0.25 [E:regime]. Strong down trends dominate risk assets [E:trend:SPY][E:trend:QQQ]; economist adds short SPY/HYG/XLE and long TLT/UUP [E:macro:view:SPY][E:macro:view:HYG][E:macro:view:XLE][E:macro:view:TLT][E:macro:view:UUP]. I book broad equity/credit/commodity shorts with moderate conviction, long TLT/IEF/UUP as rates and dollar longs, with TLT flagged as equity hedge given its negative benchmark correlation [E:trend:TLT]. I avoid BIL/SHY because their uptrend expected returns are negligible, and GLD because trend is flat despite hedge eligibility [E:trend:BIL][E:trend:SHY][E:trend:GLD]. No P&L history yet [E:pod:pnl].\nHedges: hedge TLT: 126-session correlation to the benchmark -0.49",
+      "problems": []
+    },
+    "2021-06-07": {
+      "outlook_low_quality": false,
+      "outlook_views": 8,
+      "outlook_s": 134.6,
+      "total_s": 306.8,
+      "pm_status": "ok",
+      "pm_error": null,
+      "regime": "Regime on 2021-06-07 (data to 2021-06-04): volatility NORMAL, trend UP, macro quadrant Stagflation, stress flag off, risk scalar 0.85.",
+      "eligible": 30,
+      "ineligible": {},
+      "strong_trends": [
+        "BIL",
+        "DBC",
+        "EEM",
+        "EFA",
+        "FXE",
+        "FXY",
+        "GLD",
+        "HYG",
+        "IWM",
+        "LQD",
+        "QQQ",
+        "SHY",
+        "SLV",
+        "SPY",
+        "USO",
+        "UUP",
+        "VNQ",
+        "XLB",
+        "XLC",
+        "XLE",
+        "XLF",
+        "XLI",
+        "XLK",
+        "XLP",
+        "XLRE",
+        "XLU",
+        "XLV",
+        "XLY"
+      ],
+      "views": [
+        {
+          "ticker": "DBC",
+          "exp_return": 0.0315,
+          "confidence": 0.5,
+          "horizon_days": 63
+        },
+        {
+          "ticker": "EEM",
+          "exp_return": 0.026,
+          "confidence": 0.45,
+          "horizon_days": 63
+        },
+        {
+          "ticker": "EFA",
+          "exp_return": 0.0194,
+          "confidence": 0.5,
+          "horizon_days": 63
+        },
+        {
+          "ticker": "GLD",
+          "exp_return": 0.0208,
+          "confidence": 0.55,
+          "horizon_days": 63
+        },
+        {
+          "ticker": "IWM",
+          "exp_return": 0.0312,
+          "confidence": 0.45,
+          "horizon_days": 63
+        },
+        {
+          "ticker": "QQQ",
+          "exp_return": 0.025,
+          "confidence": 0.4,
+          "horizon_days": 63
+        },
+        {
+          "ticker": "SLV",
+          "exp_return": 0.032,
+          "confidence": 0.45,
+          "horizon_days": 63
+        },
+        {
+          "ticker": "SPY",
+          "exp_return": 0.0234,
+          "confidence": 0.65,
+          "horizon_days": 63
+        },
+        {
+          "ticker": "TLT",
+          "exp_return": -0.0157,
+          "confidence": 0.45,
+          "horizon_days": 63
+        },
+        {
+          "ticker": "USO",
+          "exp_return": 0.0583,
+          "confidence": 0.55,
+          "horizon_days": 63
+        },
+        {
+          "ticker": "VNQ",
+          "exp_return": 0.017,
+          "confidence": 0.4,
+          "horizon_days": 63
+        },
+        {
+          "ticker": "XLB",
+          "exp_return": 0.0195,
+          "confidence": 0.4,
+          "horizon_days": 63
+        },
+        {
+          "ticker": "XLC",
+          "exp_return": 0.0179,
+          "confidence": 0.35,
+          "horizon_days": 63
+        },
+        {
+          "ticker": "XLE",
+          "exp_return": 0.0591,
+          "confidence": 0.7,
+          "horizon_days": 63
+        },
+        {
+          "ticker": "XLF",
+          "exp_return": 0.0232,
+          "confidence": 0.5,
+          "horizon_days": 63
+        },
+        {
+          "ticker": "XLI",
+          "exp_return": 0.0148,
+          "confidence": 0.35,
+          "horizon_days": 63
+        },
+        {
+          "ticker": "XLK",
+          "exp_return": 0.0257,
+          "confidence": 0.4,
+          "horizon_days": 63
+        },
+        {
+          "ticker": "XLRE",
+          "exp_return": 0.0249,
+          "confidence": 0.6,
+          "horizon_days": 63
+        }
+      ],
+      "exits": [],
+      "hedges": {},
+      "against_trend": [],
+      "clips": [],
+      "rationale": "Trend regime is UP and volatility normal, risk appetite high, but macro quadrant is stagflation [E:macro:outlook]. I take long trend in broad equities (SPY, EFA, IWM, QQQ, EEM), inflation cyclicals/commodities (DBC, USO, XLE, XLB, SLV, GLD), and real estate/financials where the economist agrees [E:macro:view:SPY][E:macro:view:XLE]. I short TLT because flat trend allows the macro short and high inflation gap argues against long duration [E:macro:view:TLT]. I avoid XLY short because it fights a strong trend and its 0.40 conviction is below the 0.70 trend-conflict threshold [E:macro:view:XLY]. GLD/TLT cannot carry hedge flags, and I do not buy UUP as a hedge because that would be contrarian to a strong downtrend; no P&L history yet [E:pod:pnl].",
+      "problems": []
+    }
+  },
+  "event": {
+    "decision": {
+      "day": "2021-04-26",
+      "triggers": [
+        "pre-event names: NWS, UA, NWL, IPGP, CTRA, MHK, JKHY, LNC",
+        "fresh earnings reactions: EW, ISRG, NFLX, DOV, IBM, UAL, ZION, PPG"
+      ],
+      "triggers_s": 2.9,
+      "draft_s": 196.7,
+      "pm_status": "ok",
+      "pm_error": null,
+      "pre_candidates": [
+        "NWS",
+        "UA",
+        "NWL",
+        "IPGP",
+        "CTRA",
+        "MHK",
+        "JKHY",
+        "LNC"
+      ],
+      "post_candidates": [
+        "EW",
+        "ISRG",
+        "NFLX",
+        "DOV",
+        "IBM",
+        "UAL",
+        "ZION",
+        "PPG"
+      ],
+      "research_failed": {},
+      "research": {
+        "NWS": {
+          "analysts": [
+            "news_analyst",
+            "quant_analyst",
+            "technical_analyst"
+          ],
+          "low_quality": []
+        },
+        "UA": {
+          "analysts": [
+            "news_analyst",
+            "quant_analyst",
+            "technical_analyst"
+          ],
+          "low_quality": []
+        },
+        "NWL": {
+          "analysts": [
+            "news_analyst",
+            "quant_analyst",
+            "technical_analyst"
+          ],
+          "low_quality": []
+        },
+        "IPGP": {
+          "analysts": [
+            "news_analyst",
+            "quant_analyst",
+            "technical_analyst"
+          ],
+          "low_quality": []
+        },
+        "CTRA": {
+          "analysts": [
+            "news_analyst",
+            "quant_analyst",
+            "technical_analyst"
+          ],
+          "low_quality": []
+        },
+        "MHK": {
+          "analysts": [
+            "news_analyst",
+            "quant_analyst",
+            "technical_analyst"
+          ],
+          "low_quality": []
+        },
+        "JKHY": {
+          "analysts": [
+            "news_analyst",
+            "quant_analyst",
+            "technical_analyst"
+          ],
+          "low_quality": [
+            "technical_analyst"
+          ]
+        },
+        "LNC": {
+          "analysts": [
+            "news_analyst",
+            "quant_analyst",
+            "technical_analyst"
+          ],
+          "low_quality": [
+            "technical_analyst"
+          ]
+        }
+      },
+      "opened": [
+        "DOV",
+        "EW",
+        "IBM",
+        "ISRG",
+        "NFLX",
+        "PPG",
+        "UAL"
+      ],
+      "live": [
+        {
+          "symbol": "DOV",
+          "kind": "post",
+          "weight": 0.010499999999999999,
+          "opened": "2021-04-26",
+          "exit_by": "2021-05-25",
+          "key": "DOV|2021-04-22",
+          "conviction": 0.7,
+          "borrow_confirmed": false
+        },
+        {
+          "symbol": "EW",
+          "kind": "post",
+          "weight": 0.012,
+          "opened": "2021-04-26",
+          "exit_by": "2021-05-25",
+          "key": "EW|2021-04-23",
+          "conviction": 0.8,
+          "borrow_confirmed": false
+        },
+        {
+          "symbol": "IBM",
+          "kind": "post",
+          "weight": 0.010499999999999999,
+          "opened": "2021-04-26",
+          "exit_by": "2021-05-25",
+          "key": "IBM|2021-04-22",
+          "conviction": 0.7,
+          "borrow_confirmed": false
+        },
+        {
+          "symbol": "ISRG",
+          "kind": "post",
+          "weight": 0.012,
+          "opened": "2021-04-26",
+          "exit_by": "2021-05-25",
+          "key": "ISRG|2021-04-23",
+          "conviction": 0.8,
+          "borrow_confirmed": false
+        },
+        {
+          "symbol": "NFLX",
+          "kind": "post",
+          "weight": -0.009,
+          "opened": "2021-04-26",
+          "exit_by": "2021-05-25",
+          "key": "NFLX|2021-04-23",
+          "conviction": 0.6,
+          "borrow_confirmed": false
+        },
+        {
+          "symbol": "PPG",
+          "kind": "post",
+          "weight": 0.009,
+          "opened": "2021-04-26",
+          "exit_by": "2021-05-25",
+          "key": "PPG|2021-04-20",
+          "conviction": 0.6,
+          "borrow_confirmed": false
+        },
+        {
+          "symbol": "UAL",
+          "kind": "post",
+          "weight": -0.010499999999999999,
+          "opened": "2021-04-26",
+          "exit_by": "2021-05-25",
+          "key": "UAL|2021-04-22",
+          "conviction": 0.7,
+          "borrow_confirmed": false
+        }
+      ],
+      "weights": {
+        "DOV": 0.010499999999999999,
+        "EW": 0.012,
+        "IBM": 0.010499999999999999,
+        "ISRG": 0.012,
+        "NFLX": -0.009,
+        "PPG": 0.009,
+        "UAL": -0.010499999999999999
+      },
+      "gross": 0.0735,
+      "clips": [],
+      "rationale": "Pre-event candidates skipped: signals conflict or evidence too thin across news, quant and technical. Post-event drift opens on high-confidence PEAD: [E:event:EW], [E:event:ISRG], [E:event:DOV], [E:event:IBM], [E:event:PPG] as LONG; [E:event:NFLX], [E:event:UAL] as SHORT. [E:event:ZION] skipped because positive earnings news conflicts with negative reaction.\nOpened: DOV post +0.0105 until 2021-05-25; EW post +0.0120 until 2021-05-25; IBM post +0.0105 until 2021-05-25; ISRG post +0.0120 until 2021-05-25; NFLX post -0.0090 until 2021-05-25; PPG post +0.0090 until 2021-05-25; UAL post -0.0105 until 2021-05-25",
+      "problems": []
+    },
+    "follow": [
+      {
+        "day": "2021-04-27",
+        "seconds": 4.4,
+        "triggers": [
+          "fresh earnings reactions: DFS, DHI, DHR, EFX, FCX, IQV, POOL, RHI"
+        ],
+        "closed": {},
+        "live": [
+          "DOV",
+          "EW",
+          "IBM",
+          "ISRG",
+          "NFLX",
+          "PPG",
+          "UAL"
+        ],
+        "new_candidates": 8,
+        "gross": 0.0735,
+        "problems": []
+      },
+      {
+        "day": "2021-04-28",
+        "seconds": 4.5,
+        "triggers": [
+          "fresh earnings reactions: INTC, KMB, SIVB, STX, TSCO, STT, DAL, AAL"
+        ],
+        "closed": {},
+        "live": [
+          "DOV",
+          "EW",
+          "IBM",
+          "ISRG",
+          "NFLX",
+          "PPG",
+          "UAL"
+        ],
+        "new_candidates": 8,
+        "gross": 0.0735,
+        "problems": []
+      },
+      {
+        "day": "2021-04-29",
+        "seconds": 4.3,
+        "triggers": [
+          "fresh earnings reactions: OTIS, WFC, DOW, MRO, TFC, PBCT, HON, STZ"
+        ],
+        "closed": {},
+        "live": [
+          "DOV",
+          "EW",
+          "IBM",
+          "ISRG",
+          "NFLX",
+          "PPG",
+          "UAL"
+        ],
+        "new_candidates": 8,
+        "gross": 0.0735,
+        "problems": []
+      },
+      {
+        "day": "2021-04-30",
+        "seconds": 4.4,
+        "triggers": [
+          "fresh earnings reactions: ADM, CDNS, CNC, MRSH, PHM, PXD, SYF, TSLA"
+        ],
+        "closed": {},
+        "live": [
+          "DOV",
+          "EW",
+          "IBM",
+          "ISRG",
+          "NFLX",
+          "PPG",
+          "UAL"
+        ],
+        "new_candidates": 8,
+        "gross": 0.0735,
+        "problems": []
+      },
+      {
+        "day": "2021-05-03",
+        "seconds": 4.4,
+        "triggers": [
+          "fresh earnings reactions: AMGN, COF, ENPH, FFIV, HES, IPG, NOV, ILMN"
+        ],
+        "closed": {},
+        "live": [
+          "DOV",
+          "EW",
+          "IBM",
+          "ISRG",
+          "NFLX",
+          "PPG",
+          "UAL"
+        ],
+        "new_candidates": 8,
+        "gross": 0.0735,
+        "problems": []
+      },
+      {
+        "day": "2021-05-04",
+        "seconds": 4.3,
+        "triggers": [
+          "fresh earnings reactions: ABMD, AOS, CINF, CTXS, DISH, DPZ, EBAY, F"
+        ],
+        "closed": {},
+        "live": [
+          "DOV",
+          "EW",
+          "IBM",
+          "ISRG",
+          "NFLX",
+          "PPG",
+          "UAL"
+        ],
+        "new_candidates": 8,
+        "gross": 0.0735,
+        "problems": []
+      },
+      {
+        "day": "2021-05-05",
+        "seconds": 4.4,
+        "triggers": [
+          "fresh earnings reactions: AON, BIO, CBOE, DVA, DXCM, FTNT, GWW, NWL"
+        ],
+        "closed": {},
+        "live": [
+          "DOV",
+          "EW",
+          "IBM",
+          "ISRG",
+          "NFLX",
+          "PPG",
+          "UAL"
+        ],
+        "new_candidates": 8,
+        "gross": 0.0735,
+        "problems": []
+      },
+      {
+        "day": "2021-05-06",
+        "seconds": 4.4,
+        "triggers": [
+          "fresh earnings reactions: EL, RMD, SWKS, TWTR, EMN, HOLX, IR, LKQ"
+        ],
+        "closed": {},
+        "live": [
+          "DOV",
+          "EW",
+          "IBM",
+          "ISRG",
+          "NFLX",
+          "PPG",
+          "UAL"
+        ],
+        "new_candidates": 8,
+        "gross": 0.0735,
+        "problems": []
+      },
+      {
+        "day": "2021-05-07",
+        "seconds": 4.4,
+        "triggers": [
+          "fresh earnings reactions: BEN, COP, CTLT, CVS, GPN, HSIC, IPGP, IT"
+        ],
+        "closed": {},
+        "live": [
+          "DOV",
+          "EW",
+          "IBM",
+          "ISRG",
+          "NFLX",
+          "PPG",
+          "UAL"
+        ],
+        "new_candidates": 8,
+        "gross": 0.0735,
+        "problems": []
+      },
+      {
+        "day": "2021-05-10",
+        "seconds": 4.4,
+        "triggers": [
+          "fresh earnings reactions: ANET, ATVI, BWA, COR, CZR, DVN, GM, HLT"
+        ],
+        "closed": {},
+        "live": [
+          "DOV",
+          "EW",
+          "IBM",
+          "ISRG",
+          "NFLX",
+          "PPG",
+          "UAL"
+        ],
+        "new_candidates": 8,
+        "gross": 0.0735,
+        "problems": []
+      },
+      {
+        "day": "2021-05-11",
+        "seconds": 4.4,
+        "triggers": [
+          "fresh earnings reactions: ALB, ANSS, CF, CTSH, ETSY, FOXA, FRT, IRM"
+        ],
+        "closed": {},
+        "live": [
+          "DOV",
+          "EW",
+          "IBM",
+          "ISRG",
+          "NFLX",
+          "PPG",
+          "UAL"
+        ],
+        "new_candidates": 8,
+        "gross": 0.0735,
+        "problems": []
+      },
+      {
+        "day": "2021-05-12",
+        "seconds": 4.4,
+        "triggers": [
+          "fresh earnings reactions: EOG, EXPE, LYV, MCK, MSI, NWS, NWSA, K"
+        ],
+        "closed": {},
+        "live": [
+          "DOV",
+          "EW",
+          "IBM",
+          "ISRG",
+          "NFLX",
+          "PPG",
+          "UAL"
+        ],
+        "new_candidates": 8,
+        "gross": 0.0735,
+        "problems": []
+      },
+      {
+        "day": "2021-05-13",
+        "seconds": 4.4,
+        "triggers": [
+          "fresh earnings reactions: VTRS, APD, LUMN, NCLH, NLSN, ALL, PAYC, RVTY"
+        ],
+        "closed": {},
+        "live": [
+          "DOV",
+          "EW",
+          "IBM",
+          "ISRG",
+          "NFLX",
+          "PPG",
+          "UAL"
+        ],
+        "new_candidates": 8,
+        "gross": 0.0735,
+        "problems": []
+      },
+      {
+        "day": "2021-05-14",
+        "seconds": 4.3,
+        "triggers": [
+          "fresh earnings reactions: GEN, HBI, OXY, PRGO, SPG, TMUS, VRSK, SEE"
+        ],
+        "closed": {},
+        "live": [
+          "DOV",
+          "EW",
+          "IBM",
+          "ISRG",
+          "NFLX",
+          "PPG",
+          "UAL"
+        ],
+        "new_candidates": 8,
+        "gross": 0.0735,
+        "problems": []
+      },
+      {
+        "day": "2021-05-17",
+        "seconds": 4.3,
+        "triggers": [
+          "fresh earnings reactions: INTU, VMC, XYL, MLM, TRMB, CAH, NOC, NOW"
+        ],
+        "closed": {},
+        "live": [
+          "DOV",
+          "EW",
+          "IBM",
+          "ISRG",
+          "NFLX",
+          "PPG",
+          "UAL"
+        ],
+        "new_candidates": 8,
+        "gross": 0.0735,
+        "problems": []
+      },
+      {
+        "day": "2021-05-18",
+        "seconds": 4.7,
+        "triggers": [
+          "fresh earnings reactions: TSN, PTC, TAP, TFX, TXT, WAB, WTW, CMI"
+        ],
+        "closed": {},
+        "live": [
+          "DOV",
+          "EW",
+          "IBM",
+          "ISRG",
+          "NFLX",
+          "PPG",
+          "UAL"
+        ],
+        "new_candidates": 8,
+        "gross": 0.0735,
+        "problems": []
+      },
+      {
+        "day": "2021-05-19",
+        "seconds": 4.3,
+        "triggers": [
+          "fresh earnings reactions: DIS, DUK, META, WU, AVY, UPS, HSY, ORLY"
+        ],
+        "closed": {},
+        "live": [
+          "DOV",
+          "EW",
+          "IBM",
+          "ISRG",
+          "NFLX",
+          "PPG",
+          "UAL"
+        ],
+        "new_candidates": 8,
+        "gross": 0.0735,
+        "problems": []
+      },
+      {
+        "day": "2021-05-20",
+        "seconds": 4.6,
+        "triggers": [
+          "fresh earnings reactions: FOX, FBHS, PXD, KLAC, AMP, LHX, AJG, KHC"
+        ],
+        "closed": {},
+        "live": [
+          "DOV",
+          "EW",
+          "IBM",
+          "ISRG",
+          "NFLX",
+          "PPG",
+          "UAL"
+        ],
+        "new_candidates": 8,
+        "gross": 0.0735,
+        "problems": []
+      },
+      {
+        "day": "2021-05-21",
+        "seconds": 4.4,
+        "triggers": [
+          "fresh earnings reactions: LNC, WDC, TER, TXN, GOOG, ADP, CMCSA, MHK"
+        ],
+        "closed": {},
+        "live": [
+          "DOV",
+          "EW",
+          "IBM",
+          "ISRG",
+          "NFLX",
+          "PPG",
+          "UAL"
+        ],
+        "new_candidates": 8,
+        "gross": 0.0735,
+        "problems": []
+      },
+      {
+        "day": "2021-05-24",
+        "seconds": 4.4,
+        "triggers": [
+          "fresh earnings reactions: ADI, TGT, TJX, TTWO, STE, MA, APA, INCY"
+        ],
+        "closed": {},
+        "live": [
+          "DOV",
+          "EW",
+          "IBM",
+          "ISRG",
+          "NFLX",
+          "PPG",
+          "UAL"
+        ],
+        "new_candidates": 8,
+        "gross": 0.0735,
+        "problems": []
+      },
+      {
+        "day": "2021-05-25",
+        "seconds": 4.4,
+        "triggers": [
+          "hard exit: DOV (hard exit 2021-05-25 (post-event))",
+          "hard exit: EW (hard exit 2021-05-25 (post-event))",
+          "hard exit: IBM (hard exit 2021-05-25 (post-event))",
+          "hard exit: ISRG (hard exit 2021-05-25 (post-event))",
+          "hard exit: NFLX (hard exit 2021-05-25 (post-event))",
+          "hard exit: PPG (hard exit 2021-05-25 (post-event))",
+          "hard exit: UAL (hard exit 2021-05-25 (post-event))",
+          "fresh earnings reactions: HRL, RL, CPRT, BBWI, BALL, BKNG, AKAM, MPC"
+        ],
+        "closed": {
+          "DOV": "hard exit 2021-05-25 (post-event)",
+          "EW": "hard exit 2021-05-25 (post-event)",
+          "IBM": "hard exit 2021-05-25 (post-event)",
+          "ISRG": "hard exit 2021-05-25 (post-event)",
+          "NFLX": "hard exit 2021-05-25 (post-event)",
+          "PPG": "hard exit 2021-05-25 (post-event)",
+          "UAL": "hard exit 2021-05-25 (post-event)"
+        },
+        "live": [],
+        "new_candidates": 8,
+        "gross": 0.0,
+        "problems": []
+      }
+    ],
+    "exit_by": {
+      "DOV": "2021-05-25",
+      "EW": "2021-05-25",
+      "IBM": "2021-05-25",
+      "ISRG": "2021-05-25",
+      "NFLX": "2021-05-25",
+      "PPG": "2021-05-25",
+      "UAL": "2021-05-25"
+    },
+    "unclosed": []
+  },
+  "problems": [],
+  "cost": {
+    "total_usd": 0.217158414,
+    "by_agent": {
+      "macro_economist": {
+        "runs": 2,
+        "usd": 0.08114792400000001
+      },
+      "global_macro_pm": {
+        "runs": 2,
+        "usd": 0.05774076
+      },
+      "news_analyst": {
+        "runs": 8,
+        "usd": 0.012832115999999998
+      },
+      "technical_analyst": {
+        "runs": 8,
+        "usd": 0.014909814
+      },
+      "quant_analyst": {
+        "runs": 8,
+        "usd": 0.00648732
+      },
+      "event_driven_pm": {
+        "runs": 1,
+        "usd": 0.04404048
+      }
+    }
+  },
+  "cache_entries": 41,
+  "result": "ALL CHECKS OK"
+}

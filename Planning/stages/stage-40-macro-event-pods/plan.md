@@ -90,7 +90,7 @@ None. Spec §6 lists the Macro and Event PMs as deep-tier LLM agents emitting `P
 - [x] Both pods on the main lake (read-only) at in-sample decisions: deterministic parts (slate, trend, hedges, event candidates, exits) and the PMs on DeepSeek (live, a few cents; recorded through the LLM cache) — proposals inside the mandate, timings, spend. Output in `artifacts/`.
 
 ### Task 10 — Verification, audit, records
-- [ ] Brief's Verify `uv run pytest tests/unit/agents/pods -q`; `uv run pytest -q`; `make check`; `make test-integration`
-- [ ] Coverage of the new modules (100% target) and mutation testing (mutmut, as Stages 38–39)
-- [ ] Self-audit: the brief and spec §3, §6–§8 against the code (A-items in `worklog.md`, fixed test-first)
-- [ ] `verification.md`, `PROGRESS.md`, Decisions log, Backlog; commit `stage-40: Global Macro & Event-Driven pods`; merge into `main`; merged-result checks; push; CI
+- [x] Brief's Verify `uv run pytest tests/unit/agents/pods -q`; `uv run pytest -q`; `make check`; `make test-integration`
+- [x] Coverage of the new modules (100% target) and mutation testing (mutmut, as Stages 38–39)
+- [x] Self-audit: the brief and spec §3, §6–§8 against the code (A-items in `worklog.md`, fixed test-first)
+- [x] `verification.md`, `PROGRESS.md`, Decisions log, Backlog; commit `stage-40: Global Macro & Event-Driven pods`; merge into `main`; merged-result checks; push; CI

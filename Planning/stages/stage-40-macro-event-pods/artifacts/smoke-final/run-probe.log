@@ -1,0 +1,25 @@
+[probe macro 2020-03-23] 6s ok
+[probe macro 2021-06-07] 4s ok
+{
+  "members": 504,
+  "events_rows": 314,
+  "events_s": 0.6,
+  "latest_reaction_reads_s": 1.3,
+  "triggers_s": 1.9,
+  "draft_s": 2.1,
+  "triggers": [
+    "fresh earnings reactions: EW, ISRG, NFLX, DOV, IBM, UAL, ZION, PPG"
+  ],
+  "post_candidates": [
+    "EW",
+    "ISRG",
+    "NFLX",
+    "DOV",
+    "IBM",
+    "UAL",
+    "ZION",
+    "PPG"
+  ],
+  "pre_candidates": [],
+  "problems": []
+}

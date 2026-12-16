@@ -1,0 +1,29 @@
+[macro 2020-03-23] 263s views 27 problems [] spend 0.0687
+{'agent': 'macro_economist', 'step': 'round-1', 'provider': 'openai_compatible', 'model': 'deepseek-v4-pro', 'charged_usd': 0.17044104000000002, 'error': 'deepseek-v4-pro: RemoteProtocolError: peer closed connection without sending complete message body (incomplete chunked read)', 'event': 'llm.no_answer_charged', 'level': 'warning', 'logger': 'atlas.llm.gateway', 'timestamp': '2026-12-16T16:16:56.060718Z'}
+{'provider': 'openai_compatible', 'model': 'deepseek-v4-pro', 'attempt': 1, 'wait_seconds': 1.0, 'error': 'deepseek-v4-pro: RemoteProtocolError: peer closed connection without sending complete message body (incomplete chunked read)', 'event': 'llm.retry', 'level': 'warning', 'logger': 'atlas.llm.gateway', 'timestamp': '2026-12-16T16:16:56.061312Z'}
+[macro 2021-06-07] 307s views 18 problems [] spend 0.1389
+{'agent': 'technical_analyst', 'agent_run_id': '01M9ZTM10Q91Q4QMBASH2CRZ7B', 'unknown': [], 'uncited': [], 'problems': ['every sentence that states a number needs an [E:<id>] tag of its evidence; these have none: "The caveat is that RSI(14) at 75.2 is in the 100th own percentile and 94th universe percentile, i.e."'], 'event': 'agent.low_quality', 'level': 'warning', 'logger': 'atlas.agents.base', 'timestamp': '2026-12-16T16:23:13.546672Z'}
+{'agent': 'technical_analyst', 'agent_run_id': '01M9ZTM4RHC4600H87HD9X0916', 'unknown': [], 'uncited': [], 'problems': ['every sentence that states a number needs an [E:<id>] tag of its evidence; these have none: "risks[2]: Volume_z_21d of +1.79 sd (own 95, universe 95) on a down week suggests distribution near the 66.25-66.92 resis"', 'every number must be stated by an evidence item cited in the same sentence: put the [E:<id>] of the item that states each number in that sentence (several tags are fine), or drop the number. These sentences state a number that the evidence they cite does not hold: "RSI_14 at 55.0 (own 50, universe 29) is neutral, and MACD 0.98 sits below its signal 1.24 with a negative histogram of -" (not stated: 14, 55.0, 29)'], 'event': 'agent.low_quality', 'level': 'warning', 'logger': 'atlas.agents.base', 'timestamp': '2026-12-16T16:23:14.380210Z'}
+[event 2021-04-26] triggers 3s draft 197s opened ['DOV', 'EW', 'IBM', 'ISRG', 'NFLX', 'PPG', 'UAL'] problems [] spend 0.2172
+[follow 2021-04-27] 4s closed {} problems []
+[follow 2021-04-28] 4s closed {} problems []
+[follow 2021-04-29] 4s closed {} problems []
+[follow 2021-04-30] 4s closed {} problems []
+[follow 2021-05-03] 4s closed {} problems []
+[follow 2021-05-04] 4s closed {} problems []
+[follow 2021-05-05] 4s closed {} problems []
+[follow 2021-05-06] 4s closed {} problems []
+[follow 2021-05-07] 4s closed {} problems []
+[follow 2021-05-10] 4s closed {} problems []
+[follow 2021-05-11] 4s closed {} problems []
+[follow 2021-05-12] 4s closed {} problems []
+[follow 2021-05-13] 4s closed {} problems []
+[follow 2021-05-14] 4s closed {} problems []
+[follow 2021-05-17] 4s closed {} problems []
+[follow 2021-05-18] 5s closed {} problems []
+[follow 2021-05-19] 4s closed {} problems []
+[follow 2021-05-20] 5s closed {} problems []
+[follow 2021-05-21] 4s closed {} problems []
+[follow 2021-05-24] 4s closed {} problems []
+[follow 2021-05-25] 4s closed {'DOV': 'hard exit 2021-05-25 (post-event)', 'EW': 'hard exit 2021-05-25 (post-event)', 'IBM': 'hard exit 2021-05-25 (post-event)', 'ISRG': 'hard exit 2021-05-25 (post-event)', 'NFLX': 'hard exit 2021-05-25 (post-event)', 'PPG': 'hard exit 2021-05-25 (post-event)', 'UAL': 'hard exit 2021-05-25 (post-event)'} problems []
+ALL CHECKS OK spend USD 0.2172
