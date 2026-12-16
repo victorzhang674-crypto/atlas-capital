@@ -66,6 +66,20 @@ def test_the_mermaid_chart_draws_the_analysts_inside_the_subgraph() -> None:
         assert name in chart
 
 
+def test_the_mermaid_chart_draws_the_fan_out_to_the_subgraph_and_collect() -> None:
+    # Without the conditional edge's path map LangGraph still routes the `Send`s, but the chart
+    # loses the fan-out and draws `prepare` straight to the end (part 11, run 2 m38 / m41).
+    lines = {line.strip() for line in _graph(Spy(LIGHT_ANALYSTS)).mermaid().splitlines()}
+    assert {
+        "__start__ --> prepare;",
+        "prepare -.-> collect;",
+        "prepare -.-> research\\3a__start__;",
+        "research\\3a__end__ --> collect;",
+        "collect --> __end__;",
+    } <= lines
+    assert "prepare --> __end__;" not in lines
+
+
 def test_an_empty_team_says_so() -> None:
     with pytest.raises(ValueError, match=r"^a light research team needs at least one analyst$"):
         LightTeam(analysts={})

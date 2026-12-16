@@ -1,4 +1,4 @@
-# Stage 40 — triage of mutation run 2's re-run survivors (part 10, 2026-12-16; in progress)
+# Stage 40 — triage of mutation run 2's re-run survivors (parts 10–11, 2026-12-16)
 
 Run 2 on `a341ef8` ([run2/mutmut-run.txt](run2/mutmut-run.txt)): 3,229 mutants, 2,990 killed, 6 survived, 233 suspicious.
 Plain-process re-run of the 239 (233 + 6) on `$TMPDIR/s40/mutcopy2` with each module's test files, the registry
@@ -79,8 +79,78 @@ Event-Driven (checked so far; the `_world` mutants are re-done in part 11):
   the pod's own calendar.
 - `_World.reaction_row` m3, m5, m6 (`n` None / default / 2): newest first; row 0 is the same.
 - `_World.shortable` m5 (`None` for `False`): every read is a truth test (`not s`, `s and …`, `bool(…)`).
-- `EventDrivenPod.__init__` m36, m37, `set_event_book` m3, m4, `triggers` m5: as run 1 (`_previous` / `_previous_known`
-  read only at the book's own day, the empty book's fingerprint unread in `triggers`) — to re-read in part 11.
-- `_world` m24, m25, m31, m33: re-done on the final code in part 11.
+- `EventDrivenPod.__init__` m36 (`_previous = ""`), `set_event_book` m3 (the same): re-read in part 11. `_start` reads
+  `_previous` only when the book is at the draft's own day *and* `_previous_known` is true; a book with no day returns
+  before that, and a book restored with a day has `_previous_known` false (it raises before the read). The one place
+  that makes `_previous_known` true for a dated book, `draft`, sets `_previous` in the same statement. `""` is never read.
+- `__init__` m37, `set_event_book` m4 (`_previous_known = None`): read only by `if not self._previous_known`, and only
+  for a dated book, where the real value is `False`; `None` is falsy too.
+- `triggers` m5 (`EventBook.empty(None)`): the book's `fingerprint` is read only by `require`, `to_dict` and
+  `decide_events` (the next book), none of which `triggers` calls (`_world` and `_slate` read trades and names only).
+- `_world` m21, m24, m25, m31, m33: replaced by the part-11 re-mutation of `_world` on the final code (run 3 below).
 
-Light research (14): not yet triaged (part 11).
+Light research (12; part 11 — each diff read against the code, run 1's part-7 reasons re-checked, not carried over):
+- `_publisher` m22, m24 (`flags.get(name, None)` / `get(name)`): `bool(None)` is `False`, the real default.
+- `_publisher` m25 (`flags.get(name, True)`): the default is never used. `_analyst_work` returns the report and its
+  flag in one update (`{"analyst_reports": {name: …}, "low_quality": {name: low}}`), and `publish` runs only after
+  `join` with no error, so every report's analyst has its flag.
+- `build_light_subgraph` m3, m6 (`input_schema` `None` / omitted: the state schema): the subgraph is entered only by
+  the fan-out's `Send`, whose payload is `symbol` and `as_of`, keys of both schemas; nothing else reaches it.
+- `build_light_subgraph` m10 (`add_node(guarded(…))` without the name): `guarded` sets `run.__name__ = node`, so
+  LangGraph names the node after the analyst, as before. (Part 7's guess, "three nodes named `run`", was wrong; the
+  plain re-run shows the mutant passes, and the code shows why.)
+- `build_light_subgraph` m41 (`add_node(_publisher(…))`): the publisher's function is named `publish`, the node name.
+- `mermaid` m2 (`xray=2`): the subgraph has no subgraph of its own; the charts at `xray` 1, 2 and `True` are equal
+  (checked in part 11 for the three-analyst and a one-analyst team).
+- `run` m10, m20 (`cast(None, …)`): `typing.cast` does nothing at run time.
+- `run` m49, m51 (`flags.get(symbol, None)` / `get(symbol)`): `run` reads the flags only for a symbol in `reports`, and
+  `publish` writes a symbol's reports and flags in one update (an empty flag map for no reports), so the key is there.
+
+Light research, killable (2; part 11):
+- `build_light_research_graph` m38, m41 (the conditional edge's path map `None` / omitted). Part 7 said "the path map
+  only draws": true for execution (the branch returns node names or `Send`s), **but the drawing is public output**:
+  without the map `mermaid()` loses `prepare -.-> collect`, `prepare -.-> research:__start__` and
+  `research:__end__ --> collect`, and draws `prepare --> __end__` (probed in part 11 with only that edge changed).
+  Test: `test_light_research_edges.py::test_the_mermaid_chart_draws_the_fan_out_to_the_subgraph_and_collect`.
+
+## Totals of the triage (run 2's 90 re-run survivors)
+| module | survivors | killable (tests written) | equivalent | re-mutated (`_world`, run 3) |
+|---|---|---|---|---|
+| `global_macro.py` | 20 | 7 | 13 | — |
+| `event_driven.py` | 56 | 7 | 44 | 5 (m21 = A10, m24, m25, m31, m33) |
+| `light_research.py` | 14 | 2 | 12 | — |
+| **all** | **90** | **16** | **69** | **5** |
+
+The final plain round ([final/](final/), expected outcomes in [final/expected.txt](final/expected.txt)) runs the 85
+non-`_world` survivors against the final tests: each killable one must exit 1, each equivalent one 0.
+
+## Run 3: `EventDrivenPod._world` re-mutated on the final code (part 11)
+[run-world.sh](run-world.sh) on `$TMPDIR/s40/mutcopy3` (`git archive` of `4a3d3bf`: [mutated-commit-part11.txt](mutated-commit-part11.txt),
+[mutated-files-part11.sha256](mutated-files-part11.sha256)): **42 mutants (run 2 had 42 for `_world` too), 35 killed, 7
+suspicious** ([run3/mutmut-run-world.txt](run3/mutmut-run-world.txt), [results](run3/mutmut-run-world.txt.results)). Plain
+re-run of the 7 with the Event-Driven test files ([run3/classify-world-event_driven.txt](run3/classify-world-event_driven.txt)):
+m3 killed; 6 survive.
+
+`_world` reads events up to `calendar.offset(day, span + 1)`, `span = max(pre_event_sessions, drift_horizon_sessions) +
+estimate_margin_sessions` (24 by default), and `Events.upcoming` keeps `as_of <= event_date <= end` (inclusive). Its
+readers are `pre_event_candidates` (earliest reaction 1 to `pre_event_sessions` ahead), `drift_exit_by` (via
+`post_event_candidates`: the session before the next earliest reaction, when it is before the drift horizon) and
+`forced_exits` (the session before the earliest reaction is today or past). An event can matter only if its earliest
+reaction is at most `max(pre, drift)` sessions ahead, i.e. its base session (BMO / unknown: on or after the date; AMC:
+the next session) at most `span` ahead: dates up to session `span`. A date after session `span` has base ≥ `span + 1`.
+- **m20 (`span - 1`) — killable**: an estimated BMO date exactly `span` = 24 sessions ahead (earliest reaction 21, the
+  drift horizon) moves a drift short's exit to session 20; the mutant does not read it (exit 21). Test:
+  `test_event_pod_edges.py::test_a_drift_short_exits_before_an_estimated_date_beyond_its_horizon[24]` (the A10 test,
+  parametrized over 23 and 24 sessions; red on m20 in `mutcopy3`: `'2024-05-31' == '2024-05-30'`).
+- m21 (`span + 2`): reads more dates after session `span + 1`; `upcoming_earnings` keeps each name's *first* event, so a
+  later date only adds a name with no nearer one, whose base is beyond `span + 1`: no candidate, no earlier drift exit
+  (the session before its earliest reaction is at or after the drift horizon), no forced exit. Equivalent. (The real
+  `+ 1` is the same: one superfluous session, harmless; the code comment's reason, "a date on a non-session day", does
+  not hold for an inclusive horizon. Noted, not changed: no behaviour depends on it.)
+- m24 (`if names or True`): with no names it calls `view.events([], h)`, which reads no company events (probed: 0 rows on
+  the event world, no error), and `upcoming_earnings(…, symbols=set())` is `{}`: the same empty `events`.
+- m25 (`view.events(None, h)`): all names' events (blocked ones still dropped by the view), then `upcoming_earnings`
+  keeps `names` only; the real call reads `names` less the blocked ones. Estimated dates are derived per symbol from its
+  own 8-Ks. The same events.
+- m31, m33 (`symbols` `None` / omitted): `view.events(names, h)` already returns only `names`' company events (and
+  macro rows, which have no symbol and are dropped). The same events.

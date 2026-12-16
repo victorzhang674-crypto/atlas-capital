@@ -1,0 +1,14 @@
+atlas.orchestration.light_research.x__publisher__mutmut_22 0 60 passed in 38.58s
+atlas.orchestration.light_research.x_build_light_research_graph__mutmut_38 1 1 failed, 56 passed in 38.57s
+atlas.orchestration.light_research.x__publisher__mutmut_24 0 60 passed in 38.60s
+atlas.orchestration.light_research.x__publisher__mutmut_25 0 60 passed in 38.70s
+atlas.orchestration.light_research.x_build_light_subgraph__mutmut_3 0 60 passed in 34.19s
+atlas.orchestration.light_research.x_build_light_research_graph__mutmut_41 1 1 failed, 56 passed in 34.15s
+atlas.orchestration.light_research.x_build_light_subgraph__mutmut_10 0 60 passed in 34.35s
+atlas.orchestration.light_research.x_build_light_subgraph__mutmut_41 0 60 passed in 34.30s
+atlas.orchestration.light_research.xǁLightResearchGraphǁmermaid__mutmut_2 0 60 passed in 34.89s
+atlas.orchestration.light_research.xǁLightResearchGraphǁrun__mutmut_10 0 60 passed in 34.86s
+atlas.orchestration.light_research.x_build_light_subgraph__mutmut_6 0 60 passed in 34.89s
+atlas.orchestration.light_research.xǁLightResearchGraphǁrun__mutmut_20 0 60 passed in 34.86s
+atlas.orchestration.light_research.xǁLightResearchGraphǁrun__mutmut_51 0 60 passed in 18.57s
+atlas.orchestration.light_research.xǁLightResearchGraphǁrun__mutmut_49 0 60 passed in 18.57s

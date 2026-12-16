@@ -210,17 +210,13 @@ def test_a_drift_short_exits_before_next_earnings_a_month_ahead(late_lake: Lake)
     assert live["BAC"]["exit_by"] == CAL.prev_session(BAC_LATE).isoformat()
 
 
-BAC_ESTIMATED = CAL.offset(DAY, 23)  # 2024-06-04, BMO, estimated: 34 calendar days ahead
-
-
-@pytest.fixture(scope="module")
-def estimated_lake(tmp_path_factory: pytest.TempPathFactory) -> Lake:
-    """BAC's next earnings known only as an estimate (its 8-K of 52 weeks before
-    `BAC_ESTIMATED`, BMO): 23 sessions ahead, beyond the 21-session drift horizon, but its
-    earliest reaction (3 sessions of margin) is 20 sessions ahead, inside it."""
+def _estimated_lake(root: Path, ahead: int) -> Lake:
+    """BAC's next earnings known only as an estimate (its 8-K of 52 weeks before the session
+    `ahead` sessions after `DAY`, BMO)."""
+    estimated = CAL.offset(DAY, ahead)
     frame = events_frame()
     frame = frame.loc[frame["symbol"] != "BAC"]
-    eight_k = BAC_ESTIMATED - timedelta(weeks=52)
+    eight_k = estimated - timedelta(weeks=52)
     when = datetime.combine(eight_k, datetime.min.time(), UTC) + timedelta(hours=11)
     bac = events_frame().loc[lambda f: f["symbol"] == "BAC"].head(1).copy()
     bac["event_id"], bac["event_date"] = f"sec_8k-BAC-{eight_k}", eight_k
@@ -229,19 +225,33 @@ def estimated_lake(tmp_path_factory: pytest.TempPathFactory) -> Lake:
     frame = pd.concat([frame, bac], ignore_index=True)
     for col in ("event_time", "available_at"):
         frame[col] = pd.to_datetime(frame[col], utc=True).dt.as_unit("us")
-    return _variant_lake(tmp_path_factory.mktemp("event-estimated"), frame)
+    return _variant_lake(root, frame)
+
+
+@pytest.fixture(scope="module", params=[23, 24])
+def estimated_lake(
+    request: pytest.FixtureRequest, tmp_path_factory: pytest.TempPathFactory
+) -> tuple[Lake, int]:
+    """`(lake, ahead)`: BAC's estimated date 23 sessions ahead (2024-06-04, 34 calendar days) or
+    24, `drift_horizon_sessions + estimate_margin_sessions`, the last session whose estimate can
+    still move the exit (part 11, `_world` m20 of run 3 reads one session short of it). Both are
+    beyond the 21-session drift horizon; their earliest reactions (3 sessions of margin), 20 and
+    21 sessions ahead, are inside it."""
+    ahead = int(request.param)
+    return _estimated_lake(tmp_path_factory.mktemp(f"event-estimated-{ahead}"), ahead), ahead
 
 
 def test_a_drift_short_exits_before_an_estimated_date_beyond_its_horizon(
-    estimated_lake: Lake,
+    estimated_lake: tuple[Lake, int],
 ) -> None:
     # A10 (mutation run 2, `_world` m21): the events are read far enough ahead for the drift
     # rule — the horizon plus the estimate margin — so the short's hard exit is the session
-    # before the earliest reaction (session 19), not the drift horizon (session 21).
+    # before the earliest reaction (sessions 19 and 20), not the drift horizon (session 21).
+    lake, ahead = estimated_lake
     pod = event_pod(FakeLLM({AGENT: answer_from_prompt({"BAC": S})}))
-    report = pod.propose_report(_ctx(estimated_lake))
+    report = pod.propose_report(_ctx(lake))
     live = {t["symbol"]: t for t in report.details["live"]}
-    assert live["BAC"]["exit_by"] == CAL.offset(DAY, 19).isoformat()
+    assert live["BAC"]["exit_by"] == CAL.offset(DAY, ahead - 3 - 1).isoformat()
 
 
 def test_an_estimated_date_twelve_sessions_ahead_is_a_pre_event_name(late_lake: Lake) -> None:
