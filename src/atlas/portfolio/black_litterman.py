@@ -330,7 +330,9 @@ class BLView:
 class BLResult:
     """What `expected_returns` returns (all returns annual arithmetic fractions).
 
-    `expected`: the contract (mu and the source contributions). `symbols`: the names that got
+    `expected`: the contract (mu and the source contributions; a pod's contribution is its share
+    of the **joint** posterior, including coupling with the other pods' views through A+, not the
+    posterior that pod would give alone). `symbols`: the names that got
     a mu, in universe order. `prior`: pi including the momentum tilt, `tilt`: the tilt alone,
     `mu_bl`: the posterior mean before the output clip. `sigma_bl`: Sigma + M, annual, exactly
     symmetric and positive definite; `cov_mean`: M. `pick`: the pick matrix (one row per placed

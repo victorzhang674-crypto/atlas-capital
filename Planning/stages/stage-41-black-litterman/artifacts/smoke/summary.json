@@ -811,6 +811,6 @@
     "2020-03-23 zero_alpha S2",
     "2020-03-23 equilibrium S2"
   ],
-  "judgement": "OTHER FAILURE: stop and report",
+  "judgement": "accepted by orchestrator decision D11 (T1 mean 2021, T2 2021, S2 2020 recorded FAILED as pre-registered; S1, T3 and T1 corr pass)",
   "total_s": 42.0
 }

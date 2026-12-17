@@ -3,6 +3,8 @@
 > **v2 — final** (2026-12-16, orchestrator part 2). It replaces v1, which a read-only review found to have 4 blockers and 39 other findings. Every finding is decided in [§ Review of v1](#review-of-v1--decisions-findings-143). The raw review is in `artifacts/plan-review/journal.jsonl`, and v1 is in git (`4426af6`).
 >
 > **v2.1 amendment** (2026-12-17, orchestrator part 3): decision D10 after the first Task 8 smoke run. `sector_relative` rows are market-hedged too (R7 amended), T3 is restated for the new row, and checks S1–S3 are pre-registered before the re-run. See [§ Amendment v2.1](#amendment-v21--task-8-decision-d10-2026-12-17).
+>
+> **v2.2 amendment** (2026-12-17, orchestrator part 3): decision D11 after run 2. The T1 mean, T2 and S2 failures are recorded FAILED as pre-registered and accepted with their mechanism (S1 proves exactly that the stock pods carry no market information), and R10 is corrected. See [§ Amendment v2.2](#amendment-v22--task-8-decision-d11-2026-12-17).
 
 - **Brief:** [brief.md](brief.md)
 - **Status:** IN PROGRESS
@@ -317,6 +319,41 @@ Written by the orchestrator, part 3 ("Continue Stage 41 (part 3) — orchestrato
 - **`_per_listing`** is imported from `factor_model` (a private name). This reuses the risk model's own per-listing rule (R6) instead of deriving it again.
 
 **Decisions-log row (the executor adds it):** `| 2026-12-17 | 41 | D10: sector_relative view rows are market-hedged (p = e_i − sector mean − (β_i − β̄_S)·w_mkt); T3 restated for the new row; S1–S3 pre-registered before smoke run 2; T1's no-view mean bound recorded as a plan error (it cannot be reached for a long-biased set on 39% of the cap under hedged rows), so if only it fails it is recorded FAILED and does not block | Smoke run 1 (2021-06-07): Systematic sector-relative rows alone implied a −2.3% market move (w′Σp = σ²(β_i − β̄_S) ≠ 0), against R7's own reason and spec §3.6/§9; total rows alone gave w′Δμ = 0 exactly ([plan § Amendment v2.1](stages/stage-41-black-litterman/plan.md)) |`
+
+## Amendment v2.2 — Task 8 decision D11 (2026-12-17)
+Written by the orchestrator, part 3, in answer to executor 3a's stop after run 2 (`87ece96`).
+
+**What run 2 showed** (D10 in place; run 1 kept in `artifacts/smoke/run1/`):
+- **T3 passes** on all four runs. **S1 passes exactly**: about 1e-17 for the stock pods together and for each alone, on both days and in both modes. Without the Global Macro rows, the stock pods carry no market information at all.
+- **T1's mean fails** on 2021-06-07: +1.87% in the all-pods run. For `fundamental_ls` alone, the no-view mean is −2.12% equal-weighted and −0.30% cap-weighted, and the zero-sum identity holds (+0.18% / −0.18%).
+- **T2 fails** on 2021-06-07: +3.55% in both modes. Market move: macro alone +2.10% (zero_alpha) / −4.03% (equilibrium); all pods +5.79% / −0.49%; difference +3.69% / +3.54%. On 2020-03-23, T2 passes (+0.56%).
+- **S2 fails** on 2020-03-23: corr +0.445 (limit 0.3). The spillover is small there: no-view mean −0.26% equal-weighted, +0.05% cap-weighted. On 2021-06-07, S2 passes (−0.219).
+
+**D11: the three failures are recorded as FAILED as pre-registered and accepted, with their mechanism. No threshold is edited.**
+- **T1 mean.** This is the zero-sum identity of hedged alphas, as decided in v2.1.
+- **T2: the stock pods' views reconciled with the macro pod's absolute ETF views.**
+  - The stock rows have w′Σp = 0, so w′Δμ = τ·Σ_{j∈macro} (w′Σp_j)·(A⁺s)_j: only the macro rows carry the market.
+  - With macro rows present, the stock pods' share of the market move is τ·Σ_{j∈macro}(w′Σp_j)·Σ_{k∈stock}(A⁺)_{jk}s_k. It depends on the macro rows being there, not on the macro pod's Q. That is why T2 is identical in both prior modes.
+  - Example: "energy names will lag the market" (relative) together with "XLE returns x" (absolute) implies something about the market. BL is meant to blend views this way (brief: "BL blends them"; R8).
+  - The design intent holds exactly: without the macro pod there is no market move (S1).
+- **S2: spillover through sector and style covariances.** On 2020-03-23 this spillover happens to correlate with β, but it is not a market bet: w′Δμ = 0 exactly, and the means are a fraction of a percent. Hedged rows guarantee w′Σp = 0, not zero correlation across names. The 0.3 bound had no structural basis (the orchestrator's pre-registration error).
+- **Why these checks failed.** They were written expecting hedged rows to remove every β-related and market effect, even in the joint run. That expectation was wrong; it is a plan error, not a code defect. The property they were meant to protect (no market bet from stock picks) is proven exactly by S1, and on the unit level by the Task 6 and D10 tests.
+- **Correction to R10.** A pod's entry in `source_contributions` is its share of the **joint** posterior. With views from several pods, it includes coupling terms through A⁺, so it is **not** a pod-alone posterior. Stage 42 cannot use it "without cross-pod spill", as R10 claimed. On 2021-06-07 the stock pods' entries carried a +3.55% market component that exists only together with the macro rows.
+
+**What the executor does (test-first where code or docs tests change):**
+1. In `docs/black-litterman.md`, add a section **"Cross-pod coupling"**: T2's mechanism in plain words, with the 2021-06-07 numbers and the energy/XLE example. In the same place, briefly explain T1's zero-sum offset and S2's factor spillover.
+   - Correct every place that says a pod's own μ has no cross-pod spill: R10's line in the docs, the `BLResult` and contribution docstrings, and `docs/pods.md` if it says so.
+   - Extend `test_the_black_litterman_page_explains_the_stage` so it requires the new heading. Run it red first.
+2. Task 8 records:
+   - in the worklog and the Task 8 section of `verification.md`, list T1 mean, T2 and S2 as **FAILED as pre-registered**, each with its numbers and D11's reason;
+   - keep run 1 and run 2;
+   - set the smoke summary's `judgement` to "accepted by orchestrator decision D11".
+3. Backlog:
+   - **→ 42:** the joint μ can carry a market component from cross-pod coupling (2021-06-07: +3.7 pp beyond the macro views alone, from market-neutral stock views). Stage 42 bounds it with the beta band and decides whether per-pod sizing uses the joint entries or pod-alone posteriors.
+   - **→ 54:** whether the coupling of absolute ETF views and relative stock views should be damped, for example through view-error correlation, together with the R18 item.
+4. Add the Decisions-log row below. Commit `stage-41 (part 3): task 8 — real-lake smoke run (D11)` and push. Then update `handoffs/executor-handoff-3.md`: Task 8 done; next is Task 9.
+
+**Decisions-log row:** `| 2026-12-17 | 41 | D11: smoke run 2 — T1's no-view mean (2021), T2 (2021, +3.55%) and S2 (2020, corr 0.445) recorded FAILED as pre-registered and accepted; no threshold edited; R10 corrected (a pod's contribution is its share of the joint posterior, including cross-pod coupling, not a pod-alone posterior); Backlog → 42 (market component from coupling; per-pod sizing) and → 54 | S1 shows the stock pods' rows carry exactly no market information (about 1e-17) without the macro rows; T2's move exists only through BL's intended blending of relative stock views with the Global Macro pod's absolute ETF views (it does not depend on the macro Q); S2 is sector/style spillover with w′Δμ = 0 and means under 0.3%; the checks expected hedged rows to remove all β and market effects in the joint run, an orchestrator plan error ([plan § Amendment v2.2](stages/stage-41-black-litterman/plan.md)) |`
 
 ## Tasks
 Execute in order. Tick a task only after its tests have run and passed in this part. Every worklog entry names the role and the chat.

@@ -100,6 +100,7 @@ def test_the_black_litterman_page_explains_the_stage() -> None:
         "## Confidence, trust and the cap",
         "## Guardrails",
         "## Correlated views",
+        "## Cross-pod coupling",
         "## Failing safe",
         "## How to call it",
         "## Left to later stages",
@@ -119,6 +120,7 @@ def test_the_black_litterman_page_explains_the_stage() -> None:
         "source_contributions",
     ):
         assert name in page, name
+    assert "without spillover from the other pods" not in page  # R10 corrected by D11
 
 
 def test_the_pods_page_points_to_the_black_litterman_page() -> None:

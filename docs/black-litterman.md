@@ -126,6 +126,38 @@ that is the intended channel for a market view, bounded later by Stage 42's beta
 equity-ETF views at c = 0.5 act like a market view at c ≈ 0.93. The Idzorek map also ignores the
 correlation between views. Stage 54 calibrates per-pod error correlation into Ω.
 
+## Cross-pod coupling
+
+Hedged rows make each stock view market-neutral on its own (`w_mktᵀΣp = 0`), but the posterior is
+one joint calculation, so views from different pods are reconciled with each other. With the
+stock pods alone the market portfolio's implied return does not move at all (about 1e-17 on the
+real lake, both days and both priors). Add the Global Macro pod's **absolute** ETF views and it can
+move, because BL blends the two kinds of view: a relative view such as "energy names will lag the
+market" together with an absolute one such as "XLE returns x" implies something about the market
+itself, and the model passes part of that on. In the formulas, a stock view's share of the market
+move is τ·Σ over macro rows j of `(w_mktᵀΣp_j) × (A⁺ s)_j`: it exists only through the macro rows,
+and it depends on them being present, not on the macro pod's Q (so it is the same in both prior
+modes). On the real lake, 2021-06-07: the macro views alone move the market +2.10% (zero_alpha),
+all pods together +5.79%, so +3.69 points come from the stock views' coupling with the macro rows
+(the stock pods' own entries in `source_contributions` then carry +3.55% of market move). On
+2020-03-23 the coupling was +0.4 points.
+
+Consequences:
+
+- A pod's entry in `source_contributions` is its share of the **joint** posterior, including the
+  coupling with the other pods. It is not the posterior that pod would give alone.
+- Stage 42 bounds the market component with the beta band and decides whether per-pod sizing uses
+  the joint entries or pod-alone posteriors (calling `expected_returns` with that pod's proposal
+  only).
+- **Zero-sum offset (T1).** Hedged alphas have no net market effect, so a long-biased view set
+  that covers 39% of the market cap forces the names without a view to lag, cap-weighted:
+  the equal-weighted mean of those names was −2.1% (cap-weighted −0.3%) on 2021-06-07 with the
+  Fundamental pod alone, and the viewed and unviewed parts of `w_mkt·Δμ` cancel exactly.
+- **Spillover (S2).** A view on one name moves the others through the sector and style
+  covariances. That spillover is not a market bet (`w_mktᵀΔμ = 0`) and is small (means under
+  0.3%), but it can correlate with β across the unviewed names (+0.45 on 2020-03-23): hedged rows
+  guarantee `w_mktᵀΣp = 0`, not zero correlation with β.
+
 ## Failing safe
 
 A view that cannot be placed is dropped with a reason (`expired`, `stale`, `zero_confidence`,
@@ -160,8 +192,9 @@ What comes back:
 
 `ExpectedReturns` (`atlas.core.types`) holds `as_of`, `mu` and `source_contributions`: per
 symbol, `prior` (always present, 0.0 in `zero_alpha`), `momentum`, one entry per pod, and `clip`;
-the sources add up to μ within 1e-9. A pod's own μ is `prior + momentum + its entry`, which Stage
-42's per-pod step can use without spillover from the other pods. `BLResult` adds the covariance
+the sources add up to μ within 1e-9. A pod's entry is its share of the joint
+posterior, including the coupling with the other pods (see Cross-pod coupling), so `prior +
+momentum + its entry` is not what the pod's views would give alone. `BLResult` adds the covariance
 (`sigma_bl`, `cov_mean`), `views`, `dropped`, `capped`, `clipped_views`, `views_by_pod`,
 `horizon_days` (for Stage 43's hurdle), `prior_only` and `counts`.
 
