@@ -69,16 +69,24 @@ Every view stays a view on its own ticker, but each pod forecasts a different th
 |---|---|---|---|
 | `total` | Fundamental L/S (thesis p50, a total return) | market-hedged: `e_i − β_i·w_mkt` | `Q − r_f − β_i × premium` |
 | `excess` | Global Macro (trend Sharpe × vol, an excess return); the default | `e_i` | `Q` |
-| `sector_relative` | Systematic (a Grinold residual against the sector mean) | `e_i − mean of e_j over the name's sector` | `Q` |
+| `sector_relative` | Systematic (a Grinold residual against the sector mean) | market-hedged: `s_i − b_i·w_mkt`, with `s_i = e_i − mean of e_j over the name's sector` and `b_i = β_i − mean of β_j over the sector` | `Q` |
 
-Why the hedged row: a plain row for a long-biased set of total returns on a zero-alpha prior
+Why the hedged rows: a plain row for a long-biased set of total returns on a zero-alpha prior
 makes the model forecast a market rally (every name without a view got +2% to +9% in review). The
 hedged row has `w_mktᵀΣp = 0`, so a stock pick carries no market information: the market
-portfolio's implied return does not move (tested to 1e-12). A `total` view needs the caps
-(`DataError` without `market`). The sector set is the universe's non-ETF names with the same
-sector exposure, found by factor name, so it depends on the `universe` passed. A Global Macro view
-on SPY reaches every stock through Σ (β × the view): that is the intended channel for a market
-view, bounded later by Stage 42's beta band and Stage 43's hedge.
+portfolio's implied return does not move (tested to 1e-12). The same holds for the Systematic
+pod's residual forecasts (decision D10, found on the real lake): the plain sector-relative row
+has `w_mktᵀΣp = σ²_mkt × (β_i − mean β of the sector)`, which is not 0 when the name's beta
+differs from its sector's, so a set of residual forecasts implied a market move of about −2% that
+no pod proposed, and in the `equilibrium` prior the residual forecast fought the CAPM spread
+between the name and its sector. The hedge `b_i·w_mkt` removes exactly that exposure
+(`b_i = s_iᵀΣw_mkt / w_mktᵀΣw_mkt`), so `w_mktᵀΣp = 0` and `p·π_eq = 0`; the sector part `s_i`
+still sums to 0 and Q is unchanged. `total` and `sector_relative` views therefore need the caps
+(`DataError` without `market`, in either prior). The sector set is the universe's non-ETF names
+with the same sector exposure, found by factor name, so it depends on the `universe` passed. A
+Global Macro view on SPY (`excess`, the plain row) reaches every stock through Σ (β × the view):
+that is the intended channel for a market view, bounded later by Stage 42's beta band and Stage
+43's hedge.
 
 ## Confidence, trust and the cap
 
@@ -133,17 +141,17 @@ reserved pod name `prior`/`momentum`/`clip`, missing caps, look-ahead, an old mo
 from atlas.portfolio import expected_returns
 
 result = expected_returns(
-    proposals,                      # at most one PodProposal per pod
-    model,                          # a RiskModel dated before the decision day
+    proposals,  # at most one PodProposal per pod
+    model,  # a RiskModel dated before the decision day
     as_of=decision_day,
-    universe=tradable_names,        # the names that get a mu (required)
-    market=style_inputs,            # per-listing caps (StyleInputs); needed for equilibrium / total
-    trust={"global_macro": 1.0},    # pod id -> trust; missing pods get default_trust
+    universe=tradable_names,  # the names that get a mu (required)
+    market=style_inputs,  # per-listing caps (StyleInputs); needed for equilibrium / total / sector_relative
+    trust={"global_macro": 1.0},  # pod id -> trust; missing pods get default_trust
 )
-mu = result.expected.mu                          # {symbol: annual expected return}
-why = result.expected.source_contributions       # {symbol: {source: contribution}}
-sigma = result.sigma_bl                          # Sigma + M, annual: the optimiser's covariance
-if result.prior_only:                            # no view was placed: keep the current book
+mu = result.expected.mu  # {symbol: annual expected return}
+why = result.expected.source_contributions  # {symbol: {source: contribution}}
+sigma = result.sigma_bl  # Sigma + M, annual: the optimiser's covariance
+if result.prior_only:  # no view was placed: keep the current book
     ...
 ```
 

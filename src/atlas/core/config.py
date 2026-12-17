@@ -344,7 +344,7 @@ class PodConfig(_Frozen):
     view returns, which `atlas.portfolio.black_litterman` uses to place each view on the
     prior's basis: `total` (a total return; placed as a market-hedged alpha), `excess` (an
     excess-of-cash return; the plain absolute row) or `sector_relative` (a residual against
-    the sector mean)."""
+    the sector mean, placed as a market-hedged row too: plan D10)."""
 
     name: str
     enabled: bool = True

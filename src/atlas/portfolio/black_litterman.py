@@ -302,7 +302,9 @@ class BLView:
     premium`; else `q_clipped`). `q_effective`: after the short-horizon shrink toward the
     prior's value of the same portfolio, `prior_value = p . pi`. `confidence_raw`, `trust`,
     `confidence` (effective, used for Omega), `capped`, `horizon_factor` as in `PlacedView`.
-    `beta`: the name's market beta when its row was market-hedged, else None.
+    `beta`: the size b of the market hedge in the view's row (`p = ... - b x w_mkt`) when it
+    was market-hedged, else None: `total`: the name's beta; `sector_relative`: its beta less the
+    mean beta of its sector.
     """
 
     pod: str
@@ -414,7 +416,12 @@ def _place(
     premium: float,
     risk_free: float,
 ) -> tuple[list[_Row], list[DroppedView]]:
-    """Place each view on the prior's basis (plan R7); a view that cannot be placed is dropped."""
+    """Place each view on the prior's basis (plan R7, D10); one that cannot be placed is dropped.
+
+    `total`: `e_i - beta_i w_mkt`, `Q - r_f - beta_i x premium`. `sector_relative`: `e_i - the
+    equal-weighted sector mean - b_i w_mkt`, `b_i = beta_i - the sector's mean beta`, Q
+    unchanged. Both rows have `w_mkt' Sigma p = 0`. `excess`: `e_i`, Q unchanged.
+    """
     n = len(symbols)
     index = {s: i for i, s in enumerate(symbols)}
     placed: list[_Row] = []
@@ -441,6 +448,12 @@ def _place(
                 dropped.append(DroppedView(view.pod, view.ticker, "no_sector_peers"))
                 continue
             p[peers] -= 1.0 / len(peers)
+            # market-hedge the residual row (D10): b = beta_i - the sector's mean beta is the
+            # size of the market exposure `s' Sigma w_mkt / (w_mkt' Sigma w_mkt)` of the sector
+            # part s, so w_mkt' Sigma p = 0 and p . pi_eq = 0 exactly. Q is unchanged.
+            assert beta is not None and w_mkt is not None  # guaranteed by the caller
+            b = float(beta[view.ticker]) - float(np.mean(beta.to_numpy()[peers]))
+            p = p - b * w_mkt
         placed.append(_Row(view, p, q, b))
     return placed, dropped
 
@@ -465,7 +478,8 @@ def expected_returns(
     `universe`: the names that get a mu (required: pass the day's tradable names, never a stale
     snapshot's delisted ones); names the model does not cover are left out and listed.
     `market`: per-listing caps (a `StyleInputs` with `data_date` before `as_of`), needed for the
-    `equilibrium` prior and for `total`-basis views. `trust`: pod id -> trust (missing pods get
+    `equilibrium` prior and for `total`- and `sector_relative`-basis views (both are
+    market-hedged rows, plan D10). `trust`: pod id -> trust (missing pods get
     `default_trust`). `config`: default `load_config()`; `calendar`: default from the config.
 
     A view that cannot be placed is dropped with a reason, never guessed. With no placed view,
@@ -512,7 +526,9 @@ def expected_returns(
         sigma_arr = (cov + cov.T) / 2
         sigma = pd.DataFrame(sigma_arr, index=list(symbols), columns=list(symbols))
 
-    needs_market = bl.prior == "equilibrium" or any(r.basis is ViewBasis.TOTAL for r in rows)
+    needs_market = bl.prior == "equilibrium" or any(
+        r.basis in (ViewBasis.TOTAL, ViewBasis.SECTOR_RELATIVE) for r in rows
+    )
     w_mkt: pd.Series | None = None
     beta: pd.Series | None = None
     delta: float | None = None
@@ -521,8 +537,8 @@ def expected_returns(
     if needs_market and n:
         if market is None:
             raise DataError(
-                "market caps are needed (the equilibrium prior or total-basis views) but "
-                "`market` was not given"
+                "market caps are needed (the equilibrium prior, or total or sector-relative "
+                "views) but `market` was not given"
             )
         w_mkt, no_cap = market_weights(market, symbols, model.etfs)
         w = w_mkt.to_numpy()

@@ -23,6 +23,7 @@ from bl_world import (
     AS_OF,
     CAPS,
     ETFS,
+    SECTOR_OF,
     STOCKS,
     SYMBOLS,
     risk_model,
@@ -726,19 +727,97 @@ def test_excess_views_are_plain_rows_with_q_unchanged() -> None:
         assert x.q_placed == x.q_clipped and x.beta is None
 
 
-def test_sector_relative_rows_sum_to_zero_and_use_the_equal_weighted_sector_mean() -> None:
+def _hedge(res: BLResult, pod: str, ticker: str) -> tuple[np.ndarray, np.ndarray, float]:
+    """A placed row, its sector part `s = p + b w_mkt` and its hedge size b (D10)."""
+    assert res.w_mkt is not None
+    p = _row(res, pod, ticker)
+    (view,) = [x for x in res.views if (x.pod, x.ticker) == (pod, ticker)]
+    assert view.beta is not None
+    return p, p + view.beta * res.w_mkt.to_numpy(), view.beta
+
+
+def test_sector_relative_rows_are_the_equal_weighted_sector_mean_less_the_market_hedge() -> None:
     res = run([prop("systematic", [v("XOM", 0.05, 0.5), v("GOOG", -0.04, 0.5)])])
-    p_xom = _row(res, "systematic", "XOM")
-    assert abs(p_xom.sum()) < 1e-15
+    assert res.beta is not None
+    p_xom, s_xom, b_xom = _hedge(res, "systematic", "XOM")
+    # the sector part sums to 0 and is the equal-weighted sector mean (D10: only then hedged)
+    assert abs(s_xom.sum()) < 1e-12
     for s in ("XOM", "CVX", "COP"):
         expected = 2 / 3 if s == "XOM" else -1 / 3
-        assert p_xom[SYMBOLS.index(s)] == pytest.approx(expected, abs=1e-15)
-    p_goog = _row(res, "systematic", "GOOG")
-    assert abs(p_goog.sum()) < 1e-15
-    assert p_goog[SYMBOLS.index("GOOG")] == pytest.approx(2 / 3)
-    assert p_goog[SYMBOLS.index("GOOGL")] == pytest.approx(-1 / 3)
-    assert np.count_nonzero(p_goog) == 3
-    assert all(x.q_placed == x.q_clipped for x in res.views)
+        assert s_xom[SYMBOLS.index(s)] == pytest.approx(expected, abs=1e-12)
+    assert np.count_nonzero(np.abs(s_xom) > 1e-12) == 3
+    # b_i = beta_i - the sector's mean beta; the full row sums to -b
+    energy = [SYMBOLS.index(s) for s in ("XOM", "CVX", "COP")]
+    assert b_xom == pytest.approx(res.beta["XOM"] - res.beta.iloc[energy].mean(), abs=1e-12)
+    assert p_xom.sum() == pytest.approx(-b_xom, abs=1e-12)
+    p_goog, s_goog, b_goog = _hedge(res, "systematic", "GOOG")
+    assert abs(s_goog.sum()) < 1e-12
+    assert s_goog[SYMBOLS.index("GOOG")] == pytest.approx(2 / 3, abs=1e-12)
+    assert s_goog[SYMBOLS.index("GOOGL")] == pytest.approx(-1 / 3, abs=1e-12)
+    assert np.count_nonzero(np.abs(s_goog) > 1e-12) == 3
+    assert p_goog.sum() == pytest.approx(-b_goog, abs=1e-12)
+    assert all(x.q_placed == x.q_clipped for x in res.views)  # Q is not changed by the hedge
+
+
+def test_sector_relative_rows_carry_no_market_information() -> None:
+    res = run([prop("systematic", [v(s, 0.03, 0.5) for s in ("XOM", "JPM", "PFE", "GOOG")])])
+    assert res.w_mkt is not None
+    w = res.w_mkt.to_numpy()
+    sigma = annual_sigma().to_numpy()
+    for x in res.views:
+        p = _row(res, "systematic", x.ticker)
+        assert abs(w @ sigma @ p) <= 1e-12 * (w @ sigma @ w)  # w' Sigma p = 0 (D10)
+
+
+def test_sector_relative_rows_have_a_zero_equilibrium_prior_value() -> None:
+    res = run(
+        [prop("systematic", [v(s, 0.03, 0.5) for s in ("XOM", "JPM", "PFE", "GOOG")])],
+        bl={"prior": "equilibrium", "momentum_ic": 0.0},
+    )
+    for x in res.views:
+        p = _row(res, "systematic", x.ticker)
+        assert abs(p @ res.prior.to_numpy()) <= 1e-12  # p . pi_eq = 0: no CAPM spread to fight
+        assert x.prior_value == pytest.approx(0.0, abs=1e-12)
+
+
+def _extreme_beta_views() -> list[View]:
+    """Per sector: long the lowest-beta name and short the highest-beta one (residual views)."""
+    w, _ = market_weights(MARKET, SYMBOLS, ETFS)
+    beta = pd.Series(market_betas(annual_sigma().to_numpy(), w.to_numpy()), index=list(SYMBOLS))
+    out: list[View] = []
+    for sector in sorted(set(SECTOR_OF.values())):
+        names = [s for s in STOCKS if SECTOR_OF[s] == sector]
+        out.append(v(beta[names].idxmin(), 0.04, 0.6))
+        out.append(v(beta[names].idxmax(), -0.04, 0.6))
+    return out
+
+
+def test_sector_relative_views_only_move_the_market_by_nothing_unlike_the_unhedged_row() -> None:
+    views = _extreme_beta_views()
+    res = run([prop("systematic", views)], bl={"momentum_ic": 0.0})
+    assert res.w_mkt is not None and res.beta is not None
+    w = res.w_mkt.to_numpy()
+    sigma = annual_sigma().to_numpy()
+    move = float(w @ (res.mu_bl - res.prior).to_numpy())
+    assert abs(move) <= 1e-12
+    # the same views on the unhedged row (the hedge b w_mkt added back), same Q and Omega
+    hedge = np.array([x.beta for x in res.views])
+    p_plain = res.pick.to_numpy() + np.outer(hedge, w)
+    q = np.array([x.q_effective for x in res.views])
+    omega = idzorek_omega(
+        res.pick.to_numpy(), sigma, np.array([x.confidence for x in res.views]), tau=0.05
+    )
+    plain = bl_posterior(res.prior.to_numpy(), sigma, p_plain, q, omega, tau=0.05)
+    move_plain = float(w @ (plain.mu - res.prior.to_numpy()))
+    assert abs(move_plain) > 1e-3  # a clear market bet that no pod proposed
+
+
+def test_sector_relative_views_need_the_caps_in_either_prior() -> None:
+    views = [prop("systematic", [v("XOM", 0.05, 0.5)])]
+    with pytest.raises(DataError, match="market"):
+        run(views, market=None)
+    with pytest.raises(DataError, match="market"):
+        run(views, bl={"prior": "equilibrium"}, market=None)
 
 
 def test_sector_relative_drops_etfs_and_names_alone_in_their_sector() -> None:
