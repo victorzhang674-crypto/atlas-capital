@@ -1,27 +1,56 @@
 """Stage 41 Tasks 3-6: the Black-Litterman maths, the Idzorek mapping and `expected_returns`.
 
-Task 3 (this part): the maths against He & Litterman (1999). The reference values come from
+Task 3: the maths against He & Litterman (1999). The reference values come from
 `artifacts/reference/he_litterman_reference.py` (mpmath at 50 digits in the precision form,
 cross-checked with PyPortfolioOpt); the fixture holds its raw output and its provenance.
 The paper's printed optimal-weights table could not be obtained (plan R3c): the weights
 below are "computed from the paper's inputs; printed table not obtained".
+Task 4: Idzorek's confidence mapping. Task 6: `expected_returns` on a synthetic risk model
+with real factor names (`bl_world.py`).
 """
 
 import json
+import math
+from collections.abc import Mapping, Sequence
+from datetime import date, timedelta
 from pathlib import Path
+from typing import Any
 
 import numpy as np
+import pandas as pd
 import pytest
+from bl_world import (
+    AS_OF,
+    CAPS,
+    ETFS,
+    STOCKS,
+    SYMBOLS,
+    risk_model,
+    style_inputs,
+)
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
+from structlog.testing import capture_logs
 
+from atlas.agents.pods.base import proposal_id_for
+from atlas.core.calendar import TradingCalendar
+from atlas.core.config import AtlasConfig, BlackLittermanConfig, PortfolioConfig
+from atlas.core.errors import ConfigError, DataError, LookAheadError
+from atlas.core.types import ExpectedReturns, PodProposal, View
 from atlas.portfolio.black_litterman import (
+    BLResult,
     bl_posterior,
     equilibrium_prior,
+    expected_returns,
     idzorek_omega,
     market_betas,
+    market_weights,
+    momentum_tilt,
     risk_aversion,
+    sectors_of,
 )
+from atlas.quant.alpha.calibration import grinold_alpha
+from atlas.quant.risk_model.factor_model import RiskModel
 
 FIXTURE = json.loads((Path(__file__).parent / "fixtures" / "he_litterman_1999.json").read_text())
 
@@ -479,3 +508,598 @@ def test_remaining_input_errors_are_refused() -> None:
         bl_posterior(np.zeros((7, 1)), SIGMA, P, Q, np.ones(2), tau=TAU)
     with pytest.raises(ValueError, match="p must be a matrix"):
         idzorek_omega(P[0], SIGMA, np.array([0.5]), tau=TAU)
+
+
+# --- Task 6: `expected_returns` end to end (plan R5-R15) ------------------------------------------
+# The world is a synthetic risk model with real factor names (`bl_world.py`).
+
+
+CAL = TradingCalendar(config=AtlasConfig().calendar)
+PER = 252
+MODEL = risk_model()
+MARKET = style_inputs()
+
+
+def cfg_with(
+    bl: Mapping[str, Any] | None = None, bases: Mapping[str, str] | None = None
+) -> AtlasConfig:
+    base = AtlasConfig()
+    pods = {
+        name: pod.model_copy(update={"view_basis": (bases or {}).get(name, pod.view_basis)})
+        for name, pod in base.pods.items()
+    }
+    return AtlasConfig(
+        pods=pods,
+        portfolio=PortfolioConfig(black_litterman=BlackLittermanConfig(**(bl or {}))),
+    )
+
+
+def v(ticker: str, r: float, c: float, h: int = 21) -> View:
+    return View(ticker=ticker, exp_return=r, confidence=c, horizon_days=h)
+
+
+def prop(pod: str, views: Sequence[View] = (), *, day: date = AS_OF, **kw: Any) -> PodProposal:
+    return PodProposal(
+        id=proposal_id_for(pod, day), pod=pod, as_of=day, views=tuple(views), rationale="t", **kw
+    )
+
+
+def run(
+    proposals: Sequence[PodProposal],
+    *,
+    bl: Mapping[str, Any] | None = None,
+    bases: Mapping[str, str] | None = None,
+    universe: Sequence[str] = SYMBOLS,
+    model: RiskModel = MODEL,
+    market: Any = MARKET,
+    trust: Mapping[str, float] | None = None,
+    as_of: date = AS_OF,
+) -> BLResult:
+    return expected_returns(
+        proposals,
+        model,
+        as_of=as_of,
+        universe=universe,
+        market=market,
+        trust=trust,
+        config=cfg_with(bl, bases),
+        calendar=CAL,
+    )
+
+
+def annual_sigma(symbols: Sequence[str] = SYMBOLS) -> pd.DataFrame:
+    return MODEL.cov(list(symbols)) * PER
+
+
+def tilt_expected(ic: float = 0.01) -> pd.Series:
+    z = MODEL.exposures["momentum"].loc[list(STOCKS)]
+    sig = (MODEL.specific_var.loc[list(STOCKS)] * PER) ** 0.5
+    out = grinold_alpha(z, ic, sig, horizon=21, periods=PER)
+    return out.reindex(list(SYMBOLS)).fillna(0.0)
+
+
+# Seven long `total` views on names that are 22% of the fixture's market cap (the fund's real
+# view sets are a small share of the market too; the smoke run checks it on the real lake).
+LONG_TOTAL = [v(s, 0.20, 0.6, 63) for s in ("COP", "GS", "PFE", "MRK", "BAC", "CVX", "XOM")]
+NO_VIEW = [s for s in SYMBOLS if s not in {x.ticker for x in LONG_TOTAL}]
+
+
+def fund(*views: View) -> PodProposal:
+    return prop("fundamental_ls", views)
+
+
+def macro(*views: View) -> PodProposal:
+    return prop("global_macro", views)
+
+
+# priors ------------------------------------------------------------------------------------------
+
+
+def test_zero_alpha_prior_is_the_momentum_tilt_from_grinold() -> None:
+    res = run([])
+    assert np.allclose(res.prior.to_numpy(), tilt_expected().to_numpy(), rtol=0, atol=1e-15)
+    assert res.prior["SPY"] == 0.0  # ETF exposures are time-series betas: no tilt
+    # magnitude pinned independently of grinold_alpha: ic * sigma_spec * z * sqrt(P / h)
+    z = MODEL.exposures.loc["XOM", "momentum"]
+    sig = math.sqrt(PER * MODEL.specific_var["XOM"])
+    assert res.prior["XOM"] == pytest.approx(0.01 * sig * z * math.sqrt(PER / 21), rel=1e-12)
+    assert res.prior_only is True
+    assert res.delta is None and res.beta is None  # not needed without an equilibrium or `total`
+
+
+def test_momentum_ic_zero_turns_the_tilt_off() -> None:
+    res = run([], bl={"momentum_ic": 0.0})
+    assert not res.prior.any()
+    assert all(set(s) == {"prior"} for s in res.expected.source_contributions.values())
+
+
+def test_a_model_without_a_momentum_factor_needs_ic_zero() -> None:
+    no_mom = risk_model(with_momentum=False)
+    with pytest.raises(ConfigError, match="momentum"):
+        run([], model=no_mom)
+    assert not run([], model=no_mom, bl={"momentum_ic": 0.0}).prior.any()
+
+
+def test_momentum_tilt_function_matches_and_is_zero_for_etfs() -> None:
+    t = momentum_tilt(MODEL, SYMBOLS, 0.01, horizon=21, periods=PER)
+    assert np.allclose(t.to_numpy(), tilt_expected().to_numpy(), rtol=0, atol=1e-15)
+    assert not momentum_tilt(MODEL, SYMBOLS, 0.0, horizon=21, periods=PER).any()
+
+
+def test_equilibrium_prior_is_delta_sigma_w_plus_the_tilt() -> None:
+    res = run([], bl={"prior": "equilibrium"})
+    w, no_cap = market_weights(MARKET, SYMBOLS, ETFS)
+    sigma = annual_sigma()
+    sigma_mkt = math.sqrt(float(w.to_numpy() @ sigma.to_numpy() @ w.to_numpy()))
+    delta = 0.4 / sigma_mkt
+    assert res.delta == pytest.approx(delta, rel=1e-12)
+    assert res.premium == pytest.approx(0.4 * sigma_mkt, rel=1e-12)
+    pi_eq = delta * (sigma.to_numpy() @ w.to_numpy())
+    assert np.allclose(res.prior.to_numpy(), pi_eq + tilt_expected().to_numpy(), atol=1e-14)
+    assert res.prior["SPY"] != 0.0  # an ETF's equilibrium return comes from the covariance
+    assert no_cap == ()
+    contrib = res.expected.source_contributions
+    assert contrib["XOM"]["prior"] == pytest.approx(pi_eq[SYMBOLS.index("XOM")], abs=1e-14)
+
+
+def test_market_weights_are_per_listing() -> None:
+    w, _ = market_weights(MARKET, SYMBOLS, ETFS)
+    assert w["SPY"] == 0.0 and w.sum() == pytest.approx(1.0)
+    others = CAPS.drop(["GOOGL", "GOOG"]).sum()
+    combined = w["GOOGL"] + w["GOOG"]
+    # the company's cap counted once, not once per listing
+    assert combined == pytest.approx(CAPS["GOOGL"] / (others + CAPS["GOOGL"]), rel=1e-12)
+
+
+def test_missing_caps_are_listed_and_all_missing_is_an_error() -> None:
+    bad = CAPS.copy()
+    bad["GS"] = float("nan")
+    bad["BAC"] = -5.0
+    bad["COP"] = 0.0
+    w, no_cap = market_weights(style_inputs(caps=bad), SYMBOLS, ETFS)
+    assert set(no_cap) == {"GS", "BAC", "COP"} and w[list(no_cap)].eq(0).all()
+    assert run([], bl={"prior": "equilibrium"}, market=style_inputs(caps=bad)).no_cap == tuple(
+        sorted(no_cap)
+    )
+    with pytest.raises(DataError, match="cap"):
+        market_weights(style_inputs(caps=CAPS * float("nan")), SYMBOLS, ETFS)
+
+
+def test_an_equilibrium_prior_or_total_views_need_the_caps() -> None:
+    with pytest.raises(DataError, match="market"):
+        run([], bl={"prior": "equilibrium"}, market=None)
+    with pytest.raises(DataError, match="market"):
+        run([fund(v("XOM", 0.2, 0.5, 63))], market=None)
+    # without total views and with the zero-alpha prior no caps are needed
+    assert run([macro(v("SPY", 0.1, 0.5))], market=None).views
+
+
+# basis placement (R7) ----------------------------------------------------------------------------
+
+
+def _row(res: BLResult, pod: str, ticker: str) -> np.ndarray:
+    idx = [i for i, x in enumerate(res.views) if (x.pod, x.ticker) == (pod, ticker)]
+    assert len(idx) == 1
+    return res.pick.iloc[idx[0]].to_numpy()
+
+
+def test_total_views_are_placed_as_market_hedged_alphas() -> None:
+    res = run([fund(v("XOM", 0.30, 0.6, 63))], bl={"prior": "equilibrium", "momentum_ic": 0.0})
+    assert res.w_mkt is not None and res.beta is not None and res.premium is not None
+    p = _row(res, "fundamental_ls", "XOM")
+    i = SYMBOLS.index("XOM")
+    e = np.zeros(len(SYMBOLS))
+    e[i] = 1.0
+    assert np.allclose(p, e - res.beta["XOM"] * res.w_mkt.to_numpy(), atol=1e-15)
+    sigma = annual_sigma().to_numpy()
+    assert abs(res.w_mkt.to_numpy() @ sigma @ p) < 1e-14  # carries no market information
+    assert abs(p @ res.prior.to_numpy()) < 1e-14  # p . pi_eq = 0 exactly
+    (view,) = res.views
+    q_arith = view.q_arith
+    assert view.q_placed == pytest.approx(q_arith - 0.0 - res.beta["XOM"] * res.premium, abs=1e-15)
+    assert view.beta == pytest.approx(res.beta["XOM"])
+
+
+def test_long_biased_total_views_create_no_market_bet_but_excess_ones_do() -> None:
+    hedged = run([fund(*LONG_TOTAL)])
+    plain = run([fund(*LONG_TOTAL)], bases={"fundamental_ls": "excess"})
+    w, _ = market_weights(MARKET, SYMBOLS, ETFS)
+    # the market portfolio's implied return move w' (mu_BL - pi): exactly 0 for hedged rows
+    # (w' Sigma p = 0), a large market bet for plain rows (pinned on the fixture)
+    move = float(w.to_numpy() @ (hedged.mu_bl - hedged.prior).to_numpy())
+    move_plain = float(w.to_numpy() @ (plain.mu_bl - plain.prior).to_numpy())
+    assert abs(move) <= 1e-12 and move_plain > 0.10
+    # names without a view: the spillover mean stays within +-0.5% (hedged) against about 12%
+    # (plain). The plan's |corr(mu, beta)| <= 0.3 is not a unit-level invariant (the fixture has
+    # 7 such names with nearly equal betas); the smoke run pre-registers it on the real lake.
+    spill = pd.Series({s: hedged.expected.mu[s] for s in NO_VIEW})
+    spill_plain = pd.Series({s: plain.expected.mu[s] for s in NO_VIEW})
+    assert abs(spill.mean()) <= 0.005
+    assert spill_plain.mean() > 0.10
+
+
+def test_excess_views_are_plain_rows_with_q_unchanged() -> None:
+    res = run([macro(v("SPY", 0.10, 0.5), v("XOM", -0.05, 0.4))])
+    for x in res.views:
+        p = _row(res, "global_macro", x.ticker)
+        assert p.sum() == 1.0 and p[SYMBOLS.index(x.ticker)] == 1.0 and np.count_nonzero(p) == 1
+        assert x.q_placed == x.q_clipped and x.beta is None
+
+
+def test_sector_relative_rows_sum_to_zero_and_use_the_equal_weighted_sector_mean() -> None:
+    res = run([prop("systematic", [v("XOM", 0.05, 0.5), v("GOOG", -0.04, 0.5)])])
+    p_xom = _row(res, "systematic", "XOM")
+    assert abs(p_xom.sum()) < 1e-15
+    for s in ("XOM", "CVX", "COP"):
+        expected = 2 / 3 if s == "XOM" else -1 / 3
+        assert p_xom[SYMBOLS.index(s)] == pytest.approx(expected, abs=1e-15)
+    p_goog = _row(res, "systematic", "GOOG")
+    assert abs(p_goog.sum()) < 1e-15
+    assert p_goog[SYMBOLS.index("GOOG")] == pytest.approx(2 / 3)
+    assert p_goog[SYMBOLS.index("GOOGL")] == pytest.approx(-1 / 3)
+    assert np.count_nonzero(p_goog) == 3
+    assert all(x.q_placed == x.q_clipped for x in res.views)
+
+
+def test_sector_relative_drops_etfs_and_names_alone_in_their_sector() -> None:
+    universe = [s for s in SYMBOLS if s not in ("CVX", "COP")]
+    res = run(
+        [prop("systematic", [v("SPY", 0.05, 0.5), v("XOM", 0.05, 0.5), v("JPM", 0.05, 0.5)])],
+        universe=universe,
+    )
+    assert {(d.ticker, d.reason) for d in res.dropped} == {
+        ("SPY", "no_sector"),
+        ("XOM", "no_sector_peers"),
+    }
+    assert [x.ticker for x in res.views] == ["JPM"]
+
+
+def test_sectors_are_found_by_name_and_a_stock_needs_exactly_one() -> None:
+    sec = sectors_of(MODEL, SYMBOLS)
+    assert sec["XOM"] == "Energy" and sec["GOOG"] == "Information Technology"
+    assert sec["SPY"] is None
+    broken = risk_model()
+    x = broken.x.copy()
+    x[0, list(broken.factors).index("Financials")] = 1.0  # XOM now has two sector dummies
+    bad = RiskModel(
+        as_of=broken.as_of,
+        symbols=broken.symbols,
+        factors=broken.factors,
+        x=x,
+        f=broken.f,
+        d=broken.d,
+        etfs=broken.etfs,
+    )
+    with pytest.raises(DataError, match="XOM"):
+        sectors_of(bad, SYMBOLS)
+
+
+# several pods on one name (brief task 3) ---------------------------------------------------------
+
+
+def _marginal(q: Sequence[float], c: Sequence[float], var: float) -> float:
+    omega = [var * (1 - ck) / ck for ck in c]
+    num = sum(qk / ok for qk, ok in zip(q, omega, strict=True))
+    return num / (1 / var + sum(1 / ok for ok in omega))
+
+
+def test_conflicting_views_on_one_ticker_are_blended_by_precision() -> None:
+    bl = {"momentum_ic": 0.0}
+    both = run([macro(v("XOM", 0.10, 0.5)), prop("event_driven", [v("XOM", 0.02, 0.5)])], bl=bl)
+    assert len(both.views) == 2
+    mu = both.expected.mu["XOM"]
+    assert 0.02 < mu < 0.10
+    var = 0.05 * annual_sigma().loc["XOM", "XOM"]
+    q = [x.q_effective for x in sorted(both.views, key=lambda x: x.pod)]
+    c = [x.confidence for x in sorted(both.views, key=lambda x: x.pod)]
+    assert mu == pytest.approx(_marginal(q, c, var), rel=1e-10)
+    higher = run([macro(v("XOM", 0.10, 0.8)), prop("event_driven", [v("XOM", 0.02, 0.5)])], bl=bl)
+    assert higher.expected.mu["XOM"] > mu  # more confidence pulls closer to 0.10
+    c = [0.95, 0.95]
+    limit = run([macro(v("XOM", 0.10, 1.0)), prop("event_driven", [v("XOM", 0.02, 1.0)])], bl=bl)
+    assert limit.expected.mu["XOM"] == pytest.approx(
+        _marginal([x.q_effective for x in sorted(limit.views, key=lambda x: x.pod)], c, var),
+        rel=1e-10,
+    )
+
+
+# trust and contributions (brief task 4) ----------------------------------------------------------
+
+
+def test_trust_moves_mu_toward_the_pods_view_and_zero_removes_it() -> None:
+    bl = {"momentum_ic": 0.0}
+    base = run([macro(v("XOM", 0.10, 0.3))], bl=bl).expected.mu["XOM"]
+    more = run([macro(v("XOM", 0.10, 0.3))], bl=bl, trust={"global_macro": 2.0}).expected.mu["XOM"]
+    less = run([macro(v("XOM", 0.10, 0.3))], bl=bl, trust={"global_macro": 0.5}).expected.mu["XOM"]
+    assert 0 < less < base < more < 0.10
+    none = run([macro(v("XOM", 0.10, 0.3))], bl=bl, trust={"global_macro": 0.0})
+    assert none.expected.mu["XOM"] == 0.0 and none.prior_only
+    assert [d.reason for d in none.dropped] == ["zero_confidence"]
+
+
+def test_the_pods_own_confidence_is_used_as_given() -> None:
+    # The Director's and the PM's trusts are inside the pods' confidences; BL does not re-apply
+    # them: with the default trust 1 the effective confidence is the proposal's c.
+    res = run([macro(v("XOM", 0.10, 0.37))])
+    assert res.views[0].confidence == 0.37 and res.views[0].trust == 1.0
+
+
+def test_contributions_sum_to_mu_and_name_every_source() -> None:
+    res = run(
+        [
+            fund(*LONG_TOTAL),
+            macro(v("SPY", 0.08, 0.5), v("XOM", -0.03, 0.4)),
+            prop("systematic", [v("CVX", 0.04, 0.6)]),
+        ],
+        bl={"prior": "equilibrium", "max_abs_mu": 0.07},
+    )
+    contrib = res.expected.source_contributions
+    mu = res.expected.mu
+    assert set(mu) == set(SYMBOLS)
+    for s in SYMBOLS:
+        assert "prior" in contrib[s] and "momentum" in contrib[s]
+        assert math.fsum(contrib[s].values()) == pytest.approx(mu[s], abs=1e-12)
+    assert any("clip" in c for c in contrib.values())  # max_abs_mu 0.07 binds on some names
+    pods = {k for c in contrib.values() for k in c} - {"prior", "momentum", "clip"}
+    assert pods == {"fundamental_ls", "global_macro", "systematic"}
+
+
+def test_a_pod_whose_views_were_all_dropped_has_no_entry_and_a_warning_is_logged() -> None:
+    with capture_logs() as logs:
+        res = run([macro(v("XOM", 0.10, 0.5)), prop("systematic", [v("ZZZZ", 0.05, 0.5)])])
+    assert all("systematic" not in c for c in res.expected.source_contributions.values())
+    warned = [x for x in logs if x["event"] == "black_litterman.pod_without_views"]
+    assert len(warned) == 1 and warned[0]["pod"] == "systematic"
+    assert warned[0]["log_level"] == "warning" and "not_in_universe" in str(warned[0]["reasons"])
+
+
+def test_a_pods_own_mu_equals_mu_minus_the_other_pods_and_the_clip() -> None:
+    res = run([fund(*LONG_TOTAL), macro(v("XOM", -0.03, 0.4))], bl={"prior": "equilibrium"})
+    c = res.expected.source_contributions
+    for s in SYMBOLS:
+        own = c[s]["prior"] + c[s]["momentum"] + c[s].get("global_macro", 0.0)
+        others = c[s].get("fundamental_ls", 0.0) + c[s].get("clip", 0.0)
+        assert own == pytest.approx(res.expected.mu[s] - others, abs=1e-12)
+
+
+# guardrails (R9) ---------------------------------------------------------------------------------
+
+
+def test_mu_is_bounded_even_for_a_thousand_percent_view_and_the_clip_is_recorded() -> None:
+    res = run([macro(v("XOM", 10.0, 0.95, 63), v("SPY", -0.9, 0.9, 63))])
+    assert all(abs(m) <= 0.50 for m in res.expected.mu.values())
+    assert {x.ticker for x in res.clipped_views} == {"XOM", "SPY"}
+    assert all(abs(x.q_clipped) == 0.50 for x in res.clipped_views)
+    tight = run([macro(v("XOM", 0.4, 0.95))], bl={"prior": "equilibrium", "max_abs_mu": 0.03})
+    assert all(abs(m) <= 0.03 + 1e-15 for m in tight.expected.mu.values())
+    assert tight.clipped_names and all(
+        "clip" in tight.expected.source_contributions[s] for s in tight.clipped_names
+    )
+    for s in SYMBOLS:
+        assert math.fsum(tight.expected.source_contributions[s].values()) == pytest.approx(
+            tight.expected.mu[s], abs=1e-12
+        )
+
+
+def test_the_short_horizon_shrink_moves_q_toward_p_pi() -> None:
+    res = run([macro(v("XOM", 0.20, 0.5, 2))], bl={"prior": "equilibrium"})
+    (x,) = res.views
+    p = _row(res, "global_macro", "XOM")
+    p_pi = float(p @ res.prior.to_numpy())
+    assert x.horizon_factor == pytest.approx(0.4)
+    assert x.q_effective == pytest.approx(p_pi + 0.4 * (x.q_placed - p_pi), abs=1e-14)
+    full = run([macro(v("XOM", 0.20, 0.5, 21))], bl={"prior": "equilibrium"}).views[0]
+    assert full.q_effective == full.q_placed
+
+
+def test_a_full_confidence_view_is_capped_so_it_is_not_met_exactly() -> None:
+    res = run([macro(v("XOM", 0.10, 1.0))], bl={"momentum_ic": 0.0})
+    (x,) = res.views
+    assert x.confidence == 0.95 and res.capped == (x,)
+    assert abs(res.mu_bl["XOM"] - x.q_placed) > 1e-3
+
+
+# universe and spillover (R8) ---------------------------------------------------------------------
+
+
+def test_uncovered_names_are_listed_and_views_outside_the_universe_are_dropped() -> None:
+    universe = [s for s in SYMBOLS if s != "CVX"] + ["ZZZZ"]
+    res = run(
+        [macro(v("CVX", 0.1, 0.5), v("ZZZZ", 0.1, 0.5), v("XOM", 0.1, 0.5))], universe=universe
+    )
+    assert res.uncovered == ("ZZZZ",)
+    assert "ZZZZ" not in res.expected.mu and "CVX" not in res.expected.mu
+    assert {(d.ticker, d.reason) for d in res.dropped} == {
+        ("CVX", "not_in_universe"),
+        ("ZZZZ", "not_in_universe"),
+    }
+    assert [x.ticker for x in res.views] == ["XOM"]
+
+
+def test_spillover_to_a_name_without_a_view_equals_gain_times_the_surprise() -> None:
+    res = run([macro(v("XOM", 0.15, 0.7))], bl={"prior": "equilibrium"})
+    assert "CVX" not in {x.ticker for x in res.views}
+    j = SYMBOLS.index("CVX")
+    surprise = np.array(
+        [x.q_effective - _row(res, x.pod, x.ticker) @ res.prior.to_numpy() for x in res.views]
+    )
+    spill = res.gain.to_numpy()[j] @ surprise
+    assert spill != 0.0
+    assert res.mu_bl["CVX"] - res.prior["CVX"] == pytest.approx(spill, abs=1e-14)
+
+
+# time (R12) --------------------------------------------------------------------------------------
+
+
+def test_look_ahead_is_refused() -> None:
+    with pytest.raises(LookAheadError):
+        run([macro(v("XOM", 0.1, 0.5))], as_of=AS_OF - timedelta(days=1))  # proposal dated AS_OF
+    same_day = risk_model(as_of=AS_OF)
+    with pytest.raises(LookAheadError):  # equal: would include the decision day's close
+        run([], model=same_day)
+    with pytest.raises(LookAheadError):
+        run([], model=risk_model(as_of=AS_OF + timedelta(days=3)))
+    with pytest.raises(LookAheadError):
+        run([], market=style_inputs(data_date=AS_OF))
+    with pytest.raises(LookAheadError):
+        run([], market=style_inputs(data_date=AS_OF + timedelta(days=2)))
+
+
+def test_a_model_older_than_the_limit_is_an_error() -> None:
+    old = risk_model(as_of=date(2023, 12, 29))
+    with pytest.raises(DataError, match="model"):
+        run([], model=old, market=style_inputs(data_date=date(2023, 12, 29)))
+    assert run(
+        [],
+        model=old,
+        bl={"max_model_age_sessions": 252},
+        market=style_inputs(data_date=date(2023, 12, 29)),
+    )
+
+
+def test_expired_and_stale_views_reach_dropped() -> None:
+    day = CAL.offset(AS_OF, -12)
+    res = run([prop("global_macro", [v("XOM", 0.1, 0.5, 63), v("CVX", 0.1, 0.5, 3)], day=day)])
+    assert {(d.ticker, d.reason) for d in res.dropped} == {("XOM", "stale"), ("CVX", "expired")}
+    assert res.prior_only
+
+
+# fail safe (R13) ---------------------------------------------------------------------------------
+
+
+def test_no_views_gives_the_prior_and_a_warning() -> None:
+    with capture_logs() as logs:
+        res = run([macro(v("XOM", 0.1, 0.0))], bl={"prior": "equilibrium"})
+    assert res.prior_only is True
+    assert np.allclose(res.mu_bl.to_numpy(), res.prior.to_numpy(), atol=0)
+    assert np.allclose([res.expected.mu[s] for s in SYMBOLS], res.prior.to_numpy(), atol=1e-15)
+    assert any(
+        x["event"] == "black_litterman.prior_only" and x["log_level"] == "warning" for x in logs
+    )
+    # the covariance with no views is (1 + tau) Sigma
+    assert np.allclose(res.sigma_bl.to_numpy(), 1.05 * annual_sigma().to_numpy(), rtol=1e-12)
+
+
+def test_an_empty_universe_gives_an_empty_result() -> None:
+    res = run([macro(v("XOM", 0.1, 0.5))], universe=[])
+    assert res.expected.mu == {} and res.expected.source_contributions == {}
+    assert res.sigma_bl.shape == (0, 0) and res.prior_only is True
+
+
+def test_inconsistent_inputs_raise() -> None:
+    with pytest.raises(ValueError, match="no such configured pod"):
+        run([prop("nobody", [v("XOM", 0.1, 0.5)])])
+    with pytest.raises(ValueError, match="trust"):
+        run([macro(v("XOM", 0.1, 0.5))], trust={"research_director": 0.5})
+    with pytest.raises(ValueError, match="more than one"):
+        run([macro(v("XOM", 0.1, 0.5)), macro(v("CVX", 0.1, 0.5))])
+
+
+# outputs (R15) -----------------------------------------------------------------------------------
+
+
+def test_views_by_pod_horizons_and_counts() -> None:
+    res = run(
+        [
+            macro(v("XOM", 0.10, 0.3, 21), v("SPY", 0.05, 1.0, 21), v("CVX", 0.1, 0.0)),
+            prop("event_driven", [v("XOM", 0.04, 0.6, 63)]),
+        ]
+    )
+    assert dict(res.views_by_pod) == {"global_macro": ("XOM", "SPY"), "event_driven": ("XOM",)}
+    assert res.horizon_days["XOM"] == pytest.approx((0.3 * 21 + 0.6 * 63) / 0.9)
+    assert res.horizon_days["SPY"] == 21 and "CVX" not in res.horizon_days
+    assert res.counts["global_macro"] == {"placed": 2, "capped": 1, "dropped_zero_confidence": 1}
+    assert res.counts["event_driven"] == {"placed": 1, "capped": 0}
+
+
+def test_sigma_bl_is_symmetric_and_psd_and_m_is_the_difference() -> None:
+    res = run([fund(*LONG_TOTAL), macro(v("SPY", 0.1, 0.9))])
+    s = res.sigma_bl.to_numpy()
+    assert np.array_equal(s, s.T)
+    assert np.linalg.eigvalsh(s).min() > 0
+    assert np.linalg.eigvalsh(res.cov_mean.to_numpy()).min() >= -1e-12 * np.trace(s)
+    assert np.allclose(s, annual_sigma().to_numpy() + res.cov_mean.to_numpy(), rtol=0, atol=1e-15)
+
+
+def test_the_result_carries_the_contract_and_pods_that_sent_weights() -> None:
+    res = run([prop("statarb", target_weights={"XOM": 0.01}), prop("event_driven", exits=["CVX"])])
+    assert isinstance(res.expected, ExpectedReturns) and res.expected.as_of == AS_OF
+    assert res.weight_pods == ("statarb",) and res.exit_pods == ("event_driven",)
+    assert list(res.symbols) == list(SYMBOLS)
+
+
+def test_a_logged_summary_line_carries_the_counts() -> None:
+    with capture_logs() as logs:
+        run([macro(v("XOM", 0.1, 0.5))])
+    (line,) = [x for x in logs if x["event"] == "black_litterman.expected_returns"]
+    assert line["placed"] == 1 and line["prior"] == "zero_alpha" and line["names"] == len(SYMBOLS)
+
+
+# properties (D7) ---------------------------------------------------------------------------------
+
+_pods = st.sampled_from(["fundamental_ls", "global_macro", "systematic", "event_driven"])
+_view = st.builds(
+    v,
+    st.sampled_from(list(SYMBOLS)),
+    st.floats(-0.9, 5.0, allow_nan=False, allow_subnormal=False),
+    st.floats(1e-4, 1.0, allow_nan=False, allow_subnormal=False),
+    st.sampled_from([1, 5, 21, 63]),
+)
+
+
+@st.composite
+def _proposals(draw: st.DrawFn) -> list[PodProposal]:
+    pods = draw(st.lists(_pods, min_size=1, max_size=4, unique=True))
+    out = []
+    for pod in pods:
+        views = draw(st.lists(_view, min_size=0, max_size=5, unique_by=lambda x: x.ticker))
+        out.append(prop(pod, views))
+    return out
+
+
+@settings(derandomize=True, deadline=None, max_examples=40)
+@given(proposals=_proposals(), prior=st.sampled_from(["zero_alpha", "equilibrium"]))
+def test_properties_sum_bound_determinism_and_order(
+    proposals: list[PodProposal], prior: str
+) -> None:
+    res = run(proposals, bl={"prior": prior})
+    for s in SYMBOLS:
+        sources = res.expected.source_contributions[s]
+        assert math.fsum(sources.values()) == pytest.approx(res.expected.mu[s], abs=1e-9)
+        assert abs(res.expected.mu[s]) <= 0.50 + 1e-15
+    again = run(proposals, bl={"prior": prior})
+    assert again.expected == res.expected
+    assert np.array_equal(again.sigma_bl.to_numpy(), res.sigma_bl.to_numpy())
+    shuffled = run(list(reversed(proposals)), bl={"prior": prior})
+    assert shuffled.expected == res.expected
+
+
+@settings(derandomize=True, deadline=None, max_examples=25)
+@given(
+    r=st.floats(-0.5, 0.5, allow_nan=False, allow_subnormal=False),
+    ticker=st.sampled_from(list(SYMBOLS)),
+)
+def test_a_single_view_at_the_cap_moves_exactly_the_cap_of_the_way(r: float, ticker: str) -> None:
+    res = run([macro(v(ticker, r, 1.0))], bl={"prior": "equilibrium"})
+    (x,) = res.views
+    p = _row(res, "global_macro", ticker)
+    full = bl_posterior(
+        res.prior.to_numpy(),
+        annual_sigma().to_numpy(),
+        p[None, :],
+        np.array([x.q_effective]),
+        np.zeros(1),
+        tau=0.05,
+    ).mu
+    assert np.allclose(
+        res.mu_bl.to_numpy() - res.prior.to_numpy(),
+        0.95 * (full - res.prior.to_numpy()),
+        rtol=0,
+        atol=1e-12,
+    )
+
+
+def test_a_view_that_agrees_with_the_prior_adds_no_contribution_entry() -> None:
+    res = run([macro(v("XOM", 0.0, 0.5))], bl={"momentum_ic": 0.0})
+    assert len(res.views) == 1 and not res.prior_only
+    assert all(set(c) == {"prior"} for c in res.expected.source_contributions.values())
