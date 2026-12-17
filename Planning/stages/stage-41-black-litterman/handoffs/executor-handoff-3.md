@@ -35,4 +35,4 @@ Run 2's T1 mean (2021), T2 (2021, +3.55%) and S2 (2020, corr 0.445) are recorded
 ## Not yet verified
 The full suite, `make check`, `make test-integration` and CI on the Task 1–8 commits have not been run (only targeted tests, `mypy src/atlas` and ruff); coverage after D10; all mutation testing.
 
-- **Continued by:** (filled in by the next executor's first commit: title and id)
+- **Continued by:** executor part 3b — Agent subagent of the orchestrator local_2f4b12f0-9342-4941-9017-365aca025ba3 (Rule 9.2.5), 2026-12-17

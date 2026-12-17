@@ -158,7 +158,7 @@ A per-pod key, `view_basis: total | excess | sector_relative`, shipped in every 
   - `clip`: `μ_final − μ_BL`, only when clipped.
 - **Sum.** The sources add up to μ_final within 1e-9; the contract validates this.
 - **Reserved names.** `prior`, `momentum` and `clip` are refused as pod ids, case-insensitively (`ValueError`).
-- **A pod's own μ** = `prior + momentum + its entry`. It equals μ minus the other pods' entries and the clip (tested). Stage 42's per-pod step can use it without cross-pod spill (finding 8; Decisions log).
+- **A pod's own μ** = `prior + momentum + its entry`. It equals μ minus the other pods' entries and the clip (tested). Stage 42's per-pod step can use it without cross-pod spill (finding 8; Decisions log). **Corrected by D11 ([§ Amendment v2.2](#amendment-v22--task-8-decision-d11-2026-12-17)):** a pod's entry is its share of the joint posterior and includes cross-pod coupling through A⁺. It is not a pod-alone posterior.
 
 ### R11 What is not a view
 `target_weights` (Stat-Arb, Event-Driven) and `exits` are ignored; the result lists the pods that sent weights. A views-only pod's `max_gross` binds at sizing: Backlog 38 → 41/43 is re-pointed to 42/43.
