@@ -68,4 +68,4 @@ Majors and minors (one line each; numbers refer to the journal order):
 ## Not yet verified
 Everything: no gate of record yet (executor Task 0), no code, no tests.
 
-- **Continued by:** (filled in by this chat after the start: the new orchestrator's title and id)
+- **Continued by:** `Continue Stage 41 (part 2) — orchestrator` (`local_5dd0ee08-5503-4f29-8a84-39a65f5ae9d7`), 2026-12-16.

@@ -1,123 +1,512 @@
 # Stage 41 — Views → Black-Litterman posterior · Plan
 
-> **v1 — under revision.** A read-only review of this version found blockers ([handoff-1.md](handoffs/handoff-1.md), `artifacts/plan-review/`). Only Task 0 may run until the orchestrator issues v2.
+> **v2 — final** (2026-12-16, orchestrator part 2). It replaces v1, which a read-only review found to have 4 blockers and 39 other findings. Every finding is decided in [§ Review of v1](#review-of-v1--decisions-findings-143). The raw review is in `artifacts/plan-review/journal.jsonl`, and v1 is in git (`4426af6`).
 
 - **Brief:** [brief.md](brief.md)
-- **Status:** IN PROGRESS (set by the executor in Task 0)
-- **Kick-off (owner's words):** "please plan, execute and audit stage 41" (2026-12-16); then, when the model-roles rule was being written: "Wait, then use roles" (2026-12-16). Planned, executed and audited in one go, without a review pause (`Project.md` Rule 9.5.2).
+- **Status:** IN PROGRESS
+- **Kick-off (owner's words):** "please plan, execute and audit stage 41" (2026-12-16). When the model-roles rule was being written: "Wait, then use roles" (2026-12-16). On continuing part 2: "please continue with the work until completion". Planned, executed and audited in one go, with no review pause (`Project.md` Rule 9.5.2).
 - **Roles (`Project.md` Rule 9):**
-  - Orchestrator: this plan's author, chat "Stage 41 plan, execute, audit" (`local_29a1156c-dc7c-4196-ac30-ae21525a7c5c`), `claude-opus-5-5`, effort `xhigh` (confirmed with `get_session` `"self"` on 2026-12-16 after the owner's "Wait, then use roles"; the chat had been at `high` and was raised to `xhigh` then). It plans, decides and advises; it executes nothing.
-  - Executor: one `start_session` chat, `claude-sonnet-5-5`, effort `medium`, `use_worktree: false` (this worktree), Tasks 0–9 in order. More executors only for independent tasks with no shared files (none planned).
-  - Auditor: one `start_session` chat, `claude-sonnet-5-5`, effort `high`, started when the executor reports Task 9 done and committed.
-- **Gate check (Rule 4, Rule 9.5.1):** Stage 40 is `DONE` (`PROGRESS.md` box ticked; [stage-40 verification.md](../stage-40-macro-event-pods/verification.md) says ALL CRITERIA VERIFIED with evidence for every criterion; read by the orchestrator). The suite of record is the executor's `uv run pytest -q` on `43612e5` (Task 0). For information only: before Rule 9 reached this branch, this chat ran `uv run pytest -q -p no:cacheprovider` on `54fe643` → 9139 passed, 92 deselected, exit 0 (898 s); that run is not the gate of record (it predates the rule and the `43612e5` docs change).
-- **Pre-rule leftover (disclosed):** before Rule 9 applied to this chat it also drafted `artifacts/reference/he_litterman_reference.py` (not run). The executor owns it from Task 3: review it line by line against the paper's inputs below, change it as needed, run it, and record that it started as an orchestrator draft.
+  - **Orchestrator.** Part 1 was chat "Stage 41 plan, execute, audit" (`local_29a1156c-dc7c-4196-ac30-ae21525a7c5c`), which wrote v1 and the review. Part 2 is chat "Continue Stage 41 (part 2) — orchestrator" (`local_5dd0ee08-5503-4f29-8a84-39a65f5ae9d7`), `claude-opus-5-5`, `xhigh` (confirmed with `get_session` "self", 2026-12-16), which wrote this v2. The orchestrator plans, decides and advises, and executes nothing.
+  - **Executor.** One `start_session` chat (`claude-sonnet-5-5`, `medium`, `use_worktree: false`, this worktree) does Task 0b, then Tasks 1–9 in order. It asks the orchestrator with `SendMessage` (to `local_5dd0ee08-5503-4f29-8a84-39a65f5ae9d7`, or to whichever orchestrator continuation is named later) instead of guessing.
+  - **Auditor.** One `start_session` chat (`claude-sonnet-5-5`, `high`), started once the executor reports Task 9 done, committed and pushed.
+- **Gate check (Rule 4, Rule 9.5.1):**
+  - Stage 40 is `DONE`. The `PROGRESS.md` box is ticked, and [stage-40 verification.md](../stage-40-macro-event-pods/verification.md) says ALL CRITERIA VERIFIED.
+  - Gate of record: the executor's `uv run pytest -q` on `43612e5` gave **9139 passed, 92 deselected, exit 0** (`artifacts/gate-pytest-43612e5.txt`, committed in `4426af6`).
+  - Afterwards, the executor's first launch, which it thought had been killed, finished: also green (9139 passed, 92 deselected, exit 0, 908.85 s). It then overwrote the committed file. The two runs overlapped in time.
+  - **Orchestrator decision: the gate stands and no solo re-run is needed.** Both runs are full-suite runs of the same commit and both are green. Overlap can only add load, which makes the timing tests *more* likely to fail. It cannot make a failing test pass. The full suite runs again in Task 9, in the audit and on the merged result. The orchestrator confirms the gate.
+  - **Deviation (finding 12):** the template was copied and v1 was written before the gate of record had run. This is recorded in the worklog (Task 0b).
+- **Pre-rule leftover (disclosed):** before Rule 9 applied, the part-1 orchestrator drafted `artifacts/reference/he_litterman_reference.py` (not run). The executor owns it from Task 3.
 
-## Collisions with the overall plan
-None found. Spec §1.3 ("LLM convictions become calibrated views that feed a Black-Litterman / mean-variance optimiser"), §3 principle 1 (maths decides size), principle 6 (fail safe), §5 step 10, §10 (trust weights feed the BL view confidence) all agree with the brief. `ExpectedReturns` is a new contract next to spec §7's (an extension, as Stage 37 added `ResearchQueue`); nothing in §7 changes. Any collision found later goes to the orchestrator and then to `PROGRESS.md › Decisions log`.
+## Collisions with the overall plan, and readings of the brief
+No collision with the roadmap or the spec. They agree with the brief: spec §1.3 ("LLM convictions become calibrated views that feed a Black-Litterman / mean-variance optimiser"), §3 principle 1 (maths decides size), principle 6 (fail safe, no new risk), §5 step 10, §9 (beta band −0.10…+0.30, net −10…+40%) and §10 (trust weights feed the BL view confidence). `ExpectedReturns` is a new contract next to spec §7's (an extension, as Stage 37 added `ResearchQueue`).
 
-## Readings (where the brief leaves a choice) — R1–R16
-- **R1 Units.** `View.exp_return` is an annualised simple return (Stage 38 contract). The risk model is daily (`RiskModel.cov()`, return² per session): Σ is annualised by `quant.features.sessions_per_year` (252). μ, π, Q, Σ, Σ_BL are all annual. Prior and posterior are expected *excess-of-cash* returns in the equilibrium mode and "alpha" (zero-mean) returns in the zero-alpha mode; the docs say so.
-- **R2 The maths (He & Litterman 1999).** Prior μ ~ N(π, τΣ); views Pμ = Q + ε, ε ~ N(0, Ω), Ω diagonal. Gain form:
-  `A = PτΣPᵀ + Ω`, `G = τΣPᵀA⁺`, `μ_BL = π + G(Q − Pπ)`, `M = τΣ − GPτΣ` (posterior covariance of the mean), `Σ_BL = Σ + M` (predictive covariance of returns). `A⁺` is the symmetric pseudo-inverse with relative tolerance 1e-12 (`numpy.linalg.pinv(..., hermitian=True, rtol=1e-12)` or `scipy.linalg.pinvh`): equal to the inverse whenever A is non-singular, and the Ω → 0 limit when certain views coincide (R4). Generic P (relative views allowed), so the textbook example runs through the same function the fund uses.
-- **R3 Reference example (Task 1, the acceptance criterion "matches the reference example within 1e-6").** He & Litterman (1999), "The Intuition Behind Black-Litterman Model Portfolios": seven equity markets (AUS, CAN, FRA, GER, JAP, UK, USA), the paper's correlation matrix, volatilities (16.0, 20.3, 24.8, 27.1, 21.0, 20.0, 18.7 %), market-cap weights (1.6, 2.2, 5.2, 5.5, 11.6, 12.4, 61.5 %), δ = 2.5, τ = 0.05, view 1 Germany vs the rest of Europe (P = −0.295 FRA, +1 GER, −0.705 UK; Q = 5%), view 2 Canada vs the US (P = +1 CAN, −1 USA; Q = 3%), Ω = diag(PτΣPᵀ). The paper's tables print 1–2 decimals of a percent and could not be retrieved in full in this sandbox (the copies found had no extractable text), so "within 1e-6" is read as: (a) the code's π reproduces the paper's printed equilibrium returns (3.9, 6.9, 8.4, 9.0, 4.3, 6.8, 7.6 %) to their printed precision (|Δ| ≤ 0.05 pp) — this pins the inputs; (b) the code's μ_BL, M and Σ_BL match, within 1e-6 absolute (expected ~1e-12), an **independent** computation of the same example: mpmath at 50 digits in the *precision* (Theil mixed-estimation) form `μ = [(τΣ)⁻¹ + PᵀΩ⁻¹P]⁻¹[(τΣ)⁻¹π + PᵀΩ⁻¹Q]`, cross-checked against PyPortfolioOpt's `BlackLittermanModel` (external library); (c) if any printed posterior value of the paper is available to the executor (e.g. quoted in a secondary source with a citation), it is checked to its printed precision too. The reference values are stored as a test fixture with their provenance (script, library versions, command) in `artifacts/reference/`. If (a) fails, the inputs are wrong: stop and ask the orchestrator.
-- **R4 Idzorek confidence → Ω.** The closed form of Idzorek's method (Walters 2011; the form PyPortfolioOpt uses): `ω_k = τ · (1 − c_k)/c_k · p_kΣp_kᵀ`, for `c_k ∈ (0, 1]`. It is exact view by view: a single view at confidence c moves the posterior (and the implied unconstrained weights) exactly the fraction c of the way from the prior to the 100%-confidence posterior. c = 1 → ω = 0 → the posterior satisfies the view exactly ("100% confidence → posterior equals the view"). c = 0 → no information: such views are dropped before the maths (`DroppedView` reason `zero_confidence`). Two coincident 100% views on the same ticker with different Q have no exact solution; the pseudo-inverse gives the limit of both ω → 0 at the same rate, i.e. the posterior equals their average (tested). τ cancels out of μ_BL under this Ω (it still scales M).
-- **R5 Trust scales the confidence through its odds** (spec §10, brief "trust weight … scales the confidence"). A pod's trust `t ≥ 0` multiplies the view's precision (Ω⁻¹): `c' = t·c / (1 − c + t·c)` (c' = c at t = 1; ≈ t·c for small c; c' = 1 only if c = 1; t = 0 → c' = 0 → dropped). Chosen over `min(1, t·c)`, which would turn a 0.8-confidence view of a trust-1.5 pod into a 100%-certain one (Rule 8.5 trade-off, recorded in the worklog and the Decisions log). Trust is keyed by `PodProposal.pod`; a pod missing from the map gets `portfolio.black_litterman.default_trust` (1.0) until Stage 54. A negative or non-finite trust → `ValueError`. This is the **pod's** trust: the Fundamental pod's view confidence already carries the Research Director's trust (Stage 38 R1); Stage 41 must not apply that again (Backlog item from Stage 38).
-- **R6 Prior (brief: "zero-alpha prior … default zero-alpha + small momentum tilt", or equilibrium, configurable).**
-  - `zero_alpha` (default): π = 0 plus the momentum tilt.
-  - `equilibrium`: π = δΣw_mkt, with w_mkt the market-cap weights of the universe's stocks (ETFs carry no cap weight; their π comes from their covariance with the market portfolio), caps supplied by the caller (point in time, e.g. the `caps` of `atlas.quant.risk_model.style_inputs(view)`); names without a positive finite cap get weight 0 and are listed; no cap at all → `DataError`. δ "from the target Sharpe": `δ = market_sharpe / σ_mkt`, `σ_mkt = √(w_mktᵀΣw_mkt)` (annual), so the market portfolio's prior Sharpe is `market_sharpe` (default 0.4; with σ_mkt ≈ 16% this is δ ≈ 2.5, He & Litterman's value).
-  - Momentum tilt (both modes, `momentum_ic` default 0.02, 0 disables it): Grinold `π_i += momentum_ic × σ_spec,i × z_i`, where `z_i` is the risk model's standardised `momentum` style exposure and `σ_spec,i = √(252·d_i)` its annualised specific vol. ETFs (`RiskModel.etfs`, whose exposures are time-series betas, not z-scores) get no tilt. A model without a `momentum` factor while `momentum_ic > 0` → `ConfigError`. 0.02 is a small fixed prior, not tuned on any backtest (Rule 8.3); recorded.
-- **R7 View basis per pod** (Backlog item from Stage 39 R5). Config `view_basis: {pod: absolute | sector_relative}`; default `absolute`, shipped `systematic: sector_relative`.
-  - `absolute`: P row = e_i (the Fundamental L/S and Global Macro pods' views are total returns).
-  - `sector_relative`: the Systematic pod's `exp_return` is a Grinold expected *residual* return against the equal-weighted sector mean (Stage 22 demeans within GICS sector, equal-weighted). P row = `e_i − (1/n_s)·Σ_{j∈S(i)} e_j`, with S(i) the universe names in i's sector, i included. The sector of a stock is the risk model's sector dummy column that is 1 for that row (`RiskModel.factors` between `market` and the styles; ETFs and rows without exactly one sector dummy have no sector). A sector-relative view on a name without a sector, or alone in its sector in the universe, is dropped (`no_sector` / `no_sector_peers`).
-- **R8 Universe and spillover.** `universe` (default: every symbol of the risk model, i.e. stocks plus any ETFs added by `extend_model`) is the set of names that get a μ. Names of an explicit universe that the risk model does not cover are left out and listed (`uncovered`); a view on a ticker outside the universe is dropped (`not_in_universe`). μ is returned for **every** universe name, including the BL spillover through Σ to names without a view (an absolute bullish view on one stock raises correlated names' μ); which names to trade is the optimiser's job (Stage 42). Docs explain the spillover.
-- **R9 Guardrails** (brief: clip |μ| ≤ 50% annualised; shrink views with horizon < 5 days; Backlog item Stage 38 A4).
-  - View clip: Q is clipped to ±`max_abs_mu` (0.50) before the maths, since a view beyond the bound (a 5-session thesis annualises to about +1,070%) would otherwise spill over to every correlated name before the output clip could catch it. The clip is listed per view.
-  - Short-horizon shrink: `s = min(1, horizon_days / short_horizon_days)` (default 5; horizon 5 or more → s = 1); `Q_eff = p·π + s·(Q_clipped − p·π)`, i.e. the view is shrunk toward the prior's value of the same portfolio (toward 0 under zero-alpha). Confidence is not changed by the shrink.
-  - Output clip: μ_BL is clipped to ±`max_abs_mu`; each clipped name is listed and its contribution breakdown gets a `clip` entry (R10).
-- **R10 Source contributions** ("which pod drove each μ"; "contributions sum correctly"). μ_BL is linear in the view surprises: `μ_BL − π = Σ_k G[:,k]·(Q_k − p_kπ)`. For each universe name: `prior` = π_i; each pod = the sum of its views' terms `G[i,k]·(Q_k − p_kπ)`; `clip` = μ_final − μ_BL (only when clipped). The entries sum to μ_final within 1e-9 (validated by the contract). Pod names `prior` and `clip` are refused (`ValueError`). A pod whose views were all dropped has no entry; a zero term is left out.
-- **R11 What is not a view.** `target_weights` (Stat-Arb, Event-Driven) and `exits` are not views: they are ignored here (they go to sizing as they are, Stages 42–43; Stage 40 hand-off note) and the result lists which pods sent weights. The `max_gross` of a views-only pod binds at sizing (Backlog item 38 → 41/43): not in Stage 41's scope (no weights here); the Backlog item is re-pointed to Stages 42/43.
-- **R12 Point in time.** A proposal with `as_of` after the BL `as_of`, or a risk model with `as_of` after it, → `LookAheadError`. Older proposals are accepted (weekly pods' views stand during the week); weighting by staleness is not in the brief → Backlog (Stage 55 cadence). Two proposals of the same pod in one call → `ValueError` (the caller passes each pod's latest).
-- **R13 Fail safe.** No new risk from bad inputs: a view that cannot be placed is dropped with a reason (`not_in_universe`, `zero_confidence`, `no_sector`, `no_sector_peers`), never guessed; no usable view → μ = π (prior only) with a log line; an empty universe → an empty `ExpectedReturns`. Inconsistent inputs (negative trust, unknown prior mode, equilibrium without caps, NaN in the risk model) raise (`ValueError` / `ConfigError` / `DataError`); nothing is swallowed.
-- **R14 Contract `ExpectedReturns`** (crosses packages: portfolio → optimiser, orchestration, reporting) in `atlas.core.types.portfolio`, an `AtlasModel`: `as_of: date`; `mu` (read-only `{symbol: annual expected return}`, normalised unique symbol keys, finite); `source_contributions` (`{symbol: {source: contribution}}`, read-only, sources non-empty strings); validator: the same symbols in both, every symbol has at least the `prior` entry, and each symbol's contributions sum to its μ within 1e-9.
-- **R15 Result object** (internal, frozen dataclass in `black_litterman.py`): the `ExpectedReturns`, the prior π (Series), Σ_BL (DataFrame, annual), the placed views (each with its P row basis, Q raw/clipped/effective, c raw/effective, trust, horizon factor), the dropped views with reasons, the clipped names, the uncovered names, δ (equilibrium mode) and the pods whose `target_weights` were ignored. Σ_BL stays out of the contract (N×N; Stage 42 reads it from the result or the risk model).
-- **R16 Backlog item 36 → 41 (thesis → view).** The mapping exists since Stage 38 (`view_from_thesis`: annualised p50, confidence = conviction × trust); Stage 41 sets Ω from the confidence by Idzorek's method, as the brief says. The alternative in the Backlog note (uncertainty from the thesis' p90 − p10 band) is not used; it is re-pointed to Stage 54 (calibration) with that reason.
+Some readings go beyond the brief's literal words. Each one gets its own Decisions-log row (finding 11). Rule 3 ranks the brief (5) above Backlog notes (7), so each reading rests on the brief's own text plus spec §3 and Rule 8.3, not on a Backlog note:
+- **R7 (view basis per pod).** The brief says "absolute views per ticker from each pod". Every view stays a view on its own ticker. Each is placed on the basis its pod forecasts: Fundamental total returns are converted to market-hedged alphas, and the Systematic residuals are placed against the sector mean. Reason: the brief's own default prior is "zero-alpha … for the market-neutral book". Placing total returns as plain e_i rows on a zero-alpha prior makes BL forecast a market rally from the pods' long bias. In the review's simulation, every no-view name got μ of +2.2% to +8.8%, with corr(μ, β) = 1.000. That is a market bet no pod proposed (spec §3.6; the §9 beta band). The literal plain row stays available as basis `excess`, so the owner can switch a pod back in config.
+- **R5 / R9 (`max_confidence`).** The brief's task 2, "100% confidence → posterior equals the view", is a property of the Idzorek mapping. It is built and tested at the maths level (Task 4). Pods send c = 1 often: `min(1, conviction × trust)` caps, and the Systematic reliability is 1 in every week of 2020. That 1 means "at least full", not "certain". So the BL entry point caps confidence at `max_confidence` (0.95), and no LLM output becomes an exact constraint. Trust scales the confidence linearly, which is the brief's literal "scales the confidence" and the house convention.
+- **R6 (momentum tilt).** The brief pairs the tilt with the zero-alpha default. The tilt is also applied in equilibrium mode (configurable, `momentum_ic: 0` turns it off), because a prior signal does not depend on the prior's mean. Default IC 0.01 at the 21-session horizon. The project's in-sample IC of `momentum_12_1` is −0.023 (Stage 22, weight 0 by owner decision 2026-11-07), and this is written down. The literature's long-run prior is positive. "Small" is read as half a typical monthly literature IC. It is not tuned on any backtest (Rule 8.3), and calibration goes to Stage 54.
+- **R12 (`universe` required; expiry and staleness).** These are point-in-time and fail-safe guardrails. The brief lists two guardrails; these are added under spec §3.6 and Rule 8.3 (no stale guesses).
 
-## Decisions — D1–D8
-- **D1 Config** `BlackLittermanConfig` at `portfolio.black_litterman` (`atlas.core.config`), shipped in `config/fund.yaml` under `portfolio:` with a comment per key; code defaults mirror the YAML: `prior: zero_alpha` (`zero_alpha | equilibrium`), `momentum_ic: 0.02` ([0, 0.2]), `market_sharpe: 0.4` ((0, 2]), `tau: 0.05` ((0, 1]), `max_abs_mu: 0.50` ((0, 5]), `short_horizon_days: 5` (int, [1, 252], bools refused), `default_trust: 1.0` ([0, 10]), `view_basis: {systematic: sector_relative}` (values `absolute | sector_relative`). `AtlasConfig` validator: every `view_basis` key names a configured pod (as the screening-universe check).
-- **D2 `atlas.portfolio.views`**: `ViewBasis` (StrEnum), `ViewRow` (frozen: `source`, `ticker`, `exp_return`, `confidence`, `horizon_days`, `trust`, `basis`, and derived `q_clipped`, `confidence_eff`, `horizon_factor`), `DroppedView` (`source`, `ticker`, `reason`), `ViewSet` (`rows`, `dropped`, `weight_pods`), `trusted_confidence(c, t)`, `horizon_factor(h, short)`, `collect_views(proposals, *, as_of, trust=None, config=None) -> ViewSet` (flatten in a stable order: pods sorted by name, views in proposal order; time checks R12; trust R5; clip R9; basis R7; zero-confidence drop R4).
-- **D3 `atlas.portfolio.black_litterman`** (pure numpy/pandas; mypy-clean):
-  - maths: `bl_posterior(prior, sigma, p, q, omega, *, tau) -> Posterior(mu, cov_mean, gain)`, `idzorek_omega(p, sigma, confidence, *, tau)`, `risk_aversion(sigma, w_mkt, sharpe)`, `equilibrium_prior(sigma, w_mkt, delta)`, `momentum_tilt(model, symbols, ic, *, sessions_per_year)`;
-  - assembly: `pick_matrix(rows, universe, sectors)` (R7) and `sectors_of(model, symbols)`;
-  - entry point: `expected_returns(proposals, model, *, as_of, universe=None, trust=None, market_caps=None, config=None) -> BLResult` (R1–R15).
-- **D4 Contract** `ExpectedReturns` in `atlas.core.types.portfolio` (R14), exported from `atlas.core.types`; the core types' public-API tests updated.
-- **D5 Docs**: new `docs/black-litterman.md` (what the stage does, the formulas, the readings in plain words, units, guardrails, spillover, how to call it, what is left to later stages); `docs/pods.md` "Left to later stages" lines that Stage 41 settles are updated to point at it (only those lines).
-- **D6 Logging**: structlog `get_logger(__name__)`, one summary line per call (views placed/dropped by reason, clipped names, prior mode, δ, timings) carrying the `run_id` from the bound context as elsewhere. No new audit event type (the fund-day audit record of the expected returns belongs to Stage 55; Backlog).
-- **D7 Determinism**: same inputs → bit-identical output (stable view order, no randomness); property tests use hypothesis with fixed settings as in earlier stages.
-- **D8 Scope kept out**: the optimiser and Σ choice for it (42), sizing/hedging and views-pod `max_gross` (42/43), computing trust (54), view staleness and the audit record of the day's μ (55), Ω from the thesis band (54).
+## Readings — R1–R18
 
-## Tasks (execute in order; tick only after the task's tests have run and passed in this stage part; every worklog entry names the role and chat)
+### R1 Units and return bases
+- `View.exp_return` is annualised **by compounding**, `(1+r)^(P/h) − 1` (Stage 04 contract, `core/types/portfolio.py:38-40`). Σ is annualised linearly: `Σ = P × model.cov()`, with `P = quant.features.sessions_per_year` (252).
+- Every view is therefore first converted to the **arithmetic annual rate** consistent with Σ: `Q_arith = (P/h)·((1+Q)^(h/P) − 1)`, where `h` is the view's `horizon_days`. This recovers the horizon return exactly and annualises it linearly, so ±r over h gives ±(P/h)·r.
+- The pods that build Q linearly (Global Macro: Sharpe × vol; Systematic: Grinold) differ from the contract by less than 2% relative (4.8% → 4.72% at h = 63). The contract's convention is applied to all views alike, and this is noted in the docs.
+- μ, π, Q, Σ and Σ_BL are all annual and arithmetic.
+- `r_f` = `quant.metrics.risk_free_annual` (0.0 today), the rate the rest of the code uses.
+- **What μ means:**
+  - In `equilibrium` mode, μ is the expected excess-of-cash return.
+  - In `zero_alpha` mode (default), μ is the expected excess return that the views alone imply, on top of a prior of 0 (plus the momentum tilt). Stock-picking views enter as alphas, net of their CAPM premium (R7). The Global Macro pod's excess-return views on ETFs are the only channel for a market or asset-class direction.
+  - The docs say this in plain words.
 
-### Task 0 — Start (executor)
-- [ ] Rule 0 + Rule 9.2.4: `get_session` `"self"` shows `claude-sonnet-5-5` / `medium`; state the role line.
-- [ ] Copy `Planning/stages/_template/worklog.md` and `verification.md` into the stage folder (keep this `plan.md`); first worklog entry records the orchestrator's pre-rule gate run and reference-script draft as disclosed above; rename `artifacts/gate-pytest.txt` → `artifacts/gate-pytest-54fe643-pre-rule9.txt`.
-- [ ] Gate of record: `uv run pytest -q` on `43612e5` (clean tree apart from the stage folder) → `artifacts/gate-pytest.txt` (exit line, counts, elapsed); report the result to the orchestrator in the same message as the Task 0 summary and continue unless it is red.
-- [ ] `PROGRESS.md`: current stage 41 `IN PROGRESS`, last-updated line. Commit `stage-41 (part 1): start — plan, gate` (Rule 6A checks).
+### R2 The maths (He & Litterman 1999), gain form
+- Prior μ ~ N(π, τΣ). Views: Pμ = Q + ε, ε ~ N(0, Ω), Ω diagonal. Formulas:
+  - `A = PτΣPᵀ + Ω`
+  - `G = τΣPᵀA⁺`
+  - `μ_BL = π + G(Q − Pπ)`
+  - `M = τΣ − GPτΣ`, then symmetrised as `(M + Mᵀ)/2`
+  - `Σ_BL = Σ + M`
+- **A⁺ is an eigen pseudo-inverse with an absolute cut-off on the prior scale:**
+  - `np.linalg.eigh(A)`; eigenvalues ≤ `atol = 1e-12 × λ_max(PτΣPᵀ)` are treated as 0 (a module constant with a docstring, not a config key: it is a numerical tolerance, not a business threshold).
+  - It equals the inverse when A is well-conditioned on the prior scale. It gives the Ω → 0 limit when certain views coincide (R4).
+  - Unlike a relative cut-off, one near-zero-confidence view cannot erase a certain view (findings 25/32: with `rtol` relative to A, a c = 1 view vanished once another view had c = 1e-12).
+  - **No scipy in `src`** (finding 27: untyped, not a declared dependency).
+- Generic P (relative views allowed), so the textbook example runs through the same function the fund uses.
 
-### Task 1 — Config (`BlackLittermanConfig`)
-- Files: `src/atlas/core/config.py`, `config/fund.yaml` · tests `tests/unit/portfolio/test_black_litterman_config.py` (and `tests/unit/core/test_config.py` must stay green)
-- [ ] Failing tests: the shipped file loads the section; code defaults equal the YAML; each bound refused (bools, τ 0 or > 1, `max_abs_mu` 0, `short_horizon_days` 0, negative `momentum_ic`/`default_trust`, an unknown basis value, an unknown prior mode); a `view_basis` key that names no pod is refused by `AtlasConfig`; env override works (`ATLAS__PORTFOLIO__BLACK_LITTERMAN__TAU`)
-- [ ] Run → FAIL; implement; run → PASS
+### R3 Reference example (Task 3; acceptance "matches the reference example within 1e-6")
+He & Litterman (1999), "The Intuition Behind Black-Litterman Model Portfolios". Inputs:
+- seven markets (AUS, CAN, FRA, GER, JAP, UK, USA);
+- the paper's correlation matrix and volatilities (16.0, 20.3, 24.8, 27.1, 21.0, 20.0, 18.7 %);
+- cap weights (1.6, 2.2, 5.2, 5.5, 11.6, 12.4, 61.5 %);
+- δ = 2.5 (passed directly; at these inputs σ_mkt = 16.89%, so δ = 2.5 is a Sharpe of 0.422), τ = 0.05;
+- view 1: GER vs the rest of Europe (−0.295 FRA, +1 GER, −0.705 UK; Q = 5%);
+- view 2: CAN vs USA (+1, −1; Q = 3%);
+- Ω = diag(PτΣPᵀ), which is Idzorek's form at c = 0.5 (difference 2.2e-19; noted in the test).
+
+Checks:
+- **(a) π pins Σ, w and δ.** The code's π equals the printed π (3.9, 6.9, 8.4, 9.0, 4.3, 6.8, 7.6 %) to ±0.05 pp. The thinnest margin is FRA at 0.042 pp; note it in the worklog.
+- **(b) Acceptance check.** μ_BL, M and Σ_BL match an **independent** computation within 1e-6, and the test also asserts ≤ 1e-12. The independent computation is mpmath at 50 digits in the precision (Theil) form `μ = [(τΣ)⁻¹ + PᵀΩ⁻¹P]⁻¹[(τΣ)⁻¹π + PᵀΩ⁻¹Q]`. PyPortfolioOpt's `BlackLittermanModel` is recorded as an external cross-check of the **same gain-form algebra**, not as an independent one.
+- **(c) Mandatory: the paper's printed optimal weights**, `w* = (δΣ_BL)⁻¹μ_BL`. These pin the views and M, which (a) and (b) cannot catch: (b) shares P and Q with the code under test, so a typo in P would pass.
+  - Expected from the inputs: two views (1.5, 41.9, −3.4, 33.6, 11.0, −8.2, **18.8**) %; view 1 only (1.5, 2.1, −3.9, 35.4, 11.0, −9.5, 58.6) %.
+  - The hand-off's quote "USA 29.3" cannot be right: by He & Litterman's identity, w* − w_mkt/(1+τ) = PᵀΛ, view 2 moves CAN and USA by equal and opposite amounts, so CAN 41.9 forces USA 18.8.
+  - The executor finds the printed tables in the paper or in a citable reproduction (e.g. Walters, "The Black-Litterman Model in Detail", SSRN 1314585) and records the source and page in the fixture's provenance. The test compares to ±0.05 pp.
+  - If no citable printed table can be obtained: stop and ask the orchestrator (do not invent a value).
+- **(d) He & Litterman's identities**, which need no source: no views → w* = w_mkt/(1+τ); with views, w* − w_mkt/(1+τ) lies in the row space of Pᵀ (Λ = (0.2976, 0.4176) two views; 0.3168 view 1 only).
+- **Stop rule.** If (a) or (c) fails, the inputs are wrong: stop and ask.
+- **Fixture.** The values are stored as a fixture with their provenance: script, versions of Python/mpmath/pypfopt/numpy/pandas, exact command, printed values and their max |diff|. The script's docstring says "Task 3" (finding 43).
+
+### R4 Idzorek confidence → Ω
+- Closed form (Walters 2011; PyPortfolioOpt): `ω_k = τ·(1 − c_k)/c_k·p_kΣp_kᵀ`, for `c_k ∈ (0, 1]`.
+- **For a single view in isolation**, a view at confidence c moves μ_BL and the implied tilt `(δΣ)⁻¹(μ − π)` exactly the fraction c of the way from the prior to the 100% posterior.
+- With several views this is not exact. Ω ignores correlation between views; He & Litterman's two views at c = 0.5 move 53.2% and 51.9% of the way. Docs and tests say so; the fraction tests are single-view only and use (δΣ)⁻¹, not Σ_BL (finding 38).
+- c = 1 → ω = 0: the posterior satisfies the view exactly. This is brief task 2, tested at the maths level, also with other uncertain views present.
+- The maths function refuses c ∉ (0, 1], non-finite c and a non-finite ω (`ValueError`).
+- Two coincident 100% views with different Q: the pseudo-inverse gives the limit of both ω → 0 at the same rate, which is their average. τ cancels out of μ_BL under this Ω (it still scales M).
+
+### R5 Trust and the confidence used
+- **Effective confidence.** `c_eff = min(max_confidence, t × c)`, where `t` is the pod's trust (finding 2; brief: trust "scales the confidence"; the same form as the pods' own `min(1, conviction × trust)`). The cap makes certainty unreachable from any pod. For a low-trust pod, linear scaling cuts a view's pull in proportion; the odds form would not (t = 0.2: c 0.8 → 0.16 linear vs 0.44 odds).
+- **Ω from c_eff.** Ω is computed from `c_eff` by R4's formula. That is finite and positive, because `min_confidence ≤ c_eff ≤ max_confidence < 1` (finding 33's float traps cannot arise).
+- **Defaults:** `max_confidence` 0.95, `min_confidence` 1e-6.
+- **Drops:**
+  - `t × c == 0` → reason `zero_confidence`;
+  - `0 < c_eff < min_confidence` → reason `negligible_confidence`.
+  - A capped view is listed (`capped`) with its raw and effective c.
+- **Trust map.** Keyed by pod id (`PodProposal.pod`). A missing pod gets `portfolio.black_litterman.default_trust` (1.0 until Stage 54).
+  - A key that names no configured pod → `ValueError`. An agent-keyed map such as `PodContext.trust` must not silently leave every pod at 1.0 (findings 3/24).
+  - A value that is negative or non-finite → `ValueError`.
+- **What this trust is.** BL trust is a **pod-level** weight, distinct from the agent trusts already inside the pods' confidences: Fundamental L/S (`research_director`), Global Macro (`global_macro_pm`), Systematic (none). Stage 41 never re-applies those (Backlog 38 → 41).
+- **Backlog → 54:** define the pod-level trust so the same forecasts are not scored twice (findings 3/24/41).
+
+### R6 Prior
+- **`zero_alpha` (default):** π = the momentum tilt only.
+- **`equilibrium`:** π = δΣw_mkt + the tilt.
+  - `w_mkt`: market-cap weights of the universe's stocks from **per-listing caps** `caps / classes` (as `_per_listing` in `factor_model.py`; missing classes = 1; findings 20/35: whole-company caps on each listing would double Alphabet's weight). ETFs have no cap weight.
+  - Names without a positive finite cap get weight 0 and are listed (`no_cap`). No usable cap at all → `DataError`.
+  - Caps come from a `StyleInputs` (point in time, `data_date`; R12).
+  - `δ = market_sharpe / σ_mkt`, with `σ_mkt = √(w_mktᵀΣw_mkt)` (annual). The market premium is `δσ_mkt² = market_sharpe × σ_mkt`.
+  - The market betas are `β = Σw_mkt / (w_mktᵀΣw_mkt)`. They and the premium are also needed in `zero_alpha` mode when a `total`-basis view is placed (R7).
+- **Momentum tilt** (both modes; findings 21/36): `atlas.quant.alpha.calibration.grinold_alpha(z, momentum_ic, σ_spec_ann, horizon=momentum_horizon_days, periods=P)`, reused, not re-derived.
+  - `z` is the risk model's `momentum` style exposure (cap-weighted mean 0, equal-weighted sd 1); `σ_spec_ann = √(P·d_i)`; stocks only (ETF exposures are time-series betas).
+  - Defaults: `momentum_ic` 0.01, `momentum_horizon_days` 21 (the house IC horizon). A 1σ median-vol name gets about +0.75%/yr.
+  - `momentum_ic` 0 turns it off. A model without a `momentum` factor while `momentum_ic ≠ 0` → `ConfigError`.
+  - The tilt's cross-sectional mean is not 0. The docs say so, and Task 8 reports its implied market return `w_mktᵀπ_tilt`.
+  - The sign and size question is recorded (Collisions above).
+
+### R7 View basis per pod (`PodConfig.view_basis`; findings 1/22/31, B3/16)
+A per-pod key, `view_basis: total | excess | sector_relative`, shipped in every pod file. Code default `excess`, the textbook absolute row. Shipped values: `fundamental_ls: total`, `systematic: sector_relative`, `global_macro: excess`, `statarb: excess`, `event_driven: excess` (the last two send no views). Placement of a view on ticker i, from `Q_c` = the clipped arithmetic rate (R9):
+
+| Basis | What the pod's Q is | P row | Q placed |
+|---|---|---|---|
+| `total` | a total return (thesis p50; Fundamental L/S) | market-hedged: `e_i − β_i·w_mkt` | `Q_c − r_f − β_i·premium` (the alpha over cash and CAPM) |
+| `excess` | an excess-of-cash return (trend Sharpe × vol; Global Macro) | `e_i` | `Q_c` |
+| `sector_relative` | a Grinold residual vs the equal-weighted sector mean (Systematic) | `e_i − (1/n_s)·Σ_{j∈S(i)} e_j` | `Q_c` |
+
+- **Why the hedged row** (reviewer 3's simulation):
+  - `w_mktᵀΣp = 0`, so a stock pick carries no market information. With 20 long/20 short theses, the no-view mean μ was +0.20% with corr(μ, β) −0.02, against +3.58% and 1.000 with plain rows.
+  - `p·π_eq = 0` exactly, so in equilibrium mode the view adds alpha on top of the CAPM return.
+  - `pΣpᵀ` is the name's residual variance, > 0.
+- **`total`-basis views need `market`** (caps) in either mode; without it → `DataError`.
+- **Macro channel.** A Global Macro `excess` view on SPY reaches every stock through Σ (β × the view). That is the intended channel for a market view. Its effect on the fund's market exposure is bounded by Stage 42's beta band and Stage 43's hedge, and each pod's own μ (R10) lets Stage 42's per-pod step leave it out.
+- **Sector set `S(i)`:** the universe's non-ETF names whose sector dummy is 1 for i's sector, whether or not they have a score. It therefore depends on the `universe` passed (documented; finding 40). The rows sum to 0, and the own weight `1 − 1/n_s` is not a scaling error.
+- **Sector columns** are found **by name**: `[f for f in model.factors if f != MARKET and f not in STYLE_NAMES]` (`atlas.quant.risk_model.factor_model`), never by position (finding 28). A stock must have exactly one dummy equal to 1. ETFs are excluded via `model.etfs` first.
+- **Drops:** a `sector_relative` view on a name without a sector (an ETF) → `no_sector`; alone in its sector in the universe → `no_sector_peers`.
+- **Equilibrium mode and `excess`.** In `equilibrium` mode an `excess` view is read as the full expected excess return. For trend views, whose neutral is 0, this reads a mild bullish trend below the equilibrium premium as bearish. This is documented; `equilibrium` is not the default; Backlog → 54 (calibrate per pod).
+
+### R8 Universe and spillover
+- `universe` is a **required** argument: the names that get a μ (finding 6). The production caller passes the day's tradable names; tests and the smoke run pass the model's symbols. The docs say a stale snapshot's delisted names must not be passed.
+- Universe names the model does not cover are left out and listed (`uncovered`). A view on a ticker outside the universe is dropped (`not_in_universe`).
+- μ is returned for every universe name, including spillover through Σ to names without a view. Which names to trade is Stage 42's job (per-pod names via `views_by_pod`, R15).
+
+### R9 Guardrails
+- **Q clip.** `Q_arith` is clipped to ±`max_abs_mu` (0.50) **before** the basis conversion and the maths. A 5-session thesis of +5% would otherwise be about +1,070%/yr and spill everywhere. Each clip is listed per view.
+- **Short-horizon shrink** (brief). `s = min(1, horizon_days / short_horizon_days)` (default 5). `Q_eff = p·π + s·(Q_placed − p·π)`: shrunk toward the prior's value of the same portfolio, with confidence unchanged.
+  - **It is inert for today's pods** (findings 7/23): the mandate lifts every view horizon to 21 and keeps the annual rate.
+  - It is built and tested at the collect/maths level. It does **not** resolve Backlog 38 A4: the Q clip bounds those views. The root cause (the mandate's horizon lift keeps the annual rate, not the horizon return) is re-pointed to Backlog → 55 (pass the pre-mandate horizon, or the `ProposalReport.clips` record, to BL).
+- **Output clip.** μ_BL is clipped to ±`max_abs_mu`. Each clipped name is listed and gets a `clip` contribution.
+- **Confidence cap** `max_confidence` (R5).
+
+### R10 Source contributions ("which pod drove each μ"; "contributions sum correctly")
+- **Decomposition.** μ_BL is linear in the view surprises: `μ_BL − π = Σ_k G[:,k]·(Q_eff,k − p_kπ)`.
+- **Sources per symbol:**
+  - `prior`: the equilibrium part of π. **Always present**, 0.0 in `zero_alpha` mode (finding 39).
+  - `momentum`: the tilt. Present for every symbol when `momentum_ic ≠ 0` (0.0 for ETFs).
+  - Each pod: the sum of its views' terms. A zero term is left out.
+  - `clip`: `μ_final − μ_BL`, only when clipped.
+- **Sum.** The sources add up to μ_final within 1e-9; the contract validates this.
+- **Reserved names.** `prior`, `momentum` and `clip` are refused as pod ids, case-insensitively (`ValueError`).
+- **A pod's own μ** = `prior + momentum + its entry`. It equals μ minus the other pods' entries and the clip (tested). Stage 42's per-pod step can use it without cross-pod spill (finding 8; Decisions log).
+
+### R11 What is not a view
+`target_weights` (Stat-Arb, Event-Driven) and `exits` are ignored; the result lists the pods that sent weights. A views-only pod's `max_gross` binds at sizing: Backlog 38 → 41/43 is re-pointed to 42/43.
+
+### R12 Point in time (findings 6/18/14)
+Two kinds of date are involved. The BL `as_of` is the **decision day** (`PodProposal.as_of` is the decision day too). `RiskModel.as_of` and `StyleInputs.data_date` are **data dates**: the last close included.
+- **Proposals:** `proposal.as_of > as_of` → `LookAheadError`.
+- **Model and caps:** `model.as_of >= as_of` → `LookAheadError` (strict: equal would include the decision day's close). Same for `market.data_date >= as_of`.
+- **Sessions elapsed** `n` = sessions in `(proposal.as_of, as_of]` (`TradingCalendar(config=cfg.calendar).sessions`, as the pods do).
+  - `n ≥ horizon_days` → dropped `expired`;
+  - `n > max_proposal_age_sessions` (10: a weekly pod may miss one week) → dropped `stale`.
+- **Model age:** sessions in `(model.as_of, as_of]` > `max_model_age_sessions` (30; snapshots are month-end, so ≤ about 23) → `DataError`.
+- **ETF exposures** added via `extend_model` keep the snapshot's `as_of`. The docs say they must come from a view at or before the model date.
+- Two proposals of one pod in one call → `ValueError`.
+
+### R13 Fail safe (finding 9)
+- **No new risk from bad inputs.** A view that cannot be placed is dropped with a reason (`not_in_universe`, `zero_confidence`, `negligible_confidence`, `no_sector`, `no_sector_peers`, `expired`, `stale`), never guessed.
+- **No usable view** → μ = π. The result's `prior_only` is True and a **warning** is logged. The docs and the Decisions log say callers (Stages 42/49/55) must treat `prior_only` as "no new risk" (keep the current book): Backlog → 42/55.
+- **A pod whose views were all dropped** → warning with the reasons.
+- **Empty universe** → empty result.
+- **Inconsistent inputs raise:** unknown pod, bad trust, unknown prior, equilibrium or `total` views without caps, look-ahead, old model.
+- The risk model's own NaN check is not duplicated: `RiskModel.__post_init__` refuses non-finite x/f/d, so the branch would be unreachable.
+
+### R14 Contract `ExpectedReturns` (findings 26, 39)
+In `atlas.core.types.portfolio` as an `AtlasModel`, exported from `atlas.core.types`.
+- **Fields:**
+  - `as_of: date`;
+  - `mu`: `{symbol: Real}`, typed like `SymbolWeights`, reusing `_unique_symbol_keys` so keys that normalise to one symbol are refused;
+  - `source_contributions`: `FrozenMap[Symbol, NameMap[Real]]`, with the same duplicate-symbol validator; inner maps are FrozenDicts, so the model is hashable.
+- **Validators:**
+  - the same symbols in both fields;
+  - every symbol has `prior`;
+  - each symbol's sources sum to its μ within 1e-9 (a module constant).
+- **Tests:** a sample in `tests/unit/core/types/test_types_roundtrip.py` (`test_every_model_has_a_sample`, `test_models_and_maps_are_immutable`) and the types export test.
+
+### R15 Result object `BLResult` (internal frozen dataclass in `black_litterman.py`; finding 8)
+- **Contract and prior:** `expected: ExpectedReturns`; `prior: pd.Series` (π including the tilt).
+- **Covariances:** `sigma_bl: pd.DataFrame` (annual, exactly symmetric; PSD within −1e-12·trace; finding 42); `cov_mean` (M).
+- **Views:**
+  - `views` (placed views: pod, ticker, basis, horizon, Q raw/arith/clipped/placed/effective, c raw/effective, trust, horizon factor, β when hedged);
+  - `dropped` (pod, ticker, reason); `capped`; `clipped_views`; `clipped_names`;
+  - `views_by_pod: Mapping[str, tuple[str, ...]]` (tickers placed per pod);
+  - `horizon_days: Mapping[str, float]` (for each directly viewed symbol, the c_eff-weighted mean horizon of its placed views; absent for spillover-only names; for Stage 43's hurdle).
+- **Inputs used:** `uncovered`, `no_cap`; `delta`, `premium`, `beta` (Series) when computed; `weight_pods`.
+- **Flags and counts:** `prior_only: bool`; `counts` (per pod: placed, dropped by reason, capped).
+- Σ_BL stays out of the contract (N×N).
+
+### R16 Backlog 36 → 41 (thesis → view)
+The mapping exists since Stage 38 (`view_from_thesis`: annualised p50, confidence = conviction × trust). Stage 41 sets Ω from the confidence by Idzorek's method, as the brief says. Ω from the thesis' p90 − p10 band is not used: re-pointed to Stage 54 with that reason.
+
+### R17 Already-shrunk Q (finding 5)
+- Global Macro scales both Q and c by conviction, so its posterior view return is ∝ conviction² (single view, zero prior).
+- The Systematic Q is a Grinold-refined forecast, with c from the IC t-stat.
+- The Fundamental Q is the raw p50.
+- Stage 41 takes each pod's Q and c as given: the BL layer does not second-guess a pod's calibration. Recorded with these numbers. Task 8 reports each pod's share of Σ|μ − π| so any imbalance is visible. Backlog → 54 (per-pod calibration).
+
+### R18 Correlated views (findings 13, 38)
+- Ω is diagonal, so a pod's many views from one model count as independent evidence. Thirteen bullish equity-ETF views at c 0.5 act like a market view at c ≈ 0.93.
+- Documented in `docs/black-litterman.md`. Task 8 reports the macro views' implied market move `w_mktᵀ(macro contribution)`. Backlog → 54 (per-pod error correlation in Ω).
+
+## Decisions — D1–D9
+- **D1 Config.**
+  - `BlackLittermanConfig` at `portfolio.black_litterman` (`atlas.core.config`), shipped in `config/fund.yaml` under `portfolio:` with a comment per key. Code defaults mirror the YAML:
+    - `prior: zero_alpha` (`zero_alpha | equilibrium`)
+    - `market_sharpe: 0.4` ((0, 2])
+    - `momentum_ic: 0.01` ([−0.1, 0.1])
+    - `momentum_horizon_days: 21` (int [1, 252])
+    - `tau: 0.05` ((0, 1])
+    - `max_abs_mu: 0.50` ((0, 5])
+    - `short_horizon_days: 5` (int [1, 252])
+    - `default_trust: 1.0` ([0, 10])
+    - `max_confidence: 0.95` ((0, 1])
+    - `min_confidence: 1e-6` ((0, 0.5))
+    - `max_proposal_age_sessions: 10` (int [1, 252])
+    - `max_model_age_sessions: 30` (int [1, 252])
+  - Model validator: `min_confidence < max_confidence`. Ints refuse bools.
+  - **No cross-validator on pod names** (B3).
+  - `PodConfig.view_basis` (R7): `Literal["total", "excess", "sector_relative"] = "excess"`. Set in `_default_pods()` and written, with a comment, in all five `config/pods/*.yaml`.
+- **D2 `atlas.portfolio.views`:** `ViewBasis` (StrEnum), `PlacedView` and `DroppedView` (frozen), `ViewSet` (`rows`, `dropped`, `capped`, `weight_pods`), and these helpers:
+  - `arithmetic_annual(q, horizon_days, *, sessions_per_year)`;
+  - `effective_confidence(c, trust, *, max_confidence)`;
+  - `horizon_factor(h, short)`;
+  - `collect_views(proposals, *, as_of, pods, trust=None, config, calendar) -> ViewSet`. It runs the R12 time checks, R5 trust, R1 conversion, R9 clip and shrink factor, and R4/R5 drops, and flattens in a stable order: pods sorted by name, views in proposal order. Basis placement that needs Σ and β happens in `black_litterman.py`.
+- **D3 `atlas.portfolio.black_litterman`** (numpy/pandas only; mypy-clean):
+  - **Maths:**
+    - `bl_posterior(prior, sigma, p, q, omega, *, tau) -> Posterior(mu, cov_mean, gain)` (R2: eigen pseudo-inverse, symmetrised M);
+    - `idzorek_omega(p, sigma, confidence, *, tau)`;
+    - `risk_aversion(sigma, w_mkt, sharpe)`, `equilibrium_prior(sigma, w_mkt, delta)`, `market_betas(sigma, w_mkt)`;
+    - `market_weights(market, symbols, etfs)` (per listing);
+    - `momentum_tilt(model, symbols, ic, *, horizon, periods)`.
+  - **Assembly:** `sectors_of(model, symbols)`, `pick_matrix(rows, universe, sectors, beta, w_mkt)` (R7).
+  - **Entry point:** `expected_returns(proposals, model, *, as_of, universe, market=None, trust=None, config=None, calendar=None) -> BLResult`. `config` is an `AtlasConfig` (default `load_config()`), for the pods' `view_basis`, `portfolio.black_litterman`, `quant.metrics.risk_free_annual` and `quant.features.sessions_per_year`. `calendar` defaults to `TradingCalendar(config=cfg.calendar)`.
+- **D4 Contract** `ExpectedReturns` (R14).
+- **D5 Docs.** A new `docs/black-litterman.md`: what the stage does; the formulas; each reading in plain words (units and bases, what μ means per mode, the hedged rows, the macro channel, the confidence cap, trust, spillover, correlated views, the inert shrink, the guardrails); how to call it; what is left to later stages. In `docs/pods.md`, only the "Left to later stages" lines that Stage 41 settles point to it.
+- **D6 Logging.** structlog `get_logger(__name__)`, one summary line per call (views placed, dropped by reason, capped, clipped; prior mode; δ; timings), with the bound `run_id`. Warnings on `prior_only` and on a pod with all views dropped. No new audit event (the fund-day record of μ is Stage 55's: Backlog).
+- **D7 Determinism.** The same inputs give a bit-identical output: stable order, no randomness. Property tests use hypothesis with `@settings(derandomize=True, deadline=None, max_examples=…)` and bounded strategies (confidence ≥ 1e-4, `allow_subnormal=False`). Explicit regression tests cover the tiny and degenerate cases (finding 25).
+- **D8 Scope kept out:**
+  - the optimiser and its Σ choice (42);
+  - sizing, hedging, a views pod's `max_gross` and the cost hurdle (42/43);
+  - computing trust (54);
+  - the audit record of the day's μ (55);
+  - Ω from the thesis band (54);
+  - correlated-view Ω (54).
+- **D9 Commits.** One commit per task, `stage-41 (part 2): task N — <what>`, each after that task's tests pass, with the Rule 6A checks. Push the branch after each commit. CI is checked on the latest pushed commit at Task 9. Superseded (cancelled) runs are not failures; a completed red run is fixed first.
+
+## Tasks
+Execute in order. Tick a task only after its tests have run and passed in this part. Every worklog entry names the role and the chat.
+
+### Task 0b — Records for part 2 (executor)
+- [ ] Rule 0 and Rule 9.2.4: `get_session` "self" shows `claude-sonnet-5-5` / `medium`; state the role line.
+- [ ] Gate artifact (a), in this order:
+  1. Copy the current working-tree `artifacts/gate-pytest-43612e5.txt` (the first launch, 908.85 s) to `artifacts/gate-pytest-43612e5-run1-overlap.txt`.
+  2. `git restore` the committed `gate-pytest-43612e5.txt` (906.31 s).
+  3. Worklog entry correcting the part-1 entry: the first launch was not killed; it finished green and overwrote the file after `4426af6`. The two runs overlapped. Record the orchestrator's decision (gate stands, no solo re-run, reason as in this plan's Gate check) and the finding-12 deviation.
+- [ ] (b) CI on `4426af6`: look the run up by its full SHA and record the result. If red, report to the orchestrator before going on.
+- [ ] (c) `handoffs/handoff-1.md` "Continued by:" → `Continue Stage 41 (part 2) — orchestrator` (`local_5dd0ee08-5503-4f29-8a84-39a65f5ae9d7`), 2026-12-16.
+- [ ] `PROGRESS.md › Decisions log`: add the rows in [§ Decisions-log rows](#decisions-log-rows-for-task-0b).
+- [ ] Commit `stage-41 (part 2): plan v2, part-2 records` (Rule 6A: staged diff = `plan.md`, worklog, handoff-1, the two gate artifacts, PROGRESS); push; `git status -sb` level with origin.
+
+### Task 1 — Config (`BlackLittermanConfig`, `PodConfig.view_basis`)
+- Files: `src/atlas/core/config.py`, `config/fund.yaml`, `config/pods/*.yaml`. Tests: `tests/unit/portfolio/test_black_litterman_config.py`; `tests/unit/core/test_config.py` must stay green (in particular `test_pod_files_define_the_pod_set`, `test_fund_yaml_matches_the_defaults`, `test_every_config_key_is_written_in_yaml`, `test_every_yaml_key_has_a_comment`).
+- [ ] Failing tests:
+  - the shipped files load; code defaults equal the YAML;
+  - each bound is refused: bools; τ 0 or > 1; `max_abs_mu` 0; `short_horizon_days` 0; `momentum_ic` beyond ±0.1; negative `default_trust`; `min_confidence ≥ max_confidence`; an unknown prior; an unknown `view_basis`;
+  - the shipped pods' bases are as in R7;
+  - a two-pod config dir without `systematic` still loads (B3);
+  - env override works (`ATLAS__PORTFOLIO__BLACK_LITTERMAN__TAU`).
+- [ ] Run → FAIL; implement; run → PASS; commit.
 
 ### Task 2 — Contract `ExpectedReturns`
-- Files: `src/atlas/core/types/portfolio.py`, `src/atlas/core/types/__init__.py` · tests in the core types test file for portfolio contracts (find the existing one) + the types public-API test
-- [ ] Failing tests: valid instance; contributions not summing (beyond 1e-9) refused; within tolerance accepted; symbols differing between `mu` and contributions refused; missing `prior` refused; NaN/inf refused; symbol keys normalised and duplicates refused; immutability; JSON round trip
-- [ ] Run → FAIL; implement; run → PASS
+- Files: `src/atlas/core/types/portfolio.py`, `src/atlas/core/types/__init__.py`. Tests: the portfolio-contract test file under `tests/unit/core/types/` (find it), `test_types_roundtrip.py` (one exact sample) and the types export test.
+- [ ] Failing tests:
+  - a valid instance;
+  - sums off by more than 1e-9 refused; within tolerance accepted;
+  - symbol sets that differ refused; missing `prior` refused;
+  - NaN or inf refused;
+  - keys normalised; duplicates after normalisation refused, in `mu` and in the outer contributions map;
+  - hashable; inner maps immutable;
+  - JSON round trip.
+- [ ] Run → FAIL; implement; run → PASS; commit.
 
 ### Task 3 — BL maths and the He & Litterman reference (brief task 1)
-- Files: create `src/atlas/portfolio/black_litterman.py` (maths part) · `tests/unit/portfolio/test_black_litterman.py` · `artifacts/reference/` (script, JSON output, run log)
-- [ ] Review, fix and run the reference script (R3; `uv run --no-project --python 3.12 --with mpmath==1.3.0 --with pyportfolioopt==<pin>`; `allowed_domains` pypi.org, files.pythonhosted.org); the mpmath and PyPortfolioOpt results must agree to ≤ 1e-10 before they are used; save the JSON and the command output; copy the values into a test fixture (`tests/unit/portfolio/fixtures/he_litterman_1999.json` or a module constant) with the provenance in its docstring
-- [ ] Failing tests: π from the paper's inputs = the printed π to ±0.05 pp (R3a); μ_BL, M, Σ_BL = the reference within 1e-6 (R3b); `risk_aversion` gives δ with the market Sharpe it was asked for; the gain-form posterior equals the precision form on random well-conditioned problems (hypothesis); no views → posterior = prior, M = 0; shapes/finite-input checks raise `ValueError`
-- [ ] Run → FAIL; implement; run → PASS
+- Files: create `src/atlas/portfolio/black_litterman.py` (maths part). Tests: `tests/unit/portfolio/test_black_litterman.py`. Reference: `artifacts/reference/` (script, JSON, run log).
+- [ ] Review, fix and run the reference script (R3, finding 43).
+  - Command: `uv run --no-project --python 3.12 --with mpmath==1.3.0 --with pyportfolioopt==<pin> …`, with `allowed_domains` pypi.org and files.pythonhosted.org.
+  - mpmath and PyPortfolioOpt must agree to ≤ 1e-10.
+  - The JSON carries the versions, the command, π vs printed, w* vs printed (R3c source and page) and Λ.
+  - Copy the values into `tests/unit/portfolio/fixtures/he_litterman_1999.json`, or a module constant with the provenance in its docstring.
+- [ ] Failing tests:
+  - (a) π vs printed to ±0.05 pp;
+  - (b) μ_BL, M and Σ_BL vs mpmath within 1e-6, also asserting ≤ 1e-12;
+  - (c) printed w* to ±0.05 pp, both cases;
+  - (d) the two identities;
+  - `risk_aversion` gives the Sharpe asked for;
+  - gain form = precision form on random well-conditioned problems (hypothesis, D7);
+  - no views → posterior = prior and M = 0;
+  - M and Σ_BL exactly symmetric and PSD within −1e-12·trace;
+  - **a c = 1 view plus a c = 1e-13 view: the certain view is still met exactly** (R2 cut-off);
+  - shape and finite-input checks raise `ValueError`.
+- [ ] Run → FAIL; implement; run → PASS; commit.
 
 ### Task 4 — Idzorek confidence mapping (brief task 2)
-- Files: `black_litterman.py` · `test_black_litterman.py`
-- [ ] Failing tests: `idzorek_omega` closed form; 100% confidence → the posterior equals the view (absolute view, and a relative view, also with other uncertain views present); confidence c → the posterior moves exactly c of the way (single view, several c values, and the implied weight tilt `(δΣ)⁻¹(μ − π)` likewise); c outside (0, 1] refused by the maths; τ cancels out of μ_BL (two τ values, same μ); two coincident 100% views → their average (R4)
-- [ ] Run → FAIL; implement; run → PASS
+- Files: `black_litterman.py`, `test_black_litterman.py`.
+- [ ] Failing tests:
+  - `idzorek_omega` closed form; He & Litterman's Ω equals it at c = 0.5;
+  - **100% confidence → the posterior equals the view** (absolute view and relative view, also with other uncertain views present);
+  - c → the posterior moves exactly c of the way, **single view only** (several c values; μ and `(δΣ)⁻¹(μ − π)`);
+  - c ∉ (0, 1], NaN, and a c so small that ω overflows → `ValueError`;
+  - τ cancels out of μ_BL;
+  - two coincident 100% views → their average;
+  - a 2-name sector with both names viewed at c = 1 and Q_A ≠ −Q_B → finite μ, and the decomposition still sums.
+- [ ] Run → FAIL; implement; run → PASS; commit.
 
-### Task 5 — Views collection (`views.py`)
-- Files: create `src/atlas/portfolio/views.py` · `tests/unit/portfolio/test_views.py`
-- [ ] Failing tests: flattening order; trust odds formula (t = 1 identity, t = 0 drop, small-c linearity, c = 1 stays 1, never reaches 1 from c < 1, monotone in t), negative/NaN trust refused, default trust from config; horizon factor (1 → 0.2, 4 → 0.8, 5 and 21 → 1); Q clip at ±`max_abs_mu` with the clip listed; basis from config per pod; zero confidence dropped; `target_weights`/`exits` ignored and listed; future `as_of` → `LookAheadError`; duplicate pod → `ValueError`; reserved pod names refused
-- [ ] Run → FAIL; implement; run → PASS
+### Task 5 — View collection (`views.py`)
+- Files: create `src/atlas/portfolio/views.py`. Tests: `tests/unit/portfolio/test_views.py`.
+- [ ] Failing tests:
+  - flattening order;
+  - `arithmetic_annual`: ±r over h gives ±(P/h)·r; h = P is the identity; +5%/21 → 0.60;
+  - `effective_confidence`:
+    - linear in t below the cap; capped at `max_confidence` and listed;
+    - c = 1 with t = 0.2 → 0.2; c = 1 with t = 1 → 0.95;
+    - t = 0 → `zero_confidence`; c = 1 with t = 0 → dropped, not 0/0;
+    - subnormal c → `negligible_confidence`;
+  - bad trust: negative, NaN, or a key naming no configured pod → `ValueError`; a missing pod → `default_trust`;
+  - `horizon_factor`: 1 → 0.2, 4 → 0.8, 5 and 21 → 1;
+  - Q clip at ±`max_abs_mu`, listed;
+  - basis per pod from `PodConfig`;
+  - `target_weights` and `exits` ignored and listed;
+  - time checks:
+    - future proposal → `LookAheadError`;
+    - `expired` when the sessions elapsed reach the horizon;
+    - `stale` beyond `max_proposal_age_sessions`;
+    - an older proposal within both limits is accepted;
+  - pod checks: duplicate pod → `ValueError`; unconfigured pod → `ValueError`; reserved pod names (`prior`, `Momentum`, `CLIP`) → `ValueError`.
+- [ ] Run → FAIL; implement; run → PASS; commit.
 
 ### Task 6 — `expected_returns` end to end (brief tasks 3 and 4)
-- Files: `black_litterman.py` · `test_black_litterman.py` (acceptance tests live here, so the brief's Verify covers them) · a small synthetic risk model fixture (a few sectors, a momentum style, one ETF via the real `RiskModel` class)
+- Files: `black_litterman.py`, `test_black_litterman.py` (the acceptance tests live here, so the brief's Verify covers them).
+- Fixture: a small synthetic `RiskModel` built with the **real factor names** (market, several real GICS sector names, `momentum` and at least one other style), one ETF in `etfs`, and a matching `StyleInputs`, including one two-listing company.
 - [ ] Failing tests:
-  - prior modes: zero-alpha with the tilt (formula, ETF gets none, `momentum_ic` 0 → π = 0, missing momentum factor → `ConfigError`); equilibrium (π = δΣw, δ from the Sharpe, ETF π from covariance, missing caps → `DataError`, bad caps listed)
-  - pick matrix: absolute rows; sector-relative rows (equal-weighted sector mean, own name included, rows sum to 0); `no_sector` / `no_sector_peers` drops
-  - **conflicting views on one ticker from two pods kept as two rows and blended** (equal confidence → between the two; higher confidence pulls closer; the precision-weighted limit checked numerically) (brief task 3)
-  - **trust scaling** (trust 2 vs 1 moves μ toward that pod's view; trust 0 removes it; the Director's trust not re-applied: confidence is used as given) and **contributions** (sum to μ within 1e-9 for every name, per pod, prior, clip; a pod with all views dropped has no entry) (brief task 4)
-  - guardrails: |μ| ≤ `max_abs_mu` always (a 1,000% view), clip entry; short-horizon shrink toward p·π
-  - universe: default = model symbols; uncovered names listed; spillover to a name without a view is non-zero and equals G·surprise; `not_in_universe` drop
-  - time: future proposal / future risk model → `LookAheadError`; an older proposal accepted
-  - fail safe: no views → μ = π; empty universe → empty result
-  - properties (hypothesis): contributions always sum to μ; |μ| ≤ bound; a single 100% view in the universe is met exactly (before the output clip); deterministic (same call twice → equal); permuting the proposals' order → the same result
-- [ ] Run → FAIL; implement; run → PASS
+  - **Priors.**
+    - Zero-alpha: the tilt equals `grinold_alpha` with horizon 21 (magnitude pinned); ETFs get no tilt; `momentum_ic` 0 → π = 0; no momentum factor with ic ≠ 0 → `ConfigError`.
+    - Equilibrium: π = δΣw; δ from the Sharpe; ETF π from covariance.
+    - Per-listing caps: the two-listing company's combined weight equals its single cap share.
+    - Missing caps → `DataError`; bad caps listed (`no_cap`).
+  - **Basis placement (R7).**
+    - `total`: hedged row with `w_mktᵀΣp = 0` and `p·π_eq = 0`; Q placed = `Q_c − r_f − β·premium`. **A long-biased set of `total` views under `zero_alpha` gives names without views a mean μ within ±0.5% with |corr(μ, β)| ≤ 0.3, and the implied market return `w_mktᵀ(μ − π)` within ±0.5%. The same set with basis `excess` shows the spillover the hedged rows prevent** (test pinned on the fixture). `total` views without `market` → `DataError`.
+    - `excess`: plain row.
+    - `sector_relative`: rows sum to 0, equal-weighted sector mean with the own name included; `no_sector` and `no_sector_peers` drops.
+  - **Conflicting views on one ticker from two pods** are kept as two rows and blended: equal confidence → between the two; higher confidence pulls closer; the precision-weighted limit checked numerically (brief task 3).
+  - **Trust scaling and contributions** (brief task 4):
+    - trust 2 vs 1 moves μ toward that pod's view;
+    - trust 0 removes it;
+    - the Director's and PM's trusts are not re-applied: confidence is used as given;
+    - contributions sum to μ within 1e-9 for every name, per pod, `prior` (always present), `momentum`, `clip`;
+    - a pod with all views dropped has no entry, and the warning is logged;
+    - a pod's own μ = μ − the other entries.
+  - **Guardrails:** |μ| ≤ `max_abs_mu` always, also for a 1,000% view, with the `clip` entry; the short-horizon shrink moves toward p·π; `max_confidence` caps a c = 1 pod view, so it is **not** met exactly end to end.
+  - **Universe:** uncovered names listed; spillover to a name without a view is non-zero and equals G·surprise; `not_in_universe` drop.
+  - **Time:**
+    - proposal after `as_of` → `LookAheadError`;
+    - model `as_of` equal to or after `as_of` → `LookAheadError` (the equality case is tested);
+    - `market.data_date ≥ as_of` → `LookAheadError`;
+    - model older than `max_model_age_sessions` → `DataError`;
+    - `expired` and `stale` drops reach `dropped`.
+  - **Fail safe:** no views → μ = π, `prior_only` True, warning; empty universe → empty result.
+  - **Outputs:** `views_by_pod`, `horizon_days` (c_eff-weighted; absent for spillover-only names), `counts`, `sigma_bl` symmetric and PSD.
+  - **Properties** (hypothesis, D7):
+    - contributions always sum to μ;
+    - |μ| ≤ bound;
+    - a single view at `max_confidence` moves exactly `max_confidence` of the way, before the output clip;
+    - deterministic: the same call twice gives equal results;
+    - permuting the proposals gives the same result.
+- [ ] Run → FAIL; implement; run → PASS; commit.
 
 ### Task 7 — Package API and docs
-- Files: `src/atlas/portfolio/__init__.py`, `docs/black-litterman.md` (new), `docs/pods.md` (only the Stage 41 lines) · `tests/unit/portfolio/test_portfolio_package.py` (public API: Stage 37 names + the new ones; docstrings), any docs test the repo has for new docs (check `tests/unit/test_repo_docs.py` and friends)
-- [ ] Failing tests → implement → PASS; `uv run ruff check .`, `uv run ruff format --check .`, `uv run mypy src/atlas` clean
+- Files: `src/atlas/portfolio/__init__.py` (the docstring stays one line, `test_package_layout.py`), `docs/black-litterman.md` (new), `docs/pods.md` (only the Stage 41 lines). Tests: `tests/unit/portfolio/test_portfolio_package.py` (public API: the Stage 37 names plus the new ones; docstrings) and a new `test_the_black_litterman_page_explains_the_stage`: headings, and key names such as `max_abs_mu`, `max_confidence`, `view_basis`, `ExpectedReturns`, `prior_only`.
+- [ ] Failing tests → implement → PASS. `uv run ruff check .`, `uv run ruff format --check .` and `uv run mypy src/atlas` clean. Commit.
 
 ### Task 8 — Real-lake smoke run (in-sample, read-only)
-- [ ] On the main lake (`ATLAS__DATA__LAKE_PATH=~/Projects/atlas-capital/data`, read-only; nothing written to it): at an in-sample decision day in 2021 (≤ 2021-12-31, e.g. the Monday after a risk-model snapshot), read the risk-model snapshot (`RiskModelStore.read_snapshot`), add the Global Macro ETFs (`etf_exposures_from_view` + `extend_model`) if the factor returns allow, run the real Systematic pod (deterministic, no LLM) for that day, and take the Global Macro views of the Stage 40 smoke run (`../stage-40-macro-event-pods/artifacts/smoke-final/summary.json`, 2021-06-07) as a second pod (as recorded proposals; their `as_of` ≤ the BL day). Run `expected_returns` in both prior modes (caps from `style_inputs(view)` for equilibrium).
-- [ ] Checks written to `artifacts/smoke/report.txt` + `summary.json`: N names, views placed/dropped by reason, every μ finite and |μ| ≤ 0.5, contributions sum (max error), sector-relative rows sum to 0, the systematic views' sign agreement with their μ ordering within sectors, spillover size for names without views (distribution), δ, timing. In-sample, not a performance claim. If something here looks wrong (e.g. huge spillover), stop and ask the orchestrator before changing any reading.
+- **Lake.** The main lake (`ATLAS__DATA__LAKE_PATH=~/Projects/atlas-capital/data`) is read-only: nothing is written to it. No AuditLog or DuckDB writes there; any write goes to a scratch dir under `$TMPDIR`. Check this and record it.
+- **Days.** Two in-sample days:
+  - **2021-06-07**: the recorded Global Macro proposal; Systematic reliability < 1.
+  - **2020-03-23**: the recorded Global Macro proposal; Systematic reliability 1, so many views reach the confidence cap.
+- **Risk model.** `RiskModelStore(lake, cfg).read_snapshot(day)` must not be None. Assert and record its `as_of` (< day), its age in sessions and `config_hash` (2021: `427a1bf2360a`). Its ETFs are already in the snapshot: **do not call `extend_model`** unless an ETF of the proposals is missing (finding 19).
+- **Caps.** `market` = `style_inputs(view)` at a `DataView` for the day (its `data_date` < day).
+- **Pods:**
+  - run the real Systematic pod (deterministic, no LLM) for the day, and record whether its IC came from the prior or a seed;
+  - rebuild the Global Macro proposal from `../stage-40-macro-event-pods/artifacts/smoke-final/summary.json` (`proposal_id_for("global_macro", day)`);
+  - add a **synthetic Fundamental L/S `total`-basis view set, labelled synthetic in every output**: 30 stocks chosen deterministically (e.g. the 3 largest per-listing caps in each of 10 sectors), 20 long with Q from +15% to +45% and 10 short with Q from −10% to −35% (deterministic grids), c from 0.4 to 0.8, horizon 63.
+- **Run.** Both prior modes, `universe` = the snapshot's symbols.
+- **Pre-registered checks** (`zero_alpha`, then also `equilibrium`). If any fails: **stop and ask the orchestrator before changing any reading.**
+  - T1: over stocks without any view, the `fundamental_ls` contribution has |mean| ≤ 0.005 and |corr(contribution, β)| ≤ 0.3.
+  - T2: `w_mktᵀ`(fundamental_ls + systematic contributions) is within ±0.01.
+  - T3: every μ is finite with |μ| ≤ 0.5; the contributions' max sum error is ≤ 1e-9; `sigma_bl` is symmetric with min eig ≥ −1e-12·trace; the sector-relative rows sum to 0 (≤ 1e-12).
+- **Report only:**
+  - N names; views placed, dropped by reason, capped, clipped;
+  - δ and the premium;
+  - each pod's share of Σ|μ − π|;
+  - the realised fraction `(p_kμ − p_kπ)/(Q_eff,k − p_kπ)` by pod (distribution);
+  - the macro views' implied market move;
+  - the tilt's implied market return `w_mktᵀπ_tilt`;
+  - the per-sector sum of the Systematic Q and the realised `Pμ` vs Q;
+  - the sign agreement of the Systematic views with their μ ordering within sectors;
+  - the spillover distribution for no-view names;
+  - timing.
+- **Output** goes to `artifacts/smoke/report.txt` and `summary.json`. It is in-sample and not a performance claim.
 
 ### Task 9 — Verification and records (executor), then report
-- [ ] Brief's Verify `uv run pytest tests/unit/portfolio/test_black_litterman.py -q`; `uv run pytest -q`; `make check`; `make test-integration` (raw outputs in `artifacts/`, exit lines read)
-- [ ] Coverage of `src/atlas/portfolio/views.py`, `black_litterman.py` and the new config/contract code: 100% target (branch), report under `artifacts/`
-- [ ] Mutation testing of `views.py` and `black_litterman.py` (mutmut as Stages 38–40: scratch copy, survivors classified killable/equivalent with reasons, killable ones killed by new tests); summary in `artifacts/mutation/mutation-summary.md`
-- [ ] Records: `worklog.md` complete (every code file created/changed listed); `verification.md` Verification evidence block (each acceptance criterion with its test names); `PROGRESS.md` Decisions log rows (R1–R16, D1–D8 summary; the R5 trade-off; the R3 reading), Backlog changes (items 36→41, 38→41, 38 A4→41, 39 R5→41 resolved or re-pointed with reasons; new items: staleness R12 → 55, audit record → 55, band-based Ω → 54), handoff note draft (status stays `IN PROGRESS`)
-- [ ] Commit `stage-41 (part 1): tasks 1–9, verification` (Rule 6A checks); push the branch; report to the orchestrator with the evidence
+- [ ] Run the brief's Verify `uv run pytest tests/unit/portfolio/test_black_litterman.py -q`, then `uv run pytest -q`, `make check` and `make test-integration`. Raw outputs go to `artifacts/`; read the exit lines.
+- [ ] Coverage of `views.py`, `black_litterman.py` and the new config and contract code: target 100% (branch). Report under `artifacts/`.
+- [ ] Mutation testing of `views.py` and `black_litterman.py` (mutmut as in Stages 38–40: scratch copy; survivors classified killable or equivalent, with reasons; killable ones killed by new tests). Summary in `artifacts/mutation/mutation-summary.md`.
+- [ ] Records:
+  - `worklog.md` complete, listing every code file created or changed;
+  - the `verification.md` Verification evidence block, with each acceptance criterion and its test names;
+  - the `PROGRESS.md` handoff note draft (status stays `IN PROGRESS`);
+  - Backlog changes, each with its reason:
+    - resolved: **36 → 41** (R16 resolved; band Ω re-pointed to 54), **38 → 41 trust** (resolved by R5), **39 R5 → 41** (resolved by R7);
+    - re-pointed: **38 → 41/43 max_gross** → 42/43; **38 A4** → 55 (root cause; the Q clip bounds it now); **Stage 18 covariance** → 42 (not applicable to 41: the factor Σ is positive definite and the gain form inverts only A);
+    - closed: **Stage 04 D8 `View` source**, as not needed (the source is `PodProposal.pod`; agent trust is inside c);
+    - new: pod-level trust definition, no double scoring (→ 54); correlated-view Ω (→ 54); per-pod calibration of shrunk Q and of `excess` views in equilibrium mode (→ 54); `prior_only` and the fund-day μ audit record (→ 55; `prior_only` also → 42); pre-mandate horizon to BL (→ 55); Stage 42 reads `views_by_pod`, per-pod μ and `horizon_days` (→ 42/43).
+- [ ] Commit `stage-41 (part 2): tasks 1–9, verification` (Rule 6A checks). Push; `git status -sb` level; check CI on the full SHA. Report to the orchestrator with the evidence.
 
 ### After Task 9 (orchestrator decides; roles act)
-- Auditor (Sonnet 5.5, high) audits the whole stage under Rule 9.1 and writes the `#### Audit` block; on `FAIL` the orchestrator assigns fixes to the executor (test-first), and the auditor re-audits until `PASS`.
-- On `PASS` the orchestrator decides `DONE`; the executor writes the final records (verification block + PROGRESS handoff note with the audit result, box ticked, `DONE`), commits `stage-41: Views → Black-Litterman posterior`, fast-forwards `main` (check `git merge-base --is-ancestor main HEAD` first), re-runs `uv run pytest -q` and `make check` on the merged result, pushes `main` and the branch, checks CI on the full SHA, and records the hashes and CI runs (records commit on top as in earlier stages).
+- The auditor (Sonnet 5.5, high) audits the whole stage under Rule 9.1 and writes the `#### Audit` block. On `FAIL`, the orchestrator assigns the fixes to the executor (test-first), and the auditor re-audits until `PASS`.
+- On `PASS`, the orchestrator decides `DONE`. The executor then:
+  - writes the final records: verification block, PROGRESS handoff note with the audit result, box ticked, `DONE`;
+  - commits `stage-41: Views → Black-Litterman posterior`;
+  - fast-forwards `main` (check `git merge-base --is-ancestor main HEAD` first);
+  - re-runs `uv run pytest -q` and `make check` on the merged result;
+  - pushes `main` and the branch; checks CI on the full SHA;
+  - records the hashes and CI runs (a records commit on top, as in earlier stages).
+
+## Decisions-log rows (for Task 0b)
+Each row: `| 2026-12-16 | 41 | <decision> | <reason> |`. Link the plan.
+1. **Stage 41 plan v2: readings R1–R18, decisions D1–D9; the 43 findings of the v1 review decided** ([plan § Review of v1](stages/stage-41-black-litterman/plan.md)). Reason: three read-only reviewers (maths, codebase fit, PIT/fail-safe/downstream) found 4 blockers in v1.
+2. **R7 view basis per pod** (`PodConfig.view_basis`: Fundamental `total` → market-hedged alpha rows, Systematic `sector_relative`, Global Macro `excess`). A reading of the brief's "absolute views per ticker": each view stays a view on its ticker, on its pod's basis. Reason: under the brief's zero-alpha default, plain rows for total-return theses made BL forecast a market rally (simulation: no-view μ +2.2% to +8.8%, corr(μ, β) 1.000; hedged: +0.2%, −0.02), a market bet no pod proposed (spec §3.6, §9 beta band). `excess` keeps the literal row available.
+3. **R5/R9 confidence:** `c_eff = min(max_confidence 0.95, trust × c)`, Ω from c_eff. The brief's "100% confidence → posterior equals the view" is built and tested on the Idzorek mapping itself. Reason: pods' c = 1 comes from `min(1, ·)` caps (and Systematic reliability 1 in all of 2020), not certainty; linear scaling is the brief's literal "trust scales the confidence" and the house form. Odds form rejected: it cannot weaken a c = 1 view of a low-trust pod (Rule 8.5 trade-off).
+4. **R6 momentum tilt:** `grinold_alpha` at IC 0.01, horizon 21, in both prior modes (0 turns it off). Reason: the brief's "small momentum tilt"; the project's in-sample IC of momentum_12_1 is −0.023 (Stage 22 weight 0), the literature's long-run prior is positive; not tuned (Rule 8.3); calibration → 54.
+5. **R12 point in time:** model and caps dates strictly before the decision day; views dropped `expired` (horizon elapsed) and `stale` (> 10 sessions); model older than 30 sessions → `DataError`; `universe` required. Reason: a model dated on the decision day includes that day's close (look-ahead); expired views are guesses (spec §3.6).
+6. **R1 units:** views converted from compounded to arithmetic annual rates before BL, `Q_arith = (P/h)((1+Q)^(h/P) − 1)`. Reason: Σ is annualised linearly; compounded rates inflate longs and deflate shorts (+5%/21: +79.6% vs +60%).
+7. **R3 reference reading:** π to printed precision, μ/M/Σ_BL vs mpmath at 1e-6 (and 1e-12), printed w* mandatory (USA 18.8, not the 29.3 quoted in hand-off 1, by He & Litterman's identity). Reason: the mpmath check shares P and Q with the code, so only printed posterior values pin the views.
+8. **R2 pseudo-inverse:** eigen pseudo-inverse with an absolute cut-off `1e-12 × λ_max(PτΣPᵀ)`; numpy only. Reason: a relative cut-off erased a certain view when another had c = 1e-12; scipy is untyped and undeclared.
+9. **Gate of record (Task 0):** two overlapping full runs on `43612e5`, both green (9139 passed, 92 deselected, exit 0); no solo re-run. Reason: overlap only adds load, which cannot make a failing test pass; the suite re-runs in Task 9, the audit and after the merge.
+
+## Review of v1 → decisions (findings 1–43)
+Numbering follows `artifacts/plan-review/journal.jsonl`: maths 1–15, codebase 16–30, PIT/downstream 31–43. A = accepted (as stated, or as modified here); R = rejected (with reason).
+
+| # | Finding (short) | Decision |
+|---|---|---|
+| 1 | B1 total-return views on the zero-alpha prior spread a market bet | A — R7 `total` basis: hedged rows, alpha Q; Task 6 test; Task 8 T1/T2 |
+| 2 | c = 1 common; odds trust cannot weaken it | A — R5 linear trust + `max_confidence` 0.95 |
+| 3 | trust keyed by agent; Global Macro PM trust inside c | A — R5 note, pod-key validation, Backlog → 54 |
+| 4 | compounded Q vs linear Σ | A — R1 `Q_arith` conversion, all views |
+| 5 | Global Macro/Systematic Q already shrunk | A (record, not change) — R17; Task 8 pod shares; Backlog → 54 |
+| 6 | expired/stale views; old model; default universe | A — R12 `expired`/`stale`/model age; R8 `universe` required |
+| 7 | short-horizon shrink inert; 38 A4 not resolved | A — R9; 38 A4 re-pointed → 55 |
+| 8 | outputs miss Stage 42/43 needs | A — R15 `views_by_pod`, `horizon_days`, per-pod μ (R10) |
+| 9 | prior-only μ creates risk; silent pod loss | A — R13 `prior_only` + warnings; Backlog → 42/55; `momentum` source split (R10) |
+| 10 | reference circular for views | A — R3(c) mandatory printed w*; (d) identities |
+| 11 | readings depart from the brief | A — "Collisions and readings" section; own Decisions-log rows |
+| 12 | Task 0 order (template before gate) | A — recorded deviation (Task 0b); gate confirmed by orchestrator |
+| 13 | smoke day, no stock views, thresholds, stacking | A — Task 8 days pinned, synthetic `total` set, T1–T3, stacking reported; R18 |
+| 14 | caps undated; ETF exposure dates | A — `market: StyleInputs` with `data_date` check (R12); ETF note |
+| 15 | two more Backlog items → 41 | A — Task 9: Stage 04 D8 closed, Stage 18 re-pointed → 42 |
+| 16 | B3 `view_basis` in BL config breaks the pod-set test | A — `PodConfig.view_basis`; no cross-validator; two-pod test |
+| 17 | c = 1 common (Systematic reliability 1 in 2020) | A — R5 cap; Task 8 adds 2020-03-23 |
+| 18 | `model.as_of == as_of` is look-ahead | A — R12 strict `<`; equality test |
+| 19 | 2021 snapshots already have the ETFs | A — Task 8: no `extend_model`; assert hash |
+| 20 | per-listing caps | A — R6 `caps / classes` |
+| 21 | momentum horizon scale | A — R6 `grinold_alpha`, `momentum_horizon_days` 21 |
+| 22 | zero-alpha posterior mixes alpha and total views | A — R7 (same as 1) |
+| 23 | shrink inert | A — R9 (same as 7) |
+| 24 | trust keying/double application | A — R5 (same as 3) |
+| 25 | relative pinv cut-off; tiny/subnormal c; hypothesis flakiness | A — R2 absolute cut-off, `negligible_confidence`, D7 bounded and derandomised strategies, regression tests |
+| 26 | contract registry, hashability, duplicate keys | A — R14, Task 2 files |
+| 27 | scipy in `src` | A — numpy only (R2) |
+| 28 | sector columns by name; dead NaN branch | A — R7 by name; R13 drops the branch |
+| 29 | R3(c) values; identities | A — R3(c)(d) |
+| 30 | smoke day ≥ 2021-06-07; docs test | A — Task 8 days; Task 7 page test |
+| 31 | B1 basis (beta-hedged rows) | A — R7 (the chosen form) |
+| 32 | B4 cut-off relative to A | A — R2 |
+| 33 | float traps of the odds route | A — avoided: linear trust, c_eff ∈ [min, max] (R5); tests in Task 5 |
+| 34 | c = 1 common, trust cannot weaken | A — R5 (same as 2) |
+| 35 | per-listing caps | A — R6 (same as 20) |
+| 36 | momentum units and sign | A — R6 units; sign: positive small IC 0.01 kept per the brief, contrary in-sample evidence recorded (Decisions row 4); no owner question (the brief's meaning is unchanged) |
+| 37 | printed w* checkable; USA 29.3 wrong; PyPortfolioOpt not independent | A — R3(b)(c) |
+| 38 | c-fraction only for a single view | A — R4 wording; single-view tests; Task 8 realised fractions |
+| 39 | R10 vs R14 contradiction | A — `prior` always present (R10) |
+| 40 | sector set S(i) and consistency | A — R7 definition; Task 8 per-sector Q sum |
+| 41 | Global Macro PM trust double count | A — R5 (same as 3) |
+| 42 | symmetrise M; PSD | A — R2, R15; tests |
+| 43 | reference script gaps | A — R3 provenance; Task 3 |
+
+No finding is rejected. Two suggestions are taken in a different form: (2/34) the odds form is replaced by linear trust instead of a piecewise form; (6) the reviewer's "make `universe` required in production" is applied everywhere. The owner is not asked a question: no decision changes the brief's meaning. Each reading is a Decisions-log row, and the literal alternatives stay available in config (`view_basis: excess`, `max_confidence: 1`, `momentum_ic: 0`).
