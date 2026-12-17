@@ -130,7 +130,14 @@ out = {
     ),
     "printed_pi": PRINTED_PI,
     "max_abs_pi_minus_printed": max(abs(a - b) for a, b in zip(floats(pi), PRINTED_PI)),
-    "printed_w_star": "NOT OBTAINED: the paper's weights table could not be read (see worklog)",
+    "printed_w_star": (
+        "NOT PRINTED AS NUMBERS: the 1999 paper shows w* only as bar charts without data labels "
+        "(Charts 2B and 2C, pp. 7-8, one view; Charts 3A and 3B, p. 9, two views; "
+        "public copy https://www.cis.upenn.edu/~mkearns/finread/intuition.pdf; decision D12). "
+        "View 1 is checked against MathWorks' published reproduction by "
+        "test_view_one_matches_the_published_mathworks_reproduction; the two-view w* is a "
+        "computed regression value (R3(c) waived by the owner)"
+    ),
     "w_star_one_view": floats(one["w_star"]),
     "mu_bl_one_view": floats(one["mu"]),
     "lambda_two_views": floats(two["lam"]),

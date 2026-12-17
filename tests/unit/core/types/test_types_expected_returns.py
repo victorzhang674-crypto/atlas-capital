@@ -149,3 +149,12 @@ def test_unknown_fields_are_refused() -> None:
     bad["extra"] = 1
     with pytest.raises(ValidationError):
         ExpectedReturns.model_validate(bad)
+
+
+def test_the_docstring_describes_a_pods_entry_as_its_share_of_the_joint_posterior() -> None:
+    # Decision D11/D12: a pod's entry is its share of the joint posterior, cross-pod coupling
+    # included, not a pod-alone posterior; the contract is what Stage 42 reads.
+    doc = " ".join((ExpectedReturns.__doc__ or "").split())
+    assert "joint posterior" in doc
+    assert "coupling" in doc
+    assert "part of `mu` that its views explain" not in doc

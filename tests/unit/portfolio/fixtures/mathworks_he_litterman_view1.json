@@ -1,0 +1,29 @@
+{
+  "provenance": {
+    "url": "https://www.mathworks.com/help/coder/ug/portfolio-optimization.html",
+    "title": "Generate Code to Optimize Portfolio by Using Black Litterman Approach",
+    "product": "MATLAB Coder (MATLAB & Simulink, MathWorks documentation)",
+    "release": "R2026b",
+    "accessed": "2026-12-17",
+    "entered": "by hand from the page's 'View 1' output block (shown twice on the page, identical), copied as displayed; the raw page text was also read with curl and agrees",
+    "units": "P in percent of the view row (the page's 'P'); mu and w* in percent per year and percent of the portfolio; lambda, omega/tau, theta, pr theta, q as displayed (q in percent)",
+    "note": "A third-party computation (hlblacklitterman.m, which cites He and Litterman 1999) from the paper's inputs. It is NOT the paper's print: the 1999 paper prints no w*, mu or lambda numbers (charts only; decision D12). The page has no two-view table. Values are strings so that the digits shown set the comparison tolerance (half a unit in the last digit)."
+  },
+  "as_displayed": {
+    "view": "View 1",
+    "table": [
+      {"country": "Australia", "P": "0", "mu": "4.328", "w_star": "1.524"},
+      {"country": "Canada", "P": "0", "mu": "7.576", "w_star": "2.095"},
+      {"country": "France", "P": "-29.5", "mu": "9.288", "w_star": "-3.948"},
+      {"country": "Germany", "P": "100", "mu": "11.04", "w_star": "35.41"},
+      {"country": "Japan", "P": "0", "mu": "4.506", "w_star": "11.05"},
+      {"country": "UK", "P": "-70.5", "mu": "6.953", "w_star": "-9.462"},
+      {"country": "USA", "P": "0", "mu": "8.069", "w_star": "58.57"}
+    ],
+    "q": "5",
+    "omega_over_tau": "0.0213",
+    "lambda": "0.317",
+    "theta": "0.0714",
+    "pr_theta": "0.929"
+  }
+}

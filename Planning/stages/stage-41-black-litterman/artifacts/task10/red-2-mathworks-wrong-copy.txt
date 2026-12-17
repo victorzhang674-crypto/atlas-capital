@@ -1,0 +1,6 @@
+E                +    where -3.949 = float('-3.949')
+
+tests/unit/portfolio/test_black_litterman.py:223: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/portfolio/test_black_litterman.py::test_view_one_matches_the_published_mathworks_reproduction
+1 failed, 153 deselected in 0.87s

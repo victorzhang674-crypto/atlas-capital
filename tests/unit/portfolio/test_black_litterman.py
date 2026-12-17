@@ -181,6 +181,52 @@ def test_optimal_weights_first_view_only_regression() -> None:
     assert np.max(np.abs(post.mu - _arr("mu_bl_one_view"))) <= 1e-12
 
 
+def _decimals(shown: str) -> int:
+    """Digits after the decimal point in a number as the source printed it."""
+    return len(shown.split(".")[1]) if "." in shown else 0
+
+
+def test_view_one_matches_the_published_mathworks_reproduction() -> None:
+    """R3(c) external check: view 1 against MathWorks' published table, to half a shown digit.
+
+    The fixture holds the table as displayed (strings, so the shown digits set the tolerance):
+    mu and w* in percent per year, P in percent of the view row, lambda and omega/tau as shown.
+    It is a third-party computation from the paper's inputs, not the paper's print.
+    """
+    ref = json.loads(
+        (Path(__file__).parent / "fixtures" / "mathworks_he_litterman_view1.json").read_text()
+    )
+    shown = ref["as_displayed"]
+    rows = {r["country"]: r for r in shown["table"]}
+    assert [rows[c]["country"] for c in rows] == [
+        "Australia", "Canada", "France", "Germany", "Japan", "UK", "USA"
+    ]  # fmt: skip
+
+    pi = equilibrium_prior(SIGMA, CAP, DELTA)
+    p1, q1 = P[:1], Q[:1]
+    omega = omega_he_litterman(p1, SIGMA, TAU)
+    post = bl_posterior(pi, SIGMA, p1, q1, omega, tau=TAU)
+    w_star = _star(SIGMA + post.cov_mean, post.mu)
+    # He & Litterman's identity w* - w_mkt/(1+tau) = P' Lambda; lambda_HL = (1+tau) Lambda.
+    lam_vec, *_ = np.linalg.lstsq(p1.T, w_star - CAP / (1 + TAU), rcond=None)
+    lambda_hl = (1 + TAU) * float(lam_vec[0])
+    assert np.max(np.abs(p1.T @ lam_vec - (w_star - CAP / (1 + TAU)))) < 1e-12  # identity holds
+
+    for i, country in enumerate(rows):
+        row = rows[country]
+        for key, got in (
+            ("P", p1[0, i] * 100),
+            ("mu", post.mu[i] * 100),
+            ("w_star", w_star[i] * 100),
+        ):
+            half_unit = 0.5 * 10 ** -_decimals(row[key])
+            assert abs(got - float(row[key])) <= half_unit, (country, key, got, row[key])
+    assert float(shown["q"]) == Q[0] * 100
+    for key, got in (("lambda", lambda_hl), ("omega_over_tau", omega[0] / TAU)):
+        half_unit = 0.5 * 10 ** -_decimals(shown[key])
+        assert abs(got - float(shown[key])) <= half_unit, (key, got, shown[key])
+
+
 # --- (d) He & Litterman's identities --------------------------------------------------------
 
 
@@ -942,7 +988,7 @@ def test_a_pod_whose_views_were_all_dropped_has_no_entry_and_a_warning_is_logged
     assert warned[0]["log_level"] == "warning" and "not_in_universe" in str(warned[0]["reasons"])
 
 
-def test_a_pods_own_mu_equals_mu_minus_the_other_pods_and_the_clip() -> None:
+def test_a_pods_entry_is_mu_minus_the_other_sources_and_the_clip() -> None:
     res = run([fund(*LONG_TOTAL), macro(v("XOM", -0.03, 0.4))], bl={"prior": "equilibrium"})
     c = res.expected.source_contributions
     for s in SYMBOLS:

@@ -394,10 +394,11 @@ Written by the orchestrator, part 4 ("Continue Stage 41 (part 4) — orchestrato
 - **So R3(c) is met for view 1 by a citable reproduction (once Task 10 adds the test). It is not met for the two-view w\*: no printed or citable two-view table was found.**
   - The two-view case keeps its substitutes: P and Q from the paper's text, mpmath and PyPortfolioOpt to 1e-12, the computed-w\* regression test, and He & Litterman's identity (Λ to 3.6e-16, per the auditor's own check).
   - The two-view part needs the owner, under Rule 1.4: a waiver, or a numeric table from a later edition. DONE waits for that answer.
+- **Owner's answer (2026-12-17):** "Waive the check" (chat "Stage 41", verbatim). R3(c) is waived under Rule 1.4; the MathWorks view-1 test replaces it. DONE no longer waits on R3(c).
 
 ### Task 10 — Audit fixes and the R3(c) external check (executor)
-- [ ] **Audit records first.** Commit the auditor's `verification.md` Audit block and `artifacts/audit/` as they are: `stage-41 (part 4): audit records`. In the same commit, fill handoff-3's "Continued by:" line with "Continue Stage 41 (part 4) — orchestrator, `local_de8caace-f4f7-44cf-86e2-cd682c6e4ea1`". Commit this amendment too.
-- [ ] **R3(c) view-1 external check, test-first.**
+- [x] **Audit records first.** Commit the auditor's `verification.md` Audit block and `artifacts/audit/` as they are: `stage-41 (part 4): audit records`. In the same commit, fill handoff-3's "Continued by:" line with "Continue Stage 41 (part 4) — orchestrator, `local_de8caace-f4f7-44cf-86e2-cd682c6e4ea1`". Commit this amendment too.
+- [x] **R3(c) view-1 external check, test-first.**
   - Fetch the MathWorks page yourself (read only) and copy its View 1 table as displayed.
   - Store it in a new hand-entered fixture `tests/unit/portfolio/fixtures/mathworks_he_litterman_view1.json`, with its provenance: URL, title, product, release, access date, the values as displayed, and a note that this is a third-party computation from the paper's inputs, not the paper's print.
   - Write `test_view_one_matches_the_published_mathworks_reproduction`. It runs the project's own BL on the He & Litterman inputs with view 1 only and compares, each to half a unit in the last digit shown:
@@ -407,9 +408,9 @@ Written by the orchestrator, part 4 ("Continue Stage 41 (part 4) — orchestrato
     - ω/τ = pΣpᵀ.
   - Run it red first: for example, compare against a deliberately wrong copy, or before the fixture exists. Record the red run.
   - If any value disagrees: stop and ask the orchestrator. Do not adjust a tolerance or a value.
-- [ ] **Fix the provenance text of the generated fixture.** `he_litterman_1999.json` → `printed_w_star` must say what D12 found: the 1999 paper prints w\* only as charts (with the public copy's URL and the chart and page numbers); view 1 is checked against the MathWorks reproduction (test name). Change the text in `artifacts/reference/he_litterman_reference.py` and regenerate the fixture with the command recorded in it. The diff must show only that field (and versions or platform strings, if they changed). If any number changes, stop and ask.
-- [ ] Findings 1–5 as in D12 (a). Finding 2 is test-first.
-- [ ] **Records.**
+- [x] **Fix the provenance text of the generated fixture.** `he_litterman_1999.json` → `printed_w_star` must say what D12 found: the 1999 paper prints w\* only as charts (with the public copy's URL and the chart and page numbers); view 1 is checked against the MathWorks reproduction (test name). Change the text in `artifacts/reference/he_litterman_reference.py` and regenerate the fixture with the command recorded in it. The diff must show only that field (and versions or platform strings, if they changed). If any number changes, stop and ask.
+- [x] Findings 1–5 as in D12 (a). Finding 2 is test-first.
+- [x] **Records.**
   - `verification.md`:
     - Known gaps, R3(c): view 1 met (test name, source); two-view part open and owner-pending, with D12's finding;
     - the acceptance list gets the new test;
@@ -419,12 +420,12 @@ Written by the orchestrator, part 4 ("Continue Stage 41 (part 4) — orchestrato
     - a D12 row in the Decisions log;
     - the `_per_listing` Backlog item;
     - the handoff-note draft updated (audit PASS except R3(c); status stays `IN PROGRESS`).
-- [ ] **Verification on the final code.** Run these one after another, never two full suites at once, and save the raw output to `artifacts/`:
+- [x] **Verification on the final code.** Run these one after another, never two full suites at once, and save the raw output to `artifacts/`:
   - the brief's Verify;
   - `uv run pytest -q`;
   - `make check`;
   - `make test-integration`.
-- [ ] **Git.** Commit `stage-41 (part 4): task 10 — audit fixes, R3(c) view-1 external check` (Rule 6A checks). Push, check `git status -sb`, and check CI on the full SHA. Then report to the orchestrator.
+- [x] **Git.** Commit `stage-41 (part 4): task 10 — audit fixes, R3(c) view-1 external check` (Rule 6A checks). Push, check `git status -sb`, and check CI on the full SHA. Then report to the orchestrator.
 
 **After Task 10:**
 - The auditor re-audits the changed parts and re-runs the full verification itself (Rule 9.5.4 and 9.5.5), then updates its Audit block.
@@ -436,29 +437,29 @@ Written by the orchestrator, part 4 ("Continue Stage 41 (part 4) — orchestrato
 Execute in order. Tick a task only after its tests have run and passed in this part. Every worklog entry names the role and the chat.
 
 ### Task 0b — Records for part 2 (executor)
-- [ ] Rule 0 and Rule 9.2.4: `get_session` "self" shows `claude-sonnet-5-5` / `medium`; state the role line.
-- [ ] Gate artifact (a), in this order:
+- [x] Rule 0 and Rule 9.2.4: `get_session` "self" shows `claude-sonnet-5-5` / `medium`; state the role line.
+- [x] Gate artifact (a), in this order:
   1. Copy the current working-tree `artifacts/gate-pytest-43612e5.txt` (the first launch, 908.85 s) to `artifacts/gate-pytest-43612e5-run1-overlap.txt`.
   2. `git restore` the committed `gate-pytest-43612e5.txt` (906.31 s).
   3. Worklog entry correcting the part-1 entry: the first launch was not killed; it finished green and overwrote the file after `4426af6`. The two runs overlapped. Record the orchestrator's decision (gate stands, no solo re-run, reason as in this plan's Gate check) and the finding-12 deviation.
-- [ ] (b) CI on `4426af6`: look the run up by its full SHA and record the result. If red, report to the orchestrator before going on.
-- [ ] (c) `handoffs/handoff-1.md` "Continued by:" → `Continue Stage 41 (part 2) — orchestrator` (`local_5dd0ee08-5503-4f29-8a84-39a65f5ae9d7`), 2026-12-16.
-- [ ] `PROGRESS.md › Decisions log`: add the rows in [§ Decisions-log rows](#decisions-log-rows-for-task-0b).
-- [ ] Commit `stage-41 (part 2): plan v2, part-2 records` (Rule 6A: staged diff = `plan.md`, worklog, handoff-1, the two gate artifacts, PROGRESS); push; `git status -sb` level with origin.
+- [x] (b) CI on `4426af6`: look the run up by its full SHA and record the result. If red, report to the orchestrator before going on.
+- [x] (c) `handoffs/handoff-1.md` "Continued by:" → `Continue Stage 41 (part 2) — orchestrator` (`local_5dd0ee08-5503-4f29-8a84-39a65f5ae9d7`), 2026-12-16.
+- [x] `PROGRESS.md › Decisions log`: add the rows in [§ Decisions-log rows](#decisions-log-rows-for-task-0b).
+- [x] Commit `stage-41 (part 2): plan v2, part-2 records` (Rule 6A: staged diff = `plan.md`, worklog, handoff-1, the two gate artifacts, PROGRESS); push; `git status -sb` level with origin.
 
-### Task 1 — Config (`BlackLittermanConfig`, `PodConfig.view_basis`)
+### Task 1 — Config (`BlackLittermanConfig`, `PodConfig.view_basis`) — ticked 2026-12-17 (audit finding 1, D12); evidence: worklog entry "Task 1"
 - Files: `src/atlas/core/config.py`, `config/fund.yaml`, `config/pods/*.yaml`. Tests: `tests/unit/portfolio/test_black_litterman_config.py`; `tests/unit/core/test_config.py` must stay green (in particular `test_pod_files_define_the_pod_set`, `test_fund_yaml_matches_the_defaults`, `test_every_config_key_is_written_in_yaml`, `test_every_yaml_key_has_a_comment`).
-- [ ] Failing tests:
+- [x] Failing tests:
   - the shipped files load; code defaults equal the YAML;
   - each bound is refused: bools; τ 0 or > 1; `max_abs_mu` 0; `short_horizon_days` 0; `momentum_ic` beyond ±0.1; negative `default_trust`; `min_confidence ≥ max_confidence`; an unknown prior; an unknown `view_basis`;
   - the shipped pods' bases are as in R7;
   - a two-pod config dir without `systematic` still loads (B3);
   - env override works (`ATLAS__PORTFOLIO__BLACK_LITTERMAN__TAU`).
-- [ ] Run → FAIL; implement; run → PASS; commit.
+- [x] Run → FAIL; implement; run → PASS; commit.
 
-### Task 2 — Contract `ExpectedReturns`
+### Task 2 — Contract `ExpectedReturns` — ticked 2026-12-17 (audit finding 1, D12); evidence: worklog entry "Task 2"
 - Files: `src/atlas/core/types/portfolio.py`, `src/atlas/core/types/__init__.py`. Tests: the portfolio-contract test file under `tests/unit/core/types/` (find it), `test_types_roundtrip.py` (one exact sample) and the types export test.
-- [ ] Failing tests:
+- [x] Failing tests:
   - a valid instance;
   - sums off by more than 1e-9 refused; within tolerance accepted;
   - symbol sets that differ refused; missing `prior` refused;
@@ -466,16 +467,16 @@ Execute in order. Tick a task only after its tests have run and passed in this p
   - keys normalised; duplicates after normalisation refused, in `mu` and in the outer contributions map;
   - hashable; inner maps immutable;
   - JSON round trip.
-- [ ] Run → FAIL; implement; run → PASS; commit.
+- [x] Run → FAIL; implement; run → PASS; commit.
 
-### Task 3 — BL maths and the He & Litterman reference (brief task 1)
+### Task 3 — BL maths and the He & Litterman reference (brief task 1) — ticked 2026-12-17 (audit finding 1, D12); evidence: worklog entry "Task 3"
 - Files: create `src/atlas/portfolio/black_litterman.py` (maths part). Tests: `tests/unit/portfolio/test_black_litterman.py`. Reference: `artifacts/reference/` (script, JSON, run log).
-- [ ] Review, fix and run the reference script (R3, finding 43).
+- [x] Review, fix and run the reference script (R3, finding 43).
   - Command: `uv run --no-project --python 3.12 --with mpmath==1.3.0 --with pyportfolioopt==<pin> …`, with `allowed_domains` pypi.org and files.pythonhosted.org.
   - mpmath and PyPortfolioOpt must agree to ≤ 1e-10.
   - The JSON carries the versions, the command, π vs printed, w* vs printed (R3c source and page) and Λ.
   - Copy the values into `tests/unit/portfolio/fixtures/he_litterman_1999.json`, or a module constant with the provenance in its docstring.
-- [ ] Failing tests:
+- [x] Failing tests:
   - (a) π vs printed to ±0.05 pp;
   - (b) μ_BL, M and Σ_BL vs mpmath within 1e-6, also asserting ≤ 1e-12;
   - (c) printed w* to ±0.05 pp, both cases;
@@ -486,11 +487,11 @@ Execute in order. Tick a task only after its tests have run and passed in this p
   - M and Σ_BL exactly symmetric and PSD within −1e-12·trace;
   - **a c = 1 view plus a c = 1e-13 view: the certain view is still met exactly** (R2 cut-off);
   - shape and finite-input checks raise `ValueError`.
-- [ ] Run → FAIL; implement; run → PASS; commit.
+- [x] Run → FAIL; implement; run → PASS; commit.
 
-### Task 4 — Idzorek confidence mapping (brief task 2)
+### Task 4 — Idzorek confidence mapping (brief task 2) — ticked 2026-12-17 (audit finding 1, D12); evidence: worklog entry "Task 4"
 - Files: `black_litterman.py`, `test_black_litterman.py`.
-- [ ] Failing tests:
+- [x] Failing tests:
   - `idzorek_omega` closed form; He & Litterman's Ω equals it at c = 0.5;
   - **100% confidence → the posterior equals the view** (absolute view and relative view, also with other uncertain views present);
   - c → the posterior moves exactly c of the way, **single view only** (several c values; μ and `(δΣ)⁻¹(μ − π)`);
@@ -498,11 +499,11 @@ Execute in order. Tick a task only after its tests have run and passed in this p
   - τ cancels out of μ_BL;
   - two coincident 100% views → their average;
   - a 2-name sector with both names viewed at c = 1 and Q_A ≠ −Q_B → finite μ, and the decomposition still sums.
-- [ ] Run → FAIL; implement; run → PASS; commit.
+- [x] Run → FAIL; implement; run → PASS; commit.
 
-### Task 5 — View collection (`views.py`)
+### Task 5 — View collection (`views.py`) — ticked 2026-12-17 (audit finding 1, D12); evidence: worklog entry "Task 5"
 - Files: create `src/atlas/portfolio/views.py`. Tests: `tests/unit/portfolio/test_views.py`.
-- [ ] Failing tests:
+- [x] Failing tests:
   - flattening order;
   - `arithmetic_annual`: ±r over h gives ±(P/h)·r; h = P is the identity; +5%/21 → 0.60;
   - `effective_confidence`:
@@ -521,12 +522,12 @@ Execute in order. Tick a task only after its tests have run and passed in this p
     - `stale` beyond `max_proposal_age_sessions`;
     - an older proposal within both limits is accepted;
   - pod checks: duplicate pod → `ValueError`; unconfigured pod → `ValueError`; reserved pod names (`prior`, `Momentum`, `CLIP`) → `ValueError`.
-- [ ] Run → FAIL; implement; run → PASS; commit.
+- [x] Run → FAIL; implement; run → PASS; commit.
 
-### Task 6 — `expected_returns` end to end (brief tasks 3 and 4)
+### Task 6 — `expected_returns` end to end (brief tasks 3 and 4) — ticked 2026-12-17 (audit finding 1, D12); evidence: worklog entry "Task 6"
 - Files: `black_litterman.py`, `test_black_litterman.py` (the acceptance tests live here, so the brief's Verify covers them).
 - Fixture: a small synthetic `RiskModel` built with the **real factor names** (market, several real GICS sector names, `momentum` and at least one other style), one ETF in `etfs`, and a matching `StyleInputs`, including one two-listing company.
-- [ ] Failing tests:
+- [x] Failing tests:
   - **Priors.**
     - Zero-alpha: the tilt equals `grinold_alpha` with horizon 21 (magnitude pinned); ETFs get no tilt; `momentum_ic` 0 → π = 0; no momentum factor with ic ≠ 0 → `ConfigError`.
     - Equilibrium: π = δΣw; δ from the Sharpe; ETF π from covariance.
@@ -560,13 +561,13 @@ Execute in order. Tick a task only after its tests have run and passed in this p
     - a single view at `max_confidence` moves exactly `max_confidence` of the way, before the output clip;
     - deterministic: the same call twice gives equal results;
     - permuting the proposals gives the same result.
-- [ ] Run → FAIL; implement; run → PASS; commit.
+- [x] Run → FAIL; implement; run → PASS; commit.
 
-### Task 7 — Package API and docs
+### Task 7 — Package API and docs — ticked 2026-12-17 (audit finding 1, D12); evidence: worklog entry "Task 7"
 - Files: `src/atlas/portfolio/__init__.py` (the docstring stays one line, `test_package_layout.py`), `docs/black-litterman.md` (new), `docs/pods.md` (only the Stage 41 lines). Tests: `tests/unit/portfolio/test_portfolio_package.py` (public API: the Stage 37 names plus the new ones; docstrings) and a new `test_the_black_litterman_page_explains_the_stage`: headings, and key names such as `max_abs_mu`, `max_confidence`, `view_basis`, `ExpectedReturns`, `prior_only`.
-- [ ] Failing tests → implement → PASS. `uv run ruff check .`, `uv run ruff format --check .` and `uv run mypy src/atlas` clean. Commit.
+- [x] Failing tests → implement → PASS. `uv run ruff check .`, `uv run ruff format --check .` and `uv run mypy src/atlas` clean. Commit.
 
-### Task 8 — Real-lake smoke run (in-sample, read-only)
+### Task 8 — Real-lake smoke run (in-sample, read-only) — ticked 2026-12-17 (audit finding 1, D12); done by D11 (worklog entries "Task 8 …" and "Task 8 closed by decision D11")
 - **Lake.** The main lake (`ATLAS__DATA__LAKE_PATH=~/Projects/atlas-capital/data`) is read-only: nothing is written to it. No AuditLog or DuckDB writes there; any write goes to a scratch dir under `$TMPDIR`. Check this and record it.
 - **Days.** Two in-sample days:
   - **2021-06-07**: the recorded Global Macro proposal; Systematic reliability < 1.
@@ -595,11 +596,11 @@ Execute in order. Tick a task only after its tests have run and passed in this p
   - timing.
 - **Output** goes to `artifacts/smoke/report.txt` and `summary.json`. It is in-sample and not a performance claim.
 
-### Task 9 — Verification and records (executor), then report
-- [ ] Run the brief's Verify `uv run pytest tests/unit/portfolio/test_black_litterman.py -q`, then `uv run pytest -q`, `make check` and `make test-integration`. Raw outputs go to `artifacts/`; read the exit lines.
-- [ ] Coverage of `views.py`, `black_litterman.py` and the new config and contract code: target 100% (branch). Report under `artifacts/`.
-- [ ] Mutation testing of `views.py` and `black_litterman.py` (mutmut as in Stages 38–40: scratch copy; survivors classified killable or equivalent, with reasons; killable ones killed by new tests). Summary in `artifacts/mutation/mutation-summary.md`.
-- [ ] Records:
+### Task 9 — Verification and records (executor), then report — ticked 2026-12-17 (audit finding 1, D12); evidence: worklog entry "Task 9"
+- [x] Run the brief's Verify `uv run pytest tests/unit/portfolio/test_black_litterman.py -q`, then `uv run pytest -q`, `make check` and `make test-integration`. Raw outputs go to `artifacts/`; read the exit lines.
+- [x] Coverage of `views.py`, `black_litterman.py` and the new config and contract code: target 100% (branch). Report under `artifacts/`.
+- [x] Mutation testing of `views.py` and `black_litterman.py` (mutmut as in Stages 38–40: scratch copy; survivors classified killable or equivalent, with reasons; killable ones killed by new tests). Summary in `artifacts/mutation/mutation-summary.md`.
+- [x] Records:
   - `worklog.md` complete, listing every code file created or changed;
   - the `verification.md` Verification evidence block, with each acceptance criterion and its test names;
   - the `PROGRESS.md` handoff note draft (status stays `IN PROGRESS`);
@@ -608,7 +609,7 @@ Execute in order. Tick a task only after its tests have run and passed in this p
     - re-pointed: **38 → 41/43 max_gross** → 42/43; **38 A4** → 55 (root cause; the Q clip bounds it now); **Stage 18 covariance** → 42 (not applicable to 41: the factor Σ is positive definite and the gain form inverts only A);
     - closed: **Stage 04 D8 `View` source**, as not needed (the source is `PodProposal.pod`; agent trust is inside c);
     - new: pod-level trust definition, no double scoring (→ 54); correlated-view Ω (→ 54); per-pod calibration of shrunk Q and of `excess` views in equilibrium mode (→ 54); `prior_only` and the fund-day μ audit record (→ 55; `prior_only` also → 42); pre-mandate horizon to BL (→ 55); Stage 42 reads `views_by_pod`, per-pod μ and `horizon_days` (→ 42/43).
-- [ ] Commit `stage-41 (part 2): tasks 1–9, verification` (Rule 6A checks). Push; `git status -sb` level; check CI on the full SHA. Report to the orchestrator with the evidence.
+- [x] Commit `stage-41 (part 2): tasks 1–9, verification` (Rule 6A checks). Push; `git status -sb` level; check CI on the full SHA. Report to the orchestrator with the evidence.
 
 ### After Task 9 (orchestrator decides; roles act)
 - The auditor (Sonnet 5.5, high) audits the whole stage under Rule 9.1 and writes the `#### Audit` block. On `FAIL`, the orchestrator assigns the fixes to the executor (test-first), and the auditor re-audits until `PASS`.

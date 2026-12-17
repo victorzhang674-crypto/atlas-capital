@@ -49,6 +49,11 @@ PSEUDO_INVERSE_RTOL = 1e-12
 """Numerical tolerance, not a business threshold (so not a config key): eigenvalues of
 `P tau Sigma P' + Omega` at or below this times `lambda_max(P tau Sigma P')` are treated as 0."""
 
+SECTOR_DUMMY_ATOL = 1e-9
+"""Numerical tolerance, not a business threshold: how far, as an absolute gap in the risk model's
+dimensionless sector-exposure dummy (0 or 1), an exposure may sit from 1.0 and still count as
+"in that sector"."""
+
 
 @dataclass(frozen=True)
 class Posterior:
@@ -286,7 +291,7 @@ def sectors_of(model: RiskModel, symbols: Sequence[str]) -> pd.Series:
             out[sym] = None
             continue
         row = exposures.loc[sym] if exposures is not None else pd.Series(dtype="float64")
-        hot = [c for c in row.index if math.isclose(float(row[c]), 1.0, abs_tol=1e-9)]
+        hot = [c for c in row.index if math.isclose(float(row[c]), 1.0, abs_tol=SECTOR_DUMMY_ATOL)]
         if len(hot) != 1:
             raise DataError(f"{sym}: expected exactly one sector exposure equal to 1, got {hot}")
         out[sym] = str(hot[0])

@@ -1,0 +1,5 @@
+
+tests/unit/core/types/test_types_expected_returns.py:158: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/core/types/test_types_expected_returns.py::test_the_docstring_describes_a_pods_entry_as_its_share_of_the_joint_posterior
+1 failed, 16 deselected in 0.42s

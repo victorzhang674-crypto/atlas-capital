@@ -19,7 +19,7 @@
     0.076
   ],
   "max_abs_pi_minus_printed": 0.00041913362000001175,
-  "printed_w_star": "NOT OBTAINED: the paper's weights table could not be read (see worklog)",
+  "printed_w_star": "NOT PRINTED AS NUMBERS: the 1999 paper shows w* only as bar charts without data labels (Charts 2B and 2C, pp. 7-8, one view; Charts 3A and 3B, p. 9, two views; public copy https://www.cis.upenn.edu/~mkearns/finread/intuition.pdf; decision D12). View 1 is checked against MathWorks' published reproduction by test_view_one_matches_the_published_mathworks_reproduction; the two-view w* is a computed regression value (R3(c) waived by the owner)",
   "w_star_one_view": [
     0.015238095238095238,
     0.02095238095238095,

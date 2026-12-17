@@ -30,6 +30,9 @@ from atlas.core.types.research import HorizonDays
 from atlas.core.types.trading import Order
 
 _SUM_TOLERANCE = 1e-9
+"""Numerical tolerance, not a business threshold: the largest absolute gap, in the unit of `mu`
+(a fraction per year, 1e-9 = 1e-7 percentage points), allowed between `mu` and the sum of a
+symbol's source contributions (and between 1 and a weight vector's sum)."""
 _Fraction = Annotated[float, Field(ge=0, le=1)]
 
 
@@ -389,7 +392,9 @@ class ExpectedReturns(AtlasModel):
     a year). `source_contributions`: per symbol, what drove `mu`, by source (`prior`,
     `momentum`, one entry per pod, `clip`); every symbol has a `prior` entry (0.0 when the
     prior is zero), and a symbol's sources add up to its `mu` within 1e-9. A pod's entry is
-    the part of `mu` that its views explain.
+    that pod's share of the joint posterior `mu`, cross-pod coupling included (the other
+    pods' views and the correlations between names move it); it is not a posterior computed
+    from that pod's views alone.
     """
 
     as_of: date

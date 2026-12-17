@@ -130,8 +130,9 @@ correlation between views. Stage 54 calibrates per-pod error correlation into Ω
 
 Hedged rows make each stock view market-neutral on its own (`w_mktᵀΣp = 0`), but the posterior is
 one joint calculation, so views from different pods are reconciled with each other. With the
-stock pods alone the market portfolio's implied return does not move at all (about 1e-17 on the
-real lake, both days and both priors). Add the Global Macro pod's **absolute** ETF views and it can
+stock pods alone the market portfolio's implied return does not move at all (at most 1e-16 on the
+real lake: about 1e-17 on 2021-06-07, up to 1.0e-16 on 2020-03-23, both priors; corrected
+2026-12-17, audit finding 4). Add the Global Macro pod's **absolute** ETF views and it can
 move, because BL blends the two kinds of view: a relative view such as "energy names will lag the
 market" together with an absolute one such as "XLE returns x" implies something about the market
 itself, and the model passes part of that on. In the formulas, a stock view's share of the market
