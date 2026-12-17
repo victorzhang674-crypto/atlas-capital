@@ -1,0 +1,10 @@
+# Stage 42 — Portfolio optimizer (cvxpy) · Work log
+
+Append entries in order. Record failures and dead ends as honestly as successes.
+
+## 2026-12-17 — Task 0: gate check, stage folder (executor, session `local_0d7b3b2e-c4b0-4853-9a52-3324f3a528b1`, `claude-sonnet-5-5`, medium)
+- Did: confirmed role with `get_session` self (`claude-sonnet-5-5`, `medium`); read `Project.md` and `PROGRESS.md`; copied `plan.md`, `worklog.md`, `verification.md` and `artifacts/` from `Planning/stages/_template/` into this folder (`plan.md` is still the template stub; the orchestrator will replace it with plan v2); `brief.md` untouched; set Stage 42 `IN PROGRESS` in `PROGRESS.md`.
+- Ran: `UV_CACHE_DIR=$TMPDIR/uv-cache-s42 uv sync --group dev` → exit 0 (fresh `.venv`; `pyproject.toml` and `uv.lock` unchanged), 17:14–17:17 UTC.
+- Ran (gate, Rule 4): `UV_CACHE_DIR=$TMPDIR/uv-cache-s42 UV_NO_SYNC=1 LOKY_MAX_CPU_COUNT=4 uv run pytest -q` at `bdf572d` → **9440 passed, 92 deselected in 1138.68 s (0:18:58)**, exit 0 (the file's last line is `exit 0`, appended right after the nanobind leak warning's last line with no newline). Wall clock 17:53:31 → 18:13:11 UTC. Output: `artifacts/gate-pytest-bdf572d.txt`. The nanobind leak warnings at exit predate Stage 41.
+- Problems / fixes: my turn was cut by the account's 5-hour usage limit between the gate's end and the writing of these records; the orchestrator (`local_5aadd5fb-a1f4-432d-9370-36e57ef1860b`) read the gate output, confirmed it green and told me to resume. No code, tests or config were touched.
+- Next: commit `stage-42 (part 1): gate check, stage folder` (not pushed); report to the orchestrator; wait for Tasks 0b–16.
