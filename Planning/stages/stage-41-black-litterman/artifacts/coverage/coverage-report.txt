@@ -5,31 +5,32 @@ bringing up nodes...
 ........................................................................ [  6%]
 ........................................................................ [ 10%]
 ........................................................................ [ 13%]
-........................................................................ [ 17%]
+........................................................................ [ 16%]
 ........................................................................ [ 20%]
-........................................................................ [ 24%]
+........................................................................ [ 23%]
 ........................................................................ [ 27%]
-........................................................................ [ 31%]
-........................................................................ [ 34%]
-........................................................................ [ 38%]
-........................................................................ [ 41%]
+........................................................................ [ 30%]
+........................................................................ [ 33%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
 ........................................................................ [ 44%]
-........................................................................ [ 48%]
-........................................................................ [ 51%]
-........................................................................ [ 55%]
-........................................................................ [ 58%]
-........................................................................ [ 62%]
-........................................................................ [ 65%]
-........................................................................ [ 69%]
-........................................................................ [ 72%]
-........................................................................ [ 76%]
-........................................................................ [ 79%]
-........................................................................ [ 82%]
-........................................................................ [ 86%]
-........................................................................ [ 89%]
-........................................................................ [ 93%]
-........................................................................ [ 96%]
-....................................................................     [100%]nanobind: leaked 27 instances!
+........................................................................ [ 47%]
+........................................................................ [ 50%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 61%]
+........................................................................ [ 64%]
+........................................................................ [ 67%]
+........................................................................ [ 71%]
+........................................................................ [ 74%]
+........................................................................ [ 77%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 88%]
+........................................................................ [ 91%]
+........................................................................ [ 94%]
+........................................................................ [ 98%]
+....................................                                     [100%]nanobind: leaked 27 instances!
 nanobind: leaked 6 types!
  - leaked type "_duckdb._sqltypes.DuckDBPyType"
  - leaked type "FunctionNullHandling"
@@ -38,16 +39,16 @@ nanobind: leaked 6 types!
  - leaked type "_duckdb.DuckDBPyConnection"
  - leaked type "ExplainType"
 nanobind: leaked 84 functions!
- - leaked function "string_type"
- - leaked function "complete"
- - leaked function "duplicate"
- - leaked function "__exit__"
- - leaked function "__hash__"
- - leaked function "install_extension"
- - leaked function ""
- - leaked function "_prepare_script"
- - leaked function "type"
- - leaked function "_create_view"
+ - leaked function "fetchnumpy"
+ - leaked function "_name_scope"
+ - leaked function "interrupt"
+ - leaked function "_own_sources"
+ - leaked function "map_type"
+ - leaked function "extract_statements"
+ - leaked function "__new__"
+ - leaked function "union_type"
+ - leaked function "cursor"
+ - leaked function "remove_function"
  - ... skipped remainder
 nanobind: this is likely caused by a reference counting issue in the binding code.
 See https://nanobind.readthedocs.io/en/latest/refleaks.htmlnanobind: leaked 27 instances!
@@ -59,16 +60,37 @@ nanobind: leaked 6 types!
  - leaked type "_duckdb.DuckDBPyConnection"
  - leaked type "ExplainType"
 nanobind: leaked 84 functions!
- - leaked function "commit"
- - leaked function "_bind"
- - leaked function "row_type"
+ - leaked function "executemany"
+ - leaked function "__new__"
+ - leaked function "_name_scope"
+ - leaked function "_register_filelike"
+ - leaked function ""
+ - leaked function "append"
+ - leaked function "register_filesystem"
+ - leaked function "_submit"
+ - leaked function "fetchdf"
+ - leaked function "register"
+ - ... skipped remainder
+nanobind: this is likely caused by a reference counting issue in the binding code.
+See https://nanobind.readthedocs.io/en/latest/refleaks.htmlnanobind: leaked 27 instances!
+nanobind: leaked 6 types!
+ - leaked type "_duckdb._sqltypes.DuckDBPyType"
+ - leaked type "FunctionNullHandling"
+ - leaked type "PythonExceptionHandling"
+ - leaked type "PythonUDFType"
+ - leaked type "_duckdb.DuckDBPyConnection"
+ - leaked type "ExplainType"
+nanobind: leaked 84 functions!
+ - leaked function "list_filesystems"
+ - leaked function "checkpoint"
+ - leaked function "_register_values"
+ - leaked function "_own_sources"
+ - leaked function "df"
+ - leaked function "fetchnumpy"
+ - leaked function "__eq__"
  - leaked function "__hash__"
- - leaked function "_create_view"
- - leaked function "tf"
- - leaked function "unregister"
- - leaked function "cursor"
- - leaked function "torch"
- - leaked function "fetch_df_chunk"
+ - leaked function "create_function"
+ - leaked function "append"
  - ... skipped remainder
 nanobind: this is likely caused by a reference counting issue in the binding code.
 See https://nanobind.readthedocs.io/en/latest/refleaks.html
@@ -81,7 +103,8 @@ src/atlas/core/config.py             1454     49    284     47    94%   185, 189
 src/atlas/core/types/portfolio.py     226      5     62      5    97%   75, 78, 82, 85, 94
 src/atlas/portfolio/screening.py      271      2     90      2    99%   119, 239
 -------------------------------------------------------------------------------
-TOTAL                                2428     56    582     54    96%
+TOTAL                                2427     56    582     54    96%
 
 3 files skipped due to complete coverage.
-2084 passed in 15.08s
+Coverage JSON written to file Planning/stages/stage-41-black-litterman/artifacts/coverage/coverage.json
+2124 passed in 18.42s

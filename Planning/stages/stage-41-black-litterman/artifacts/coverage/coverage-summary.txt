@@ -1,0 +1,4 @@
+src/atlas/portfolio/black_litterman.py: lines 362/362, branches 106/106
+src/atlas/portfolio/views.py: lines 110/110, branches 40/40
+src/atlas/core/config.py new code (BlackLittermanConfig, PodConfig, ExpectedReturns): missing lines [], missing branches []
+src/atlas/core/types/portfolio.py new code (BlackLittermanConfig, PodConfig, ExpectedReturns): missing lines [], missing branches []
