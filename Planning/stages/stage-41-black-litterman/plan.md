@@ -9,7 +9,7 @@
 > **v2.3 amendment** (2026-12-17, orchestrator part 4): the audit is PASS except R3(c), with five minor findings. Decision D12 covers them, together with R3(c): He & Litterman's 1999 paper prints no w\* numbers, and a published MathWorks reproduction of view 1 is added as an external check. The new work is Task 10. See [§ Amendment v2.3](#amendment-v23--audit-findings-and-r3c-decision-d12-2026-12-17).
 
 - **Brief:** [brief.md](brief.md)
-- **Status:** IN PROGRESS
+- **Status:** DONE (2026-12-17, on the orchestrator's decision under Rule 9.5.5, after the audit and re-audit PASS)
 - **Kick-off (owner's words):** "please plan, execute and audit stage 41" (2026-12-16). When the model-roles rule was being written: "Wait, then use roles" (2026-12-16). On continuing part 2: "please continue with the work until completion". Planned, executed and audited in one go, with no review pause (`Project.md` Rule 9.5.2).
 - **Roles (`Project.md` Rule 9):**
   - **Orchestrator.** Part 1 was chat "Stage 41 plan, execute, audit" (`local_29a1156c-dc7c-4196-ac30-ae21525a7c5c`), which wrote v1 and the review. Part 2 is chat "Continue Stage 41 (part 2) — orchestrator" (`local_5dd0ee08-5503-4f29-8a84-39a65f5ae9d7`), `claude-opus-5-5`, `xhigh` (confirmed with `get_session` "self", 2026-12-16), which wrote this v2. The orchestrator plans, decides and advises, and executes nothing.
