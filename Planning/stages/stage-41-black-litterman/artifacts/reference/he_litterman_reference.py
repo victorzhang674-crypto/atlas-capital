@@ -1,4 +1,4 @@
-"""Stage 41 Task 1: independent reference values for the He & Litterman (1999) example.
+"""Stage 41 Task 3: independent reference values for the He & Litterman (1999) example.
 
 He, G. and Litterman, R. (1999), "The Intuition Behind Black-Litterman Model Portfolios",
 Goldman Sachs Investment Management Research: seven equity markets, delta 2.5, tau 0.05,
@@ -19,6 +19,9 @@ Run (needs pypi.org and files.pythonhosted.org):
 """
 
 import json
+import platform
+import sys
+from importlib.metadata import version
 
 import mpmath as mp
 import numpy as np
@@ -70,14 +73,32 @@ for i in range(n):
 delta, tau = mp.mpf(DELTA), mp.mpf(TAU)
 pi = delta * sigma * w
 p, q = mpm(P), col(Q)
-omega = mp.matrix(2, 2)
-for k in range(2):
-    omega[k, k] = (p[k, :] * (tau * sigma) * p[k, :].T)[0, 0]
-prec_prior = (tau * sigma) ** -1
-m = (prec_prior + p.T * omega**-1 * p) ** -1
-mu = m * (prec_prior * pi + p.T * omega**-1 * q)
-sigma_bl = sigma + m
-w_star = (delta * sigma_bl) ** -1 * mu
+def solve(rows: list[int]) -> dict:
+    """Posterior for the views `rows` (indices into P/Q), mpmath precision form."""
+    k = len(rows)
+    pk = mp.matrix(k, n)
+    qk = mp.matrix(k, 1)
+    for a, r in enumerate(rows):
+        for c in range(n):
+            pk[a, c] = p[r, c]
+        qk[a] = q[r]
+    om = mp.matrix(k, k)
+    for a in range(k):
+        om[a, a] = (pk[a, :] * (tau * sigma) * pk[a, :].T)[0, 0]
+    prec = (tau * sigma) ** -1
+    mm = (prec + pk.T * om**-1 * pk) ** -1
+    mu_ = mm * (prec * pi + pk.T * om**-1 * qk)
+    sb = sigma + mm
+    ws = (delta * sb) ** -1 * mu_
+    # He & Litterman: w* - w_mkt/(1+tau) = P' Lambda
+    lam = (pk * pk.T) ** -1 * pk * (ws - w / (1 + tau))
+    return {"P": pk, "Q": qk, "omega": om, "M": mm, "mu": mu_, "sigma_bl": sb, "w_star": ws, "lam": lam}
+
+
+two = solve([0, 1])
+one = solve([0])
+omega, m, mu, sigma_bl, w_star = two["omega"], two["M"], two["mu"], two["sigma_bl"], two["w_star"]
+w_no_views = w / (1 + tau)
 
 # PyPortfolioOpt, from the same inputs in float64.
 s_df = pd.DataFrame(floats(sigma), index=NAMES, columns=NAMES)
@@ -92,8 +113,29 @@ bl = BlackLittermanModel(
 pypfopt_mu = bl.bl_returns()
 pypfopt_cov = bl.bl_cov()
 
+PRINTED_PI = [0.039, 0.069, 0.084, 0.090, 0.043, 0.068, 0.076]
 out = {
     "source": "He & Litterman (1999) inputs; mpmath 50 digits (precision form) + PyPortfolioOpt",
+    "versions": {
+        "python": sys.version,
+        "platform": platform.platform(),
+        "mpmath": version("mpmath"),
+        "pyportfolioopt": version("pyportfolioopt"),
+        "numpy": version("numpy"),
+        "pandas": version("pandas"),
+    },
+    "command": (
+        "uv run --no-project --python 3.12 --with mpmath==1.3.0 --with pyportfolioopt==1.5.6 "
+        "python he_litterman_reference.py > he_litterman_reference.raw.json"
+    ),
+    "printed_pi": PRINTED_PI,
+    "max_abs_pi_minus_printed": max(abs(a - b) for a, b in zip(floats(pi), PRINTED_PI)),
+    "printed_w_star": "NOT OBTAINED: the paper's weights table could not be read (see worklog)",
+    "w_star_one_view": floats(one["w_star"]),
+    "mu_bl_one_view": floats(one["mu"]),
+    "lambda_two_views": floats(two["lam"]),
+    "lambda_one_view": floats(one["lam"]),
+    "w_no_views": floats(w_no_views),
     "names": NAMES,
     "delta": float(delta),
     "tau": float(tau),

@@ -2,6 +2,9 @@
 
 Fill this in **only** with output from commands actually run in this stage's final chat (Project.md Rule 1). Save full raw outputs under `artifacts/` and quote the key lines here.
 
+#### Known gaps (running list; resolve before any DONE claim)
+- [ ] **R3(c) NOT MET (plan R3(c); Decisions log 2026-12-16):** the paper's printed optimal weights w* could not be obtained from any citable source, so the printed-table check is not done. Substitutes in place: P pinned by the paper's own text, and a computed-w* regression test labelled "computed from the paper's inputs; printed table not obtained". Needs the owner to supply the printed table or waive R3(c) (Rule 1.4).
+
 #### Verification evidence — Stage NN — YYYY-MM-DD
 - Commands run (this chat):
   - `uv run pytest -q` → <N passed, 0 failed, M deselected (live/llm)> · raw: artifacts/pytest.txt
