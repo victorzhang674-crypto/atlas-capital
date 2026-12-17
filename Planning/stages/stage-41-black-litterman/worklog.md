@@ -164,3 +164,7 @@ Append entries in order. Record failures and dead ends as honestly as successes.
 - **Merged-result checks on `add05ae`** (one after another; raw in `artifacts/merged/`): `uv run pytest -q` → 9440 passed, 92 deselected in 837.73 s, exit 0 (`pytest.txt`); `make check` → exit 0: All checks passed!, 726 files already formatted, mypy no issues in 240 source files, 9437 passed (468.49 s) + 3 timing passed (`make-check.txt`).
 - **Push and CI:** `git push origin main claude/upbeat-dewdney-7c8ed8` (normal push) → both at `add05ae`. CI on `add05ae`: `main` run 50070841138 **success**, branch run 50070838710 **success**. CI on `f7851b4`: run 50060633996 **success**.
 - **Records commit** on top of `add05ae` (this entry, `artifacts/merged/`, the PROGRESS Git line): `src`, `tests`, `config`, `docs` unchanged, so the merged-result runs above stand for it; its CI confirms (result in the final report and the next entry if any).
+
+## 2026-12-17 — CI result of `6e3cc18` (executor part 4b, Agent subagent; Sonnet 5.5, medium)
+- CI on `6e3cc18c95b00791631b3c9cb67ec15405f62115` (records commit): `main` run 50076764234 **success**, branch run 50076763507 **success**. `src`, `tests`, `config`, `docs` unchanged since `add05ae`, so the merged-result runs stand.
+- The orchestrator wrote `handoffs/handoff-4.md` after a context compaction (Rule 7.7); committed here with this entry. Records only; the CI result of this commit is given in the executor's report, not recorded in a further commit (closes the chain).
