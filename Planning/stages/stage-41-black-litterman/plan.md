@@ -1,6 +1,8 @@
 # Stage 41 — Views → Black-Litterman posterior · Plan
 
 > **v2 — final** (2026-12-16, orchestrator part 2). It replaces v1, which a read-only review found to have 4 blockers and 39 other findings. Every finding is decided in [§ Review of v1](#review-of-v1--decisions-findings-143). The raw review is in `artifacts/plan-review/journal.jsonl`, and v1 is in git (`4426af6`).
+>
+> **v2.1 amendment** (2026-12-17, orchestrator part 3): decision D10 after the first Task 8 smoke run. `sector_relative` rows are market-hedged too (R7 amended), T3 is restated for the new row, and checks S1–S3 are pre-registered before the re-run. See [§ Amendment v2.1](#amendment-v21--task-8-decision-d10-2026-12-17).
 
 - **Brief:** [brief.md](brief.md)
 - **Status:** IN PROGRESS
@@ -259,6 +261,62 @@ The mapping exists since Stage 38 (`view_from_thesis`: annualised p50, confidenc
   - Ω from the thesis band (54);
   - correlated-view Ω (54).
 - **D9 Commits.** One commit per task, `stage-41 (part 2): task N — <what>`, each after that task's tests pass, with the Rule 6A checks. Push the branch after each commit. CI is checked on the latest pushed commit at Task 9. Superseded (cancelled) runs are not failures; a completed red run is fixed first.
+
+## Amendment v2.1 — Task 8 decision D10 (2026-12-17)
+Written by the orchestrator, part 3 ("Continue Stage 41 (part 3) — orchestrator", `local_2f4b12f0-9342-4941-9017-365aca025ba3`), in answer to the executor's Task 8 stop.
+
+**What run 1 showed** (`a747ef7`; kept in the records as run 1, unedited):
+- T3 passed on all four runs. T1 and T2 passed on 2020-03-23.
+- On 2021-06-07, T1 failed: the no-view mean of the `fundamental_ls` contribution was +1.99% (limit 0.5%; its β correlation, −0.11, passed). T2 failed too: +2.92% in `zero_alpha` and +2.52% in `equilibrium` (limit 1%).
+- Diagnosis (`artifacts/smoke/diag.txt`, `zero_alpha`, one pod at a time):
+  - the hedged `total` rows alone give w′Δμ = 0 exactly;
+  - the `sector_relative` rows alone give w′Δμ = −2.28% (2021) and −2.02% (2020);
+  - the Global Macro views alone give +2.10% and −9.64%;
+  - all pods together give +5.03% and −8.84%.
+
+**D10 (a): `sector_relative` rows are market-hedged too (R7 amended).**
+- **Why.** R7's own reason, that a stock pick carries no market information, holds for the Systematic pod's residual forecasts as much as for the Fundamental alphas.
+  - The plain sector-relative row has w′Σp = σ²_m·(β_i − β̄_S), where β̄_S is the sector's equal-weighted mean beta. This is not 0 whenever a name's beta differs from that mean.
+  - So a set of residual forecasts implied a market move of about −2% that no pod proposed (spec §3.6, §9 beta band).
+  - In `equilibrium` mode it also gave p·π_eq ≠ 0, so the residual forecast fought the CAPM spread between the name and its sector.
+- **New row.** `s_i = e_i − (1/n_s)·Σ_{j∈S(i)} e_j` as before, then `p = s_i − b_i·w_mkt` with `b_i = s_iᵀΣw_mkt / (w_mktᵀΣw_mkt) = β_i − mean_{j∈S(i)} β_j`.
+  - Q placed is unchanged (`Q_c`).
+  - Hence w′Σp = 0 and p·π_eq = 0 exactly. The sector part `s_i` still sums to 0; the full row sums to −b_i.
+- **Caps needed.** `sector_relative` views now need `market` (caps) in either mode, as `total` views do: without it → `DataError`. The `no_sector` and `no_sector_peers` drops still come first, unchanged.
+- **`excess` stays the plain row.** The Global Macro pod's ETF views remain the intended market channel (R7, "Macro channel").
+- **Tests, written first** (in `test_black_litterman.py`):
+  - for a `sector_relative` row, |w′Σp| ≤ 1e-12·(w′Σw), and the sector part sums to 0 (≤ 1e-12);
+  - p·π_eq = 0 in `equilibrium` mode;
+  - a view set of `sector_relative` views only, whose shorts are high-beta, gives |w′(μ − π)| ≤ 1e-12. The same set on the unhedged row (built in the test) gives a clearly non-zero move;
+  - `sector_relative` views without `market` → `DataError`;
+  - the existing `sector_relative` tests are updated to the new row, and no assertion is weakened.
+- **Docs.** Update `docs/black-litterman.md` (the R7 table and the reason for hedged rows), the module docstrings, and any field doc that says β is only for `total` views.
+
+**T3 restated for the new row.** "The sector-relative rows sum to 0 (≤ 1e-12)" becomes: the sector part `s_i` of each `sector_relative` row sums to 0 (≤ 1e-12), and every `total` and `sector_relative` row has |w′Σp| ≤ 1e-12·(w′Σw). It guards the same thing as before (a purely relative view inside the sector), on the row as now defined.
+
+**Run 2 and how it is judged. Fixed now, before run 2.**
+1. Re-run `smoke_run.py` on the fixed code with the same days, the same synthetic set and the same T1–T3 thresholds. Report run 2 next to run 1.
+2. Added checks, pre-registered now (before run 2) and labelled "added after run 1 (D10)":
+   - **S1** (exact): the stock pods only (`fundamental_ls` + `systematic`, no macro), and each of them alone: |w′(μ − π)| ≤ 1e-10. Both days, both modes.
+   - **S2**: `fundamental_ls` only: |corr(μ − π, β)| over the no-view stocks ≤ 0.3.
+   - **S3** (report only):
+     - the market move w′(μ − π) with macro alone, with all pods, and the difference;
+     - for `fundamental_ls` alone, the equal-weighted and cap-weighted no-view means, and the zero-sum identity `Σ_viewed w·Δμ = −Σ_no-view w·Δμ`.
+3. Judgement:
+   - **T1's mean bound.**
+     - With hedged rows, the cap-weighted alphas over the whole market sum to 0. A long-biased view set covering 39% of the cap therefore forces the no-view names to lag: −1.83% equal-weighted for `fundamental_ls` alone in run 1.
+     - The bound came from the reviewers' balanced 40-name simulation. The plan's own synthetic set cannot reach it. That is a plan error (the orchestrator's), not a code defect.
+     - Rule: if in run 2 **only** T1's mean fails, with T1's β correlation, T2, T3, S1 and S2 all passing on every run, then T1 is recorded as **FAILED as pre-registered**, with this reason and a Decisions-log row. No threshold is edited, and the failure does not block.
+   - **Any other failure in run 2** (T2, T3, S1, S2, or T1's correlation): **stop and report to the orchestrator** with S3 before going on.
+   - Otherwise, commit Task 8 and go on to Task 9.
+
+**Executor deviations, accepted:**
+- **Task 3:** with no views, M = τΣ (handoff-2 Addendum).
+- **Task 5:** `collect_views(..., sessions_per_year=)` and `ViewSet.exit_pods` were added. The red step was not run separately; Task 9's mutation testing is the check on test strength.
+- **Task 6:** the unit-level basis test asserts w′Δμ = 0 (≤ 1e-12) for hedged rows against +11–14% for plain rows, plus a ±0.5% mean on a 7-view set (22% of the cap), instead of |corr| ≤ 0.3 on 12 names. The exact identity is the structural property; the β correlation is checked on the real lake (T1, S2).
+- **`_per_listing`** is imported from `factor_model` (a private name). This reuses the risk model's own per-listing rule (R6) instead of deriving it again.
+
+**Decisions-log row (the executor adds it):** `| 2026-12-17 | 41 | D10: sector_relative view rows are market-hedged (p = e_i − sector mean − (β_i − β̄_S)·w_mkt); T3 restated for the new row; S1–S3 pre-registered before smoke run 2; T1's no-view mean bound recorded as a plan error (it cannot be reached for a long-biased set on 39% of the cap under hedged rows), so if only it fails it is recorded FAILED and does not block | Smoke run 1 (2021-06-07): Systematic sector-relative rows alone implied a −2.3% market move (w′Σp = σ²(β_i − β̄_S) ≠ 0), against R7's own reason and spec §3.6/§9; total rows alone gave w′Δμ = 0 exactly ([plan § Amendment v2.1](stages/stage-41-black-litterman/plan.md)) |`
 
 ## Tasks
 Execute in order. Tick a task only after its tests have run and passed in this part. Every worklog entry names the role and the chat.

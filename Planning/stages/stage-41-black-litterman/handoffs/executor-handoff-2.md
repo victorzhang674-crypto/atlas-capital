@@ -35,4 +35,4 @@ Pre-registered T1/T2 on 2021-06-07 (both prior modes): T1 mean +1.99% (≤ 0.5%)
 ## Not yet verified
 The full suite, `make check`, `make test-integration` and CI on the Task 1–8 commits have not been run (only targeted tests, `mypy src/atlas` and ruff); coverage of the config/contract code and all mutation testing.
 
-- **Continued by:** (filled in by the executor continuation's next commit: title and id)
+- **Continued by:** executor part 3a — Agent subagent of the orchestrator local_2f4b12f0-9342-4941-9017-365aca025ba3 (session start refused; Rule 9.2.5), 2026-12-17
