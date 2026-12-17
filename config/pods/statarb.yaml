@@ -8,6 +8,7 @@ enabled: true  # set false to switch the pod off
 risk_budget: 0.15  # 15% of the fund risk budget (initial; the CIO reallocates later)
 rebalance: daily  # daily pair signals: daily | weekly | event
 universe: sp500  # universe id from universe.yaml
+view_basis: excess  # the basis of this pod's view returns (Stage 41): total | excess | sector_relative; here sends no views; excess is the plain absolute row
 
 # What the pod may propose (Stage 38, atlas.agents.pods.mandate; set in Stage 39). The pod
 # refuses a mandate that could clip one leg of a pair (both sides needed, max_names >= 2 x

@@ -8,6 +8,7 @@ enabled: true  # set false to switch the pod off
 risk_budget: 0.20  # 20% of the fund risk budget (initial; the CIO reallocates later)
 rebalance: weekly  # weekly regime and trend review: daily | weekly | event
 universe: macro_etfs  # universe id from universe.yaml
+view_basis: excess  # the basis of this pod's view returns (Stage 41): total | excess | sector_relative; here an excess-of-cash return (trend Sharpe x vol): the plain absolute row
 
 # What the pod may propose (Stage 38, atlas.agents.pods.mandate; set in Stage 40); a proposal
 # outside it is clipped and every clip is logged. The pod sends views on ETFs.

@@ -691,6 +691,20 @@ portfolio:
       agents: [fundamental_analyst, technical_analyst, news_analyst, sentiment_analyst, quant_analyst, bull_debater, bear_debater, red_team, research_director]  # agents whose spend is one name's research
       count_agent: research_director  # makes exactly one paid first call per researched name
       first_step: round-1  # step of that first call
+  # Pod views to expected returns (Stage 41, atlas.portfolio.black_litterman; docs/black-litterman.md).
+  black_litterman:
+    prior: zero_alpha  # zero_alpha (pi = the momentum tilt only; market-neutral book) or equilibrium (pi = delta x Sigma x w_mkt + the tilt)
+    market_sharpe: 0.4  # Sharpe ratio of the market that sets the risk aversion delta (equilibrium prior and the CAPM premium of total-basis views), in (0, 2]
+    momentum_ic: 0.01  # information coefficient of the small momentum tilt at momentum_horizon_days; 0 turns the tilt off; in [-0.1, 0.1]
+    momentum_horizon_days: 21  # sessions: the horizon at which momentum_ic is measured (the house IC horizon)
+    tau: 0.05  # uncertainty of the prior's mean (He and Litterman); scales the prior covariance, in (0, 1]
+    max_abs_mu: 0.50  # largest |annual return| of one view and of the posterior, fraction per year (clips are listed)
+    short_horizon_days: 5  # a view with fewer sessions than this is shrunk toward the prior in proportion (horizon / this)
+    default_trust: 1.0  # trust of a pod without one in the trust map (Stage 54 fills it); scales a view's confidence; in [0, 10]
+    max_confidence: 0.95  # a view's confidence never exceeds this, so no LLM output becomes an exact constraint; in (0, 1]
+    min_confidence: 0.000001  # a view with a smaller effective confidence is dropped (negligible_confidence); below max_confidence
+    max_proposal_age_sessions: 10  # a proposal older than this many sessions is dropped as stale
+    max_model_age_sessions: 30  # a risk-model snapshot older than this many sessions is an error (snapshots are month-end)
 
 # Backtest window and simulated costs.
 backtest:

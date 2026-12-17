@@ -23,3 +23,8 @@ Append entries in order. Record failures and dead ends as honestly as successes.
 - `handoffs/handoff-1.md` "Continued by:" filled in (`Continue Stage 41 (part 2) — orchestrator`, `local_5dd0ee08-5503-4f29-8a84-39a65f5ae9d7`, 2026-12-16).
 - `PROGRESS.md › Decisions log`: 9 Stage 41 rows added (plan v2, R7, R5/R9, R6, R12, R1, R3, R2, gate of record).
 - Files changed (records only, no code): `plan.md` (v2, the orchestrator's), `worklog.md`, `handoffs/handoff-1.md`, `artifacts/gate-pytest-43612e5-run1-overlap.txt` (new), `Planning/PROGRESS.md`.
+
+## 2026-12-16 — Task 1: config (executor, Sonnet 5.5, medium; chat `local_4a476d34-a9d4-4d99-82a9-4e263a272f9b`)
+- Red: `tests/unit/portfolio/test_black_litterman_config.py` failed at import (`BlackLittermanConfig` missing). Green after the implementation: that file + `tests/unit/core/test_config.py` 371 passed; `tests/unit/core tests/unit/portfolio tests/unit/agents/pods` 2667 passed; `ruff check`, `ruff format --check` clean; `mypy src/atlas` "Success: no issues found in 238 source files".
+- Added `BlackLittermanConfig` (12 keys, D1 bounds, `min_confidence < max_confidence` validator, no pod-name validator), `PortfolioConfig.black_litterman`, `PodConfig.view_basis` (default `excess`; `_default_pods` sets `fundamental_ls: total`, `systematic: sector_relative`). `config/fund.yaml` gets a commented `black_litterman:` block; the five `config/pods/*.yaml` get `view_basis` with a comment. `min_confidence` is written `0.000001` in YAML (the same float as 1e-6).
+- Code files: `src/atlas/core/config.py`, `config/fund.yaml`, `config/pods/{fundamental_ls,systematic,global_macro,statarb,event_driven}.yaml`, `tests/unit/portfolio/test_black_litterman_config.py` (new).

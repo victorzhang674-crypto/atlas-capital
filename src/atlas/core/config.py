@@ -340,7 +340,11 @@ class PodConfig(_Frozen):
     have one (Fundamental L/S since Stage 38; None for the others). `systematic` /
     `statarb`: the rules of the Systematic Factor and Stat-Arb pods (Stage 39; None for the
     others). `global_macro` / `event_driven`: the rules of the Global Macro and Event-Driven
-    pods (Stage 40; None for the others)."""
+    pods (Stage 40; None for the others). `view_basis` (Stage 41): the basis of the pod's
+    view returns, which `atlas.portfolio.black_litterman` uses to place each view on the
+    prior's basis: `total` (a total return; placed as a market-hedged alpha), `excess` (an
+    excess-of-cash return; the plain absolute row) or `sector_relative` (a residual against
+    the sector mean)."""
 
     name: str
     enabled: bool = True
@@ -353,6 +357,7 @@ class PodConfig(_Frozen):
     statarb: StatArbPodConfig | None = None
     global_macro: GlobalMacroPodConfig | None = None
     event_driven: EventDrivenPodConfig | None = None
+    view_basis: Literal["total", "excess", "sector_relative"] = "excess"
 
 
 # Read-only `Mapping` fields: validated into a `FrozenDict`, dumped as a plain dict.
@@ -384,6 +389,7 @@ def _default_pods() -> FrozenDict[str, PodConfig]:
                     max_names=30, max_gross=0.60, min_horizon_days=21, max_horizon_days=126
                 ),
                 pm=PodPMConfig(),
+                view_basis="total",
             ),
             "systematic": pod(
                 "Systematic Factor",
@@ -396,6 +402,7 @@ def _default_pods() -> FrozenDict[str, PodConfig]:
                     max_names=80, max_gross=0.50, min_horizon_days=21, max_horizon_days=63
                 ),
                 systematic=SystematicPodConfig(),
+                view_basis="sector_relative",
             ),
             "statarb": pod(
                 "Stat-Arb",
@@ -2788,10 +2795,51 @@ class ScreeningConfig(_Frozen):
         return self
 
 
+class BlackLittermanConfig(_Frozen):
+    """Pod views to expected returns (Stage 41, `atlas.portfolio.black_litterman`).
+
+    `prior`: `zero_alpha` (pi is the momentum tilt only) or `equilibrium` (pi = delta Sigma
+    w_mkt plus the tilt). `market_sharpe` ((0, 2]): the Sharpe ratio of the market that sets
+    delta. `momentum_ic` ([-0.1, 0.1]): the information coefficient of the momentum tilt
+    (0 turns it off) at `momentum_horizon_days` sessions. `tau` ((0, 1]): the uncertainty
+    of the prior. `max_abs_mu` ((0, 5]): the largest |annual return| of a view or of the
+    posterior (fraction per year). `short_horizon_days`: views with a shorter horizon are
+    shrunk toward the prior. `default_trust` ([0, 10]): the trust of a pod without one.
+    `max_confidence` ((0, 1]) and `min_confidence`: a view's effective confidence lies in
+    [min, max]; below the minimum the view is dropped. `max_proposal_age_sessions`: older
+    proposals are dropped as stale. `max_model_age_sessions`: an older risk model is an
+    error.
+    """
+
+    prior: Literal["zero_alpha", "equilibrium"] = "zero_alpha"
+    market_sharpe: Annotated[_Num, Field(gt=0, le=2)] = 0.4
+    momentum_ic: Annotated[_Num, Field(ge=-0.1, le=0.1)] = 0.01
+    momentum_horizon_days: Annotated[_Int, Field(ge=1, le=252)] = 21
+    tau: Annotated[_Num, Field(gt=0, le=1)] = 0.05
+    max_abs_mu: Annotated[_Num, Field(gt=0, le=5)] = 0.50
+    short_horizon_days: Annotated[_Int, Field(ge=1, le=252)] = 5
+    default_trust: Annotated[_Num, Field(ge=0, le=10)] = 1.0
+    max_confidence: Annotated[_Num, Field(gt=0, le=1)] = 0.95
+    min_confidence: Annotated[_Num, Field(gt=0, lt=0.5)] = 1e-6
+    max_proposal_age_sessions: Annotated[_Int, Field(ge=1, le=252)] = 10
+    max_model_age_sessions: Annotated[_Int, Field(ge=1, le=252)] = 30
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if self.min_confidence >= self.max_confidence:
+            raise ValueError(
+                f"min_confidence ({self.min_confidence}) must be below max_confidence "
+                f"({self.max_confidence})"
+            )
+        return self
+
+
 class PortfolioConfig(_Frozen):
-    """Portfolio management (Phase 5). `screening`: the research funnel (Stage 37)."""
+    """Portfolio management (Phase 5). `screening`: the research funnel (Stage 37).
+    `black_litterman`: the views-to-returns step (Stage 41)."""
 
     screening: ScreeningConfig = Field(default_factory=ScreeningConfig)
+    black_litterman: BlackLittermanConfig = Field(default_factory=BlackLittermanConfig)
 
 
 class AtlasConfig(BaseSettings):
