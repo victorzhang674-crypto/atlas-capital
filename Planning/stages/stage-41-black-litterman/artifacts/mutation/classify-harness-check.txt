@@ -1,0 +1,4 @@
+atlas.portfolio.black_litterman.x_bl_posterior__mutmut_83 1 1 failed, 7 passed in 4.12s
+atlas.portfolio.black_litterman.x_expected_returns__mutmut_480 1 1 failed, 145 passed in 5.14s
+atlas.portfolio.views.x_arithmetic_annual__mutmut_1 1 1 failed, 224 passed in 5.44s
+atlas.portfolio.black_litterman.x_expected_returns__mutmut_68 1 1 failed, 74 passed in 7.23s

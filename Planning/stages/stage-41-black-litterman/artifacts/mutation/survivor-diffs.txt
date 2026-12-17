@@ -1,0 +1,183 @@
+# atlas.portfolio.views.x__sessions_elapsed__mutmut_1: survived
+-    if proposal_day >= as_of:
++    if proposal_day > as_of:
+# atlas.portfolio.black_litterman.x__market_variance__mutmut_3: survived
+-    w = np.asarray(w_mkt, dtype=float)
++    w = np.asarray(w_mkt, dtype=None)
+# atlas.portfolio.black_litterman.x__market_variance__mutmut_5: survived
+-    w = np.asarray(w_mkt, dtype=float)
++    w = np.asarray(w_mkt, )
+# atlas.portfolio.black_litterman.x__market_variance__mutmut_8: survived
+-    s = np.asarray(sigma, dtype=float)
++    s = np.asarray(sigma, dtype=None)
+# atlas.portfolio.black_litterman.x__market_variance__mutmut_10: survived
+-    s = np.asarray(sigma, dtype=float)
++    s = np.asarray(sigma, )
+# atlas.portfolio.black_litterman.x_equilibrium_prior__mutmut_3: survived
+-    s = np.asarray(sigma, dtype=float)
++    s = np.asarray(sigma, dtype=None)
+# atlas.portfolio.black_litterman.x_equilibrium_prior__mutmut_5: survived
+-    s = np.asarray(sigma, dtype=float)
++    s = np.asarray(sigma, )
+# atlas.portfolio.black_litterman.x_equilibrium_prior__mutmut_8: survived
+-    w = np.asarray(w_mkt, dtype=float)
++    w = np.asarray(w_mkt, dtype=None)
+# atlas.portfolio.black_litterman.x_equilibrium_prior__mutmut_10: survived
+-    w = np.asarray(w_mkt, dtype=float)
++    w = np.asarray(w_mkt, )
+# atlas.portfolio.black_litterman.x_equilibrium_prior__mutmut_38: survived
+-    return np.asarray(delta * (s @ w), dtype=float)
++    return np.asarray(delta * (s @ w), dtype=None)
+# atlas.portfolio.black_litterman.x_equilibrium_prior__mutmut_40: survived
+-    return np.asarray(delta * (s @ w), dtype=float)
++    return np.asarray(delta * (s @ w), )
+# atlas.portfolio.black_litterman.x_market_betas__mutmut_8: survived
+-    s = np.asarray(sigma, dtype=float)
++    s = np.asarray(sigma, dtype=None)
+# atlas.portfolio.black_litterman.x_market_betas__mutmut_10: survived
+-    s = np.asarray(sigma, dtype=float)
++    s = np.asarray(sigma, )
+# atlas.portfolio.black_litterman.x_market_betas__mutmut_13: survived
+-    w = np.asarray(w_mkt, dtype=float)
++    w = np.asarray(w_mkt, dtype=None)
+# atlas.portfolio.black_litterman.x_market_betas__mutmut_15: survived
+-    w = np.asarray(w_mkt, dtype=float)
++    w = np.asarray(w_mkt, )
+# atlas.portfolio.black_litterman.x_market_betas__mutmut_17: survived
+-    return np.asarray((s @ w) / variance, dtype=float)
++    return np.asarray((s @ w) / variance, dtype=None)
+# atlas.portfolio.black_litterman.x_market_betas__mutmut_19: survived
+-    return np.asarray((s @ w) / variance, dtype=float)
++    return np.asarray((s @ w) / variance, )
+# atlas.portfolio.black_litterman.x__pseudo_inverse__mutmut_14: survived
+-    return np.asarray((vectors * inverse) @ vectors.T, dtype=float)
++    return np.asarray((vectors * inverse) @ vectors.T, dtype=None)
+# atlas.portfolio.black_litterman.x__pseudo_inverse__mutmut_16: survived
+-    return np.asarray((vectors * inverse) @ vectors.T, dtype=float)
++    return np.asarray((vectors * inverse) @ vectors.T, )
+# atlas.portfolio.black_litterman.x_bl_posterior__mutmut_8: survived
+-    s = np.asarray(sigma, dtype=float)
++    s = np.asarray(sigma, dtype=None)
+# atlas.portfolio.black_litterman.x_bl_posterior__mutmut_10: survived
+-    s = np.asarray(sigma, dtype=float)
++    s = np.asarray(sigma, )
+# atlas.portfolio.black_litterman.x_bl_posterior__mutmut_13: survived
+-    pm = np.asarray(p, dtype=float)
++    pm = np.asarray(p, dtype=None)
+# atlas.portfolio.black_litterman.x_bl_posterior__mutmut_15: survived
+-    pm = np.asarray(p, dtype=float)
++    pm = np.asarray(p, )
+# atlas.portfolio.black_litterman.x_bl_posterior__mutmut_18: survived
+-    qv = np.asarray(q, dtype=float)
++    qv = np.asarray(q, dtype=None)
+# atlas.portfolio.black_litterman.x_bl_posterior__mutmut_20: survived
+-    qv = np.asarray(q, dtype=float)
++    qv = np.asarray(q, )
+# atlas.portfolio.black_litterman.x_bl_posterior__mutmut_23: survived
+-    om = np.asarray(omega, dtype=float)
++    om = np.asarray(omega, dtype=None)
+# atlas.portfolio.black_litterman.x_bl_posterior__mutmut_25: survived
+-    om = np.asarray(omega, dtype=float)
++    om = np.asarray(omega, )
+# atlas.portfolio.black_litterman.x_idzorek_omega__mutmut_3: survived
+-    pm = np.asarray(p, dtype=float)
++    pm = np.asarray(p, dtype=None)
+# atlas.portfolio.black_litterman.x_idzorek_omega__mutmut_5: survived
+-    pm = np.asarray(p, dtype=float)
++    pm = np.asarray(p, )
+# atlas.portfolio.black_litterman.x_idzorek_omega__mutmut_8: survived
+-    s = np.asarray(sigma, dtype=float)
++    s = np.asarray(sigma, dtype=None)
+# atlas.portfolio.black_litterman.x_idzorek_omega__mutmut_10: survived
+-    s = np.asarray(sigma, dtype=float)
++    s = np.asarray(sigma, )
+# atlas.portfolio.black_litterman.x_idzorek_omega__mutmut_13: survived
+-    c = np.asarray(confidence, dtype=float)
++    c = np.asarray(confidence, dtype=None)
+# atlas.portfolio.black_litterman.x_idzorek_omega__mutmut_15: survived
+-    c = np.asarray(confidence, dtype=float)
++    c = np.asarray(confidence, )
+# atlas.portfolio.black_litterman.x_idzorek_omega__mutmut_72: survived
+-    variance = np.einsum("ki,ij,kj->k", pm, (s + s.T) / 2, pm)
++    variance = np.einsum("KI,IJ,KJ->K", pm, (s + s.T) / 2, pm)
+# atlas.portfolio.black_litterman.x_idzorek_omega__mutmut_97: survived
+-    return np.asarray(omega, dtype=float)
++    return np.asarray(omega, dtype=None)
+# atlas.portfolio.black_litterman.x_idzorek_omega__mutmut_99: survived
+-    return np.asarray(omega, dtype=float)
++    return np.asarray(omega, )
+# atlas.portfolio.black_litterman.x_market_weights__mutmut_5: survived
+-    caps = market.caps.reindex(stocks).astype("float64")
++    caps = market.caps.reindex(stocks).astype(None)
+# atlas.portfolio.black_litterman.x_market_weights__mutmut_27: survived
+-    weights = pd.Series(0.0, index=list(symbols), dtype="float64")
++    weights = pd.Series(0.0, index=list(symbols), dtype=None)
+# atlas.portfolio.black_litterman.x_market_weights__mutmut_30: survived
+-    weights = pd.Series(0.0, index=list(symbols), dtype="float64")
++    weights = pd.Series(0.0, index=list(symbols), )
+# atlas.portfolio.black_litterman.x_momentum_tilt__mutmut_4: survived
+-    out = pd.Series(0.0, index=list(symbols), dtype="float64")
++    out = pd.Series(0.0, index=list(symbols), dtype=None)
+# atlas.portfolio.black_litterman.x_momentum_tilt__mutmut_7: survived
+-    out = pd.Series(0.0, index=list(symbols), dtype="float64")
++    out = pd.Series(0.0, index=list(symbols), )
+# atlas.portfolio.black_litterman.x_momentum_tilt__mutmut_30: survived
+-    sigma = (model.specific_var.reindex(stocks) * periods) ** 0.5
++    sigma = (model.specific_var.reindex(None) * periods) ** 0.5
+# atlas.portfolio.black_litterman.x_sectors_of__mutmut_7: survived
+-    exposures = model.exposures[sector_cols] if sector_cols else None
++    exposures = model.exposures[sector_cols] if (sector_cols) or True else None
+# atlas.portfolio.black_litterman.x_sectors_of__mutmut_17: survived
+-        row = exposures.loc[sym] if exposures is not None else pd.Series(dtype="float64")
++        row = exposures.loc[sym] if exposures is not None else pd.Series(dtype=None)
+# atlas.portfolio.black_litterman.x_sectors_of__mutmut_26: survived
+-        hot = [c for c in row.index if math.isclose(float(row[c]), 1.0, abs_tol=1e-9)]
++        hot = [c for c in row.index if math.isclose(float(row[c]), 1.0, )]
+# atlas.portfolio.black_litterman.x_sectors_of__mutmut_37: survived
+-    return pd.Series(out, index=list(symbols), dtype="object")
++    return pd.Series(out, index=None, dtype="object")
+# atlas.portfolio.black_litterman.x_sectors_of__mutmut_40: survived
+-    return pd.Series(out, index=list(symbols), dtype="object")
++    return pd.Series(out, dtype="object")
+# atlas.portfolio.black_litterman.x__place__mutmut_14: survived
+-            assert beta is not None and w_mkt is not None  # guaranteed by the caller
++            assert beta is not None or w_mkt is not None  # guaranteed by the caller
+# atlas.portfolio.black_litterman.x__place__mutmut_58: survived
+-            assert beta is not None and w_mkt is not None  # guaranteed by the caller
++            assert beta is not None or w_mkt is not None  # guaranteed by the caller
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_77: survived
+-    empty = pd.DataFrame(np.zeros((0, 0)))  # the covariances of an empty universe
++    empty = pd.DataFrame(None)  # the covariances of an empty universe
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_157: survived
+-    sectors = None
++    sectors = ""
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_184: survived
+-        premium=premium or 0.0,
++        premium=premium or 1.0,
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_195: survived
+-    p_pi = p_mat @ pi if k else np.zeros(0)
++    p_pi = p_mat @ pi if (k) or True else np.zeros(0)
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_197: survived
+-    p_pi = p_mat @ pi if k else np.zeros(0)
++    p_pi = p_mat @ pi if k else np.zeros(1)
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_209: survived
+-    omega = idzorek_omega(p_mat, sigma_arr, conf, tau=bl.tau) if k else np.zeros(0)
++    omega = idzorek_omega(p_mat, sigma_arr, conf, tau=bl.tau) if (k) or True else np.zeros(0)
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_440: survived
+-        prior=pd.Series(pi, index=list(symbols), dtype="float64"),
++        prior=pd.Series(pi, index=list(symbols), dtype=None),
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_443: survived
+-        prior=pd.Series(pi, index=list(symbols), dtype="float64"),
++        prior=pd.Series(pi, index=list(symbols), ),
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_449: survived
+-        mu_bl=pd.Series(post.mu, index=list(symbols), dtype="float64"),
++        mu_bl=pd.Series(post.mu, index=list(symbols), dtype=None),
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_452: survived
+-        mu_bl=pd.Series(post.mu, index=list(symbols), dtype="float64"),
++        mu_bl=pd.Series(post.mu, index=list(symbols), ),
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_457: survived
+-        if n
++        if (n) or True
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_468: survived
+-        if n
++        if (n) or True
