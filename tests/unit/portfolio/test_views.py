@@ -422,3 +422,34 @@ def test_collected_numbers_stay_inside_their_bounds(r: float, c: float, t: float
         assert abs(v.q_clipped) <= BL.max_abs_mu
         assert BL.min_confidence <= v.confidence <= BL.max_confidence
         assert 0.0 < v.horizon_factor <= 1.0
+
+
+# --- Task 9: boundaries and messages that mutation testing showed were not pinned ----------------
+
+
+def test_one_session_a_year_and_a_one_session_short_horizon_are_valid() -> None:
+    assert arithmetic_annual(0.10, 1, sessions_per_year=1) == pytest.approx(0.10)
+    with pytest.raises(ValueError, match="sessions_per_year must be >= 1"):
+        arithmetic_annual(0.10, 1, sessions_per_year=0)
+    assert horizon_factor(1, 1) == 1.0 and horizon_factor(5, 1) == 1.0
+    with pytest.raises(ValueError, match="short_horizon_days must be >= 1"):
+        horizon_factor(5, 0)
+
+
+def test_a_proposal_dated_after_the_decision_day_is_refused_with_both_dates() -> None:
+    late = proposal("fundamental_ls", [view("XOM", 0.1, 0.5)], day=AS_OF + timedelta(days=1))
+    with pytest.raises(LookAheadError, match=r"is dated 2024-03-19, after the decision day"):
+        collect([late])
+
+
+def test_a_negligible_confidence_is_dropped_with_its_pod_and_ticker() -> None:
+    out = collect([proposal("fundamental_ls", [view("XOM", 0.1, 1e-7)])])
+    assert out.rows == ()
+    assert out.dropped == (DroppedView("fundamental_ls", "XOM", "negligible_confidence"),)
+
+
+def test_a_confidence_exactly_at_the_cap_is_not_capped() -> None:
+    at = collect([proposal("fundamental_ls", [view("XOM", 0.1, BL.max_confidence)])])
+    assert at.rows[0].confidence == BL.max_confidence and not at.rows[0].capped
+    above = collect([proposal("fundamental_ls", [view("XOM", 0.1, 0.96)])])
+    assert above.rows[0].confidence == BL.max_confidence and above.rows[0].capped

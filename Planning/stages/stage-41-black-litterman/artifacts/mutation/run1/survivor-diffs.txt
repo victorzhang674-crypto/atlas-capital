@@ -1,0 +1,603 @@
+# atlas.portfolio.views.x_arithmetic_annual__mutmut_1: survived
+-    if sessions_per_year < 1:
++    if sessions_per_year <= 1:
+# atlas.portfolio.views.x_arithmetic_annual__mutmut_2: survived
+-    if sessions_per_year < 1:
++    if sessions_per_year < 2:
+# atlas.portfolio.views.x_horizon_factor__mutmut_1: survived
+-    if short_horizon_days < 1:
++    if short_horizon_days <= 1:
+# atlas.portfolio.views.x_horizon_factor__mutmut_2: survived
+-    if short_horizon_days < 1:
++    if short_horizon_days < 2:
+# atlas.portfolio.views.x__sessions_elapsed__mutmut_1: survived
+-    if proposal_day >= as_of:
++    if proposal_day > as_of:
+# atlas.portfolio.views.x_collect_views__mutmut_15: survived
+-                f"proposal {proposal.id} of {proposal.pod} is dated {proposal.as_of}, "
+-                f"after the decision day {as_of}"
++                None
+# atlas.portfolio.views.x_collect_views__mutmut_74: survived
+-                dropped.append(DroppedView(pod, v.ticker, "negligible_confidence"))
++                dropped.append(DroppedView(None, v.ticker, "negligible_confidence"))
+# atlas.portfolio.views.x_collect_views__mutmut_75: survived
+-                dropped.append(DroppedView(pod, v.ticker, "negligible_confidence"))
++                dropped.append(DroppedView(pod, None, "negligible_confidence"))
+# atlas.portfolio.views.x_collect_views__mutmut_138: survived
+-                    capped=scaled > config.max_confidence,
++                    capped=scaled >= config.max_confidence,
+# atlas.portfolio.black_litterman.x__market_variance__mutmut_3: survived
+-    w = np.asarray(w_mkt, dtype=float)
++    w = np.asarray(w_mkt, dtype=None)
+# atlas.portfolio.black_litterman.x__market_variance__mutmut_5: survived
+-    w = np.asarray(w_mkt, dtype=float)
++    w = np.asarray(w_mkt, )
+# atlas.portfolio.black_litterman.x__market_variance__mutmut_8: survived
+-    s = np.asarray(sigma, dtype=float)
++    s = np.asarray(sigma, dtype=None)
+# atlas.portfolio.black_litterman.x__market_variance__mutmut_10: survived
+-    s = np.asarray(sigma, dtype=float)
++    s = np.asarray(sigma, )
+# atlas.portfolio.black_litterman.x__market_variance__mutmut_11: survived
+-    _check_square("sigma", s, w.shape[0])
++    _check_square(None, s, w.shape[0])
+# atlas.portfolio.black_litterman.x__market_variance__mutmut_17: survived
+-    _check_square("sigma", s, w.shape[0])
++    _check_square("XXsigmaXX", s, w.shape[0])
+# atlas.portfolio.black_litterman.x__market_variance__mutmut_18: survived
+-    _check_square("sigma", s, w.shape[0])
++    _check_square("SIGMA", s, w.shape[0])
+# atlas.portfolio.black_litterman.x__market_variance__mutmut_20: survived
+-    _finite("sigma", s)
++    _finite(None, s)
+# atlas.portfolio.black_litterman.x__market_variance__mutmut_24: survived
+-    _finite("sigma", s)
++    _finite("XXsigmaXX", s)
+# atlas.portfolio.black_litterman.x__market_variance__mutmut_25: survived
+-    _finite("sigma", s)
++    _finite("SIGMA", s)
+# atlas.portfolio.black_litterman.x__market_variance__mutmut_26: survived
+-    _finite("w_mkt", w)
++    _finite(None, w)
+# atlas.portfolio.black_litterman.x__market_variance__mutmut_30: survived
+-    _finite("w_mkt", w)
++    _finite("XXw_mktXX", w)
+# atlas.portfolio.black_litterman.x__market_variance__mutmut_31: survived
+-    _finite("w_mkt", w)
++    _finite("W_MKT", w)
+# atlas.portfolio.black_litterman.x_equilibrium_prior__mutmut_3: survived
+-    s = np.asarray(sigma, dtype=float)
++    s = np.asarray(sigma, dtype=None)
+# atlas.portfolio.black_litterman.x_equilibrium_prior__mutmut_5: survived
+-    s = np.asarray(sigma, dtype=float)
++    s = np.asarray(sigma, )
+# atlas.portfolio.black_litterman.x_equilibrium_prior__mutmut_8: survived
+-    w = np.asarray(w_mkt, dtype=float)
++    w = np.asarray(w_mkt, dtype=None)
+# atlas.portfolio.black_litterman.x_equilibrium_prior__mutmut_10: survived
+-    w = np.asarray(w_mkt, dtype=float)
++    w = np.asarray(w_mkt, )
+# atlas.portfolio.black_litterman.x_equilibrium_prior__mutmut_11: survived
+-    _check_square("sigma", s, w.shape[0])
++    _check_square(None, s, w.shape[0])
+# atlas.portfolio.black_litterman.x_equilibrium_prior__mutmut_17: survived
+-    _check_square("sigma", s, w.shape[0])
++    _check_square("XXsigmaXX", s, w.shape[0])
+# atlas.portfolio.black_litterman.x_equilibrium_prior__mutmut_18: survived
+-    _check_square("sigma", s, w.shape[0])
++    _check_square("SIGMA", s, w.shape[0])
+# atlas.portfolio.black_litterman.x_equilibrium_prior__mutmut_20: survived
+-    _finite("sigma", s)
++    _finite(None, s)
+# atlas.portfolio.black_litterman.x_equilibrium_prior__mutmut_24: survived
+-    _finite("sigma", s)
++    _finite("XXsigmaXX", s)
+# atlas.portfolio.black_litterman.x_equilibrium_prior__mutmut_25: survived
+-    _finite("sigma", s)
++    _finite("SIGMA", s)
+# atlas.portfolio.black_litterman.x_equilibrium_prior__mutmut_26: survived
+-    _finite("w_mkt", w)
++    _finite(None, w)
+# atlas.portfolio.black_litterman.x_equilibrium_prior__mutmut_30: survived
+-    _finite("w_mkt", w)
++    _finite("XXw_mktXX", w)
+# atlas.portfolio.black_litterman.x_equilibrium_prior__mutmut_31: survived
+-    _finite("w_mkt", w)
++    _finite("W_MKT", w)
+# atlas.portfolio.black_litterman.x_equilibrium_prior__mutmut_35: survived
+-        raise ValueError("delta must be finite")
++        raise ValueError("XXdelta must be finiteXX")
+# atlas.portfolio.black_litterman.x_equilibrium_prior__mutmut_38: survived
+-    return np.asarray(delta * (s @ w), dtype=float)
++    return np.asarray(delta * (s @ w), dtype=None)
+# atlas.portfolio.black_litterman.x_equilibrium_prior__mutmut_40: survived
+-    return np.asarray(delta * (s @ w), dtype=float)
++    return np.asarray(delta * (s @ w), )
+# atlas.portfolio.black_litterman.x_market_betas__mutmut_8: survived
+-    s = np.asarray(sigma, dtype=float)
++    s = np.asarray(sigma, dtype=None)
+# atlas.portfolio.black_litterman.x_market_betas__mutmut_10: survived
+-    s = np.asarray(sigma, dtype=float)
++    s = np.asarray(sigma, )
+# atlas.portfolio.black_litterman.x_market_betas__mutmut_13: survived
+-    w = np.asarray(w_mkt, dtype=float)
++    w = np.asarray(w_mkt, dtype=None)
+# atlas.portfolio.black_litterman.x_market_betas__mutmut_15: survived
+-    w = np.asarray(w_mkt, dtype=float)
++    w = np.asarray(w_mkt, )
+# atlas.portfolio.black_litterman.x_market_betas__mutmut_17: survived
+-    return np.asarray((s @ w) / variance, dtype=float)
++    return np.asarray((s @ w) / variance, dtype=None)
+# atlas.portfolio.black_litterman.x_market_betas__mutmut_19: survived
+-    return np.asarray((s @ w) / variance, dtype=float)
++    return np.asarray((s @ w) / variance, )
+# atlas.portfolio.black_litterman.x__pseudo_inverse__mutmut_9: survived
+-    keep = values > scale
++    keep = values >= scale
+# atlas.portfolio.black_litterman.x__pseudo_inverse__mutmut_14: survived
+-    return np.asarray((vectors * inverse) @ vectors.T, dtype=float)
++    return np.asarray((vectors * inverse) @ vectors.T, dtype=None)
+# atlas.portfolio.black_litterman.x__pseudo_inverse__mutmut_16: survived
+-    return np.asarray((vectors * inverse) @ vectors.T, dtype=float)
++    return np.asarray((vectors * inverse) @ vectors.T, )
+# atlas.portfolio.black_litterman.x_bl_posterior__mutmut_3: survived
+-    pi = np.asarray(prior, dtype=float)
++    pi = np.asarray(prior, dtype=None)
+# atlas.portfolio.black_litterman.x_bl_posterior__mutmut_5: survived
+-    pi = np.asarray(prior, dtype=float)
++    pi = np.asarray(prior, )
+# atlas.portfolio.black_litterman.x_bl_posterior__mutmut_8: survived
+-    s = np.asarray(sigma, dtype=float)
++    s = np.asarray(sigma, dtype=None)
+# atlas.portfolio.black_litterman.x_bl_posterior__mutmut_10: survived
+-    s = np.asarray(sigma, dtype=float)
++    s = np.asarray(sigma, )
+# atlas.portfolio.black_litterman.x_bl_posterior__mutmut_13: survived
+-    pm = np.asarray(p, dtype=float)
++    pm = np.asarray(p, dtype=None)
+# atlas.portfolio.black_litterman.x_bl_posterior__mutmut_15: survived
+-    pm = np.asarray(p, dtype=float)
++    pm = np.asarray(p, )
+# atlas.portfolio.black_litterman.x_bl_posterior__mutmut_18: survived
+-    qv = np.asarray(q, dtype=float)
++    qv = np.asarray(q, dtype=None)
+# atlas.portfolio.black_litterman.x_bl_posterior__mutmut_20: survived
+-    qv = np.asarray(q, dtype=float)
++    qv = np.asarray(q, )
+# atlas.portfolio.black_litterman.x_bl_posterior__mutmut_23: survived
+-    om = np.asarray(omega, dtype=float)
++    om = np.asarray(omega, dtype=None)
+# atlas.portfolio.black_litterman.x_bl_posterior__mutmut_25: survived
+-    om = np.asarray(omega, dtype=float)
++    om = np.asarray(omega, )
+# atlas.portfolio.black_litterman.x_bl_posterior__mutmut_37: survived
+-    _check_square("sigma", s, n)
++    _check_square(None, s, n)
+# atlas.portfolio.black_litterman.x_bl_posterior__mutmut_43: survived
+-    _check_square("sigma", s, n)
++    _check_square("XXsigmaXX", s, n)
+# atlas.portfolio.black_litterman.x_bl_posterior__mutmut_44: survived
+-    _check_square("sigma", s, n)
++    _check_square("SIGMA", s, n)
+# atlas.portfolio.black_litterman.x_bl_posterior__mutmut_50: survived
+-        raise ValueError(f"p must have shape (k, {n}), got {pm.shape}")
++        raise ValueError(None)
+# atlas.portfolio.black_litterman.x_bl_posterior__mutmut_54: survived
+-        raise ValueError(f"q must have shape ({k},), got {qv.shape}")
++        raise ValueError(None)
+# atlas.portfolio.black_litterman.x_bl_posterior__mutmut_56: survived
+-        raise ValueError(f"omega must be the diagonal, shape ({k},), got {om.shape}")
++        raise ValueError(None)
+# atlas.portfolio.black_litterman.x_bl_posterior__mutmut_57: survived
+-    for name, a in (("prior", pi), ("sigma", s), ("p", pm), ("q", qv), ("omega", om)):
++    for name, a in (("XXpriorXX", pi), ("sigma", s), ("p", pm), ("q", qv), ("omega", om)):
+# atlas.portfolio.black_litterman.x_bl_posterior__mutmut_58: survived
+-    for name, a in (("prior", pi), ("sigma", s), ("p", pm), ("q", qv), ("omega", om)):
++    for name, a in (("PRIOR", pi), ("sigma", s), ("p", pm), ("q", qv), ("omega", om)):
+# atlas.portfolio.black_litterman.x_bl_posterior__mutmut_59: survived
+-    for name, a in (("prior", pi), ("sigma", s), ("p", pm), ("q", qv), ("omega", om)):
++    for name, a in (("prior", pi), ("XXsigmaXX", s), ("p", pm), ("q", qv), ("omega", om)):
+# atlas.portfolio.black_litterman.x_bl_posterior__mutmut_60: survived
+-    for name, a in (("prior", pi), ("sigma", s), ("p", pm), ("q", qv), ("omega", om)):
++    for name, a in (("prior", pi), ("SIGMA", s), ("p", pm), ("q", qv), ("omega", om)):
+# atlas.portfolio.black_litterman.x_bl_posterior__mutmut_61: survived
+-    for name, a in (("prior", pi), ("sigma", s), ("p", pm), ("q", qv), ("omega", om)):
++    for name, a in (("prior", pi), ("sigma", s), ("XXpXX", pm), ("q", qv), ("omega", om)):
+# atlas.portfolio.black_litterman.x_bl_posterior__mutmut_62: survived
+-    for name, a in (("prior", pi), ("sigma", s), ("p", pm), ("q", qv), ("omega", om)):
++    for name, a in (("prior", pi), ("sigma", s), ("P", pm), ("q", qv), ("omega", om)):
+# atlas.portfolio.black_litterman.x_bl_posterior__mutmut_63: survived
+-    for name, a in (("prior", pi), ("sigma", s), ("p", pm), ("q", qv), ("omega", om)):
++    for name, a in (("prior", pi), ("sigma", s), ("p", pm), ("XXqXX", qv), ("omega", om)):
+# atlas.portfolio.black_litterman.x_bl_posterior__mutmut_64: survived
+-    for name, a in (("prior", pi), ("sigma", s), ("p", pm), ("q", qv), ("omega", om)):
++    for name, a in (("prior", pi), ("sigma", s), ("p", pm), ("Q", qv), ("omega", om)):
+# atlas.portfolio.black_litterman.x_bl_posterior__mutmut_65: survived
+-    for name, a in (("prior", pi), ("sigma", s), ("p", pm), ("q", qv), ("omega", om)):
++    for name, a in (("prior", pi), ("sigma", s), ("p", pm), ("q", qv), ("XXomegaXX", om)):
+# atlas.portfolio.black_litterman.x_bl_posterior__mutmut_66: survived
+-    for name, a in (("prior", pi), ("sigma", s), ("p", pm), ("q", qv), ("omega", om)):
++    for name, a in (("prior", pi), ("sigma", s), ("p", pm), ("q", qv), ("OMEGA", om)):
+# atlas.portfolio.black_litterman.x_bl_posterior__mutmut_67: survived
+-        _finite(name, a)
++        _finite(None, a)
+# atlas.portfolio.black_litterman.x_bl_posterior__mutmut_74: survived
+-        raise ValueError("omega must be non-negative")
++        raise ValueError(None)
+# atlas.portfolio.black_litterman.x_bl_posterior__mutmut_75: survived
+-        raise ValueError("omega must be non-negative")
++        raise ValueError("XXomega must be non-negativeXX")
+# atlas.portfolio.black_litterman.x_bl_posterior__mutmut_76: survived
+-        raise ValueError("omega must be non-negative")
++        raise ValueError("OMEGA MUST BE NON-NEGATIVE")
+# atlas.portfolio.black_litterman.x_bl_posterior__mutmut_86: survived
+-        return Posterior(mu=pi.copy(), cov_mean=tau_sigma, gain=np.zeros((n, 0)))
++        return Posterior(mu=pi.copy(), cov_mean=tau_sigma, gain=None)
+# atlas.portfolio.black_litterman.x_bl_posterior__mutmut_91: survived
+-        return Posterior(mu=pi.copy(), cov_mean=tau_sigma, gain=np.zeros((n, 0)))
++        return Posterior(mu=pi.copy(), cov_mean=tau_sigma, gain=np.zeros((n, 1)))
+# atlas.portfolio.black_litterman.x_bl_posterior__mutmut_98: survived
+-    scale = PSEUDO_INVERSE_RTOL * float(np.max(np.linalg.eigvalsh((prior_cov + prior_cov.T) / 2)))
++    scale = PSEUDO_INVERSE_RTOL / float(np.max(np.linalg.eigvalsh((prior_cov + prior_cov.T) / 2)))
+# atlas.portfolio.black_litterman.x_bl_posterior__mutmut_102: survived
+-    scale = PSEUDO_INVERSE_RTOL * float(np.max(np.linalg.eigvalsh((prior_cov + prior_cov.T) / 2)))
++    scale = PSEUDO_INVERSE_RTOL * float(np.max(np.linalg.eigvalsh((prior_cov + prior_cov.T) * 2)))
+# atlas.portfolio.black_litterman.x_bl_posterior__mutmut_103: survived
+-    scale = PSEUDO_INVERSE_RTOL * float(np.max(np.linalg.eigvalsh((prior_cov + prior_cov.T) / 2)))
++    scale = PSEUDO_INVERSE_RTOL * float(np.max(np.linalg.eigvalsh((prior_cov - prior_cov.T) / 2)))
+# atlas.portfolio.black_litterman.x_bl_posterior__mutmut_104: survived
+-    scale = PSEUDO_INVERSE_RTOL * float(np.max(np.linalg.eigvalsh((prior_cov + prior_cov.T) / 2)))
++    scale = PSEUDO_INVERSE_RTOL * float(np.max(np.linalg.eigvalsh((prior_cov + prior_cov.T) / 3)))
+# atlas.portfolio.black_litterman.x_idzorek_omega__mutmut_3: survived
+-    pm = np.asarray(p, dtype=float)
++    pm = np.asarray(p, dtype=None)
+# atlas.portfolio.black_litterman.x_idzorek_omega__mutmut_5: survived
+-    pm = np.asarray(p, dtype=float)
++    pm = np.asarray(p, )
+# atlas.portfolio.black_litterman.x_idzorek_omega__mutmut_8: survived
+-    s = np.asarray(sigma, dtype=float)
++    s = np.asarray(sigma, dtype=None)
+# atlas.portfolio.black_litterman.x_idzorek_omega__mutmut_10: survived
+-    s = np.asarray(sigma, dtype=float)
++    s = np.asarray(sigma, )
+# atlas.portfolio.black_litterman.x_idzorek_omega__mutmut_13: survived
+-    c = np.asarray(confidence, dtype=float)
++    c = np.asarray(confidence, dtype=None)
+# atlas.portfolio.black_litterman.x_idzorek_omega__mutmut_15: survived
+-    c = np.asarray(confidence, dtype=float)
++    c = np.asarray(confidence, )
+# atlas.portfolio.black_litterman.x_idzorek_omega__mutmut_31: survived
+-    _check_square("sigma", s, pm.shape[1])
++    _check_square("XXsigmaXX", s, pm.shape[1])
+# atlas.portfolio.black_litterman.x_idzorek_omega__mutmut_37: survived
+-        raise ValueError(f"confidence must have shape ({pm.shape[0]},), got {c.shape}")
++        raise ValueError(f"confidence must have shape ({pm.shape[1]},), got {c.shape}")
+# atlas.portfolio.black_litterman.x_idzorek_omega__mutmut_38: survived
+-    _finite("p", pm)
++    _finite(None, pm)
+# atlas.portfolio.black_litterman.x_idzorek_omega__mutmut_42: survived
+-    _finite("p", pm)
++    _finite("XXpXX", pm)
+# atlas.portfolio.black_litterman.x_idzorek_omega__mutmut_43: survived
+-    _finite("p", pm)
++    _finite("P", pm)
+# atlas.portfolio.black_litterman.x_idzorek_omega__mutmut_44: survived
+-    _finite("sigma", s)
++    _finite(None, s)
+# atlas.portfolio.black_litterman.x_idzorek_omega__mutmut_48: survived
+-    _finite("sigma", s)
++    _finite("XXsigmaXX", s)
+# atlas.portfolio.black_litterman.x_idzorek_omega__mutmut_49: survived
+-    _finite("sigma", s)
++    _finite("SIGMA", s)
+# atlas.portfolio.black_litterman.x_idzorek_omega__mutmut_56: survived
+-    if not np.all(np.isfinite(c)) or np.any(c <= 0) or np.any(c > 1):
++    if not np.all(np.isfinite(c)) or np.any(c < 0) or np.any(c > 1):
+# atlas.portfolio.black_litterman.x_idzorek_omega__mutmut_72: survived
+-    variance = np.einsum("ki,ij,kj->k", pm, (s + s.T) / 2, pm)
++    variance = np.einsum("KI,IJ,KJ->K", pm, (s + s.T) / 2, pm)
+# atlas.portfolio.black_litterman.x_idzorek_omega__mutmut_76: survived
+-    with np.errstate(over="ignore", invalid="ignore"):
++    with np.errstate(over=None, invalid="ignore"):
+# atlas.portfolio.black_litterman.x_idzorek_omega__mutmut_77: survived
+-    with np.errstate(over="ignore", invalid="ignore"):
++    with np.errstate(over="ignore", invalid=None):
+# atlas.portfolio.black_litterman.x_idzorek_omega__mutmut_78: survived
+-    with np.errstate(over="ignore", invalid="ignore"):
++    with np.errstate(invalid="ignore"):
+# atlas.portfolio.black_litterman.x_idzorek_omega__mutmut_79: survived
+-    with np.errstate(over="ignore", invalid="ignore"):
++    with np.errstate(over="ignore", ):
+# atlas.portfolio.black_litterman.x_idzorek_omega__mutmut_94: survived
+-        raise ValueError("omega is not finite: a confidence is too small")
++        raise ValueError("XXomega is not finite: a confidence is too smallXX")
+# atlas.portfolio.black_litterman.x_idzorek_omega__mutmut_97: survived
+-    return np.asarray(omega, dtype=float)
++    return np.asarray(omega, dtype=None)
+# atlas.portfolio.black_litterman.x_idzorek_omega__mutmut_99: survived
+-    return np.asarray(omega, dtype=float)
++    return np.asarray(omega, )
+# atlas.portfolio.black_litterman.x_market_weights__mutmut_5: survived
+-    caps = market.caps.reindex(stocks).astype("float64")
++    caps = market.caps.reindex(stocks).astype(None)
+# atlas.portfolio.black_litterman.x_market_weights__mutmut_18: survived
+-    usable = np.isfinite(per_listing) & (per_listing > 0)
++    usable = np.isfinite(per_listing) & (per_listing > 1)
+# atlas.portfolio.black_litterman.x_market_weights__mutmut_22: survived
+-        raise DataError("no usable market cap among the universe's stocks")
++        raise DataError("XXno usable market cap among the universe's stocksXX")
+# atlas.portfolio.black_litterman.x_market_weights__mutmut_27: survived
+-    weights = pd.Series(0.0, index=list(symbols), dtype="float64")
++    weights = pd.Series(0.0, index=list(symbols), dtype=None)
+# atlas.portfolio.black_litterman.x_market_weights__mutmut_30: survived
+-    weights = pd.Series(0.0, index=list(symbols), dtype="float64")
++    weights = pd.Series(0.0, index=list(symbols), )
+# atlas.portfolio.black_litterman.x_momentum_tilt__mutmut_4: survived
+-    out = pd.Series(0.0, index=list(symbols), dtype="float64")
++    out = pd.Series(0.0, index=list(symbols), dtype=None)
+# atlas.portfolio.black_litterman.x_momentum_tilt__mutmut_7: survived
+-    out = pd.Series(0.0, index=list(symbols), dtype="float64")
++    out = pd.Series(0.0, index=list(symbols), )
+# atlas.portfolio.black_litterman.x_momentum_tilt__mutmut_18: survived
+-            "the risk model has no 'momentum' factor but portfolio.black_litterman.momentum_ic "
++            "XXthe risk model has no 'momentum' factor but portfolio.black_litterman.momentum_ic XX"
+# atlas.portfolio.black_litterman.x_momentum_tilt__mutmut_19: survived
+-            "the risk model has no 'momentum' factor but portfolio.black_litterman.momentum_ic "
++            "THE RISK MODEL HAS NO 'MOMENTUM' FACTOR BUT PORTFOLIO.BLACK_LITTERMAN.MOMENTUM_IC "
+# atlas.portfolio.black_litterman.x_momentum_tilt__mutmut_30: survived
+-    sigma = (model.specific_var.reindex(stocks) * periods) ** 0.5
++    sigma = (model.specific_var.reindex(None) * periods) ** 0.5
+# atlas.portfolio.black_litterman.x_sectors_of__mutmut_7: survived
+-    exposures = model.exposures[sector_cols] if sector_cols else None
++    exposures = model.exposures[sector_cols] if (sector_cols) or True else None
+# atlas.portfolio.black_litterman.x_sectors_of__mutmut_12: survived
+-            continue
++            break
+# atlas.portfolio.black_litterman.x_sectors_of__mutmut_15: survived
+-        row = exposures.loc[sym] if exposures is not None else pd.Series(dtype="float64")
++        row = exposures.loc[sym] if (exposures is not None) or True else pd.Series(dtype="float64")
+# atlas.portfolio.black_litterman.x_sectors_of__mutmut_17: survived
+-        row = exposures.loc[sym] if exposures is not None else pd.Series(dtype="float64")
++        row = exposures.loc[sym] if exposures is not None else pd.Series(dtype=None)
+# atlas.portfolio.black_litterman.x_sectors_of__mutmut_18: survived
+-        row = exposures.loc[sym] if exposures is not None else pd.Series(dtype="float64")
++        row = exposures.loc[sym] if exposures is not None else pd.Series(dtype="XXfloat64XX")
+# atlas.portfolio.black_litterman.x_sectors_of__mutmut_19: survived
+-        row = exposures.loc[sym] if exposures is not None else pd.Series(dtype="float64")
++        row = exposures.loc[sym] if exposures is not None else pd.Series(dtype="FLOAT64")
+# atlas.portfolio.black_litterman.x_sectors_of__mutmut_26: survived
+-        hot = [c for c in row.index if math.isclose(float(row[c]), 1.0, abs_tol=1e-9)]
++        hot = [c for c in row.index if math.isclose(float(row[c]), 1.0, )]
+# atlas.portfolio.black_litterman.x_sectors_of__mutmut_37: survived
+-    return pd.Series(out, index=list(symbols), dtype="object")
++    return pd.Series(out, index=None, dtype="object")
+# atlas.portfolio.black_litterman.x_sectors_of__mutmut_40: survived
+-    return pd.Series(out, index=list(symbols), dtype="object")
++    return pd.Series(out, dtype="object")
+# atlas.portfolio.black_litterman.x__check_times__mutmut_2: survived
+-            f"the risk model is dated {model.as_of}, not before the decision day {as_of}"
++            None
+# atlas.portfolio.black_litterman.x__check_times__mutmut_6: survived
+-            f"the market caps are dated {market.data_date}, not before the decision day {as_of}"
++            None
+# atlas.portfolio.black_litterman.x__check_times__mutmut_8: survived
+-    if age > cfg_bl_max_age:
++    if age >= cfg_bl_max_age:
+# atlas.portfolio.black_litterman.x__place__mutmut_14: survived
+-            assert beta is not None and w_mkt is not None  # guaranteed by the caller
++            assert beta is not None or w_mkt is not None  # guaranteed by the caller
+# atlas.portfolio.black_litterman.x__place__mutmut_24: survived
+-            q = view.q_clipped - risk_free - b * premium
++            q = view.q_clipped + risk_free - b * premium
+# atlas.portfolio.black_litterman.x__place__mutmut_42: survived
+-            if len(peers) < 2:
++            if len(peers) <= 2:
+# atlas.portfolio.black_litterman.x__place__mutmut_43: survived
+-            if len(peers) < 2:
++            if len(peers) < 3:
+# atlas.portfolio.black_litterman.x__place__mutmut_58: survived
+-            assert beta is not None and w_mkt is not None  # guaranteed by the caller
++            assert beta is not None or w_mkt is not None  # guaranteed by the caller
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_3: survived
+-    cfg = config if config is not None else load_config()
++    cfg = config if (config is not None) or True else load_config()
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_9: survived
+-    cal = calendar if calendar is not None else TradingCalendar(config=cfg.calendar)
++    cal = calendar if (calendar is not None) and False else TradingCalendar(config=cfg.calendar)
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_10: survived
+-    cal = calendar if calendar is not None else TradingCalendar(config=cfg.calendar)
++    cal = calendar if (calendar is not None) or True else TradingCalendar(config=cfg.calendar)
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_11: survived
+-    cal = calendar if calendar is not None else TradingCalendar(config=cfg.calendar)
++    cal = calendar if calendar is None else TradingCalendar(config=cfg.calendar)
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_12: survived
+-    cal = calendar if calendar is not None else TradingCalendar(config=cfg.calendar)
++    cal = calendar if calendar is not None else TradingCalendar(config=None)
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_77: survived
+-    sigma = pd.DataFrame(np.zeros((0, 0)))
++    sigma = pd.DataFrame(None)
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_91: survived
+-        sigma = pd.DataFrame(sigma_arr, index=list(symbols), columns=list(symbols))
++        sigma = None
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_92: survived
+-        sigma = pd.DataFrame(sigma_arr, index=list(symbols), columns=list(symbols))
++        sigma = pd.DataFrame(None, index=list(symbols), columns=list(symbols))
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_93: survived
+-        sigma = pd.DataFrame(sigma_arr, index=list(symbols), columns=list(symbols))
++        sigma = pd.DataFrame(sigma_arr, index=None, columns=list(symbols))
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_94: survived
+-        sigma = pd.DataFrame(sigma_arr, index=list(symbols), columns=list(symbols))
++        sigma = pd.DataFrame(sigma_arr, index=list(symbols), columns=None)
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_95: survived
+-        sigma = pd.DataFrame(sigma_arr, index=list(symbols), columns=list(symbols))
++        sigma = pd.DataFrame(index=list(symbols), columns=list(symbols))
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_96: survived
+-        sigma = pd.DataFrame(sigma_arr, index=list(symbols), columns=list(symbols))
++        sigma = pd.DataFrame(sigma_arr, columns=list(symbols))
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_97: survived
+-        sigma = pd.DataFrame(sigma_arr, index=list(symbols), columns=list(symbols))
++        sigma = pd.DataFrame(sigma_arr, index=list(symbols), )
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_110: survived
+-    premium: float | None = None
++    premium: float | None = ""
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_111: survived
+-    no_cap: tuple[str, ...] = ()
++    no_cap: tuple[str, ...] = None
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_115: survived
+-                "market caps are needed (the equilibrium prior, or total or sector-relative "
++                "XXmarket caps are needed (the equilibrium prior, or total or sector-relative XX"
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_116: survived
+-                "market caps are needed (the equilibrium prior, or total or sector-relative "
++                "MARKET CAPS ARE NEEDED (THE EQUILIBRIUM PRIOR, OR TOTAL OR SECTOR-RELATIVE "
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_117: survived
+-                "views) but `market` was not given"
++                "XXviews) but `market` was not givenXX"
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_118: survived
+-                "views) but `market` was not given"
++                "VIEWS) BUT `MARKET` WAS NOT GIVEN"
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_166: survived
+-    sectors = None
++    sectors = ""
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_193: survived
+-        premium=premium or 0.0,
++        premium=premium or 1.0,
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_204: survived
+-    p_pi = p_mat @ pi if k else np.zeros(0)
++    p_pi = p_mat @ pi if (k) or True else np.zeros(0)
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_206: survived
+-    p_pi = p_mat @ pi if k else np.zeros(0)
++    p_pi = p_mat @ pi if k else np.zeros(1)
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_218: survived
+-    omega = idzorek_omega(p_mat, sigma_arr, conf, tau=bl.tau) if k else np.zeros(0)
++    omega = idzorek_omega(p_mat, sigma_arr, conf, tau=bl.tau) if (k) or True else np.zeros(0)
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_256: survived
+-            basis=r.view.basis,
++            basis=None,
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_258: survived
+-            q_raw=r.view.q_raw,
++            q_raw=None,
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_265: survived
+-            confidence_raw=r.view.confidence_raw,
++            confidence_raw=None,
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_366: survived
+-        entry_c["capped"] += int(x.capped)
++        entry_c["capped"] = int(x.capped)
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_379: survived
+-        entry_c = counts.setdefault(d.pod, {"placed": 0, "capped": 0})
++        entry_c = counts.setdefault(d.pod, {"placed": 0, "XXcappedXX": 0})
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_380: survived
+-        entry_c = counts.setdefault(d.pod, {"placed": 0, "capped": 0})
++        entry_c = counts.setdefault(d.pod, {"placed": 0, "CAPPED": 0})
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_381: survived
+-        entry_c = counts.setdefault(d.pod, {"placed": 0, "capped": 0})
++        entry_c = counts.setdefault(d.pod, {"placed": 0, "capped": 1})
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_385: survived
+-        entry_c[key] = entry_c.get(key, 0) + 1
++        entry_c[key] = entry_c.get(None, 0) + 1
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_398: survived
+-        tilt=tilt,
++        tilt=None,
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_449: survived
+-        prior=pd.Series(pi, index=list(symbols), dtype="float64"),
++        prior=pd.Series(pi, index=list(symbols), dtype=None),
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_452: survived
+-        prior=pd.Series(pi, index=list(symbols), dtype="float64"),
++        prior=pd.Series(pi, index=list(symbols), ),
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_458: survived
+-        mu_bl=pd.Series(post.mu, index=list(symbols), dtype="float64"),
++        mu_bl=pd.Series(post.mu, index=list(symbols), dtype=None),
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_461: survived
+-        mu_bl=pd.Series(post.mu, index=list(symbols), dtype="float64"),
++        mu_bl=pd.Series(post.mu, index=list(symbols), ),
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_466: survived
+-        if n
++        if (n) or True
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_468: survived
+-        sigma_bl=pd.DataFrame(sigma_arr + post.cov_mean, index=list(symbols), columns=list(symbols))
++        sigma_bl=pd.DataFrame(sigma_arr + post.cov_mean, index=None, columns=list(symbols))
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_469: survived
+-        sigma_bl=pd.DataFrame(sigma_arr + post.cov_mean, index=list(symbols), columns=list(symbols))
++        sigma_bl=pd.DataFrame(sigma_arr + post.cov_mean, index=list(symbols), columns=None)
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_471: survived
+-        sigma_bl=pd.DataFrame(sigma_arr + post.cov_mean, index=list(symbols), columns=list(symbols))
++        sigma_bl=pd.DataFrame(sigma_arr + post.cov_mean, columns=list(symbols))
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_472: survived
+-        sigma_bl=pd.DataFrame(sigma_arr + post.cov_mean, index=list(symbols), columns=list(symbols))
++        sigma_bl=pd.DataFrame(sigma_arr + post.cov_mean, index=list(symbols), )
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_477: survived
+-        if n
++        if (n) or True
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_479: survived
+-        cov_mean=pd.DataFrame(post.cov_mean, index=list(symbols), columns=list(symbols))
++        cov_mean=pd.DataFrame(post.cov_mean, index=None, columns=list(symbols))
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_480: survived
+-        cov_mean=pd.DataFrame(post.cov_mean, index=list(symbols), columns=list(symbols))
++        cov_mean=pd.DataFrame(post.cov_mean, index=list(symbols), columns=None)
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_482: survived
+-        cov_mean=pd.DataFrame(post.cov_mean, index=list(symbols), columns=list(symbols))
++        cov_mean=pd.DataFrame(post.cov_mean, columns=list(symbols))
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_483: survived
+-        cov_mean=pd.DataFrame(post.cov_mean, index=list(symbols), columns=list(symbols))
++        cov_mean=pd.DataFrame(post.cov_mean, index=list(symbols), )
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_487: survived
+-        pick=pd.DataFrame(p_mat, columns=list(symbols)),
++        pick=pd.DataFrame(p_mat, columns=None),
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_489: survived
+-        pick=pd.DataFrame(p_mat, columns=list(symbols)),
++        pick=pd.DataFrame(p_mat, ),
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_492: survived
+-        gain=pd.DataFrame(post.gain, index=list(symbols)),
++        gain=pd.DataFrame(post.gain, index=None),
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_494: survived
+-        gain=pd.DataFrame(post.gain, index=list(symbols)),
++        gain=pd.DataFrame(post.gain, ),
+# atlas.portfolio.black_litterman.x_expected_returns__mutmut_502: survived
+-        clipped_names=tuple(sym for i, sym in enumerate(symbols) if clip_term[i] != 0.0),
++        clipped_names=tuple(sym for i, sym in enumerate(symbols) if clip_term[i] != 1.0),
+# atlas.portfolio.black_litterman.x__report__mutmut_20: survived
+-        _log.warning("black_litterman.prior_only", names=len(result.symbols))
++        _log.warning("black_litterman.prior_only", names=None)
+# atlas.portfolio.black_litterman.x__report__mutmut_22: survived
+-        _log.warning("black_litterman.prior_only", names=len(result.symbols))
++        _log.warning("black_litterman.prior_only", )
+# atlas.portfolio.black_litterman.x__report__mutmut_27: survived
+-        dropped_by_reason[d.reason] += 1
++        dropped_by_reason[d.reason] = 1
+# atlas.portfolio.black_litterman.x__report__mutmut_28: survived
+-        dropped_by_reason[d.reason] += 1
++        dropped_by_reason[d.reason] -= 1
+# atlas.portfolio.black_litterman.x__report__mutmut_29: survived
+-        dropped_by_reason[d.reason] += 1
++        dropped_by_reason[d.reason] += 2
+# atlas.portfolio.black_litterman.x__report__mutmut_34: survived
+-        dropped=dict(dropped_by_reason),
++        dropped=None,
+# atlas.portfolio.black_litterman.x__report__mutmut_35: survived
+-        capped=len(result.capped),
++        capped=None,
+# atlas.portfolio.black_litterman.x__report__mutmut_36: survived
+-        clipped_views=len(result.clipped_views),
++        clipped_views=None,
+# atlas.portfolio.black_litterman.x__report__mutmut_37: survived
+-        clipped_names=len(result.clipped_names),
++        clipped_names=None,
+# atlas.portfolio.black_litterman.x__report__mutmut_38: survived
+-        delta=result.delta,
++        delta=None,
+# atlas.portfolio.black_litterman.x__report__mutmut_39: survived
+-        uncovered=len(result.uncovered),
++        uncovered=None,
+# atlas.portfolio.black_litterman.x__report__mutmut_44: survived
+-        dropped=dict(dropped_by_reason),
+# atlas.portfolio.black_litterman.x__report__mutmut_45: survived
+-        capped=len(result.capped),
+# atlas.portfolio.black_litterman.x__report__mutmut_46: survived
+-        clipped_views=len(result.clipped_views),
+# atlas.portfolio.black_litterman.x__report__mutmut_47: survived
+-        clipped_names=len(result.clipped_names),
+# atlas.portfolio.black_litterman.x__report__mutmut_48: survived
+-        delta=result.delta,
+# atlas.portfolio.black_litterman.x__report__mutmut_49: survived
+-        uncovered=len(result.uncovered),
+-    )
++        )

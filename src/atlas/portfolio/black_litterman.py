@@ -521,12 +521,11 @@ def expected_returns(
     tilt = momentum_tilt(
         model, symbols, bl.momentum_ic, horizon=bl.momentum_horizon_days, periods=periods
     )
-    sigma = pd.DataFrame(np.zeros((0, 0)))
+    empty = pd.DataFrame(np.zeros((0, 0)))  # the covariances of an empty universe
     sigma_arr = np.zeros((n, n))
     if n:
         cov = model.cov(list(symbols)).to_numpy() * periods
         sigma_arr = (cov + cov.T) / 2
-        sigma = pd.DataFrame(sigma_arr, index=list(symbols), columns=list(symbols))
 
     needs_market = bl.prior == "equilibrium" or any(
         r.basis in (ViewBasis.TOTAL, ViewBasis.SECTOR_RELATIVE) for r in rows
@@ -649,10 +648,10 @@ def expected_returns(
         mu_bl=pd.Series(post.mu, index=list(symbols), dtype="float64"),
         sigma_bl=pd.DataFrame(sigma_arr + post.cov_mean, index=list(symbols), columns=list(symbols))
         if n
-        else sigma,
+        else empty,
         cov_mean=pd.DataFrame(post.cov_mean, index=list(symbols), columns=list(symbols))
         if n
-        else sigma,
+        else empty,
         pick=pd.DataFrame(p_mat, columns=list(symbols)),
         gain=pd.DataFrame(post.gain, index=list(symbols)),
         views=views,

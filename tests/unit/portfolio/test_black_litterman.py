@@ -1192,3 +1192,275 @@ def test_a_view_that_agrees_with_the_prior_adds_no_contribution_entry() -> None:
     res = run([macro(v("XOM", 0.0, 0.5))], bl={"momentum_ic": 0.0})
     assert len(res.views) == 1 and not res.prior_only
     assert all(set(c) == {"prior"} for c in res.expected.source_contributions.values())
+
+
+# --- Task 9: edge tests that pin what mutation testing showed was not pinned --------------------
+# Each test names the behaviour it protects: error messages that name the offending argument,
+# boundaries, the labels of the result frames, the log fields and the counts.
+
+
+def _finite_msg(name: str) -> str:
+    return f"^{name} must be finite$"
+
+
+def test_market_variance_errors_name_the_argument() -> None:
+    w = CAP.copy()
+    for fn in (
+        lambda s, x: risk_aversion(s, x, 0.4),
+        lambda s, x: equilibrium_prior(s, x, 2.5),
+    ):
+        with pytest.raises(ValueError, match=r"^sigma must have shape \(7, 7\), got \(6, 6\)$"):
+            fn(np.eye(6), w)
+        with pytest.raises(ValueError, match=_finite_msg("sigma")):
+            fn(SIGMA * np.nan, w)
+        with pytest.raises(ValueError, match=_finite_msg("w_mkt")):
+            fn(SIGMA, w * np.nan)
+    with pytest.raises(ValueError, match=r"^delta must be finite$"):
+        equilibrium_prior(SIGMA, w, float("inf"))
+
+
+@pytest.mark.parametrize("name", ["prior", "sigma", "p", "q", "omega"])
+def test_bl_posterior_names_the_non_finite_argument(name: str) -> None:
+    args = _ok_args()
+    args[name] = args[name] * np.nan
+    with pytest.raises(ValueError, match=_finite_msg(name)):
+        bl_posterior(**args, tau=TAU)
+
+
+def test_bl_posterior_shape_and_sign_errors_say_what_is_wrong() -> None:
+    ok = _ok_args()
+    with pytest.raises(ValueError, match=r"^sigma must have shape \(7, 7\), got \(6, 6\)$"):
+        bl_posterior(**{**ok, "sigma": np.eye(6)}, tau=TAU)
+    with pytest.raises(ValueError, match=r"^p must have shape \(k, 7\), got \(2, 6\)$"):
+        bl_posterior(**{**ok, "p": np.ones((2, 6))}, tau=TAU)
+    with pytest.raises(ValueError, match=r"^q must have shape \(2,\), got \(3,\)$"):
+        bl_posterior(**{**ok, "q": np.ones(3)}, tau=TAU)
+    with pytest.raises(ValueError, match=r"^omega must be the diagonal, shape \(2,\), got \(3,\)$"):
+        bl_posterior(**{**ok, "omega": np.ones(3)}, tau=TAU)
+    with pytest.raises(ValueError, match=r"^omega must be non-negative$"):
+        bl_posterior(**{**ok, "omega": np.array([-1.0, 1.0])}, tau=TAU)
+
+
+def test_bl_posterior_without_views_returns_float_arrays_of_the_right_shape() -> None:
+    post = bl_posterior(
+        np.zeros(7, dtype=int), SIGMA, np.zeros((0, 7)), np.zeros(0), np.zeros(0), tau=TAU
+    )
+    assert post.mu.dtype == np.float64 and post.mu.shape == (7,)
+    assert post.gain.shape == (7, 0)
+    assert np.allclose(post.cov_mean, TAU * SIGMA)
+
+
+def test_the_posterior_does_not_depend_on_the_scale_of_p_and_q() -> None:
+    # the pseudo-inverse cut-off is relative to the scale of P tau Sigma P': rows 1e-5 times
+    # smaller (with Q scaled alike) are the same views, and must not be cut off as noise
+    pi = equilibrium_prior(SIGMA, CAP, DELTA)
+    c = np.array([0.5, 0.5])
+    base = bl_posterior(pi, SIGMA, P, Q, idzorek_omega(P, SIGMA, c, tau=TAU), tau=TAU)
+    for s in (1e-5, 1e5):
+        small = bl_posterior(
+            pi, SIGMA, P * s, Q * s, idzorek_omega(P * s, SIGMA, c, tau=TAU), tau=TAU
+        )
+        assert np.max(np.abs(small.mu - base.mu)) < 1e-9
+        assert np.max(np.abs(small.cov_mean - base.cov_mean)) < 1e-9
+
+
+def test_two_almost_identical_certain_views_are_met_as_one_view() -> None:
+    # the second row differs by 1e-9: A has an eigenvalue about 1e-18 relative to its scale,
+    # which the cut-off must treat as zero (an inverse of it would amplify the difference)
+    rng = np.random.default_rng(3)
+    p1 = np.eye(7)[3]
+    p2 = p1 + 1e-9 * rng.normal(size=7)
+    p = np.vstack([p1, p2])
+    q = np.array([0.04, 0.04])
+    post = bl_posterior(np.zeros(7), SIGMA, p, q, np.zeros(2), tau=TAU)
+    assert np.all(np.isfinite(post.mu))
+    assert post.mu[3] == pytest.approx(0.04, abs=1e-7)
+    assert np.max(np.abs(post.mu)) < 0.1
+
+
+def test_idzorek_errors_name_the_argument_and_the_shape() -> None:
+    c2 = np.array([0.5, 0.5])
+    with pytest.raises(ValueError, match=r"^confidence must have shape \(2,\), got \(1,\)$"):
+        idzorek_omega(P, SIGMA, np.array([0.5]), tau=TAU)
+    with pytest.raises(ValueError, match=r"^sigma must have shape \(7, 7\), got \(3, 3\)$"):
+        idzorek_omega(P, SIGMA[:3, :3], c2, tau=TAU)
+    with pytest.raises(ValueError, match=_finite_msg("p")):
+        idzorek_omega(P * np.nan, SIGMA, c2, tau=TAU)
+    with pytest.raises(ValueError, match=_finite_msg("sigma")):
+        idzorek_omega(P, SIGMA * np.nan, c2, tau=TAU)
+    with pytest.raises(ValueError, match=r"^confidence must be finite and in \(0, 1\]"):
+        idzorek_omega(P, SIGMA, np.array([0.5, 0.0]), tau=TAU)
+    with pytest.raises(ValueError, match=r"^omega is not finite: a confidence is too small$"):
+        idzorek_omega(P, SIGMA, np.array([0.5, 5e-324]), tau=TAU)
+
+
+def test_idzorek_overflow_is_an_error_not_a_numpy_warning() -> None:
+    import warnings
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        # a confidence so small that tau (1 - c) / c overflows, on a row with no variance
+        with pytest.raises(ValueError, match="omega is not finite"):
+            idzorek_omega(np.zeros((1, 7)), SIGMA, np.array([5e-324]), tau=TAU)
+        # a row so large that its variance overflows, at full confidence: 0 x inf
+        with pytest.raises(ValueError, match="omega is not finite"):
+            idzorek_omega(np.eye(7)[:1] * 1e200, SIGMA, np.array([1.0]), tau=TAU)
+
+
+def test_a_cap_below_one_is_still_a_cap() -> None:
+    caps = CAPS.copy()
+    caps["GS"] = 0.5  # tiny against the others, but positive and finite
+    w, no_cap = market_weights(style_inputs(caps=caps), SYMBOLS, ETFS)
+    assert "GS" not in no_cap and 0.0 < w["GS"] < 1e-6
+
+
+def test_all_caps_missing_error_message() -> None:
+    zero = CAPS * 0.0
+    with pytest.raises(DataError, match=r"^no usable market cap among the universe's stocks$"):
+        market_weights(style_inputs(caps=zero), SYMBOLS, ETFS)
+
+
+def test_the_missing_momentum_factor_error_says_which_key_to_set() -> None:
+    with pytest.raises(ConfigError, match=r"no 'momentum' factor but portfolio\.black_litterman"):
+        momentum_tilt(risk_model(with_momentum=False), SYMBOLS, 0.01, horizon=21, periods=PER)
+
+
+def test_an_etf_listed_first_does_not_hide_the_stocks_after_it() -> None:
+    sec = sectors_of(MODEL, ("SPY", *STOCKS))
+    assert sec["SPY"] is None
+    assert {s: sec[s] for s in STOCKS} == SECTOR_OF
+
+
+def test_time_errors_say_which_input_is_too_new_or_too_old() -> None:
+    with pytest.raises(LookAheadError, match=r"^the risk model is dated 2024-03-18, not before"):
+        run([], model=risk_model(as_of=AS_OF))
+    with pytest.raises(LookAheadError, match=r"^the market caps are dated 2024-03-18, not before"):
+        run([], market=style_inputs(data_date=AS_OF))
+
+
+def test_a_model_exactly_at_the_age_limit_is_fine_and_one_session_older_is_not() -> None:
+    age = len(CAL.sessions(MODEL.as_of + timedelta(days=1), AS_OF))
+    assert run([], bl={"max_model_age_sessions": age}).prior_only
+    with pytest.raises(DataError, match=rf"^the risk model is {age} sessions old"):
+        run([], bl={"max_model_age_sessions": age - 1})
+
+
+def test_total_views_subtract_the_risk_free_rate() -> None:
+    base = cfg_with()
+    metrics = base.quant.metrics.model_copy(update={"risk_free_annual": 0.03})
+    cfg = base.model_copy(update={"quant": base.quant.model_copy(update={"metrics": metrics})})
+    res = expected_returns(
+        [fund(v("XOM", 0.20, 0.6, 63))],
+        MODEL,
+        as_of=AS_OF,
+        universe=SYMBOLS,
+        market=MARKET,
+        config=cfg,
+        calendar=CAL,
+    )
+    x = res.views[0]
+    assert res.premium is not None and x.beta is not None
+    assert x.q_placed == pytest.approx(x.q_clipped - 0.03 - x.beta * res.premium, abs=1e-15)
+
+
+def test_a_sector_with_exactly_two_names_can_still_place_a_relative_view() -> None:
+    universe = [s for s in SYMBOLS if s != "COP"]  # Energy keeps XOM and CVX
+    res = run([prop("systematic", [v("XOM", 0.05, 0.5)])], universe=universe)
+    assert [x.ticker for x in res.views] == ["XOM"] and not res.dropped
+    row = _row(res, "systematic", "XOM")
+    sector_part = row + res.views[0].beta * res.w_mkt.to_numpy()  # type: ignore[operator, union-attr]
+    assert sector_part[universe.index("XOM")] == pytest.approx(0.5)
+    assert sector_part[universe.index("CVX")] == pytest.approx(-0.5)
+
+
+def test_defaults_come_from_the_config_and_the_calendar_of_the_config() -> None:
+    res = expected_returns([], MODEL, as_of=AS_OF, universe=SYMBOLS, market=MARKET)
+    assert res.prior_only and set(res.expected.mu) == set(SYMBOLS)
+
+
+def test_the_given_calendar_is_the_one_used() -> None:
+    class Slow(TradingCalendar):
+        def sessions(self, start: date, end: date) -> tuple[date, ...]:
+            return tuple(AS_OF for _ in range(99))
+
+    with pytest.raises(DataError, match="99 sessions old"):
+        expected_returns(
+            [],
+            MODEL,
+            as_of=AS_OF,
+            universe=SYMBOLS,
+            market=MARKET,
+            config=cfg_with(),
+            calendar=Slow(config=AtlasConfig().calendar),
+        )
+
+
+def test_no_market_inputs_are_reported_as_none_and_empty() -> None:
+    res = run([macro(v("SPY", 0.1, 0.5))], market=None)
+    assert res.premium is None and res.delta is None and res.beta is None and res.w_mkt is None
+    assert res.no_cap == ()
+
+
+def test_each_placed_view_carries_its_basis_and_raw_inputs() -> None:
+    res = run([fund(v("XOM", 0.20, 0.6, 63)), macro(v("SPY", 0.05, 0.5, 21))])
+    by = {x.ticker: x for x in res.views}
+    assert by["XOM"].basis.value == "total" and by["SPY"].basis.value == "excess"
+    assert by["XOM"].q_raw == 0.20 and by["XOM"].confidence_raw == 0.6
+    assert by["SPY"].q_raw == 0.05 and by["SPY"].confidence_raw == 0.5
+
+
+def test_the_result_frames_are_labelled_by_name() -> None:
+    res = run([fund(v("XOM", 0.20, 0.6, 63), v("JPM", -0.10, 0.5, 63))])
+    names = list(res.symbols)
+    assert list(res.sigma_bl.index) == names and list(res.sigma_bl.columns) == names
+    assert list(res.cov_mean.index) == names and list(res.cov_mean.columns) == names
+    assert list(res.pick.columns) == names and len(res.pick) == 2
+    assert list(res.gain.index) == names and res.gain.shape == (len(names), 2)
+    assert np.allclose(res.tilt.to_numpy(), tilt_expected().to_numpy())
+    assert list(res.tilt.index) == names
+
+
+def test_the_counts_per_pod_add_up_placed_capped_and_each_drop_reason() -> None:
+    res = run(
+        [
+            fund(v("XOM", 0.20, 0.5, 63), v("JPM", 0.10, 0.5, 63)),
+            macro(v("QQQQ", 0.05, 0.5), v("RRRR", 0.05, 0.5)),
+        ],
+        trust={"fundamental_ls": 4.0},
+    )
+    assert {p: dict(c) for p, c in res.counts.items()} == {
+        "fundamental_ls": {"placed": 2, "capped": 2},
+        "global_macro": {"placed": 0, "capped": 0, "dropped_not_in_universe": 2},
+    }
+
+
+def test_the_clipped_names_are_exactly_those_with_a_clip_term() -> None:
+    res = run([fund(v("XOM", 0.60, 0.9, 63), v("JPM", -0.50, 0.9, 63))], bl={"max_abs_mu": 0.05})
+    contrib = res.expected.source_contributions
+    want = {s for s in SYMBOLS if "clip" in contrib[s]}
+    assert want and want != set(SYMBOLS)
+    assert set(res.clipped_names) == want
+
+
+def test_the_summary_log_carries_the_counts_of_the_run() -> None:
+    with capture_logs() as logs:
+        res = run(
+            [fund(v("XOM", 0.60, 0.9, 63), v("QQQQ", 0.05, 0.5), v("RRRR", 0.05, 0.5))],
+            bl={"prior": "equilibrium", "max_abs_mu": 0.05},
+            trust={"fundamental_ls": 2.0},
+            universe=(*SYMBOLS, "ZZZZ"),
+        )
+    (info,) = [x for x in logs if x["event"] == "black_litterman.expected_returns"]
+    assert info["log_level"] == "info" and info["prior"] == "equilibrium"
+    assert info["names"] == len(SYMBOLS) and info["placed"] == 1
+    assert info["dropped"] == {"not_in_universe": 2}
+    assert info["capped"] == 1 and info["clipped_views"] == 1 and info["uncovered"] == 1
+    assert info["clipped_names"] == len(res.clipped_names) >= 1
+    assert info["delta"] == res.delta and res.delta is not None
+
+
+def test_the_prior_only_warning_says_how_many_names() -> None:
+    with capture_logs() as logs:
+        run([])
+    (warned,) = [x for x in logs if x["event"] == "black_litterman.prior_only"]
+    assert warned["names"] == len(SYMBOLS)
