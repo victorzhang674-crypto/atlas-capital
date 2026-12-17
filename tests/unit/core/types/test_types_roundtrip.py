@@ -27,6 +27,7 @@ from atlas.core.types import (
     Direction,
     EntrySide,
     Evidence,
+    ExpectedReturns,
     Fill,
     Forecast,
     FrozenDict,
@@ -370,6 +371,14 @@ SAMPLES: list[AtlasModel] = [
         side=EntrySide.DEBIT,
         amount=Decimal("0.2513"),
         ref="fill_x",
+    ),
+    ExpectedReturns(
+        as_of=D,
+        mu={"BRK.B": 0.0225, "AAPL": 0.05},
+        source_contributions={
+            "BRK.B": {"prior": 0.0, "momentum": 0.0025, "systematic": 0.02},
+            "AAPL": {"prior": 0.0, "momentum": 0.005, "fundamental_ls": 0.045},
+        },
     ),
 ]
 

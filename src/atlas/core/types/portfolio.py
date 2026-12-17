@@ -6,13 +6,13 @@ annualised unless a field says otherwise; horizons are in trading days.
 """
 
 import math
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from datetime import date
 from enum import StrEnum
 from itertools import pairwise
 from typing import Annotated, Self
 
-from pydantic import BeforeValidator, Field, model_validator
+from pydantic import AfterValidator, BeforeValidator, Field, WrapSerializer, model_validator
 
 from atlas.core.types.base import (
     AtlasModel,
@@ -20,10 +20,12 @@ from atlas.core.types.base import (
     NonEmptyStr,
     Real,
     UnitInterval,
+    freeze,
     reject_bool,
+    thaw,
 )
 from atlas.core.types.ids import OrderId, ProposalId
-from atlas.core.types.instruments import Symbol, SymbolWeights
+from atlas.core.types.instruments import Symbol, SymbolWeights, _unique_symbol_keys
 from atlas.core.types.research import HorizonDays
 from atlas.core.types.trading import Order
 
@@ -368,3 +370,41 @@ class ResearchQueue(AtlasModel):
     def estimated_cost_usd(self) -> float:
         """The estimated cost of researching `items` (USD)."""
         return len(self.items) * self.cost_per_name_usd
+
+
+_SymbolContributions = Annotated[
+    Mapping[Symbol, NameMap[Real]],
+    BeforeValidator(_unique_symbol_keys),
+    AfterValidator(freeze),
+    WrapSerializer(thaw),
+]
+"""Read-only `{symbol: {source: contribution}}` map; symbol keys are normalised and two keys
+that normalise to one symbol are refused (as in `SymbolWeights`)."""
+
+
+class ExpectedReturns(AtlasModel):
+    """The expected returns of the Black-Litterman step on `as_of` (Stage 41).
+
+    `mu`: the annual expected return per symbol (a simple annual rate, a fraction: 0.05 = 5%
+    a year). `source_contributions`: per symbol, what drove `mu`, by source (`prior`,
+    `momentum`, one entry per pod, `clip`); every symbol has a `prior` entry (0.0 when the
+    prior is zero), and a symbol's sources add up to its `mu` within 1e-9. A pod's entry is
+    the part of `mu` that its views explain.
+    """
+
+    as_of: date
+    mu: SymbolWeights
+    source_contributions: _SymbolContributions
+
+    @model_validator(mode="after")
+    def _sources_add_up(self) -> Self:
+        if set(self.mu) != set(self.source_contributions):
+            raise ValueError("mu and source_contributions must name the same symbols")
+        for symbol, mu in self.mu.items():
+            sources = self.source_contributions[symbol]
+            if "prior" not in sources:
+                raise ValueError(f"{symbol}: the contributions have no 'prior' entry")
+            total = math.fsum(sources.values())
+            if abs(total - mu) > _SUM_TOLERANCE:
+                raise ValueError(f"{symbol}: contributions sum to {total}, mu is {mu}")
+        return self
