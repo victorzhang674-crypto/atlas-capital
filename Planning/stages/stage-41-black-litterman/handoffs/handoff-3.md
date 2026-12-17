@@ -88,4 +88,4 @@
 ## Not yet verified (re-run before any DONE claim)
 The auditor's own full re-run (Rule 9.5), and the merged-result checks.
 
-- **Continued by:** (filled in by the next commit after part 4 starts: its title and id)
+- **Continued by:** Continue Stage 41 (part 4) — orchestrator, `local_de8caace-f4f7-44cf-86e2-cd682c6e4ea1`

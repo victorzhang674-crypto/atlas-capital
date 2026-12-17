@@ -1,0 +1,13 @@
+zero_alpha max |w'Sigma p|/w'Sigma w over hedged rows: 2.0818405603706918e-16
+  w'dmu lhs 0.01910444692739827 formula 0.01910444692739821 diff 5.898059818321144e-17
+  stock rows w'Sigma p: 5.204170427930421e-18  macro rows: [0.02667494 0.02720198]
+  max sum err: 1.3877787807814457e-17
+equilibrium max |w'Sigma p|/w'Sigma w over hedged rows: 2.0818405603706918e-16
+  max |p.pi_eq| hedged: 2.0816681711721685e-17
+  w'dmu lhs -0.013869997903095975 formula -0.013869997903096022 diff 4.683753385137379e-17
+  stock rows w'Sigma p: 5.204170427930421e-18  macro rows: [0.02667494 0.02720198]
+  max sum err: 1.3877787807814457e-17
+pi % [3.938 6.915 8.358 9.027 4.303 6.768 7.56 ] printed 3.9 6.9 8.4 9.0 4.3 6.8 7.6
+w* % [ 1.52 41.86 -3.41 33.58 11.05 -8.17 18.8 ]
+identity resid 3.608224830031759e-16 lam [0.28344752 0.39768333]
+gain vs precision max diff 9.71445146547012e-17

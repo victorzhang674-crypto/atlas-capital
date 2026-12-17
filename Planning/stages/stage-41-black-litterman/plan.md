@@ -6,6 +6,8 @@
 >
 > **v2.2 amendment** (2026-12-17, orchestrator part 3): decision D11 after run 2. The T1 mean, T2 and S2 failures are recorded FAILED as pre-registered and accepted with their mechanism (S1 proves exactly that the stock pods carry no market information), and R10 is corrected. See [§ Amendment v2.2](#amendment-v22--task-8-decision-d11-2026-12-17).
 
+> **v2.3 amendment** (2026-12-17, orchestrator part 4): the audit is PASS except R3(c), with five minor findings. Decision D12 covers them, together with R3(c): He & Litterman's 1999 paper prints no w\* numbers, and a published MathWorks reproduction of view 1 is added as an external check. The new work is Task 10. See [§ Amendment v2.3](#amendment-v23--audit-findings-and-r3c-decision-d12-2026-12-17).
+
 - **Brief:** [brief.md](brief.md)
 - **Status:** IN PROGRESS
 - **Kick-off (owner's words):** "please plan, execute and audit stage 41" (2026-12-16). When the model-roles rule was being written: "Wait, then use roles" (2026-12-16). On continuing part 2: "please continue with the work until completion". Planned, executed and audited in one go, with no review pause (`Project.md` Rule 9.5.2).
@@ -354,6 +356,81 @@ Written by the orchestrator, part 3, in answer to executor 3a's stop after run 2
 4. Add the Decisions-log row below. Commit `stage-41 (part 3): task 8 — real-lake smoke run (D11)` and push. Then update `handoffs/executor-handoff-3.md`: Task 8 done; next is Task 9.
 
 **Decisions-log row:** `| 2026-12-17 | 41 | D11: smoke run 2 — T1's no-view mean (2021), T2 (2021, +3.55%) and S2 (2020, corr 0.445) recorded FAILED as pre-registered and accepted; no threshold edited; R10 corrected (a pod's contribution is its share of the joint posterior, including cross-pod coupling, not a pod-alone posterior); Backlog → 42 (market component from coupling; per-pod sizing) and → 54 | S1 shows the stock pods' rows carry exactly no market information (about 1e-17) without the macro rows; T2's move exists only through BL's intended blending of relative stock views with the Global Macro pod's absolute ETF views (it does not depend on the macro Q); S2 is sector/style spillover with w′Δμ = 0 and means under 0.3%; the checks expected hedged rows to remove all β and market effects in the joint run, an orchestrator plan error ([plan § Amendment v2.2](stages/stage-41-black-litterman/plan.md)) |`
+
+(Correction, v2.3: S1 is at most 1.0e-16, not "about 1e-17". It is about 1e-17 on 2021-06-07 and up to 1.0e-16 on 2020-03-23, per audit finding 4. Every other number stands.)
+
+## Amendment v2.3 — audit findings and R3(c), decision D12 (2026-12-17)
+Written by the orchestrator, part 4 ("Continue Stage 41 (part 4) — orchestrator", `local_de8caace-f4f7-44cf-86e2-cd682c6e4ea1`), after the audit by "Stage 41 auditor" (`local_0abf7b16-66a4-467b-b3fd-2770a8de5c15`) on `343883a`.
+
+**Audit result.** PASS for everything except R3(c). All four re-runs were green, and the smoke re-run reproduced run 2 exactly. The auditor judged D10 and D11 sound. There are five minor findings and no blocker or important one.
+
+**D12 (a): the five findings are all fixed in Task 10.**
+1. **`plan.md` boxes.** The executor ticks Tasks 0b–9 and their sub-boxes, on the orchestrator's word, each with a pointer to its worklog entry. Task 8 carries the note "done by D11".
+2. **The `ExpectedReturns` docstring** (`core/types/portfolio.py`) still reads as a pod-alone share. Fix it test-first:
+   - a docstring test that requires the entry to be described as the pod's share of the *joint* posterior, cross-pod coupling included; red first;
+   - then the docstring change;
+   - rename `test_a_pods_own_mu_equals_mu_minus_the_other_pods_and_the_clip` so that its name says it checks the sum identity (for example `test_a_pods_entry_is_mu_minus_the_other_sources_and_the_clip`). The assertion does not change.
+   - R10's line in this plan stays as written: Amendment v2.2 corrects it.
+3. **`_per_listing`.** Accepted for Stage 41: it reuses the risk model's own per-listing rule, and a test pins the behaviour. A Backlog item covers the rest: in any stage that touches `factor_model`, make it public or re-export it, and add a test in `tests/unit/quant/risk_model/` that BL's market weights and the risk model agree. Expected impact: low (a rename would break the import).
+4. **S1 wording.** Replace "about 1e-17" with "at most 1e-16" (about 1e-17 on 2021-06-07, up to 1.0e-16 on 2020-03-23) in:
+   - `verification.md` (Task 8 block);
+   - `docs/black-litterman.md`;
+   - the `PROGRESS.md` Backlog line (Stage 41 D11 → 42) and the D11 Decisions-log row;
+   - each with a note "(corrected 2026-12-17, audit finding 4)".
+   - The worklog's past entries stay as written. The new worklog entry records the correction.
+5. **Named tolerances.** `abs_tol=1e-9` in `sectors_of` becomes a module constant `SECTOR_DUMMY_ATOL`, and the contract's `_SUM_TOLERANCE` gets the same one-line docstring form as `PSEUDO_INVERSE_RTOL`: what it bounds, and its unit. Behaviour does not change; the full suite proves it.
+
+**D12 (b): R3(c), what the paper prints and the external check.**
+- **Finding (orchestrator part 4, read-only).** The Goldman Sachs edition of He & Litterman (December 1999) prints no number for w\*, μ_BL or λ.
+  - Public copy: https://www.cis.upenn.edu/~mkearns/finread/intuition.pdf. Its text was extracted completely: all streams inflated, and none failed.
+  - Its only numeric tables are Table 1 (volatilities, cap weights, equilibrium π; Appendix A, p. 16) and Table 2 (correlations, p. 15).
+  - The optimal weights appear only as bar charts with axis ticks and no data labels: Charts 2B and 2C (one view, pp. 7–8), 3A and 3B (two views, p. 9), and 5–7. Each is marked "This chart is to be used for illustrative purposes only".
+  - So R3(c)'s premise, "the paper's printed optimal weights", was a plan error (the orchestrator's; review finding 37). This edition prints none.
+  - A later edition (SSRN 334304) may print numeric tables. It is not reachable (403), and its contents are not confirmed.
+- **A citable reproduction exists for view 1** (R3(c) allows "a citable reproduction"). MathWorks documentation, MATLAB Coder example "Generate Code to Optimize Portfolio by Using Black Litterman Approach" (release R2026b): https://www.mathworks.com/help/coder/ug/portfolio-optimization.html.
+  - Its `hlblacklitterman.m` cites He & Litterman (1999). It prints a "View 1" table with P (−29.5 FRA, 100 GER, −70.5 UK), μ and w\* per country, and λ 0.317 and ω/τ 0.0213.
+  - Those values agree with this stage's fixture to every digit shown (`w_star_one_view`, `mu_bl_one_view`; λ_HL = (1+τ)·Λ = 0.3168).
+  - It is MathWorks' computation from the paper's inputs, not the paper's print, and it has no two-view table.
+- **So R3(c) is met for view 1 by a citable reproduction (once Task 10 adds the test). It is not met for the two-view w\*: no printed or citable two-view table was found.**
+  - The two-view case keeps its substitutes: P and Q from the paper's text, mpmath and PyPortfolioOpt to 1e-12, the computed-w\* regression test, and He & Litterman's identity (Λ to 3.6e-16, per the auditor's own check).
+  - The two-view part needs the owner, under Rule 1.4: a waiver, or a numeric table from a later edition. DONE waits for that answer.
+
+### Task 10 — Audit fixes and the R3(c) external check (executor)
+- [ ] **Audit records first.** Commit the auditor's `verification.md` Audit block and `artifacts/audit/` as they are: `stage-41 (part 4): audit records`. In the same commit, fill handoff-3's "Continued by:" line with "Continue Stage 41 (part 4) — orchestrator, `local_de8caace-f4f7-44cf-86e2-cd682c6e4ea1`". Commit this amendment too.
+- [ ] **R3(c) view-1 external check, test-first.**
+  - Fetch the MathWorks page yourself (read only) and copy its View 1 table as displayed.
+  - Store it in a new hand-entered fixture `tests/unit/portfolio/fixtures/mathworks_he_litterman_view1.json`, with its provenance: URL, title, product, release, access date, the values as displayed, and a note that this is a third-party computation from the paper's inputs, not the paper's print.
+  - Write `test_view_one_matches_the_published_mathworks_reproduction`. It runs the project's own BL on the He & Litterman inputs with view 1 only and compares, each to half a unit in the last digit shown:
+    - μ_BL per country;
+    - w\* per country;
+    - λ_HL = (1+τ)·Λ;
+    - ω/τ = pΣpᵀ.
+  - Run it red first: for example, compare against a deliberately wrong copy, or before the fixture exists. Record the red run.
+  - If any value disagrees: stop and ask the orchestrator. Do not adjust a tolerance or a value.
+- [ ] **Fix the provenance text of the generated fixture.** `he_litterman_1999.json` → `printed_w_star` must say what D12 found: the 1999 paper prints w\* only as charts (with the public copy's URL and the chart and page numbers); view 1 is checked against the MathWorks reproduction (test name). Change the text in `artifacts/reference/he_litterman_reference.py` and regenerate the fixture with the command recorded in it. The diff must show only that field (and versions or platform strings, if they changed). If any number changes, stop and ask.
+- [ ] Findings 1–5 as in D12 (a). Finding 2 is test-first.
+- [ ] **Records.**
+  - `verification.md`:
+    - Known gaps, R3(c): view 1 met (test name, source); two-view part open and owner-pending, with D12's finding;
+    - the acceptance list gets the new test;
+    - the Verification evidence block is refreshed from the re-runs below.
+  - `worklog.md`: a Task 10 entry with role and route, red and green runs, and the files changed.
+  - `PROGRESS.md`:
+    - a D12 row in the Decisions log;
+    - the `_per_listing` Backlog item;
+    - the handoff-note draft updated (audit PASS except R3(c); status stays `IN PROGRESS`).
+- [ ] **Verification on the final code.** Run these one after another, never two full suites at once, and save the raw output to `artifacts/`:
+  - the brief's Verify;
+  - `uv run pytest -q`;
+  - `make check`;
+  - `make test-integration`.
+- [ ] **Git.** Commit `stage-41 (part 4): task 10 — audit fixes, R3(c) view-1 external check` (Rule 6A checks). Push, check `git status -sb`, and check CI on the full SHA. Then report to the orchestrator.
+
+**After Task 10:**
+- The auditor re-audits the changed parts and re-runs the full verification itself (Rule 9.5.4 and 9.5.5), then updates its Audit block.
+- With PASS and the owner's R3(c) answer recorded (waiver or table), the orchestrator decides DONE, and the steps of § "After Task 9" follow.
+
+**Decisions-log row (the executor adds it):** `| 2026-12-17 | 41 | D12: audit PASS except R3(c); five minor findings fixed in Task 10 (plan boxes, ExpectedReturns docstring "joint", _per_listing → Backlog, S1 "≤ 1e-16", named tolerances); R3(c): He & Litterman (1999) prints no w*/μ/λ numbers (charts only: Charts 2B–3B, pp. 7–9; tables only π and correlations), so R3(c)'s "printed table" premise was a plan error; view 1 is checked against the published MathWorks reproduction (MATLAB Coder example, R2026b) to every digit shown; the two-view w* has no printed or citable source and needs the owner (Rule 1.4) | Read-only extraction of the full 1999 paper (public copy, cis.upenn.edu); MathWorks "View 1" table agrees with the fixture to all digits shown; the auditor's own check of the identity w* − w_mkt/(1+τ) = PᵀΛ to 3.6e-16 ([plan § Amendment v2.3](stages/stage-41-black-litterman/plan.md)) |`
 
 ## Tasks
 Execute in order. Tick a task only after its tests have run and passed in this part. Every worklog entry names the role and the chat.

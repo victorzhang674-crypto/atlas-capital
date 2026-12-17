@@ -1,0 +1,6 @@
+2026-12-17T12:06:31.495523Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-06-07 symbols=['SHW']
+2026-12-17T12:06:42.819289Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2021-06-07 symbols=['SHW']
+2026-12-17T12:06:52.315734Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-03-23 symbols=['EIX']
+2026-12-17T12:07:03.300297Z [warning  ] factors.share_count_replaced   [atlas.quant.factors.fundamental] day=2020-03-23 symbols=['EIX']
+vent": "factors.share_count_replaced", "level": "warning", "logger": "atlas.quant.factors.fundamental", "symbols": ["EIX"], "timestamp": "2026-12-17T12:06:52.315734Z"}
+{"day": "2020-03-23", "event": "factors.share_count_replaced", "level": "warning", "logger": "atlas.quant.factors.fundamental", "symbols": ["EIX"], "timestamp": "2026-12-17T12:07:03.300297Z"}
