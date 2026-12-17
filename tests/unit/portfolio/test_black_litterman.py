@@ -470,3 +470,12 @@ def test_idzorek_refuses_bad_shapes_and_tau() -> None:
         idzorek_omega(P, SIGMA[:3, :3], np.array([0.5, 0.5]), tau=TAU)
     with pytest.raises(ValueError, match="finite"):
         idzorek_omega(P, SIGMA * np.nan, np.array([0.5, 0.5]), tau=TAU)
+
+
+def test_remaining_input_errors_are_refused() -> None:
+    with pytest.raises(ValueError, match="delta"):
+        equilibrium_prior(SIGMA, CAP, float("nan"))
+    with pytest.raises(ValueError, match="prior must be a vector"):
+        bl_posterior(np.zeros((7, 1)), SIGMA, P, Q, np.ones(2), tau=TAU)
+    with pytest.raises(ValueError, match="p must be a matrix"):
+        idzorek_omega(P[0], SIGMA, np.array([0.5]), tau=TAU)
