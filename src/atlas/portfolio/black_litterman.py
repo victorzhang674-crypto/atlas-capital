@@ -162,3 +162,39 @@ def bl_posterior(
     m = tau_sigma - gain @ pts
     m = (m + m.T) / 2
     return Posterior(mu=mu, cov_mean=m, gain=gain)
+
+
+def idzorek_omega(p: Array, sigma: Array, confidence: Array, *, tau: float) -> Array:
+    """Idzorek's confidence-to-uncertainty map: omega_k = tau (1 - c_k) / c_k x p_k Sigma p_k'.
+
+    `p`: the pick matrix (k, n). `sigma`: annual covariance (n, n). `confidence`: c_k in
+    (0, 1], shape (k,): 1 is a certain view (omega 0), and a small c a nearly worthless one.
+    `tau` > 0: the prior's uncertainty. Returns the diagonal of Omega (k,), annual-return
+    squared. For a single view in isolation, the posterior mean and the tilt `(delta Sigma)^-1
+    (mu - pi)` move exactly the fraction c of the way from the prior to the 100% posterior;
+    with several views this is only approximate, because Omega ignores the correlation
+    between views. tau cancels out of the posterior mean under this Omega (it still scales the
+    posterior covariance of the mean). Raises `ValueError` for a confidence outside (0, 1] or
+    not finite, bad shapes or tau, or an omega that is not finite (a confidence so small that
+    omega overflows).
+    """
+    pm = np.asarray(p, dtype=float)
+    s = np.asarray(sigma, dtype=float)
+    c = np.asarray(confidence, dtype=float)
+    if not np.isfinite(tau) or tau <= 0:
+        raise ValueError(f"tau must be a positive finite number, got {tau}")
+    if pm.ndim != 2:
+        raise ValueError(f"p must be a matrix, got shape {pm.shape}")
+    _check_square("sigma", s, pm.shape[1])
+    if c.shape != (pm.shape[0],):
+        raise ValueError(f"confidence must have shape ({pm.shape[0]},), got {c.shape}")
+    _finite("p", pm)
+    _finite("sigma", s)
+    if not np.all(np.isfinite(c)) or np.any(c <= 0) or np.any(c > 1):
+        raise ValueError(f"confidence must be finite and in (0, 1], got {c.tolist()}")
+    variance = np.einsum("ki,ij,kj->k", pm, (s + s.T) / 2, pm)
+    with np.errstate(over="ignore", invalid="ignore"):
+        omega = tau * (1.0 - c) / c * variance
+    if not np.all(np.isfinite(omega)):
+        raise ValueError("omega is not finite: a confidence is too small")
+    return np.asarray(omega, dtype=float)

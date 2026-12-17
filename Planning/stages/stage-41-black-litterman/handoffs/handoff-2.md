@@ -82,4 +82,18 @@ Records:
 ## Not yet verified (must be re-run before any DONE claim)
 Everything after the gate: Tasks 1–2 tests (the executor's runs only), and all of Tasks 3–9. The auditor's own re-run is required (Rule 9.5).
 
-- **Continued by:** (filled in by the executor once the new orchestrator messages it: the new orchestrator's title and id)
+- **Continued by:** "Continue Stage 41 (part 3) — orchestrator" (`local_2f4b12f0-9342-4941-9017-365aca025ba3`; filled in by the executor continuation, from the linked-sessions list)
+
+## Addendum (2026-12-17, after `f0d8d70`; committed by the executor continuation)
+- **The executor handed off too** (its context guard reached 60% after Task 3).
+  - Hand-off file: `handoffs/executor-handoff-1.md` (`f8fdb52`). Task 3 commit: `4e33a99`.
+  - The branch is level with origin and the tree is clean.
+  - The executor session `local_4a476d34-a9d4-4d99-82a9-4e263a272f9b` has **stopped**.
+- **Why the starts were refused.** The app refused this chat's `start_session` for part 3, because the turn was started by a session message. For the same reason the executor continuation cannot start in that turn. So, in the owner's next turn, this chat (still the orchestrator until part 3 exists) starts two chats:
+  - first, the **executor continuation**: "Stage 41 executor (part 2) — Tasks 4–9", `claude-sonnet-5-5`, `medium`, `use_worktree: false`;
+  - then the **part-3 orchestrator**.
+  - The part-3 orchestrator's first job is to message the executor continuation with its id.
+- **Task 3 deviation, accepted.** Plan Task 3's "no views → posterior = prior, M = 0" is a plan error. By R2, M = τΣ − GPτΣ with G = 0 gives **M = τΣ**, so Σ_BL = (1+τ)Σ and w* = w_mkt/(1+τ) (R3(d)). The executor implemented and tested M = τΣ, and no assertion was weakened. The orchestrator accepts it; the plan's text was wrong, not the code. (Task 6's "no views → μ = π" stands.)
+- **For the part-3 orchestrator to check read-only, or have the auditor check:**
+  - Task 3 names its cut-off `PSEUDO_INVERSE_RTOL`. Plan R2 requires the cut-off to be scaled by **λ_max(PτΣPᵀ)** (the prior scale), not by λ_max(A). Check that the code does this.
+  - Check that the regression test "c = 1 view plus a c = 1e-13 view: the certain view is still met" exists.

@@ -36,4 +36,4 @@
 ## Not yet verified
 Everything after Task 3; the full suite, `make check` and CI on the Task 1–3 commits have not been run (only targeted tests).
 
-- **Continued by:** (filled in by the orchestrator's note; the continuation's title and id)
+- **Continued by:** "Stage 41 executor (part 2) — Tasks 4–9" (`local_ff4cf583-6d0d-4cda-a665-1831738c4e30`), started by the orchestrator

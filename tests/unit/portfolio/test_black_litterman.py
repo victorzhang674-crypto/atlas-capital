@@ -18,6 +18,7 @@ from hypothesis import strategies as st
 from atlas.portfolio.black_litterman import (
     bl_posterior,
     equilibrium_prior,
+    idzorek_omega,
     market_betas,
     risk_aversion,
 )
@@ -327,3 +328,145 @@ def test_bad_shapes_and_non_finite_inputs_raise(change: dict[str, np.ndarray]) -
 def test_bad_tau_raises(tau: float) -> None:
     with pytest.raises(ValueError, match="tau"):
         bl_posterior(**_ok_args(), tau=tau)
+
+
+# --- Task 4: Idzorek's confidence -> Omega (plan R4) --------------------------------------------
+
+
+def _implied_tilt(mu: np.ndarray, pi: np.ndarray) -> np.ndarray:
+    """(delta Sigma)^-1 (mu - pi): the weight tilt a posterior implies."""
+    return np.linalg.solve(DELTA * SIGMA, mu - pi)
+
+
+def test_idzorek_omega_is_the_closed_form() -> None:
+    c = np.array([0.25, 0.8])
+    got = idzorek_omega(P, SIGMA, c, tau=TAU)
+    var = np.array([P[k] @ SIGMA @ P[k] for k in range(2)])
+    assert np.allclose(got, TAU * (1 - c) / c * var, rtol=1e-14, atol=0)
+
+
+def test_he_litterman_omega_is_idzorek_at_half_confidence() -> None:
+    # The paper's Omega = diag(P tau Sigma P') is Idzorek's form at c = 0.5.
+    got = idzorek_omega(P, SIGMA, np.array([0.5, 0.5]), tau=TAU)
+    assert np.max(np.abs(got - omega_he_litterman(P, SIGMA, TAU))) < 1e-17
+
+
+def test_full_confidence_gives_a_zero_variance() -> None:
+    assert idzorek_omega(P, SIGMA, np.array([1.0, 1.0]), tau=TAU).tolist() == [0.0, 0.0]
+
+
+def _single(row: int) -> np.ndarray:
+    return P[row : row + 1]
+
+
+@pytest.mark.parametrize("row", [0, 1])
+def test_full_confidence_makes_the_posterior_equal_the_view(row: int) -> None:
+    # Brief task 2 at the maths level: an absolute (row 1 is relative; see below) view is met.
+    pi = equilibrium_prior(SIGMA, CAP, DELTA)
+    om = idzorek_omega(_single(row), SIGMA, np.array([1.0]), tau=TAU)
+    post = bl_posterior(pi, SIGMA, _single(row), Q[row : row + 1], om, tau=TAU)
+    assert (_single(row) @ post.mu)[0] == pytest.approx(Q[row], abs=1e-12)
+
+
+def test_full_confidence_on_an_absolute_view_is_met_with_other_uncertain_views_present() -> None:
+    pi = equilibrium_prior(SIGMA, CAP, DELTA)
+    p = np.vstack([np.eye(7)[3], P[0], P[1]])  # absolute GER, then the two paper views
+    q = np.array([0.11, 0.05, 0.03])
+    om = idzorek_omega(p, SIGMA, np.array([1.0, 0.3, 0.6]), tau=TAU)
+    post = bl_posterior(pi, SIGMA, p, q, om, tau=TAU)
+    assert post.mu[3] == pytest.approx(0.11, abs=1e-12)
+    # the same with the certain view last (order does not matter)
+    order = [1, 2, 0]
+    post2 = bl_posterior(pi, SIGMA, p[order], q[order], om[order], tau=TAU)
+    assert post2.mu[3] == pytest.approx(0.11, abs=1e-12)
+
+
+def test_full_confidence_on_a_relative_view_is_met_with_other_uncertain_views_present() -> None:
+    pi = equilibrium_prior(SIGMA, CAP, DELTA)
+    p = np.vstack([P[1], np.eye(7)[0], np.eye(7)[4]])
+    q = np.array([0.03, 0.09, 0.02])
+    om = idzorek_omega(p, SIGMA, np.array([1.0, 0.2, 0.9]), tau=TAU)
+    post = bl_posterior(pi, SIGMA, p, q, om, tau=TAU)
+    assert (p[0] @ post.mu) == pytest.approx(0.03, abs=1e-12)
+
+
+@pytest.mark.parametrize("c", [0.1, 0.25, 0.5, 0.75, 0.9])
+@pytest.mark.parametrize("row", [0, 1])
+def test_a_single_view_moves_exactly_c_of_the_way(c: float, row: int) -> None:
+    pi = equilibrium_prior(SIGMA, CAP, DELTA)
+    p, q = _single(row), Q[row : row + 1]
+    full = bl_posterior(pi, SIGMA, p, q, np.zeros(1), tau=TAU).mu
+    part = bl_posterior(pi, SIGMA, p, q, idzorek_omega(p, SIGMA, np.array([c]), tau=TAU), tau=TAU)
+    assert np.allclose(part.mu - pi, c * (full - pi), rtol=0, atol=1e-13)
+    assert np.allclose(_implied_tilt(part.mu, pi), c * _implied_tilt(full, pi), rtol=0, atol=1e-11)
+
+
+def test_two_views_do_not_move_exactly_c_of_the_way() -> None:
+    # He & Litterman's two views at c = 0.5 move 53.2% and 51.9% of the way (plan R4): Omega
+    # ignores the correlation between the views, so the single-view rule is not exact.
+    pi = equilibrium_prior(SIGMA, CAP, DELTA)
+    half = bl_posterior(
+        pi, SIGMA, P, Q, idzorek_omega(P, SIGMA, np.array([0.5, 0.5]), tau=TAU), tau=TAU
+    )
+    full = bl_posterior(pi, SIGMA, P, Q, np.zeros(2), tau=TAU)
+    fraction = (P @ (half.mu - pi)) / (P @ (full.mu - pi))
+    assert fraction == pytest.approx([0.532, 0.519], abs=1e-3)
+    assert not np.allclose(fraction, 0.5, atol=1e-2)
+
+
+@pytest.mark.parametrize("tau", [0.01, 0.05, 0.3, 1.0])
+def test_tau_cancels_out_of_the_posterior_mean_but_not_out_of_m(tau: float) -> None:
+    pi = equilibrium_prior(SIGMA, CAP, DELTA)
+    c = np.array([0.4, 0.7])
+    base = bl_posterior(pi, SIGMA, P, Q, idzorek_omega(P, SIGMA, c, tau=TAU), tau=TAU)
+    other = bl_posterior(pi, SIGMA, P, Q, idzorek_omega(P, SIGMA, c, tau=tau), tau=tau)
+    assert np.max(np.abs(other.mu - base.mu)) < 1e-12
+    if tau != TAU:
+        assert np.max(np.abs(other.cov_mean - base.cov_mean)) > 1e-5
+
+
+def test_two_coincident_full_confidence_views_average() -> None:
+    pi = np.zeros(7)
+    p = np.vstack([np.eye(7)[3], np.eye(7)[3]])
+    q = np.array([0.04, 0.10])
+    post = bl_posterior(
+        pi, SIGMA, p, q, idzorek_omega(p, SIGMA, np.array([1.0, 1.0]), tau=TAU), tau=TAU
+    )
+    assert post.mu[3] == pytest.approx(0.07, abs=1e-12)
+
+
+def test_a_two_name_sector_with_both_names_certain_and_inconsistent_stays_finite() -> None:
+    # Sector-relative rows for two names are +-(e_A - e_B)/2; with Q_A != -Q_B they conflict.
+    pi = np.zeros(7)
+    d = (np.eye(7)[0] - np.eye(7)[1]) / 2
+    p = np.vstack([d, -d])
+    q = np.array([0.06, 0.02])  # Q_A != -Q_B
+    om = idzorek_omega(p, SIGMA, np.array([1.0, 1.0]), tau=TAU)
+    post = bl_posterior(pi, SIGMA, p, q, om, tau=TAU)
+    assert np.all(np.isfinite(post.mu)) and np.all(np.isfinite(post.cov_mean))
+    # the decomposition used for the source contributions still sums
+    assert np.allclose(post.mu, pi + post.gain @ (q - p @ pi), rtol=0, atol=1e-15)
+    # the pair is met as their average: (p0 mu) is the mean of the two targets
+    assert (p[0] @ post.mu) == pytest.approx((q[0] - q[1]) / 2, abs=1e-12)
+
+
+@pytest.mark.parametrize("bad", [0.0, -0.1, 1.0000001, 2.0, float("nan"), float("inf")])
+def test_idzorek_refuses_a_bad_confidence(bad: float) -> None:
+    with pytest.raises(ValueError, match="confidence"):
+        idzorek_omega(P, SIGMA, np.array([0.5, bad]), tau=TAU)
+
+
+def test_idzorek_refuses_a_confidence_so_small_that_omega_overflows() -> None:
+    with pytest.raises(ValueError, match="omega"):
+        idzorek_omega(P, SIGMA, np.array([0.5, 5e-324]), tau=TAU)
+
+
+def test_idzorek_refuses_bad_shapes_and_tau() -> None:
+    with pytest.raises(ValueError, match="confidence"):
+        idzorek_omega(P, SIGMA, np.array([0.5]), tau=TAU)
+    with pytest.raises(ValueError, match="tau"):
+        idzorek_omega(P, SIGMA, np.array([0.5, 0.5]), tau=0.0)
+    with pytest.raises(ValueError, match="sigma"):
+        idzorek_omega(P, SIGMA[:3, :3], np.array([0.5, 0.5]), tau=TAU)
+    with pytest.raises(ValueError, match="finite"):
+        idzorek_omega(P, SIGMA * np.nan, np.array([0.5, 0.5]), tau=TAU)
