@@ -820,6 +820,16 @@ def test_sector_relative_views_need_the_caps_in_either_prior() -> None:
         run(views, bl={"prior": "equilibrium"}, market=None)
 
 
+def test_a_sector_relative_view_that_is_dropped_still_needs_the_caps() -> None:
+    # characterization (D10): the caps requirement is decided by the view's basis, not by whether
+    # the row survives, as for `total` views. An ETF has no sector, so its row is dropped later.
+    views = [prop("systematic", [v("SPY", 0.05, 0.5)])]
+    with pytest.raises(DataError, match="market"):
+        run(views, market=None)
+    res = run(views)  # with the caps it runs and the view is dropped
+    assert not res.views and [(d.ticker, d.reason) for d in res.dropped] == [("SPY", "no_sector")]
+
+
 def test_sector_relative_drops_etfs_and_names_alone_in_their_sector() -> None:
     universe = [s for s in SYMBOLS if s not in ("CVX", "COP")]
     res = run(

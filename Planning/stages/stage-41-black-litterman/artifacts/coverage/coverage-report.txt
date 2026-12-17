@@ -1,0 +1,87 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  3%]
+........................................................................ [  6%]
+........................................................................ [ 10%]
+........................................................................ [ 13%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 24%]
+........................................................................ [ 27%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 38%]
+........................................................................ [ 41%]
+........................................................................ [ 44%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 62%]
+........................................................................ [ 65%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+........................................................................ [ 76%]
+........................................................................ [ 79%]
+........................................................................ [ 82%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+....................................................................     [100%]nanobind: leaked 27 instances!
+nanobind: leaked 6 types!
+ - leaked type "_duckdb._sqltypes.DuckDBPyType"
+ - leaked type "FunctionNullHandling"
+ - leaked type "PythonExceptionHandling"
+ - leaked type "PythonUDFType"
+ - leaked type "_duckdb.DuckDBPyConnection"
+ - leaked type "ExplainType"
+nanobind: leaked 84 functions!
+ - leaked function "string_type"
+ - leaked function "complete"
+ - leaked function "duplicate"
+ - leaked function "__exit__"
+ - leaked function "__hash__"
+ - leaked function "install_extension"
+ - leaked function ""
+ - leaked function "_prepare_script"
+ - leaked function "type"
+ - leaked function "_create_view"
+ - ... skipped remainder
+nanobind: this is likely caused by a reference counting issue in the binding code.
+See https://nanobind.readthedocs.io/en/latest/refleaks.htmlnanobind: leaked 27 instances!
+nanobind: leaked 6 types!
+ - leaked type "_duckdb._sqltypes.DuckDBPyType"
+ - leaked type "FunctionNullHandling"
+ - leaked type "PythonExceptionHandling"
+ - leaked type "PythonUDFType"
+ - leaked type "_duckdb.DuckDBPyConnection"
+ - leaked type "ExplainType"
+nanobind: leaked 84 functions!
+ - leaked function "commit"
+ - leaked function "_bind"
+ - leaked function "row_type"
+ - leaked function "__hash__"
+ - leaked function "_create_view"
+ - leaked function "tf"
+ - leaked function "unregister"
+ - leaked function "cursor"
+ - leaked function "torch"
+ - leaked function "fetch_df_chunk"
+ - ... skipped remainder
+nanobind: this is likely caused by a reference counting issue in the binding code.
+See https://nanobind.readthedocs.io/en/latest/refleaks.html
+================================ tests coverage ================================
+______________ coverage: platform darwin, python 3.12.13-final-0 _______________
+
+Name                                Stmts   Miss Branch BrPart  Cover   Missing
+-------------------------------------------------------------------------------
+src/atlas/core/config.py             1454     49    284     47    94%   185, 189, 284, 324, 329, 651, 1149, 1396, 1502, 1504, 1509, 1544, 1585, 1591, 1635, 1637, 1639, 1689, 1694, 1696, 1699, 1713, 1749, 1780, 1819, 1821, 1826, 2008, 2242, 2310, 2315, 2386, 2434, 2437, 2439, 2520, 2522, 2553, 2625, 2627, 2629, 2634, 2639, 2641, 2891, 2893, 2938, 2980-2981
+src/atlas/core/types/portfolio.py     226      5     62      5    97%   75, 78, 82, 85, 94
+src/atlas/portfolio/screening.py      271      2     90      2    99%   119, 239
+-------------------------------------------------------------------------------
+TOTAL                                2428     56    582     54    96%
+
+3 files skipped due to complete coverage.
+2084 passed in 15.08s
