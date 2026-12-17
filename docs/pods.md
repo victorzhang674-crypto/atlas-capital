@@ -466,11 +466,13 @@ it (the orchestration saves it, Stages 55/56).
 
 - Stage 60 gives the Event-Driven pod a borrow source (Alpaca's `easy_to_borrow` / `shortable`
   flags) for its `shortability` check.
-- Stage 41 places the Systematic pod's views as residual (sector-relative) returns.
+- Stage 41 (done) places the Systematic pod's views as residual (sector-relative) returns
+  ([black-litterman.md](black-litterman.md)).
 - Stage 55/56 save and restore the pods' state (the signal journal, the pair book, the event
   book) and run the Event-Driven pod's `triggers` every session.
-- Stage 41 scales each pod's views by the trust of the *pod* (not the Director's again), and
-  clips |μ| (a thesis with a short horizon annualises to a large return).
-- Stages 41–43 size the views and enforce view pods' gross.
+- Stage 41 (done) scales each pod's views by the trust of the *pod* (not the Director's again),
+  and clips |μ| (a thesis with a short horizon annualises to a large return); see
+  [black-litterman.md](black-litterman.md). Defining the pod-level trust is Stage 54's.
+- Stages 42–43 size the views and enforce view pods' gross.
 - Stages 45/49 add pod stop rules; Stage 52 fills the books and the P&L marks; Stage 53 scores
   the predictions; Stage 55 runs the pods in the fund graph.
