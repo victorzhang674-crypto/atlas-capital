@@ -1264,18 +1264,35 @@ def test_the_posterior_does_not_depend_on_the_scale_of_p_and_q() -> None:
         assert np.max(np.abs(small.cov_mean - base.cov_mean)) < 1e-9
 
 
-def test_two_almost_identical_certain_views_are_met_as_one_view() -> None:
-    # the second row differs by 1e-9: A has an eigenvalue about 1e-18 relative to its scale,
-    # which the cut-off must treat as zero (an inverse of it would amplify the difference)
-    rng = np.random.default_rng(3)
+@pytest.mark.parametrize(
+    ("gap", "kept"),
+    [(1e-6, False), (3.5e-6, False), (5e-6, True), (1e-5, True)],
+)
+def test_the_pseudo_inverse_cuts_off_at_1e_12_of_the_largest_eigenvalue(
+    gap: float, kept: bool
+) -> None:
+    # Two certain views whose rows differ by `gap` in another name's direction: the smallest
+    # eigenvalue of A is `ratio` times the largest, with ratio = 0.64e-12 (gap / 1e-6)^2 here.
+    # Below the cut-off (1e-12) the pair is one view (the single-view posterior); above it, the
+    # tiny difference is a real second constraint and moves the posterior by about 2.4 pp.
+    pi = equilibrium_prior(SIGMA, CAP, DELTA)
     p1 = np.eye(7)[3]
-    p2 = p1 + 1e-9 * rng.normal(size=7)
-    p = np.vstack([p1, p2])
+    p = np.vstack([p1, p1 + gap * np.eye(7)[0]])
+    eig = np.linalg.eigvalsh(p @ (TAU * SIGMA) @ p.T)
+    assert bool(eig[0] / eig[-1] > 1e-12) is kept  # the case is on the intended side of the cut-off
     q = np.array([0.04, 0.04])
-    post = bl_posterior(np.zeros(7), SIGMA, p, q, np.zeros(2), tau=TAU)
-    assert np.all(np.isfinite(post.mu))
-    assert post.mu[3] == pytest.approx(0.04, abs=1e-7)
-    assert np.max(np.abs(post.mu)) < 0.1
+    pair = bl_posterior(pi, SIGMA, p, q, np.zeros(2), tau=TAU)
+    one = bl_posterior(pi, SIGMA, p1[None], q[:1], np.zeros(1), tau=TAU)
+    moved = float(np.max(np.abs(pair.mu - one.mu)))
+    assert bool(moved > 1e-3) is kept
+    if not kept:
+        assert moved < 1e-6
+
+
+def test_a_pick_row_of_zeros_is_no_view_at_all() -> None:
+    pi = equilibrium_prior(SIGMA, CAP, DELTA)
+    post = bl_posterior(pi, SIGMA, np.zeros((1, 7)), np.array([0.1]), np.zeros(1), tau=TAU)
+    assert np.array_equal(post.mu, pi) and np.all(post.gain == 0.0)
 
 
 def test_idzorek_errors_name_the_argument_and_the_shape() -> None:
@@ -1321,7 +1338,11 @@ def test_all_caps_missing_error_message() -> None:
 
 
 def test_the_missing_momentum_factor_error_says_which_key_to_set() -> None:
-    with pytest.raises(ConfigError, match=r"no 'momentum' factor but portfolio\.black_litterman"):
+    with pytest.raises(
+        ConfigError,
+        match=r"^the risk model has no 'momentum' factor but portfolio\.black_litterman"
+        r"\.momentum_ic is 0\.01; set it to 0 or use a model with the momentum style$",
+    ):
         momentum_tilt(risk_model(with_momentum=False), SYMBOLS, 0.01, horizon=21, periods=PER)
 
 
@@ -1464,3 +1485,40 @@ def test_the_prior_only_warning_says_how_many_names() -> None:
         run([])
     (warned,) = [x for x in logs if x["event"] == "black_litterman.prior_only"]
     assert warned["names"] == len(SYMBOLS)
+
+
+def test_missing_caps_are_an_error_that_says_when_they_are_needed() -> None:
+    with pytest.raises(
+        DataError,
+        match=r"^market caps are needed \(the equilibrium prior, or total or sector-relative "
+        r"views\) but `market` was not given$",
+    ):
+        run([], bl={"prior": "equilibrium"}, market=None)
+
+
+def test_a_model_without_sector_factors_is_a_data_error_for_every_stock() -> None:
+    keep = [i for i, f in enumerate(MODEL.factors) if f not in SECTOR_OF.values()]
+    bare = RiskModel(
+        as_of=MODEL.as_of,
+        symbols=MODEL.symbols,
+        factors=tuple(MODEL.factors[i] for i in keep),
+        x=MODEL.x[:, keep],
+        f=MODEL.f[np.ix_(keep, keep)],
+        d=MODEL.d,
+        etfs=MODEL.etfs,
+    )
+    with pytest.raises(DataError, match=r"^XOM: expected exactly one sector exposure"):
+        sectors_of(bare, SYMBOLS)
+
+
+def test_the_calendar_comes_from_the_config_when_none_is_given() -> None:
+    base = cfg_with()
+    short = base.model_copy(
+        update={
+            "calendar": base.calendar.model_copy(
+                update={"start": date(2024, 1, 2), "end": date(2024, 3, 1)}
+            )
+        }
+    )
+    with pytest.raises(ValueError, match="outside the calendar"):
+        expected_returns([], MODEL, as_of=AS_OF, universe=SYMBOLS, market=MARKET, config=short)
