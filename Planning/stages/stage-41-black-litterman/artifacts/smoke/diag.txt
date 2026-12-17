@@ -1,0 +1,13 @@
+Stage 41 Task 8 diagnostic (artifacts/smoke_diag.py, run after the pre-registered T1/T2 failed on 2021-06-07).
+w'dmu = market-cap-weighted sum of (mu_BL - pi); noview mean = equal-weighted mean of (mu_BL - pi) over stocks with no view from ANY pod (379 / 337 names).
+Each line: the proposals passed to expected_returns (zero_alpha prior).
+2021-06-07 fund only w'dmu=-0.0000 noview mean=-0.0183 n_noview 379
+2021-06-07 sys only w'dmu=-0.0228 noview mean=-0.0347 n_noview 379
+2021-06-07 macro only w'dmu=0.0210 noview mean=0.0226 n_noview 379
+2021-06-07 all w'dmu=0.0503 noview mean=0.0313 n_noview 379
+2021-06-07 fund names cap share of stock caps = 0.393
+2020-03-23 fund only w'dmu=-0.0000 noview mean=-0.0017 n_noview 337
+2020-03-23 sys only w'dmu=-0.0202 noview mean=-0.0330 n_noview 337
+2020-03-23 macro only w'dmu=-0.0964 noview mean=-0.1037 n_noview 337
+2020-03-23 all w'dmu=-0.0884 noview mean=-0.1082 n_noview 337
+2020-03-23 fund names cap share of stock caps = 0.399
