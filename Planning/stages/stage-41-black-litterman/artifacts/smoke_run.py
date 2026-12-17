@@ -17,7 +17,22 @@ Pre-registered checks (plan Task 8; any failure means STOP and ask the orchestra
       |corr(contribution, beta)| <= 0.3
   T2  |w_mkt' (fundamental_ls + systematic contributions)| <= 0.01
   T3  every mu finite and |mu| <= 0.5; contributions sum to mu within 1e-9; sigma_bl symmetric
-      with min eigenvalue >= -1e-12 trace; the sector-relative rows sum to 0 (<= 1e-12)
+      with min eigenvalue >= -1e-12 trace; (run 1 wording: the sector-relative rows sum to 0)
+      RESTATED for run 2 (plan v2.1, D10): the sector part s_i = p_i + b_i w_mkt of each
+      sector_relative row sums to 0 (<= 1e-12), and every total and sector_relative row has
+      |w' Sigma p| <= 1e-12 (w' Sigma w).
+
+Added after run 1 (D10), pre-registered before run 2:
+  S1  (exact) stock pods only (fundamental_ls + systematic, no macro), and each of them alone:
+      |w' (mu_BL - pi)| <= 1e-10, both days, both modes
+  S2  fundamental_ls only: |corr(mu_BL - pi, beta)| over the stocks without a fundamental view
+      <= 0.3
+  S3  (report only) the market move w' (mu_BL - pi) with macro alone, with all pods, and the
+      difference; for fundamental_ls alone the equal-weighted and cap-weighted no-view means
+      and the zero-sum identity sum_viewed w dmu = - sum_noview w dmu
+
+Judgement (plan v2.1): only T1's mean failing (T1 corr, T2, T3, S1, S2 all passing on every
+run) = T1 "FAILED as pre-registered (plan error; D10)", not blocking; any other failure = stop.
 """
 
 import hashlib
@@ -40,7 +55,7 @@ from atlas.core.logging import configure_logging
 from atlas.core.storage import Lake
 from atlas.core.types import PodProposal, View
 from atlas.data.view import DataView
-from atlas.portfolio import BLResult, expected_returns, sectors_of
+from atlas.portfolio import BLResult, expected_returns, market_weights, sectors_of
 from atlas.quant.risk_model.etf_mapping import extend_model  # noqa: F401  (only if an ETF is missing)
 from atlas.quant.risk_model.loader import style_inputs
 from atlas.quant.risk_model.store import RiskModelStore
@@ -50,6 +65,7 @@ MACRO = REPO / "Planning/stages/stage-40-macro-event-pods/artifacts/smoke-final/
 SEED = REPO / "Planning/stages/stage-22-systematic-alpha/artifacts/research-respec/ic_history_h21.csv"
 DAYS = (date(2021, 6, 7), date(2020, 3, 23))
 T1_MEAN, T1_CORR, T2_MOVE, T3_MU, T3_SUM = 0.005, 0.3, 0.01, 0.5, 1e-9
+T3_ROW, S1_MOVE, S2_CORR = 1e-12, 1e-10, 0.3  # T3 rows (D10), S1 and S2 (added after run 1)
 
 
 def fingerprint(root: Path) -> str:
@@ -220,7 +236,24 @@ def analyse(res: BLResult, model: Any, prior: str) -> dict[str, Any]:
         out["systematic_by_sector"] = per
         out["systematic_sectors_with_positive_rank_agreement"] = f"{agree}/{n_pair}"
         sums = np.abs(res.pick.iloc[sysrows].sum(axis=1).to_numpy())
-        out["systematic_row_sum_max"] = float(sums.max())
+        out["systematic_full_row_sum_max"] = float(sums.max())  # = |b|, not 0 since D10
+        assert w is not None
+        parts = [
+            res.pick.iloc[j].to_numpy() + res.views[j].beta * w.to_numpy() for j in sysrows
+        ]  # the sector part s_i
+        out["systematic_row_sum_max"] = float(max(abs(x.sum()) for x in parts))
+    # T3 (D10): |w' Sigma p| <= 1e-12 (w' Sigma w) for every total and sector_relative row
+    if w is not None:
+        sigma_pure = res.sigma_bl.to_numpy() - res.cov_mean.to_numpy()
+        wv = w.to_numpy()
+        denom = float(wv @ sigma_pure @ wv)
+        rel = [
+            abs(float(wv @ sigma_pure @ res.pick.iloc[j].to_numpy())) / denom
+            for j, x in enumerate(res.views)
+            if x.basis.value in ("total", "sector_relative")
+        ]
+        out["hedged_rows"] = len(rel)
+        out["hedged_rows_w_sigma_p_rel_max"] = float(max(rel)) if rel else 0.0
     # spillover distribution for no-view stocks
     spill = pd.Series({s: mu[s] for s in no_view})
     out["spillover_no_view"] = {k: float(v) for k, v in spill.describe().items()} if len(spill) else {}
@@ -231,8 +264,10 @@ def analyse(res: BLResult, model: Any, prior: str) -> dict[str, Any]:
     out["T1"] = {
         "mean": t1_mean,
         "corr_beta": t1_corr,
-        "ok": abs(t1_mean) <= T1_MEAN and (np.isnan(t1_corr) or abs(t1_corr) <= T1_CORR),
+        "mean_ok": bool(abs(t1_mean) <= T1_MEAN),
+        "corr_ok": bool(np.isnan(t1_corr) or abs(t1_corr) <= T1_CORR),
     }
+    out["T1"]["ok"] = bool(out["T1"]["mean_ok"] and out["T1"]["corr_ok"])
     # T2
     move = float(w.to_numpy() @ (term("fundamental_ls") + term("systematic")).to_numpy()) if w is not None else float("nan")
     out["T2"] = {"move": move, "ok": bool(abs(move) <= T2_MOVE)}
@@ -246,6 +281,7 @@ def analyse(res: BLResult, model: Any, prior: str) -> dict[str, Any]:
         "sigma_bl_symmetric": bool(np.array_equal(sig, sig.T)),
         "min_eig_over_trace": float(np.linalg.eigvalsh(sig).min() / np.trace(sig)),
         "sector_rows_sum_max": out.get("systematic_row_sum_max", 0.0),
+        "hedged_rows_w_sigma_p_rel_max": out.get("hedged_rows_w_sigma_p_rel_max", 0.0),
     }
     t3 = out["T3"]
     t3["ok"] = bool(
@@ -254,8 +290,69 @@ def analyse(res: BLResult, model: Any, prior: str) -> dict[str, Any]:
         and t3["max_sum_error"] <= T3_SUM
         and t3["sigma_bl_symmetric"]
         and t3["min_eig_over_trace"] >= -1e-12
-        and t3["sector_rows_sum_max"] <= 1e-12
+        and t3["sector_rows_sum_max"] <= T3_ROW
+        and t3["hedged_rows_w_sigma_p_rel_max"] <= T3_ROW
     )
+    return out
+
+
+def added_after_run1(
+    props: dict[str, PodProposal], model: Any, market: Any, cfg: AtlasConfig, cal: Any, day: date
+) -> dict[str, Any]:
+    """S1, S2, S3 (added after run 1, D10), for one day and one prior mode."""
+
+    def run_(names: list[str]) -> BLResult:
+        return expected_returns(
+            [props[n] for n in names],
+            model,
+            as_of=day,
+            universe=list(model.symbols),
+            market=market,
+            config=cfg,
+            calendar=cal,
+        )
+
+    out: dict[str, Any] = {}
+    wm, _ = market_weights(market, list(model.symbols), model.etfs)  # the market, any mode
+    s1: dict[str, float] = {}
+    results: dict[str, BLResult] = {}
+    for label, names in (
+        ("stock_pods", ["fundamental_ls", "systematic"]),
+        ("fundamental_ls", ["fundamental_ls"]),
+        ("systematic", ["systematic"]),
+        ("macro", ["global_macro"]),
+        ("all_pods", ["fundamental_ls", "global_macro", "systematic"]),
+    ):
+        r = run_(names)
+        results[label] = r
+        assert list(r.symbols) == list(wm.index)
+        s1[label] = float(wm.to_numpy() @ (r.mu_bl - r.prior).to_numpy())
+    out["S1"] = {
+        k: s1[k] for k in ("stock_pods", "fundamental_ls", "systematic")
+    } | {"ok": bool(all(abs(s1[k]) <= S1_MOVE for k in ("stock_pods", "fundamental_ls", "systematic")))}
+    # S2: fundamental_ls only, corr(mu - pi, beta) over the stocks without a fundamental view
+    fl = results["fundamental_ls"]
+    assert fl.beta is not None
+    stocks = [x for x in fl.symbols if x not in set(model.etfs)]
+    viewed = {x.ticker for x in fl.views}
+    noview = [x for x in stocks if x not in viewed]
+    d = fl.mu_bl - fl.prior
+    corr = float(np.corrcoef(d[noview], fl.beta[noview])[0, 1])
+    out["S2"] = {"corr_beta": corr, "n_noview": len(noview), "ok": bool(abs(corr) <= S2_CORR)}
+    # S3: report only
+    w = wm
+    wd = (w * d).reindex(stocks)
+    out["S3"] = {
+        "market_move_macro_alone": s1["macro"],
+        "market_move_all_pods": s1["all_pods"],
+        "difference_all_minus_macro": s1["all_pods"] - s1["macro"],
+        "fundamental_ls_noview_mean_equal_weighted": float(d[noview].mean()),
+        "fundamental_ls_noview_mean_cap_weighted": float(wd[noview].sum() / w[noview].sum()),
+        "fundamental_ls_viewed_sum_w_dmu": float(wd[sorted(viewed & set(stocks))].sum()),
+        "fundamental_ls_noview_sum_w_dmu": float(wd[noview].sum()),
+        "fundamental_ls_zero_sum_residual": float(wd.sum()),
+        "fundamental_ls_viewed_cap_share": float(w[sorted(viewed & set(stocks))].sum()),
+    }
     return out
 
 
@@ -266,6 +363,7 @@ def main(lake_path: Path, out: Path) -> int:
     before = fingerprint(lake_path)
     summary: dict[str, Any] = {"lake_fingerprint_before": before, "days": {}}
     all_ok = True
+    failures: list[str] = []
     for day in DAYS:
         cfg0 = cfg_for(lake_path, "zero_alpha")
         assert day <= cfg0.backtest.in_sample_end, "the smoke run is in-sample only"
@@ -307,12 +405,41 @@ def main(lake_path: Path, out: Path) -> int:
             )
             a = analyse(res, model, prior)
             a["seconds"] = round(time.time() - t2, 2)
+            a["added_after_run1_D10"] = added_after_run1(
+                {"fundamental_ls": fund, "global_macro": macro, "systematic": sysp},
+                model,
+                market,
+                cfg,
+                cal,
+                day,
+            )
+            extra = a["added_after_run1_D10"]
             rec["modes"][prior] = a
             all_ok &= bool(a["T1"]["ok"] and a["T2"]["ok"] and a["T3"]["ok"])
+            fails = {
+                "T1_mean": not a["T1"]["mean_ok"],
+                "T1_corr": not a["T1"]["corr_ok"],
+                "T2": not a["T2"]["ok"],
+                "T3": not a["T3"]["ok"],
+                "S1": not extra["S1"]["ok"],
+                "S2": not extra["S2"]["ok"],
+            }
+            for name, failed in fails.items():
+                if failed:
+                    failures.append(f"{day.isoformat()} {prior} {name}")
         summary["days"][day.isoformat()] = rec
     summary["lake_fingerprint_after"] = fingerprint(lake_path)
     summary["lake_unchanged"] = summary["lake_fingerprint_after"] == before
-    summary["all_pre_registered_checks_ok"] = bool(all_ok)
+    summary["all_pre_registered_checks_ok"] = bool(all_ok and not failures)
+    summary["failures"] = failures
+    only_t1_mean = bool(failures) and all(f.endswith(" T1_mean") for f in failures)
+    summary["judgement"] = (
+        "all pass"
+        if not failures
+        else "ONLY T1 mean failed: record as FAILED as pre-registered (plan error; D10), not blocking"
+        if only_t1_mean
+        else "OTHER FAILURE: stop and report"
+    )
     summary["total_s"] = round(time.time() - t0, 1)
     text = json.dumps(summary, indent=2, default=str)
     (out / "summary.json").write_text(text + "\n")
@@ -320,10 +447,10 @@ def main(lake_path: Path, out: Path) -> int:
         "Stage 41 Task 8: Black-Litterman on the real lake (read only, in-sample, NOT a performance claim).\n"
         "The Fundamental L/S view set is SYNTHETIC.\n\n"
         + text
-        + f"\nALL PRE-REGISTERED CHECKS {'OK' if all_ok and summary['lake_unchanged'] else 'FAILED'}\n"
+        + f"\nALL PRE-REGISTERED CHECKS {'OK' if not failures and summary['lake_unchanged'] else 'FAILED'}\n"
     )
     print(text, flush=True)
-    return 0 if all_ok and summary["lake_unchanged"] else 1
+    return 0 if not failures and summary["lake_unchanged"] else 1
 
 
 if __name__ == "__main__":

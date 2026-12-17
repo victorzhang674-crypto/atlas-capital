@@ -1,0 +1,4 @@
+{"day": "2021-06-07", "event": "factors.share_count_replaced", "level": "warning", "logger": "atlas.quant.factors.fundamental", "symbols": ["SHW"], "timestamp": "2026-12-17T04:59:19.731008Z"}
+{"day": "2021-06-07", "event": "factors.share_count_replaced", "level": "warning", "logger": "atlas.quant.factors.fundamental", "symbols": ["SHW"], "timestamp": "2026-12-17T04:59:30.631793Z"}
+{"day": "2020-03-23", "event": "factors.share_count_replaced", "level": "warning", "logger": "atlas.quant.factors.fundamental", "symbols": ["EIX"], "timestamp": "2026-12-17T04:59:39.012337Z"}
+{"day": "2020-03-23", "event": "factors.share_count_replaced", "level": "warning", "logger": "atlas.quant.factors.fundamental", "symbols": ["EIX"], "timestamp": "2026-12-17T04:59:49.222896Z"}

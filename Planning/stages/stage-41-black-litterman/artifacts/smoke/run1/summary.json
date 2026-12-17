@@ -1,0 +1,687 @@
+{
+  "lake_fingerprint_before": "a86581bfeb90f254 (20157 files)",
+  "days": {
+    "2021-06-07": {
+      "model_as_of": "2021-05-28",
+      "model_age_sessions": 5,
+      "model_symbols": 510,
+      "model_etfs": 30,
+      "market_data_date": "2021-06-04",
+      "systematic": {
+        "longs": 40,
+        "shorts": 40,
+        "ic_source": "history",
+        "ic_reliability": 0.5683628980761684,
+        "ic_used": 0.021260852921713987,
+        "clips": 0,
+        "views": 80,
+        "pod_s": 9.5
+      },
+      "macro_tickers_missing_from_model": [],
+      "fundamental_synthetic_names": 30,
+      "modes": {
+        "zero_alpha": {
+          "prior": "zero_alpha",
+          "names": 510,
+          "stocks": 480,
+          "views_placed": 126,
+          "dropped": {
+            "not_in_universe": 2
+          },
+          "capped": 0,
+          "clipped_views": 0,
+          "clipped_names": 0,
+          "delta": 2.206819155241155,
+          "premium": 0.07250254268457067,
+          "no_view_stocks": 379,
+          "prior_only": false,
+          "counts": {
+            "fundamental_ls": {
+              "placed": 30,
+              "capped": 0
+            },
+            "global_macro": {
+              "placed": 18,
+              "capped": 0
+            },
+            "systematic": {
+              "placed": 78,
+              "capped": 0,
+              "dropped_not_in_universe": 2
+            }
+          },
+          "share_of_abs_deviation": {
+            "fundamental_ls": 0.6001200243242097,
+            "global_macro": 0.2083562145286822,
+            "systematic": 0.19152376114710803
+          },
+          "realised_fraction": {
+            "fundamental_ls": {
+              "count": 30.0,
+              "mean": 0.3320247792528039,
+              "std": 1.317085216784855,
+              "min": -6.541915391412233,
+              "25%": 0.4156698560631218,
+              "50%": 0.6370579161625893,
+              "75%": 0.7435401203549543,
+              "max": 0.7995146309475794
+            },
+            "global_macro": {
+              "count": 18.0,
+              "mean": 0.36231236926196425,
+              "std": 2.8060785970084132,
+              "min": -7.500163451744989,
+              "25%": -0.6482281400378747,
+              "50%": 1.0564874410787013,
+              "75%": 1.893509205899606,
+              "max": 3.850538927480581
+            },
+            "systematic": {
+              "count": 78.0,
+              "mean": 0.8964109137145848,
+              "std": 1.1503635919542767,
+              "min": -2.205332402912498,
+              "25%": 0.43618360690775604,
+              "50%": 0.6974164464051453,
+              "75%": 0.9818221764599447,
+              "max": 8.100607659511185
+            }
+          },
+          "macro_implied_market_move": 0.021034805739898653,
+          "tilt_implied_market_return": 0.000414413047820507,
+          "market_move_all_views": 0.050261253038282355,
+          "systematic_by_sector": {
+            "Communication Services": {
+              "n": 4,
+              "sum_q": -0.11284085363319063,
+              "sum_p_mu": -0.041736062422474074
+            },
+            "Consumer Discretionary": {
+              "n": 10,
+              "sum_q": -0.43924136585475715,
+              "sum_p_mu": -0.3450019922058055
+            },
+            "Consumer Staples": {
+              "n": 5,
+              "sum_q": 0.053874690597732755,
+              "sum_p_mu": 0.04954881521186921
+            },
+            "Energy": {
+              "n": 3,
+              "sum_q": 0.005617499476323395,
+              "sum_p_mu": 0.020498518640166913
+            },
+            "Financials": {
+              "n": 12,
+              "sum_q": 0.03983668812187613,
+              "sum_p_mu": 0.03317229921732959
+            },
+            "Health Care": {
+              "n": 10,
+              "sum_q": 0.010803825109426679,
+              "sum_p_mu": -0.03741982137256499
+            },
+            "Industrials": {
+              "n": 12,
+              "sum_q": -0.28455691890500656,
+              "sum_p_mu": -0.14390761843974334
+            },
+            "Information Technology": {
+              "n": 10,
+              "sum_q": -0.19598676627652933,
+              "sum_p_mu": -0.12028098024624435
+            },
+            "Materials": {
+              "n": 4,
+              "sum_q": -0.04432969728026004,
+              "sum_p_mu": -0.09327639135672508
+            },
+            "Real Estate": {
+              "n": 4,
+              "sum_q": -0.009194308019646602,
+              "sum_p_mu": 0.05292200526946828
+            },
+            "Utilities": {
+              "n": 4,
+              "sum_q": -0.0065417548990756025,
+              "sum_p_mu": -0.02839775534053031
+            }
+          },
+          "systematic_sectors_with_positive_rank_agreement": "10/11",
+          "systematic_row_sum_max": 1.394717674685353e-15,
+          "spillover_no_view": {
+            "count": 379.0,
+            "mean": 0.031994119494446124,
+            "std": 0.06651711536198511,
+            "min": -0.16856653506695785,
+            "25%": -0.007682139448593236,
+            "50%": 0.042564035967340076,
+            "75%": 0.07690377848100144,
+            "max": 0.2107029801651947
+          },
+          "T1": {
+            "mean": 0.01989419226460523,
+            "corr_beta": -0.11296973288701326,
+            "ok": false
+          },
+          "T2": {
+            "move": 0.029226447298383695,
+            "ok": false
+          },
+          "T3": {
+            "all_finite": true,
+            "max_abs_mu": 0.3331535089442385,
+            "max_sum_error": 1.1102230246251565e-16,
+            "sigma_bl_symmetric": true,
+            "min_eig_over_trace": 1.832038199902788e-05,
+            "sector_rows_sum_max": 1.394717674685353e-15,
+            "ok": true
+          },
+          "seconds": 0.12
+        },
+        "equilibrium": {
+          "prior": "equilibrium",
+          "names": 510,
+          "stocks": 480,
+          "views_placed": 126,
+          "dropped": {
+            "not_in_universe": 2
+          },
+          "capped": 0,
+          "clipped_views": 0,
+          "clipped_names": 0,
+          "delta": 2.206819155241155,
+          "premium": 0.07250254268457067,
+          "no_view_stocks": 379,
+          "prior_only": false,
+          "counts": {
+            "fundamental_ls": {
+              "placed": 30,
+              "capped": 0
+            },
+            "global_macro": {
+              "placed": 18,
+              "capped": 0
+            },
+            "systematic": {
+              "placed": 78,
+              "capped": 0,
+              "dropped_not_in_universe": 2
+            }
+          },
+          "share_of_abs_deviation": {
+            "fundamental_ls": 0.4810049748027012,
+            "global_macro": 0.2988918465188855,
+            "systematic": 0.22010317867841325
+          },
+          "realised_fraction": {
+            "fundamental_ls": {
+              "count": 30.0,
+              "mean": 0.3305999397373446,
+              "std": 1.3267734184796418,
+              "min": -6.596597748984484,
+              "25%": 0.4134924681882467,
+              "50%": 0.6349560583380061,
+              "75%": 0.7449649720180549,
+              "max": 0.8001231348890803
+            },
+            "global_macro": {
+              "count": 18.0,
+              "mean": 1.6245759383600271,
+              "std": 1.9681851577481229,
+              "min": -1.7669233209342368,
+              "25%": 0.2289663421351806,
+              "50%": 1.0857378361751706,
+              "75%": 3.064915524185528,
+              "max": 5.916732163583872
+            },
+            "systematic": {
+              "count": 78.0,
+              "mean": 0.8167009227587412,
+              "std": 1.1760396703396874,
+              "min": -4.01962776431975,
+              "25%": 0.5367575775020273,
+              "50%": 0.7652358657488634,
+              "75%": 1.010335836941044,
+              "max": 6.208839212289534
+            }
+          },
+          "macro_implied_market_move": -0.03793981766115563,
+          "tilt_implied_market_return": 0.000414413047820507,
+          "market_move_all_views": -0.012761373903754251,
+          "systematic_by_sector": {
+            "Communication Services": {
+              "n": 4,
+              "sum_q": -0.11284085363319063,
+              "sum_p_mu": -0.04187763222026916
+            },
+            "Consumer Discretionary": {
+              "n": 10,
+              "sum_q": -0.43924136585475715,
+              "sum_p_mu": -0.3452971652724976
+            },
+            "Consumer Staples": {
+              "n": 5,
+              "sum_q": 0.053874690597732755,
+              "sum_p_mu": 0.04909737711170268
+            },
+            "Energy": {
+              "n": 3,
+              "sum_q": 0.005617499476323395,
+              "sum_p_mu": 0.021101814846491165
+            },
+            "Financials": {
+              "n": 12,
+              "sum_q": 0.03983668812187613,
+              "sum_p_mu": 0.035166886167176205
+            },
+            "Health Care": {
+              "n": 10,
+              "sum_q": 0.010803825109426679,
+              "sum_p_mu": -0.036970616274193194
+            },
+            "Industrials": {
+              "n": 12,
+              "sum_q": -0.28455691890500656,
+              "sum_p_mu": -0.1415924652076243
+            },
+            "Information Technology": {
+              "n": 10,
+              "sum_q": -0.19598676627652933,
+              "sum_p_mu": -0.1182430248049189
+            },
+            "Materials": {
+              "n": 4,
+              "sum_q": -0.04432969728026004,
+              "sum_p_mu": -0.09420474028880789
+            },
+            "Real Estate": {
+              "n": 4,
+              "sum_q": -0.009194308019646602,
+              "sum_p_mu": 0.051884894743361366
+            },
+            "Utilities": {
+              "n": 4,
+              "sum_q": -0.0065417548990756025,
+              "sum_p_mu": -0.026526995240152493
+            }
+          },
+          "systematic_sectors_with_positive_rank_agreement": "10/11",
+          "systematic_row_sum_max": 1.394717674685353e-15,
+          "spillover_no_view": {
+            "count": 379.0,
+            "mean": 0.040448815519094634,
+            "std": 0.06642002805117406,
+            "min": -0.1613406841707259,
+            "25%": 0.0003809757580878134,
+            "50%": 0.049745729539897254,
+            "75%": 0.08533692751134087,
+            "max": 0.21620792769463443
+          },
+          "T1": {
+            "mean": 0.01989419226460523,
+            "corr_beta": -0.11296973288701323,
+            "ok": false
+          },
+          "T2": {
+            "move": 0.025178443757401366,
+            "ok": false
+          },
+          "T3": {
+            "all_finite": true,
+            "max_abs_mu": 0.32630875911756346,
+            "max_sum_error": 6.938893903907228e-17,
+            "sigma_bl_symmetric": true,
+            "min_eig_over_trace": 1.832038199902788e-05,
+            "sector_rows_sum_max": 1.394717674685353e-15,
+            "ok": true
+          },
+          "seconds": 0.11
+        }
+      }
+    },
+    "2020-03-23": {
+      "model_as_of": "2020-02-28",
+      "model_age_sessions": 16,
+      "model_symbols": 470,
+      "model_etfs": 30,
+      "market_data_date": "2020-03-20",
+      "systematic": {
+        "longs": 40,
+        "shorts": 40,
+        "ic_source": "history",
+        "ic_reliability": 1.0,
+        "ic_used": 0.05195823984782796,
+        "clips": 0,
+        "views": 80,
+        "pod_s": 8.8
+      },
+      "macro_tickers_missing_from_model": [],
+      "fundamental_synthetic_names": 30,
+      "modes": {
+        "zero_alpha": {
+          "prior": "zero_alpha",
+          "names": 470,
+          "stocks": 440,
+          "views_placed": 135,
+          "dropped": {
+            "not_in_universe": 2
+          },
+          "capped": 78,
+          "clipped_views": 0,
+          "clipped_names": 0,
+          "delta": 2.3712965917508297,
+          "premium": 0.06747363470120166,
+          "no_view_stocks": 337,
+          "prior_only": false,
+          "counts": {
+            "fundamental_ls": {
+              "placed": 30,
+              "capped": 0
+            },
+            "global_macro": {
+              "placed": 27,
+              "capped": 0
+            },
+            "systematic": {
+              "placed": 78,
+              "capped": 78,
+              "dropped_not_in_universe": 2
+            }
+          },
+          "share_of_abs_deviation": {
+            "fundamental_ls": 0.2907749812427063,
+            "global_macro": 0.5318094098979311,
+            "systematic": 0.17741560885936267
+          },
+          "realised_fraction": {
+            "fundamental_ls": {
+              "count": 30.0,
+              "mean": 0.5549806316657083,
+              "std": 0.19814401967170409,
+              "min": 0.08193612906944049,
+              "25%": 0.4429840189600847,
+              "50%": 0.5848429670202324,
+              "75%": 0.6988967109571635,
+              "max": 0.8712399431477307
+            },
+            "global_macro": {
+              "count": 27.0,
+              "mean": 0.8616198512486398,
+              "std": 0.6182484892022353,
+              "min": -0.44464857780740874,
+              "25%": 0.505474643051123,
+              "50%": 0.7779424513075544,
+              "75%": 1.09646899919731,
+              "max": 2.2913868320620905
+            },
+            "systematic": {
+              "count": 78.0,
+              "mean": 0.9751814324967132,
+              "std": 0.05510334642801835,
+              "min": 0.8734114298138712,
+              "25%": 0.9496134870973544,
+              "50%": 0.9679519202350093,
+              "75%": 0.9886978358997598,
+              "max": 1.3539174849274398
+            }
+          },
+          "macro_implied_market_move": -0.09523692333024966,
+          "tilt_implied_market_return": 4.2215490004872196e-05,
+          "market_move_all_views": -0.08844839333768878,
+          "systematic_by_sector": {
+            "Communication Services": {
+              "n": 4,
+              "sum_q": -0.00594399403982715,
+              "sum_p_mu": -0.007800507747161518
+            },
+            "Consumer Discretionary": {
+              "n": 10,
+              "sum_q": -0.0641014738728054,
+              "sum_p_mu": -0.05997166115824358
+            },
+            "Consumer Staples": {
+              "n": 6,
+              "sum_q": 0.19619496377734613,
+              "sum_p_mu": 0.18520047426292433
+            },
+            "Energy": {
+              "n": 4,
+              "sum_q": -0.026295980000345942,
+              "sum_p_mu": -0.03117266380043504
+            },
+            "Financials": {
+              "n": 11,
+              "sum_q": 0.23779151767223228,
+              "sum_p_mu": 0.2374745639591504
+            },
+            "Health Care": {
+              "n": 10,
+              "sum_q": 0.3028263195844012,
+              "sum_p_mu": 0.2835453698022955
+            },
+            "Industrials": {
+              "n": 12,
+              "sum_q": 0.20826418151183157,
+              "sum_p_mu": 0.1898459995555846
+            },
+            "Information Technology": {
+              "n": 8,
+              "sum_q": -0.19423968538229097,
+              "sum_p_mu": -0.17040640595813336
+            },
+            "Materials": {
+              "n": 4,
+              "sum_q": -0.040197920000415,
+              "sum_p_mu": -0.028082208825712274
+            },
+            "Real Estate": {
+              "n": 5,
+              "sum_q": -0.013836566434710651,
+              "sum_p_mu": -0.025207151549890144
+            },
+            "Utilities": {
+              "n": 4,
+              "sum_q": 0.13376846236094764,
+              "sum_p_mu": 0.1265152732855867
+            }
+          },
+          "systematic_sectors_with_positive_rank_agreement": "11/11",
+          "systematic_row_sum_max": 1.1102230246251565e-15,
+          "spillover_no_view": {
+            "count": 337.0,
+            "mean": -0.11126011573750222,
+            "std": 0.054886100903425265,
+            "min": -0.3030069864565408,
+            "25%": -0.13313430041338087,
+            "50%": -0.09901520308601035,
+            "75%": -0.07328320872388294,
+            "max": 0.014173225249999387
+          },
+          "T1": {
+            "mean": -0.002574667276749854,
+            "corr_beta": 0.25202094511606227,
+            "ok": true
+          },
+          "T2": {
+            "move": 0.006788529992560863,
+            "ok": true
+          },
+          "T3": {
+            "all_finite": true,
+            "max_abs_mu": 0.4606118981894718,
+            "max_sum_error": 1.1449174941446927e-16,
+            "sigma_bl_symmetric": true,
+            "min_eig_over_trace": 2.8101224516854365e-05,
+            "sector_rows_sum_max": 1.1102230246251565e-15,
+            "ok": true
+          },
+          "seconds": 0.1
+        },
+        "equilibrium": {
+          "prior": "equilibrium",
+          "names": 470,
+          "stocks": 440,
+          "views_placed": 135,
+          "dropped": {
+            "not_in_universe": 2
+          },
+          "capped": 78,
+          "clipped_views": 0,
+          "clipped_names": 0,
+          "delta": 2.3712965917508297,
+          "premium": 0.06747363470120166,
+          "no_view_stocks": 337,
+          "prior_only": false,
+          "counts": {
+            "fundamental_ls": {
+              "placed": 30,
+              "capped": 0
+            },
+            "global_macro": {
+              "placed": 27,
+              "capped": 0
+            },
+            "systematic": {
+              "placed": 78,
+              "capped": 78,
+              "dropped_not_in_universe": 2
+            }
+          },
+          "share_of_abs_deviation": {
+            "fundamental_ls": 0.21630700899865246,
+            "global_macro": 0.6487533313756877,
+            "systematic": 0.13493965962565987
+          },
+          "realised_fraction": {
+            "fundamental_ls": {
+              "count": 30.0,
+              "mean": 0.5545709964657373,
+              "std": 0.1971753745783735,
+              "min": 0.08453973651894549,
+              "25%": 0.444299203377917,
+              "50%": 0.580828148127597,
+              "75%": 0.6996924879310945,
+              "max": 0.8669976235623349
+            },
+            "global_macro": {
+              "count": 27.0,
+              "mean": 0.9308274757701008,
+              "std": 0.7351973960366897,
+              "min": -1.5110927212614047,
+              "25%": 0.669119371287051,
+              "50%": 0.8615696586224032,
+              "75%": 1.0757209915102635,
+              "max": 3.0566414775345576
+            },
+            "systematic": {
+              "count": 78.0,
+              "mean": 0.9709811403598609,
+              "std": 0.06703290977058293,
+              "min": 0.7966133972755245,
+              "25%": 0.9454671332768062,
+              "50%": 0.9680479806854458,
+              "75%": 0.9882347371630494,
+              "max": 1.4158708575375882
+            }
+          },
+          "macro_implied_market_move": -0.15691427261533172,
+          "tilt_implied_market_return": 4.2215490004872196e-05,
+          "market_move_all_views": -0.15198237649961308,
+          "systematic_by_sector": {
+            "Communication Services": {
+              "n": 4,
+              "sum_q": -0.00594399403982715,
+              "sum_p_mu": -0.007607454799566694
+            },
+            "Consumer Discretionary": {
+              "n": 10,
+              "sum_q": -0.0641014738728054,
+              "sum_p_mu": -0.059969355279645496
+            },
+            "Consumer Staples": {
+              "n": 6,
+              "sum_q": 0.19619496377734613,
+              "sum_p_mu": 0.18514871050741888
+            },
+            "Energy": {
+              "n": 4,
+              "sum_q": -0.026295980000345942,
+              "sum_p_mu": -0.031201406907905363
+            },
+            "Financials": {
+              "n": 11,
+              "sum_q": 0.23779151767223228,
+              "sum_p_mu": 0.23742796163393465
+            },
+            "Health Care": {
+              "n": 10,
+              "sum_q": 0.3028263195844012,
+              "sum_p_mu": 0.28355820872020476
+            },
+            "Industrials": {
+              "n": 12,
+              "sum_q": 0.20826418151183157,
+              "sum_p_mu": 0.18981165157436836
+            },
+            "Information Technology": {
+              "n": 8,
+              "sum_q": -0.19423968538229097,
+              "sum_p_mu": -0.1704852375613448
+            },
+            "Materials": {
+              "n": 4,
+              "sum_q": -0.040197920000415,
+              "sum_p_mu": -0.02812687071364703
+            },
+            "Real Estate": {
+              "n": 5,
+              "sum_q": -0.013836566434710651,
+              "sum_p_mu": -0.025180720135299234
+            },
+            "Utilities": {
+              "n": 4,
+              "sum_q": 0.13376846236094764,
+              "sum_p_mu": 0.12651852870084693
+            }
+          },
+          "systematic_sectors_with_positive_rank_agreement": "11/11",
+          "systematic_row_sum_max": 1.1102230246251565e-15,
+          "spillover_no_view": {
+            "count": 337.0,
+            "mean": -0.1079664076975165,
+            "std": 0.05513254757724994,
+            "min": -0.30023575965460536,
+            "25%": -0.1301022087786875,
+            "50%": -0.09534203480116454,
+            "75%": -0.0700993777985724,
+            "max": 0.017313834298429556
+          },
+          "T1": {
+            "mean": -0.0025746672767498536,
+            "corr_beta": 0.25202094511606227,
+            "ok": true
+          },
+          "T2": {
+            "move": 0.0049318961157186186,
+            "ok": true
+          },
+          "T3": {
+            "all_finite": true,
+            "max_abs_mu": 0.45730034779707385,
+            "max_sum_error": 1.6653345369377348e-16,
+            "sigma_bl_symmetric": true,
+            "min_eig_over_trace": 2.8101224516854365e-05,
+            "sector_rows_sum_max": 1.1102230246251565e-15,
+            "ok": true
+          },
+          "seconds": 0.1
+        }
+      }
+    }
+  },
+  "lake_fingerprint_after": "a86581bfeb90f254 (20157 files)",
+  "lake_unchanged": true,
+  "all_pre_registered_checks_ok": false,
+  "total_s": 40.6
+}
