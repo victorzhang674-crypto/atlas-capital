@@ -45,3 +45,6 @@ Append entries in order. Record failures and dead ends as honestly as successes.
 - Files: `pyproject.toml` (`clarabel>=0.11`, `cvxpy>=1.9`, `osqp>=1.0`, `scs>=3.2.4`, comment), `uv.lock`, the test.
 - Resolved: cvxpy 1.10.0, clarabel 0.11.1, scs 3.4.0, osqp 1.1.3, highspy 1.16.1 (the probe had cvxpy 1.9.4 / scs 3.3.2; newer releases). numpy 2.5.4 and scipy 1.18.1 unchanged.
 - `cvxpy.installed_solvers()` → CLARABEL, SCS, SCIPY, HIGHS, OSQP. `uv run mypy src/atlas` clean. The C6 mypy override waits for the first of the three modules.
+
+## 2026-12-23 — Executor hand-off (executor, session `local_0d7b3b2e-c4b0-4853-9a52-3324f3a528b1`, `claude-sonnet-5-6`, medium)
+- The context guard reported a compaction and 61% of the compaction point after Task 1. Stopped at the Task 1 boundary (Rule 7.7, 9.6) and wrote `handoffs/handoff-4.md`. CI run 51396121578 on `3778f71` was still in progress, so nothing was pushed (a push could cancel it).
