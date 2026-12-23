@@ -61,3 +61,10 @@ Append entries in order. Record failures and dead ends as honestly as successes.
 - Red: both modules failed to import `OptimizerReport`. Green: `tests/unit/core/types` 427 passed; `tests/unit/core`, `tests/unit/portfolio` and the dependency floors 2228 passed.
 - Files: `src/atlas/core/types/portfolio.py` (`OptimizerStatus`, `PodStatus`, `Relaxation`, `OptimizerReport`), `src/atlas/core/types/__init__.py` (exports), the two test files.
 - Choices the plan leaves open: the report's lists and maps default to empty (frozen); every scalar is required; the pod vols, vol budgets, risk aversions and dust gross are non-negative, as are fund `gross` and `turnover`. "Holds an unmodelled name" (R13) cannot be seen from the report alone, so the validator allows a missing vol or beta on any KEPT_BOOK.
+
+## 2026-12-23 — Task 4: `vol_target.py` (executor, Agent subagent of `local_154b734e-d720-4063-b6cd-9458de8fb785`, `claude-sonnet-5-6`, medium)
+- Tests added: `tests/unit/portfolio/test_vol_target.py` (38 cases: factor form rebuild, rank-deficient and zero F, indefinite F, the rounding tolerance from both sides, `ex_ante_vol`, benchmark betas, the regime's dates, budgets, effective target).
+- Red: `ModuleNotFoundError: atlas.portfolio.vol_target`. Green: 38 passed; `tests/unit/core`, `tests/unit/portfolio` and the dependency floors 2266 passed; `mypy src/atlas`, `ruff check .`, `ruff format --check .` clean.
+- Files: `src/atlas/portfolio/vol_target.py`, the test, `pyproject.toml` (mypy override).
+- mypy override (deferred from Task 1): it lists `atlas.portfolio.vol_target` only. Listing `constraints` and `optimizer` too made mypy report `unused section(s)`, so **Task 5 adds `atlas.portfolio.constraints` and Task 6 `atlas.portfolio.optimizer`** to the override's `module` list in `pyproject.toml`.
+- Choices the plan leaves open: a pod with a vol but no vol budget, and a negative or non-finite vol, budget or fund target, raise `ValueError`. The package API (`atlas.portfolio.__init__`) is left to Task 14.
