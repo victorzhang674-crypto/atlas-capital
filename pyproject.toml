@@ -144,7 +144,7 @@ strict_equality = true
 # The optimiser's modules sit between money and risk (Stage 42): every function is fully
 # annotated. Not the whole strict block above: cvxpy's own signatures are partly unannotated.
 [[tool.mypy.overrides]]
-module = ["atlas.portfolio.vol_target"]
+module = ["atlas.portfolio.constraints", "atlas.portfolio.vol_target"]
 disallow_untyped_defs = true
 disallow_incomplete_defs = true
 

@@ -72,3 +72,17 @@ Append entries in order. Record failures and dead ends as honestly as successes.
 ## 2026-12-23 — CI and push after Task 4 (executor, Agent subagent of `local_154b734e-d720-4063-b6cd-9458de8fb785`, `claude-sonnet-5-6`, medium)
 - CI run 51396121578 on `3778f716f6daebe9ab7478b604d947a27574b545` (plan v2, decisions): **success**, finished 18:01:35 UTC (`make check` 21 min, `make test-integration` 4 min). It was still running when Task 4 was committed, so the push waited for it.
 - Next: push the branch (`5fbf220`, `243f3dd`, Tasks 2–4 as `cdcfa2e`, `7003352`, `334c8c5`, and this record). Its CI result is not waited for here: the next executor checks it on the pushed SHA.
+
+## 2026-12-23 — Task 5: `opt_world.py` and the constraints core (executor, workflow subagent of `local_154b734e-d720-4063-b6cd-9458de8fb785`, `claude-sonnet-5-6`, medium)
+- How the roles run: from Task 5 on, the orchestrator runs executors as workflow subagents, with read-only reviewers after each step.
+- Tests added: `tests/unit/portfolio/test_constraints.py` (97 cases: oracle independence, the synthetic world, the builder, the margin, the cvxpy families, `check_constraints` against the oracle on 200 seeded books and every family, relaxed limits, the active set at 0 / 5e-6 / 1e-4 of each limit).
+- Red: collection error, `No module named 'atlas.portfolio.constraints'`. Green: 97 passed on the first run of the implementation (so no assertion was seen failing on logic). `tests/unit/core`, `tests/unit/portfolio` and the dependency floors: 2363 passed; `mypy src/atlas`, `ruff check .`, `ruff format --check .` clean. The `nanobind: leaked` lines at exit are DuckDB's and also appear without the new test file.
+- Files: `src/atlas/portfolio/constraints.py`, `tests/unit/portfolio/opt_world.py`, `tests/unit/portfolio/test_constraints.py`, `pyproject.toml` (mypy override).
+- Not done: `view_pod`, `weight_pod`, `held_pod` in `opt_world.py`. They build `PodInput`, which is in `optimizer.py` and does not exist yet (Task 6/8 writes them with it). `world500` is the thin first version (model, market inputs, sectors).
+- cvxpy side: `box`, `single_long`, `single_short`, `adv`, `gross`, `net_min`, `net_max`, `vol`. A set with beta, sector, style or turnover raises `NotImplementedError` unless the family is dropped.
+- Choices the plan leaves open:
+  - `shortability` is the breach name as in R10's table, with the symbol in `detail` (one breach per name).
+  - A weight outside a mandate side, shrink-only or netting box is reported as `box:<sym>` (R10 names no family for these); an unusable ADV's shrink-only bound as `adv:<sym>`.
+  - A non-zero `w0` outside `symbols` raises: otherwise turnover would be under-counted.
+  - `active_constraints` is `|value - limit| <= _BIND_TOL`, absolute for vol too; per-name limits only for a held name.
+  - `ConstraintSet` has fields beyond R15's sketch: `model` (for `factor_exposures`), `box_lower`, `box_upper`, `not_shortable`, `adv_unusable` (so the check can name the bound broken).
