@@ -55,3 +55,9 @@ Append entries in order. Record failures and dead ends as honestly as successes.
 - Red: collection error, `cannot import name 'OptimizerConfig'`. Green: 61 passed; `tests/unit/core`, `tests/unit/portfolio` and the dependency floors 2192 passed (includes the three whole-config tests).
 - Files: `src/atlas/core/config.py` (`limits.max_turnover`, `limits.min_position` and its check against both single-name caps; `OptimizerConfig`; `PortfolioConfig.optimizer`; `AtlasConfig._check_etf_sectors`), `config/limits.yaml`, `config/fund.yaml`, the test.
 - Trade-off: `etf_sectors` keys are normalised before validation and two spellings of one ticker are refused (not silently collapsed). No model-age key (C8: BL's key is read).
+
+## 2026-12-23 — Task 3: contract (executor, Agent subagent of `local_154b734e-d720-4063-b6cd-9458de8fb785`, `claude-sonnet-5-6`, medium)
+- Tests added: `tests/unit/core/types/test_types_optimizer_report.py` (each validator from both sides with its message, bad fields, JSON round-trip, immutability, enum values, empty defaults) and one `Relaxation` and one `OptimizerReport` sample in `test_types_roundtrip.py`.
+- Red: both modules failed to import `OptimizerReport`. Green: `tests/unit/core/types` 427 passed; `tests/unit/core`, `tests/unit/portfolio` and the dependency floors 2228 passed.
+- Files: `src/atlas/core/types/portfolio.py` (`OptimizerStatus`, `PodStatus`, `Relaxation`, `OptimizerReport`), `src/atlas/core/types/__init__.py` (exports), the two test files.
+- Choices the plan leaves open: the report's lists and maps default to empty (frozen); every scalar is required; the pod vols, vol budgets, risk aversions and dust gross are non-negative, as are fund `gross` and `turnover`. "Holds an unmodelled name" (R13) cannot be seen from the report alone, so the validator allows a missing vol or beta on any KEPT_BOOK.

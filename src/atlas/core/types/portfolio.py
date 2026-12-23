@@ -200,6 +200,115 @@ class RiskDecision(AtlasModel):
         return self
 
 
+class OptimizerStatus(StrEnum):
+    """The outcome of a fund optimisation (Stage 42): every limit met, met after relaxing a soft
+    limit, or no solution, so the current book is kept."""
+
+    OPTIMAL = "OPTIMAL"
+    RELAXED = "RELAXED"
+    KEPT_BOOK = "KEPT_BOOK"
+
+
+class PodStatus(StrEnum):
+    """What the optimiser did with one pod's proposal (Stage 42): sized from its views, took
+    its weights (as given or scaled down), went flat, held its book (and why), closed it for a
+    zero budget, or kept it because every solver failed."""
+
+    OPTIMIZED = "OPTIMIZED"
+    WEIGHTS = "WEIGHTS"
+    WEIGHTS_SCALED = "WEIGHTS_SCALED"
+    FLAT = "FLAT"
+    HELD_NO_PROPOSAL = "HELD_NO_PROPOSAL"
+    HELD_MIXED_PROPOSAL = "HELD_MIXED_PROPOSAL"
+    HELD_STALE_WEIGHTS = "HELD_STALE_WEIGHTS"
+    HELD_NO_USABLE_VIEW = "HELD_NO_USABLE_VIEW"
+    ZERO_BUDGET = "ZERO_BUDGET"
+    KEPT_SOLVER_FAILED = "KEPT_SOLVER_FAILED"
+
+
+class Relaxation(AtlasModel):
+    """One soft limit the optimiser had to loosen: `constraint` (the family name), its true
+    `limit` and `relaxed_to`, the limit actually enforced, in the limit's own units."""
+
+    constraint: NonEmptyStr
+    limit: Real
+    relaxed_to: Real
+
+    @model_validator(mode="after")
+    def _loosened(self) -> Self:
+        if self.relaxed_to <= self.limit:
+            raise ValueError(f"relaxed_to ({self.relaxed_to}) must exceed limit ({self.limit})")
+        return self
+
+
+_NonNegative = Annotated[Real, Field(ge=0)]
+
+
+class OptimizerReport(AtlasModel):
+    """How the optimiser reached its `TargetPortfolio` (Stage 42). Weights are fractions of NAV
+    (shorts negative); volatilities are annualised fractions.
+
+    Fund: `binding_constraints` (the limits at their bound), `ex_ante_vol` and `beta` of the
+    final book (None only for a KEPT_BOOK holding a name the risk model does not know),
+    `relaxations`, `target_vol` (the vol the book was held to), `fund_target_vol` (the target
+    before the pods' shares), `risk_scalar` (the regime's multiplier), `gross`, `net`,
+    `turnover` (Sum|w - w0|), `solver` (None when no solve was needed), `solver_attempts`,
+    and the risk model's date and age in trading sessions.
+
+    Pods, keyed by pod name: `pod_status`, `pod_books` (level-1 books), `pod_targets` (each
+    pod's share of the fund book), `pod_vols`, `pod_vol_budgets`, `pod_risk_aversion`
+    (lambda, per unit of variance) and `dust_gross` (gross lost to dust).
+
+    `closed`: {reason: names closed}; `dust`: names dropped as dust and absent from the book;
+    `dust_kept`: names below the minimum that could not be dropped; `alerts`: messages.
+    """
+
+    status: OptimizerStatus
+    binding_constraints: tuple[NonEmptyStr, ...] = ()
+    ex_ante_vol: _NonNegative | None
+    beta: Real | None
+    relaxations: tuple[Relaxation, ...] = ()
+    as_of: date
+    target_vol: _NonNegative
+    fund_target_vol: Annotated[Real, Field(gt=0)]
+    risk_scalar: Annotated[Real, Field(gt=0, le=1)]
+    gross: _NonNegative
+    net: Real
+    turnover: _NonNegative
+    solver: NonEmptyStr | None
+    solver_attempts: tuple[NonEmptyStr, ...] = ()
+    model_as_of: date
+    model_age_sessions: Annotated[int, BeforeValidator(reject_bool), Field(ge=0)]
+    pod_status: NameMap[PodStatus] = Field(default_factory=dict, validate_default=True)
+    pod_books: NameMap[SymbolWeights] = Field(default_factory=dict, validate_default=True)
+    pod_targets: NameMap[SymbolWeights] = Field(default_factory=dict, validate_default=True)
+    pod_vols: NameMap[_NonNegative] = Field(default_factory=dict, validate_default=True)
+    pod_vol_budgets: NameMap[_NonNegative] = Field(default_factory=dict, validate_default=True)
+    pod_risk_aversion: NameMap[_NonNegative] = Field(default_factory=dict, validate_default=True)
+    dust_gross: NameMap[_NonNegative] = Field(default_factory=dict, validate_default=True)
+    closed: NameMap[tuple[Symbol, ...]] = Field(default_factory=dict, validate_default=True)
+    dust: tuple[Symbol, ...] = ()
+    dust_kept: tuple[Symbol, ...] = ()
+    alerts: tuple[NonEmptyStr, ...] = ()
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if self.status is OptimizerStatus.OPTIMAL and self.relaxations:
+            raise ValueError("an OPTIMAL report cannot carry relaxations")
+        if self.status is OptimizerStatus.RELAXED and not self.relaxations:
+            raise ValueError("a RELAXED report needs at least one relaxation")
+        kept = self.status is OptimizerStatus.KEPT_BOOK
+        if kept and not self.alerts:
+            raise ValueError("a KEPT_BOOK report needs at least one alert")
+        if not kept and (self.ex_ante_vol is None or self.beta is None):
+            raise ValueError("only a KEPT_BOOK report may lack ex_ante_vol or beta")
+        if self.target_vol > self.fund_target_vol * (1 + _SUM_TOLERANCE):
+            raise ValueError(
+                f"target_vol ({self.target_vol}) exceeds fund_target_vol ({self.fund_target_vol})"
+            )
+        return self
+
+
 class Severity(StrEnum):
     """How a compliance rule hit is handled: BLOCK stops the order, WARN only records it."""
 
