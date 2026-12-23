@@ -10,10 +10,10 @@ Every stage is built in **one fresh chat**. This file is the contract each chat 
 We are building Atlas Capital, a multi-agent hedge fund simulator.
 Start Stage NN.
 
-This chat is the stage's orchestrator (Project.md Rule 9): it runs on Claude Opus 5.5 at
+This chat is the stage's orchestrator (Project.md Rule 9): it runs on Claude Opus 5.6 at
 effort "Extra" (xhigh), plans, decides and advises, and never executes. It confirms its model
-and effort with get_session "self" first. Executors (Claude Sonnet 5.5, medium) do the work and
-ask it when stuck; an auditor (Claude Sonnet 5.5, high) audits the whole stage before DONE.
+and effort with get_session "self" first. Executors (Claude Sonnet 5.6, medium) do the work and
+ask it when stuck; an auditor (Claude Sonnet 5.6, high) audits the whole stage before DONE.
 
 0. Read Project.md in full first, then state the current stage and its status and your role.
    Run the Rule 4 gate check: Stage NN-1 must be DONE with a Verification evidence block in
@@ -39,7 +39,7 @@ ask it when stuck; an auditor (Claude Sonnet 5.5, high) audits the whole stage b
 
 ## 2. Inside the chat
 
-0. **Roles (`Project.md` Rule 9).** The stage's main chat is the **orchestrator**: Claude Opus 5.5 (`claude-opus-5-5`) at effort `xhigh` ("Extra"), checked with `get_session` `"self"` before anything else. It plans (writes `plan.md`), decides and advises, and never executes: no code, tests, commands that change anything, or git. It starts **executors** (`start_session` with `model: "claude-sonnet-5-5"`, `effort: "medium"`, `use_worktree: false`), which do every step below that writes code or records or runs a command, and ask the orchestrator (`SendMessage` to its session id) whenever they face a problem or a decision they cannot make. When the executors report the stage complete, it starts the **auditor** (`model: "claude-sonnet-5-5"`, `effort: "high"`), which audits the whole stage (step 12). In the steps below, "the AI" means the role that Rule 9 gives the step to.
+0. **Roles (`Project.md` Rule 9).** The stage's main chat is the **orchestrator**: Claude Opus 5.6 (`claude-opus-5-6`) at effort `xhigh` ("Extra"), checked with `get_session` `"self"` before anything else. It plans (writes `plan.md`), decides and advises, and never executes: no code, tests, commands that change anything, or git. It starts **executors** (`start_session` with `model: "claude-sonnet-5-6"`, `effort: "medium"`, `use_worktree: false`), which do every step below that writes code or records or runs a command, and ask the orchestrator (`SendMessage` to its session id) whenever they face a problem or a decision they cannot make. When the executors report the stage complete, it starts the **auditor** (`model: "claude-sonnet-5-6"`, `effort: "high"`), which audits the whole stage (step 12). In the steps below, "the AI" means the role that Rule 9 gives the step to.
 1. **Gate check (≤10 min, required).** Read `Project.md`. Confirm the previous stage is `DONE` in `PROGRESS.md` and that its folder's `verification.md` says **ALL CRITERIA VERIFIED**, and run `uv run pytest -q` to confirm the baseline is green. If either check fails, **do not start this stage**: report it, and work only on bringing the previous stage to `DONE` (`Project.md` Rule 4). Then set this stage to `IN PROGRESS` in `PROGRESS.md`.
 2. **Set up the stage folder and plan.** Copy `Planning/stages/_template/` (`plan.md`, `worklog.md`, `verification.md`, `artifacts/`) into `Planning/stages/stage-NN-<slug>/`, next to `brief.md`. Turn the brief's *Tasks* into 2–5-minute steps, each with exact file paths, the test to write, the command to run and the expected result, and save them in that folder's `plan.md`. From here on, every work record of the stage (log entries, outputs, reports) goes in this folder; only code and tests go in `src/atlas/` and `tests/` (`Project.md` Rule 2A).
 3. **Build test-first, in plan order.** For each task: write a failing test → run it and see it fail → write the minimal code → see it pass → refactor → run the module's tests. A task is complete only once its tests have been run and passed in this chat.
@@ -57,7 +57,7 @@ ask it when stuck; an auditor (Claude Sonnet 5.5, high) audits the whole stage b
 
 A stage is `DONE` only when **every** box below is ticked from checks **run in this chat** (`Project.md` Rule 1; under Rule 9, "this chat" means the role chats of the stage's current part). Otherwise its status stays `IN PROGRESS` or `BLOCKED`.
 
-- [ ] The roles ran on their models (`Project.md` Rule 9): orchestrator `claude-opus-5-5` at `xhigh`, executors `claude-sonnet-5-5` at `medium`, auditor `claude-sonnet-5-5` at `high`, each confirmed and stated at its start; the orchestrator executed nothing.
+- [ ] The roles ran on their models (`Project.md` Rule 9): orchestrator `claude-opus-5-6` at `xhigh`, executors `claude-sonnet-5-6` at `medium`, auditor `claude-sonnet-5-6` at `high`, each confirmed and stated at its start; the orchestrator executed nothing.
 - [ ] The auditor's `#### Audit` block in `verification.md` says `PASS`, from its own re-run of the full verification, with raw output in `artifacts/audit/`.
 
 - [ ] Every acceptance criterion in the stage brief is met, each with named evidence (a test, a command output, or a file).

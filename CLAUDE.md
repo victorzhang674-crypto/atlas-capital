@@ -33,9 +33,9 @@ Model roles (Project.md Rule 9), from Stage 41 on:
 
 | Role | Model ID | Effort | Job |
 |---|---|---|---|
-| Orchestrator (the stage's main chat) | `claude-opus-5-5` | `xhigh` ("Extra") | Plans (`plan.md`), decides, advises; never executes |
-| Executor (`start_session`, `use_worktree: false`) | `claude-sonnet-5-5` | `medium` | Does the work; asks the orchestrator when stuck |
-| Auditor (`start_session`, after the executors finish) | `claude-sonnet-5-5` | `high` | Audits the whole stage; re-runs the checks; `PASS` before `DONE` |
+| Orchestrator (the stage's main chat) | `claude-opus-5-6` | `xhigh` ("Extra") | Plans (`plan.md`), decides, advises; never executes |
+| Executor (`start_session`, `use_worktree: false`) | `claude-sonnet-5-6` | `medium` | Does the work; asks the orchestrator when stuck |
+| Auditor (`start_session`, after the executors finish) | `claude-sonnet-5-6` | `high` | Audits the whole stage; re-runs the checks; `PASS` before `DONE` |
 
 Every role chat confirms its own model and effort with `get_session` `"self"` first and states its role in the Rule 0 line.
 
