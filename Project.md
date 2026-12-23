@@ -11,7 +11,7 @@ Before any task (planning, coding, testing, docs, or a one-line fix), the AI mus
 
 1. Read this file, `Project.md`, in full.
 2. Read `Planning/PROGRESS.md` to learn the current stage and its status.
-3. Start the reply by stating: **"Project.md read. Current stage: NN — <title> (<status>)."** A role chat under Rule 9 adds its role, model and effort, for example **"Role: executor (`claude-sonnet-5-5`, medium)."**
+3. Start the reply by stating: **"Project.md read. Current stage: NN — <title> (<status>)."** A role chat under Rule 9 adds its role, model and effort, for example **"Role: executor (`claude-sonnet-5-6`, medium)."**
 
 If the AI cannot read these files, it stops and tells the owner.
 
@@ -292,13 +292,13 @@ The goal of this project is a trading system that **performs well and can be tru
 
 ## Rule 9 — Model roles: orchestrator, executor, auditor
 
-From Stage 41 onward, every stage is run by three roles, each on its own model. The orchestrator is the manager and the brain: it plans, decides and advises, and never executes. Executors do the work, follow the orchestrator, and ask it for help when they are stuck. The auditor audits the whole stage. (Owner's instruction, 2026-12-16; the full words are in `PROGRESS.md › Decisions log`.)
+From Stage 41 onward, every stage is run by three roles, each on its own model. The orchestrator is the manager and the brain: it plans, decides and advises, and never executes. Executors do the work, follow the orchestrator, and ask it for help when they are stuck. The auditor audits the whole stage. (Owner's instruction, 2026-12-16; models moved from 5.5 to 5.6 on the owner's instruction, 2026-12-23; the full words are in `PROGRESS.md › Decisions log`.)
 
 | Role | Model | Model ID | Effort |
 |---|---|---|---|
-| Orchestrator | Claude Opus 5.5 | `claude-opus-5-5` | `xhigh` (the app's menu calls it "Extra") |
-| Executor | Claude Sonnet 5.5 | `claude-sonnet-5-5` | `medium` |
-| Auditor | Claude Sonnet 5.5 | `claude-sonnet-5-5` | `high` |
+| Orchestrator | Claude Opus 5.6 | `claude-opus-5-6` | `xhigh` (the app's menu calls it "Extra") |
+| Executor | Claude Sonnet 5.6 | `claude-sonnet-5-6` | `medium` |
+| Auditor | Claude Sonnet 5.6 | `claude-sonnet-5-6` | `high` |
 
 ### 9.1 What each role does
 
@@ -326,18 +326,18 @@ From Stage 41 onward, every stage is run by three roles, each on its own model. 
 
 ### 9.2 Selecting the models (Claude desktop app)
 
-1. **The orchestrator is the stage's main chat.** The owner starts it on Opus 5.5 with effort "Extra" (`xhigh`), using the app's model and effort menus, or an earlier orchestrator starts it under Rule 7 (9.6).
-   - Its first step is to call `mcp__ccd_session_mgmt__get_session` with `"self"` and check that `model` is `claude-opus-5-5` and `effort` is `xhigh`.
+1. **The orchestrator is the stage's main chat.** The owner starts it on Opus 5.6 with effort "Extra" (`xhigh`), using the app's model and effort menus, or an earlier orchestrator starts it under Rule 7 (9.6).
+   - Its first step is to call `mcp__ccd_session_mgmt__get_session` with `"self"` and check that `model` is `claude-opus-5-6` and `effort` is `xhigh`.
    - If either is different, it asks the owner to switch it, or switches itself with `mcp__ccd_session_mgmt__set_session_model` / `set_session_effort` (`"self"`) after the owner says yes in chat. It does nothing else until it runs as the orchestrator.
    - This matters for more than quality: the app lets a chat start sessions only on its own model family or a cheaper one, and only at its own effort or lower.
 2. **Executors are started by the orchestrator** with `mcp__ccd_session__start_session` (load it with ToolSearch first):
    - `initiation: "user_asked"` (this rule is the owner's explicit, standing instruction to start role chats), `context: "fresh"`, `use_worktree: false` (the stage's checkout);
-   - `model: "claude-sonnet-5-5"`, `effort: "medium"`;
+   - `model: "claude-sonnet-5-6"`, `effort: "medium"`;
    - a `title` such as "Stage NN executor — tasks 1–6", a `background` of at least 80 characters, and a `prompt` that names the role, the `plan.md` tasks, the files, what done looks like, and how to ask the orchestrator (9.3).
    - By default one executor works through the stage's tasks in order. More than one is allowed only for independent tasks whose files do not overlap: two writers never touch the same files.
    - A bounded task whose result the orchestrator needs in the same turn may go to the `Agent` tool instead, with `model: "sonnet"` and `effort: "medium"`. This rule is the explicit instruction to set that effort.
-3. **The auditor is started by the orchestrator** the same way, with `model: "claude-sonnet-5-5"` and `effort: "high"`, and a `title` such as "Stage NN auditor". It starts once the executors report the stage complete, the work is committed and no executor is working.
-4. **Every role chat confirms its own model and effort first.** A session calls `get_session` with `"self"`; an `Agent` subagent reads the model ID in its own system prompt. It adds its role to the Rule 0 statement, for example "Role: executor (`claude-sonnet-5-5`, medium)". On a mismatch it stops and tells the orchestrator.
+3. **The auditor is started by the orchestrator** the same way, with `model: "claude-sonnet-5-6"` and `effort: "high"`, and a `title` such as "Stage NN auditor". It starts once the executors report the stage complete, the work is committed and no executor is working.
+4. **Every role chat confirms its own model and effort first.** A session calls `get_session` with `"self"`; an `Agent` subagent reads the model ID in its own system prompt. It adds its role to the Rule 0 statement, for example "Role: executor (`claude-sonnet-5-6`, medium)". On a mismatch it stops and tells the orchestrator.
 5. **If the app refuses a start** (for example because the turn was not started by the owner), the orchestrator either runs the role through the `Agent` tool with the same model and effort, or ends the turn and starts the session as the first action of the owner's next turn. It records which in `worklog.md`.
 6. **Never substitute a model or effort silently.** If a role's model or effort is unavailable, the orchestrator stops and asks the owner. Running a role on another model or a lower effort needs the owner's word in chat, recorded in the Decisions log (Rule 8).
 
@@ -384,7 +384,7 @@ Every role chat obeys its own context guard. A continuation keeps the role, the 
   The orchestrator then starts the continuation with the same model and effort, under Rule 7.4 (exactly one continuation per hand-off). Role chats usually cannot start sessions themselves, because their turns are started by the orchestrator's messages rather than by the owner.
 - **The orchestrator** that must hand off:
   - writes its hand-off file, listing every role session's id and state, and has an executor commit it;
-  - starts its continuation itself under Rule 7.4, leaving `model` and `effort` out so that it inherits Opus 5.5 at `xhigh`;
+  - starts its continuation itself under Rule 7.4, leaving `model` and `effort` out so that it inherits Opus 5.6 at `xhigh`;
   - messages every live role session with the new orchestrator's id, so that their questions go to the right chat;
   - then stops (Rule 7.5).
 
@@ -399,7 +399,7 @@ Every role chat obeys its own context guard. A continuation keeps the role, the 
 ## Quick checklist (copy into each stage chat)
 
 - [ ] Read Project.md in full and stated the current stage and status (and, under Rule 9, my role, model and effort)
-- [ ] Rule 9 roles: orchestrator on Opus 5.5 at `xhigh` ("Extra"), confirmed with `get_session`, planning, deciding and advising but never executing; executors on Sonnet 5.5 at `medium`; the auditor on Sonnet 5.5 at `high`
+- [ ] Rule 9 roles: orchestrator on Opus 5.6 at `xhigh` ("Extra"), confirmed with `get_session`, planning, deciding and advising but never executing; executors on Sonnet 5.6 at `medium`; the auditor on Sonnet 5.6 at `high`
 - [ ] Gate check: previous stage `DONE` with evidence; full test suite green
 - [ ] Copied `Planning/stages/_template/` into the stage folder; read `brief.md`; wrote `plan.md` (the orchestrator writes it)
 - [ ] Executed tasks in order, verifying each one, and logged each in `worklog.md`; executors asked the orchestrator instead of guessing, and the questions and answers are in `worklog.md`

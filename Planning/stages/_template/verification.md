@@ -18,8 +18,8 @@ Fill this in **only** with output from commands actually run in this stage's fin
 <!-- Change to "ALL CRITERIA VERIFIED" only when every box above is ticked with evidence and the Audit verdict below is PASS. -->
 
 #### Audit — Stage NN — YYYY-MM-DD
-<!-- Written by the auditor (Project.md Rule 9: claude-sonnet-5-5, effort high), from its own runs. Raw output: artifacts/audit/ -->
-- Auditor: <session title / id> · model `claude-sonnet-5-5` · effort high
+<!-- Written by the auditor (Project.md Rule 9: claude-sonnet-5-6, effort high), from its own runs. Raw output: artifacts/audit/ -->
+- Auditor: <session title / id> · model `claude-sonnet-5-6` · effort high
 - Plan matches output: <every plan.md task done; every in-scope brief item built, nothing out of scope; each acceptance criterion checked>
 - Code runs (re-run by the auditor):
   - `uv run pytest -q` → <…> · raw: artifacts/audit/pytest.txt
