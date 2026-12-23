@@ -267,7 +267,7 @@ def test_an_inverted_box_raises() -> None:
         build(model, box=(pd.Series(0.02, index=names), pd.Series(0.01, index=names)))
 
 
-@pytest.mark.parametrize("nav", [0.0, -1.0, math.nan])
+@pytest.mark.parametrize("nav", [0.0, -1.0, math.nan, math.inf])
 def test_a_bad_nav_raises(nav: float) -> None:
     model = small_model()
     with pytest.raises(ValueError, match="nav"):
@@ -292,6 +292,8 @@ def solver_limits(cs: ConstraintSet) -> dict[str, np.ndarray]:
         (0.0, 2e-6, 0.0, 2e-6),
         (-1e-6, 1e-6, -1e-6, 1e-6),
         (0.1, 0.1 + 3e-6, 0.1 + M, 0.1 + 2e-6),
+        (-0.5, -0.05, -0.5 + M, -0.05 - M),
+        (-0.3, -0.1, -0.3 + M, -0.1 - M),
     ],
 )
 def test_the_margin_moves_a_band_inward_and_never_across_zero(
@@ -315,6 +317,13 @@ def test_the_margin_on_caps() -> None:
     adv = [float(np.max(np.abs(constants(c)))) for c in cons["adv"]]
     assert adv == pytest.approx([0.06 - M] * 2, abs=1e-15)
     assert float(constants(cons["vol"][0])) == pytest.approx(0.1 * (1 - M), rel=1e-15)
+
+
+def test_a_single_name_cap_smaller_than_the_margin_stays_at_zero() -> None:
+    cs = build(small_model(), limits=loose_limits(max_single_long=5e-7, max_single_short=5e-7))
+    cons = cvxpy_constraints(cp.Variable(8), cs, drop=frozenset(UNBUILT))
+    assert constants(cons["single_long"][0]).tolist() == pytest.approx([0.0] * 8, abs=0.0)
+    assert constants(cons["single_short"][0]).tolist() == pytest.approx([0.0] * 8, abs=0.0)
 
 
 def test_a_cap_smaller_than_the_margin_stays_at_zero() -> None:
@@ -379,35 +388,52 @@ def test_the_families_are_vectorised() -> None:
     assert count(5) == count(60)
 
 
-@pytest.mark.parametrize("family", ["gross", "net_max", "net_min", "single_long", "vol", "adv"])
-def test_a_solved_problem_holds_the_families_built(family: str) -> None:
+LONG_SHORT = np.array([1.0, -1.0, 1.0, -1.0, 1.0, -1.0, 1.0, -1.0])
+ALL_LONG, ALL_SHORT = np.ones(8), -np.ones(8)
+SOLVED = {
+    # id: (limits, adv, vol_cap, direction maximised, measure of the book, its cap)
+    "gross_long_short": ({"max_gross": 0.3}, 1e12, None, LONG_SHORT, "gross", 0.3),
+    "gross_all_short": ({"max_gross": 0.3}, 1e12, None, ALL_SHORT, "gross", 0.3),
+    "vol_long_short": ({}, 1e12, 0.02, LONG_SHORT, "vol", 0.02),
+    "vol_all_long": ({}, 1e12, 0.05, ALL_LONG, "vol", 0.05),
+    "adv_all_long": ({}, 5e5, None, ALL_LONG, "largest_long", 0.015),
+    "adv_all_short": ({}, 5e5, None, ALL_SHORT, "largest_short", 0.015),
+    "single_long": ({"max_single_long": 0.04}, 1e12, None, ALL_LONG, "largest_long", 0.04),
+    "single_short": ({"max_single_short": 0.03}, 1e12, None, ALL_SHORT, "largest_short", 0.03),
+    "net_max": ({"net_max": 0.1}, 1e12, None, ALL_LONG, "net", 0.1),
+    "net_min": ({"net_min": 0.2}, 1e12, None, ALL_SHORT, "net", 0.2),
+}
+
+
+@pytest.mark.parametrize("case", SOLVED)
+def test_a_solved_problem_binds_the_families_built(case: str) -> None:
+    over, adv, vol_cap, direction, measure, cap = SOLVED[case]
     model = small_model()
-    over: dict[str, Any] = {
-        "gross": {"max_gross": 0.3},
-        "net_max": {"net_max": 0.1},
-        "net_min": {"net_min": 0.2},
-        "single_long": {"max_single_long": 0.04},
-        "vol": {},
-        "adv": {},
-    }[family]
     limits = loose_limits(**over)
-    mk = market(model.symbols, adv=5e5 if family == "adv" else 1e12)
-    vol_cap = 0.05 if family == "vol" else None
+    mk = market(model.symbols, adv=adv)
     cs = build(model, limits=limits, mk=mk, vol_cap=vol_cap)
     w = cp.Variable(len(cs.symbols))
     cons = cvxpy_constraints(w, cs, drop=frozenset(UNBUILT))
-    sign = -1.0 if family == "net_min" else 1.0
-    objective = sign * cp.sum(w) if family != "gross" else cp.norm1(w - 1.0) * -1
-    extra = [w <= 0.3, w >= -0.3]
-    if family == "gross":
-        objective = cp.sum(w)
-    problem = cp.Problem(cp.Maximize(objective), [c for v in cons.values() for c in v] + extra)
+    problem = cp.Problem(
+        cp.Maximize(direction @ w),
+        [c for v in cons.values() for c in v] + [w <= 0.3, w >= -0.3],
+    )
     problem.solve(solver=cp.CLARABEL)
     assert problem.status == cp.OPTIMAL
     book = dict(zip(cs.symbols, w.value, strict=True))
-    found = oracle(model, limits, mk=mk, vol_cap=vol_cap).breaches(book)
+    truth = oracle(model, limits, mk=mk, vol_cap=vol_cap)
     built = ("gross", "net_min", "net_max", "single_long", "single_short", "adv", "vol")
-    assert not [name for name, _ in found if name.split(":")[0] in built]
+    assert not [name for name, _ in truth.breaches(book) if name.split(":")[0] in built]
+    value = {
+        "gross": truth.gross(book),
+        "vol": truth.vol(book),
+        "net": truth.net(book),
+        "largest_long": max(book.values()),
+        "largest_short": -min(book.values()),
+    }[measure]
+    assert value == pytest.approx(cap, abs=1e-5)
+    if case.endswith("long_short"):
+        assert min(book.values()) < -1e-3 < 1e-3 < max(book.values())
 
 
 # --- check_constraints ------------------------------------------------------------------------
@@ -425,7 +451,7 @@ def as_keys(breaches: Any) -> dict[tuple[str, str], tuple[float, float]]:
 def tight_world() -> tuple[RiskModel, LimitsConfig, Any, dict[str, float]]:
     model = risk_model(12, seed=11, etfs=("SPY", "XLE", "XLK"))
     limits = loose_limits(
-        max_gross=1.0,
+        max_gross=0.6,
         max_single_long=0.12,
         max_single_short=0.10,
         net_min=-0.15,
@@ -446,6 +472,54 @@ def tight_world() -> tuple[RiskModel, LimitsConfig, Any, dict[str, float]]:
     return model, limits, mk, w0
 
 
+def random_books(truth: Oracle, w0: Mapping[str, float]) -> list[np.ndarray]:
+    """Seeded books over `truth.symbols`: wild draws; draws pulled toward a clean interior book
+    until the oracle passes them; and books just past the first limit met along a direction
+    that stresses one family."""
+    names = truth.symbols
+    # strictly inside the exact bounds: S003 (no ADV) between 0 and w0, S005 and S006 long
+    interior = {"S003": 0.02, "S005": 0.02, "S006": 0.02}
+    base = np.array([interior.get(s, w0.get(s, 0.0)) for s in names])
+
+    def clean(book: np.ndarray) -> bool:
+        return not truth.breaches(dict(zip(names, book, strict=True)))
+
+    assert clean(base)
+    rng = np.random.default_rng(5)
+    books: list[np.ndarray] = []
+    for trial in range(200):
+        books.append(rng.normal(0.0, [0.0, 0.01, 0.05, 0.15][trial % 4], len(names)))
+    for _ in range(100):
+        step = rng.normal(0.0, 0.1, len(names))
+        for _ in range(60):
+            if clean(base + step):
+                break
+            step *= 0.7
+        books.append(base + step)
+
+    directions = [truth.betas, -truth.betas, np.ones(len(names)), -np.ones(len(names))]
+    directions.append(np.array([(-1.0) ** i for i in range(len(names))]))
+    directions += [sign * e for e in np.eye(len(names)) for sign in (1.0, -1.0)]
+    for sector in SECTORS:
+        members = np.array([1.0 if x == sector else 0.0 for x in truth.sector])
+        directions += [members, -members]
+    for k, factor in enumerate(truth.factors):
+        if factor in ("momentum", "value"):
+            x = truth.x[:, k]
+            directions += [x - x.mean(), x.mean() - x, x]
+    directions += [rng.normal(size=len(names)) for _ in range(150)]
+    for direction in directions:
+        d = direction / np.abs(direction).max()
+        for t in (0.05, 0.15, 0.4):
+            books.append(base + t * d)
+        low, high = 0.0, 3.0
+        for _ in range(60):
+            mid = (low + high) / 2
+            low, high = (mid, high) if clean(base + mid * d) else (low, mid)
+        books.append(base + (low + 1e-5) * d)
+    return books
+
+
 def test_check_agrees_with_the_oracle_on_random_books() -> None:
     model, limits, mk, w0 = tight_world()
     cs = build(model, limits=limits, mk=mk, w0=w0, vol_cap=0.08, turnover_offset=0.05)
@@ -459,26 +533,32 @@ def test_check_agrees_with_the_oracle_on_random_books() -> None:
         vol_cap=0.08,
         turnover_offset=0.05,
     )
-    rng = np.random.default_rng(5)
-    seen: set[str] = set()
-    clean = 0
-    for trial in range(200):
-        scale = [0.0, 0.01, 0.05, 0.15][trial % 4]
-        book = {s: float(rng.normal(0.0, scale)) for s in model.symbols}
-        if trial % 8 == 1:  # a feasible book near w0
-            book = {s: w0.get(s, 0.0) for s in model.symbols}
+    clean: set[bytes] = set()
+    breaching: dict[str, int] = {}
+    just_past: set[str] = set()
+    for trial, values in enumerate(random_books(truth, w0)):
+        book = dict(zip(truth.symbols, values.tolist(), strict=True))
         expected = truth.breaches(book)
         got = as_keys(check_constraints(pd.Series(book), cs))
         assert set(got) == set(expected), trial
         for key, (value, threshold) in expected.items():
             assert got[key] == pytest.approx((value, threshold), abs=1e-12), (trial, key)
-        seen |= {name.split(":")[0] for name, _ in got}
-        clean += not got
-    assert seen == {
+        if not got and np.any(values):
+            clean.add(values.tobytes())
+        for family in {name.split(":")[0] for name, _ in got}:
+            breaching[family] = breaching.get(family, 0) + 1
+        if len(got) == 1:
+            (((name, _), (value, threshold)),) = got.items()
+            if abs(value - threshold) <= 1e-4:
+                just_past.add(name.split(":")[0])
+    families = {
         "gross", "net_min", "net_max", "beta_min", "beta_max", "single_long", "single_short",
         "sector", "style", "adv", "shortability", "turnover", "vol",
     }  # fmt: skip
-    assert clean >= 20
+    assert set(breaching) == families
+    assert min(breaching.values()) >= 5, breaching
+    assert len(clean) >= 40
+    assert just_past >= {"gross", "net_min", "net_max", "sector", "style", "adv", "shortability"}
 
 
 def test_check_reports_the_exact_boxes() -> None:
@@ -533,6 +613,30 @@ def test_check_refuses_what_it_cannot_judge(
     cs = build(small_model())
     with pytest.raises(ValueError, match=message):
         check_constraints(pd.Series(book), cs, relaxed=relaxed)
+
+
+@pytest.mark.parametrize("name", ["turnover", "style:momentum"])
+@pytest.mark.parametrize("value", [math.nan, math.inf, -math.inf, -1.0, 0.0009])
+def test_a_relaxed_value_must_be_finite_and_not_below_the_true_limit(
+    name: str, value: float
+) -> None:
+    # A NaN would switch the limit off: `breach > nan` is always False.
+    cs = build(
+        small_model(), limits=loose_limits(max_style_exposure_sigma=0.001, max_turnover=0.05)
+    )
+    book = pd.Series({"S000": 0.2})
+    with pytest.raises(ValueError, match="relaxed"):
+        check_constraints(book, cs, relaxed={name: value})
+    w = cp.Variable(len(cs.symbols))
+    with pytest.raises(ValueError, match="relaxed"):
+        cvxpy_constraints(w, cs, drop=frozenset(UNBUILT), relaxed={name: value})
+
+
+def test_a_relaxed_value_equal_to_the_true_limit_is_accepted() -> None:
+    cs = build(small_model(), limits=loose_limits(max_style_exposure_sigma=0.5, max_turnover=0.05))
+    relaxed = {"turnover": 0.05, "style:momentum": 0.5}
+    assert check_constraints(pd.Series(dtype="float64"), cs, relaxed=relaxed) == ()
+    cvxpy_constraints(cp.Variable(8), cs, drop=frozenset(UNBUILT), relaxed=relaxed)
 
 
 def test_a_zero_weight_outside_the_set_is_allowed() -> None:
@@ -619,3 +723,275 @@ def test_a_zero_position_binds_no_name_limit() -> None:
     model = small_model()
     cs = build(model, mk=market(model.symbols, adv=1.0))
     assert active_constraints(pd.Series(dtype="float64"), cs) == ()
+
+
+# --- the post-check tolerance on every limit (TS-4) -------------------------------------------
+
+
+@pytest.mark.parametrize("family", ACTIVE_CASES)
+def test_the_check_tolerance_is_the_same_on_every_family(family: str) -> None:
+    inside, name = active_case(family, -5e-10)  # the book is 5e-10 past the limit
+    assert check_constraints(pd.Series(BOOK), inside) == ()
+    past, name = active_case(family, -2e-9)
+    assert [b.limit for b in check_constraints(pd.Series(BOOK), past)] == [name]
+
+
+@pytest.mark.parametrize(
+    ("symbol", "bound", "outward", "limit"),
+    [
+        ("S000", 0.0, -1.0, "shortability"),
+        ("S001", -0.2, -1.0, "box:S001"),
+        ("S001", 0.2, 1.0, "box:S001"),
+        ("S002", 0.0, -1.0, "adv:S002"),
+        ("S002", 0.05, 1.0, "adv:S002"),
+    ],
+)
+def test_the_check_tolerance_on_the_exact_bounds(
+    symbol: str, bound: float, outward: float, limit: str
+) -> None:
+    model = small_model()
+    names = list(model.symbols)
+    advs = dict.fromkeys(names, 1e12) | {"S002": math.nan}
+    cs = build(
+        model,
+        mk=market(names, adv=advs, shortable=dict.fromkeys(names, True) | {"S000": False}),
+        w0={"S002": 0.05},
+        box=(pd.Series(-0.2, index=names), pd.Series(0.2, index=names)),
+    )
+    rest = {"S002": 0.01}
+    assert check_constraints(pd.Series(rest | {symbol: bound + outward * 5e-10}), cs) == ()
+    past = check_constraints(pd.Series(rest | {symbol: bound + outward * 2e-9}), cs)
+    assert [b.limit for b in past] == [limit]
+
+
+@pytest.mark.parametrize(
+    ("gap", "listed"), [(8e-6, True), (2e-5, False), (-1e-4, False)]
+)  # fmt: skip
+@pytest.mark.parametrize("family", ["gross", "net_min", "vol"])
+def test_the_binding_tolerance_is_1e_5_and_a_breach_is_not_active(
+    family: str, gap: float, listed: bool
+) -> None:
+    cs, name = active_case(family, gap)
+    assert active_constraints(pd.Series(BOOK), cs) == ((name,) if listed else ())
+
+
+def test_a_held_name_on_its_box_is_not_active() -> None:
+    cs = build(small_model(), w0={"S000": 0.02}, shrink_only=frozenset({"S000"}))
+    assert active_constraints(pd.Series({"S000": 0.02}), cs) == ()
+
+
+# --- the pod level (TS-1) ---------------------------------------------------------------------
+
+
+def test_the_pod_level_check_reports_every_pod_limit() -> None:
+    model = small_model()
+    mandate = PodMandate(max_gross=0.3, max_weight=0.1, short_allowed=False)
+    cs = build(model, mandate=mandate, vol_cap=0.02)
+    book = {"S000": 0.2, "S001": 0.15, "S002": -0.05}
+    got = as_keys(check_constraints(pd.Series(book), cs))
+    assert {name for name, _ in got} == {
+        "gross", "single_long:S000", "single_long:S001", "vol", "box:S002",
+    }  # fmt: skip
+    vol = oracle(model, loose_limits()).vol(book)
+    assert got[("gross", "")] == pytest.approx((0.4, 0.3), rel=1e-12)
+    assert got[("single_long:S000", "")] == pytest.approx((0.2, 0.1), rel=1e-12)
+    assert got[("single_long:S001", "")] == pytest.approx((0.15, 0.1), rel=1e-12)
+    assert got[("vol", "")] == pytest.approx((vol, 0.02), rel=1e-12)
+    assert got[("box:S002", "")] == (-0.05, 0.0)
+
+
+def test_the_pod_level_active_set() -> None:
+    model = small_model()
+    book = {"S000": 0.2, "S001": 0.1}
+    truth = oracle(model, loose_limits())
+    mandate = PodMandate(max_gross=truth.gross(book), max_weight=0.2)
+    cs = build(model, mandate=mandate, vol_cap=truth.vol(book))
+    assert active_constraints(pd.Series(book), cs) == ("gross", "single_long:S000", "vol")
+
+
+# --- the exact boxes and caps (TS-3, TS-7, TS-9, T5-3) ----------------------------------------
+
+
+def bounds_of(cs: ConstraintSet, symbol: str) -> tuple[float, float]:
+    i = cs.symbols.index(symbol)
+    return float(cs.lower[i]), float(cs.upper[i])
+
+
+def test_a_shrink_only_name_may_only_move_toward_zero_and_keeps_its_side() -> None:
+    model = small_model()
+    names = list(model.symbols)
+    both = frozenset({"S000", "S001"})
+    cs = build(model, w0={"S000": -0.02, "S001": 0.02}, shrink_only=both)
+    assert bounds_of(cs, "S000") == (-0.02, 0.0)
+    assert bounds_of(cs, "S001") == (0.0, 0.02)
+    long_only = build(
+        model, w0={"S000": -0.02}, shrink_only=both, mandate=PodMandate(short_allowed=False)
+    )
+    assert bounds_of(long_only, "S000") == (0.0, 0.0)
+    short_only = build(
+        model, w0={"S000": 0.02}, shrink_only=both, mandate=PodMandate(long_allowed=False)
+    )
+    assert bounds_of(short_only, "S000") == (0.0, 0.0)
+    wide = (pd.Series(-0.05, index=names), pd.Series(0.0, index=names))
+    boxed = build(model, w0={"S000": -0.02}, shrink_only=both, box=wide)
+    assert bounds_of(boxed, "S000") == (-0.02, 0.0)
+
+
+def test_an_unusable_adv_does_not_widen_the_other_bounds() -> None:
+    model = small_model()
+    names = list(model.symbols)
+    advs = dict.fromkeys(names, 1e12) | {"S000": math.nan, "S001": math.nan}
+    cs = build(
+        model,
+        w0={"S000": -0.02, "S001": 0.05},
+        mk=market(names, adv=advs, shortable=dict.fromkeys(names, True) | {"S000": False}),
+        box=(pd.Series(-0.1, index=names), pd.Series(0.03, index=names)),
+    )
+    assert bounds_of(cs, "S000") == (0.0, 0.0)
+    assert bounds_of(cs, "S001") == (0.0, 0.03)
+
+
+def test_shortability_does_not_lower_a_positive_box_floor() -> None:
+    model = small_model()
+    names = list(model.symbols)
+    box = (pd.Series(0.01, index=names), pd.Series(0.03, index=names))
+    cs = build(model, mk=market(names, shortable=False), box=box)
+    assert bounds_of(cs, "S000") == (0.01, 0.03)
+
+
+def test_a_nan_shortable_flag_means_not_shortable() -> None:
+    model = small_model()
+    short: dict[str, bool | float] = dict.fromkeys(model.symbols, True)
+    short["S000"] = math.nan
+    mk = market(model.symbols, shortable=short)
+    assert mk.shortable.isna().sum() == 1  # the helper keeps the NaN
+    cs = build(model, mk=mk)
+    assert bounds_of(cs, "S000")[0] == 0.0
+    assert bounds_of(cs, "S001")[0] == -math.inf
+    breaches = oracle(model, loose_limits(), mk=mk).breaches({"S000": -0.05})
+    assert set(breaches) == {("shortability", "S000")}
+
+
+@pytest.mark.parametrize("bad", [math.nan, math.inf, -math.inf])
+def test_the_oracle_refuses_a_non_finite_weight(bad: float) -> None:
+    with pytest.raises(AssertionError, match="finite"):
+        oracle(small_model(), loose_limits()).breaches({"S000": bad})
+
+
+def test_a_wider_mandate_cap_does_not_raise_the_fund_cap() -> None:
+    cs = build(small_model(), limits=LimitsConfig(), mandate=PodMandate(max_weight=0.2))
+    assert cs.single_long is not None and cs.single_short is not None
+    assert cs.single_long.tolist() == [0.05] * 8
+    assert cs.single_short.tolist() == [0.03] * 8
+
+
+def test_the_adv_cap_scales_with_the_nav() -> None:
+    model = small_model()
+    cs = build(model, mk=market(model.symbols, nav=5e7, adv=2e6))
+    assert cs.adv_cap is not None
+    assert cs.adv_cap.tolist() == pytest.approx([0.012] * 8, rel=1e-12)
+
+
+# --- config wiring (TS-10) --------------------------------------------------------------------
+
+
+def test_style_x_holds_the_models_style_columns() -> None:
+    model = small_model()
+    cs = build(model)
+    rows = [model.symbols.index(s) for s in cs.symbols]
+    columns = [model.factors.index("momentum"), model.factors.index("value")]
+    assert np.array_equal(cs.style_x, model.x[rows][:, columns])
+
+
+def test_the_adv_rule_the_benchmark_and_the_sessions_come_from_the_config() -> None:
+    model = small_model()
+    limits = loose_limits(max_liquidation_days=2.0, liquidation_adv_frac=0.2)
+    base = config_with(limits)
+    features = base.quant.features.model_copy(update={"sessions_per_year": 365})
+    config = base.model_copy(
+        update={
+            "fund": base.fund.model_copy(update={"benchmark": "XLK"}),
+            "quant": base.quant.model_copy(update={"features": features}),
+        }
+    )
+    mk = market(model.symbols, adv=2e6)
+    cs = build_constraint_set(
+        model.symbols, model, mk, w0=pd.Series(dtype="float64"), config=config
+    )
+    truth = oracle(model, limits, mk=mk, periods=365, benchmark="XLK")
+    assert cs.adv_cap is not None and cs.betas is not None
+    assert cs.adv_cap.tolist() == pytest.approx([2.0 * 0.2 * 2e6 / 1e7] * 8, rel=1e-12)
+    assert cs.betas.tolist() == pytest.approx(truth.betas.tolist(), rel=1e-12)
+    book = {"S000": 0.05, "SPY": -0.02}
+    assert cs.form.vol(truth.vector(book)) == pytest.approx(truth.vol(book), rel=1e-12)
+
+
+def test_dropping_a_family_removes_only_that_family() -> None:
+    cs = build(small_model(), vol_cap=0.1)
+    w = cp.Variable(len(cs.symbols))
+    full = set(cvxpy_constraints(w, cs, drop=frozenset(UNBUILT)))
+    built = {"single_long", "single_short", "adv", "gross", "net_min", "net_max", "vol"}
+    assert full == built
+    for family in built:
+        assert set(cvxpy_constraints(w, cs, drop=frozenset({*UNBUILT, family}))) == full - {family}
+
+
+# --- only soft limits are relaxed (T5-3) ------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "gross", "net_min", "net_max", "beta_min", "beta_max", "single_long", "single_long:S000",
+        "single_short:S000", "sector", "sector:Energy", "adv:S000", "shortability", "vol",
+        "box:S000",
+    ],
+)  # fmt: skip
+def test_no_hard_limit_can_be_relaxed(name: str) -> None:
+    cs = build(small_model(), vol_cap=0.1)
+    with pytest.raises(ValueError, match="only turnover and style"):
+        check_constraints(pd.Series({"S000": 0.1}), cs, relaxed={name: 9.0})
+    with pytest.raises(ValueError, match="only turnover and style"):
+        cvxpy_constraints(cp.Variable(8), cs, drop=frozenset(UNBUILT), relaxed={name: 9.0})
+
+
+# --- guards (Task 16) -------------------------------------------------------------------------
+
+
+def test_duplicated_symbols_in_weights_and_in_the_book_are_refused() -> None:
+    model = small_model()
+    twice = pd.Series([0.01, 0.01], index=["S000", "S000"])
+    cs = build(model)
+    with pytest.raises(ValueError, match="duplicate symbols in weights"):
+        check_constraints(twice, cs)
+    with pytest.raises(ValueError, match="duplicate symbols in weights"):
+        active_constraints(twice, cs)
+    with pytest.raises(ValueError, match="duplicate symbols in w0"):
+        build_constraint_set(
+            model.symbols, model, market(model.symbols), w0=twice, config=config_with()
+        )
+
+
+def test_a_negative_vol_cap_is_refused() -> None:
+    with pytest.raises(ValueError, match="vol_cap"):
+        build(small_model(), vol_cap=-0.01)
+
+
+def test_a_name_with_a_negative_beta_counts_with_its_sign() -> None:
+    drawn = small_model()
+    x = drawn.x.copy()
+    x[drawn.symbols.index("S002"), 0] = -1.5
+    model = small_model(x=x)
+    limits = loose_limits(beta_min=-0.1, beta_max=0.1)
+    cs = build(model, limits=limits)
+    truth = oracle(model, limits)
+    betas = dict(zip(cs.symbols, truth.betas, strict=True))
+    assert betas["S002"] < -0.5
+    assert cs.betas is not None
+    assert cs.betas.tolist() == pytest.approx(truth.betas.tolist(), rel=1e-12)
+    for book in ({"S002": 0.5}, {"S002": -0.5}):
+        expected = truth.breaches(book)
+        got = as_keys(check_constraints(pd.Series(book), cs))
+        assert set(got) == set(expected)
+        family = "beta_min" if book["S002"] > 0 else "beta_max"
+        assert got[(family, "")] == pytest.approx(expected[(family, "")], rel=1e-12)

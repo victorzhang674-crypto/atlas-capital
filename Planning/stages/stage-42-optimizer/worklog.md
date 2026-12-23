@@ -86,3 +86,122 @@ Append entries in order. Record failures and dead ends as honestly as successes.
   - A non-zero `w0` outside `symbols` raises: otherwise turnover would be under-counted.
   - `active_constraints` is `|value - limit| <= _BIND_TOL`, absolute for vol too; per-name limits only for a held name.
   - `ConstraintSet` has fields beyond R15's sketch: `model` (for `factor_exposures`), `box_lower`, `box_upper`, `not_shortable`, `adv_unusable` (so the check can name the bound broken).
+
+## 2026-12-23 — Task 5b: review fixes (executor, session `local_8107eee4-e692-4f19-9c33-6816b87761fb`, `claude-sonnet-5-6`, medium; confirmed with `get_session` self; orchestrator `local_fe2535e4-9ed2-44e9-884b-d352efb4bbc7`)
+- Who did what: the first executor was an `Agent` subagent; it was stopped at the account's usage limit before committing and left the edits uncommitted in this worktree. This chat read the whole diff against Task 5b and the findings T4-1, T4-3, TS-1–TS-11, T5-1–T5-3, re-ran the proofs, fixed one E501 and `ruff format`, and wrote the records.
+- Code (test-first): `factor_form` and `benchmark_betas` refuse duplicated symbols (T4-1); `_check_relaxed` refuses a value that is not finite or is below the true limit, from both `check_constraints` and `cvxpy_constraints` (T5-1).
+- Red: reproduced here by running the new tests against the `c56a87e` source (`artifacts/task-5b/red-new-tests-on-c56a87e-source.txt`): 12 failed, 204 passed. 10 are `DID NOT RAISE ValueError`; the 2 `-inf` cases fail because the old code raised another `ValueError` (from `Breach`). The first executor had reported 12 failed / 138 passed, then green at 150 and, with the test-only items, 216.
+- Green: the two test files 216 passed (fault-injection baseline); `tests/unit/core`, `tests/unit/portfolio` and the dependency floors 2444 passed, exit 0; `mypy src/atlas` (242 files), `ruff check .`, `ruff format --check .` (733 files) exit 0.
+- Files: `src/atlas/portfolio/constraints.py`, `vol_target.py`, `tests/unit/portfolio/opt_world.py`, `test_constraints.py`, `test_vol_target.py`, `Planning/PROGRESS.md` (Backlog T4-2), `artifacts/task-5b/`.
+- Trade-offs: `tight_world`'s `max_gross` went from 1.0 to 0.6 so the random books can breach `gross` (a tighter limit in a test world; no assertion was loosened). The random-book test now also requires 40 distinct non-zero clean books, 5 breaching books per family and books just past a single limit.
+- Orchestrator's answers to the Task 5 executor: (1) the pod builders (`view_pod`, `weight_pod`, `held_pod`) wait for Task 8; (2) the breach names `shortability`, `box:<sym>`, `adv:<sym>` stand; (3) Task 7 adds `soft_expressions`, reused by Task 10's phase-1 problems; (4) hand-off 5 is committed (`c56a87e`).
+- **Owed by Task 7:** fault 51 ("dropping any soft family drops `single_short`") is alive: no soft family is built yet, so no test can drop one. Task 7 must add a test that drops `turnover` and `style:*` and finds every other family still there.
+- Proof: faults injected one at a time in a scratch copy under `$TMPDIR` (never in the tree); re-run here from the final files, with one fault added (T5-1e, `<` → `<=`, so that the equal-value test is seen to fail). 105 faults, 104 caught, 1 alive (51). All 26 new test functions fail under at least one fault. Full output: `artifacts/task-5b/fault-injection.txt`.
+
+| Fault | Caught by (first two tests) |
+|---|---|
+| 01 adv cap not divided by NAV | `a_cap_smaller_than_the_margin_stays_at_zero`, `a_limit_is_active_within_the_binding_tolerance` (+7) |
+| 02 adv uses order cap max_order_adv_frac | `a_limit_is_active_within_the_binding_tolerance`, `a_solved_problem_binds_the_families_built` (+6) |
+| 03 adv days*frac hard-coded 0.30 | `the_adv_rule_the_benchmark_and_the_sessions_come_from_the_config` |
+| 04 adv zero counted usable | `an_unusable_adv_only_allows_the_position_to_shrink` |
+| 05 mandate.max_weight replaces the fund long cap (no min) | `a_wider_mandate_cap_does_not_raise_the_fund_cap` |
+| 06 mandate.max_weight replaces the fund short cap (no min) | `a_wider_mandate_cap_does_not_raise_the_fund_cap` |
+| 07 NaN shortable flag counts as shortable | `a_nan_shortable_flag_means_not_shortable` |
+| 08 unlisted shortable default True | `an_unlisted_or_unshortable_name_cannot_be_short`, `check_agrees_with_the_oracle_on_random_books` |
+| 09 shrink-only short may not be held (lower 0) | `a_shrink_only_name_may_only_move_toward_zero_and_keeps_its_side` |
+| 10 shrink-only ignores lower side | `a_shrink_only_name_may_only_move_toward_zero_and_keeps_its_side` |
+| 11 shrink-only overrides mandate side (lower) | `a_shrink_only_name_may_only_move_toward_zero_and_keeps_its_side` |
+| 12 shrink-only overrides mandate side (upper) | `a_shrink_only_name_may_only_move_toward_zero_and_keeps_its_side` |
+| 13 unusable ADV overrides shortability | `an_unusable_adv_does_not_widen_the_other_bounds` |
+| 14 unusable ADV overrides box upper | `an_unusable_adv_does_not_widen_the_other_bounds` |
+| 15 shortability overrides the box lower | `shortability_does_not_lower_a_positive_box_floor` |
+| 16 box replaces sides/shrink-only upper | `check_reports_the_exact_boxes`, `the_netting_box_and_shrink_only_names_are_intersected` |
+| 17 box replaces sides/shrink-only lower | `a_shrink_only_name_may_only_move_toward_zero_and_keeps_its_side` |
+| 18 benchmark hard-coded SPY | `the_adv_rule_the_benchmark_and_the_sessions_come_from_the_config` |
+| 19 periods hard-coded 252 | `the_adv_rule_the_benchmark_and_the_sessions_come_from_the_config` |
+| 20 style_x wrong columns | `style_x_holds_the_models_style_columns` |
+| 21 short_allowed ignored | `a_pod_level_set_has_only_the_name_bounds_gross_and_vol`, `a_shrink_only_name_may_only_move_toward_zero_and_keeps_its_side` (+1) |
+| 22 vol_cap dropped from the set at pod level | `a_family_that_is_not_set_needs_no_drop`, `a_pod_level_set_has_only_the_name_bounds_gross_and_vol` (+2) |
+| 23 offset dropped | `check_agrees_with_the_oracle_on_random_books`, `the_fund_set_holds_every_limit` |
+| 24 etf sector lost | `check_agrees_with_the_oracle_on_random_books`, `symbols_are_sorted_and_etfs_map_to_sectors` |
+| 25 single_short uses long cap | `a_limit_is_active_within_the_binding_tolerance`, `a_solved_problem_binds_the_families_built` (+5) |
+| 26 beta column market factor instead of SPY | `a_limit_is_active_within_the_binding_tolerance`, `a_name_with_a_negative_beta_counts_with_its_sign` (+4) |
+| 27 net band for shrink from s: shrink uses 0 for adv | `a_shrink_only_name_may_only_move_toward_zero_and_keeps_its_side`, `an_unusable_adv_does_not_widen_the_other_bounds` (+1) |
+| 30 negative upper cap clamped to 0 | `the_margin_moves_a_band_inward_and_never_across_zero` |
+| 31 negative upper cap moved outward | `the_margin_moves_a_band_inward_and_never_across_zero` |
+| 32 positive floor clamped to 0 | `a_solved_problem_binds_the_families_built`, `the_margin_moves_a_band_inward_and_never_across_zero` |
+| 33 band < instead of <= | `the_margin_moves_a_band_inward_and_never_across_zero` |
+| 34 margin on exact boxes | `exact_boxes_sides_and_shortability_never_move` |
+| 35 no margin on vol | `the_margin_on_caps` |
+| 36 no margin on adv | `a_cap_smaller_than_the_margin_stays_at_zero`, `the_margin_on_caps` |
+| 37 no clamp on single_long | `a_single_name_cap_smaller_than_the_margin_stays_at_zero` |
+| 38 no margin on gross | `the_margin_on_caps` |
+| 40 adv short side missing | `a_solved_problem_binds_the_families_built` |
+| 41 adv long side missing | `a_solved_problem_binds_the_families_built` |
+| 42 vol L1 norm | `a_solved_problem_binds_the_families_built` |
+| 43 vol g transposed | `a_solved_problem_binds_the_families_built` |
+| 44 vol no specific | `a_solved_problem_binds_the_families_built` |
+| 45 vol no factor | `a_solved_problem_binds_the_families_built` |
+| 46 gross is \|sum w\| | `a_solved_problem_binds_the_families_built` |
+| 47 gross is sum w | `a_solved_problem_binds_the_families_built` |
+| 48 single_short constraint wrong way (upper) | `a_solved_problem_binds_the_families_built` |
+| 49 drop=net_min also drops net_max | `dropping_a_family_removes_only_that_family` |
+| 50 drop ignored for built families | `dropping_a_family_removes_only_that_family` |
+| 51 dropping any soft family drops single_short | **alive** |
+| 52 box high side dropped | `exact_boxes_sides_and_shortability_never_move` |
+| 53 box low side dropped | `exact_boxes_sides_and_shortability_never_move` |
+| 54 gross: 2x | `a_solved_problem_binds_the_families_built` |
+| 60 floor tolerance missing | `the_check_tolerance_is_the_same_on_every_family` |
+| 61 exact low tolerance missing | `the_check_tolerance_on_the_exact_bounds` |
+| 62 exact high tolerance missing | `the_check_tolerance_on_the_exact_bounds` |
+| 63 exact bounds checked at 1e-4 | `check_agrees_with_the_oracle_on_random_books`, `the_check_tolerance_on_the_exact_bounds` |
+| 64 floors checked at 1e-4 | `check_agrees_with_the_oracle_on_random_books`, `the_check_tolerance_is_the_same_on_every_family` |
+| 65 sector signed (short side not checked) | `check_agrees_with_the_oracle_on_random_books` |
+| 66 style signed | `check_agrees_with_the_oracle_on_random_books`, `check_honours_relaxed_soft_limits` |
+| 67 unclassified capped | `check_agrees_with_the_oracle_on_random_books` |
+| 68 adv only long side checked | `check_agrees_with_the_oracle_on_random_books` |
+| 69 turnover without offset | `check_agrees_with_the_oracle_on_random_books` |
+| 70 turnover halved (one way) | `a_limit_is_active_within_the_binding_tolerance`, `check_agrees_with_the_oracle_on_random_books` (+2) |
+| 71 pod-level gross never checked | `the_pod_level_active_set`, `the_pod_level_check_reports_every_pod_limit` |
+| 72 pod-level vol never checked | `the_pod_level_active_set`, `the_pod_level_check_reports_every_pod_limit` |
+| 73 pod-level name caps never checked | `the_pod_level_active_set`, `the_pod_level_check_reports_every_pod_limit` |
+| 74 pod-level exact boxes never checked | `the_pod_level_check_reports_every_pod_limit` |
+| 75 mandate side breach not reported (shortability only) | `the_pod_level_check_reports_every_pod_limit` |
+| 76 relaxed ignored for style | `check_honours_relaxed_soft_limits` |
+| 77 relaxed ignored for turnover | `check_honours_relaxed_soft_limits` |
+| 78 weight outside silently ignored in active/check | `check_refuses_what_it_cannot_judge` |
+| 79 duplicates in weights allowed | `duplicated_symbols_in_weights_and_in_the_book_are_refused` |
+| 80 vol check daily | `a_limit_is_active_within_the_binding_tolerance`, `check_agrees_with_the_oracle_on_random_books` (+4) |
+| 81 beta uses gross weights | `a_name_with_a_negative_beta_counts_with_its_sign` |
+| 90 active lists boxes for held names | `a_held_name_on_its_box_is_not_active` |
+| 91 active lists zero positions | `a_zero_position_binds_no_name_limit` |
+| 92 active also lists breached limits | `the_binding_tolerance_is_1e_5_and_a_breach_is_not_active` |
+| 93 bind tol 5e-5 | `the_binding_tolerance_is_1e_5_and_a_breach_is_not_active` |
+| 94 bind tol 6e-6 | `the_binding_tolerance_is_1e_5_and_a_breach_is_not_active` |
+| 95 active lists unusable adv held name | `check_agrees_with_the_oracle_on_random_books`, `the_check_tolerance_on_the_exact_bounds` |
+| A0 duplicates in w0 allowed | `duplicated_symbols_in_weights_and_in_the_book_are_refused` |
+| A1 vol_cap negative allowed | `a_negative_vol_cap_is_refused` |
+| A2 inf nav allowed | `a_bad_nav_raises` |
+| X1 floors checked at 1e-3 | `check_agrees_with_the_oracle_on_random_books`, `the_check_tolerance_is_the_same_on_every_family` |
+| X2 floors checked at 5e-3 | `check_agrees_with_the_oracle_on_random_books`, `the_check_tolerance_is_the_same_on_every_family` |
+| X3 caps at 1e-5 except net_max | `check_agrees_with_the_oracle_on_random_books`, `the_check_tolerance_is_the_same_on_every_family` |
+| X4 caps at 1e-4 except net_max | `check_agrees_with_the_oracle_on_random_books`, `the_check_tolerance_is_the_same_on_every_family` |
+| X5 vol checked at +1% | `a_limit_is_active_within_the_binding_tolerance`, `check_agrees_with_the_oracle_on_random_books` (+4) |
+| X6 exact bounds at 1e-5 | `check_agrees_with_the_oracle_on_random_books`, `the_check_tolerance_on_the_exact_bounds` |
+| X7 pod check returns () | `the_pod_level_check_reports_every_pod_limit` |
+| X8 pod active returns () | `the_pod_level_active_set` |
+| X9 beta_max never checked | `a_limit_is_active_within_the_binding_tolerance`, `a_name_with_a_negative_beta_counts_with_its_sign` (+2) |
+| T5-1a non-finite relaxed accepted | `a_relaxed_value_must_be_finite_and_not_below_the_true_limit` |
+| T5-1b relaxed below limit accepted | `a_relaxed_value_must_be_finite_and_not_below_the_true_limit` |
+| T5-1c cvxpy skips the relaxed check | `a_relaxed_value_must_be_finite_and_not_below_the_true_limit`, `an_unknown_family_to_drop_or_relax_raises` (+1) |
+| T5-1d check skips the relaxed check | `a_relaxed_value_must_be_finite_and_not_below_the_true_limit`, `check_refuses_what_it_cannot_judge` (+1) |
+| T5-3g vol may be relaxed | `no_hard_limit_can_be_relaxed` |
+| T4-1a factor_form takes duplicates | `duplicated_symbols_are_refused` |
+| T4-1b benchmark_betas takes duplicates | `duplicated_symbols_are_refused` |
+| T4-3a specific vol hard-coded 252 | `the_adv_rule_the_benchmark_and_the_sessions_come_from_the_config`, `the_factor_form_uses_its_periods` |
+| T4-3b factor cov hard-coded 252 | `the_adv_rule_the_benchmark_and_the_sessions_come_from_the_config`, `the_factor_form_uses_its_periods` |
+| T4-3c budget tolerance 5e-7 | `bad_budgets_are_refused` |
+| TS-7a oracle: NaN is shortable | `a_nan_shortable_flag_means_not_shortable` |
+| TS-7b market() turns NaN into True | `a_nan_shortable_flag_means_not_shortable` |
+| TS-8 oracle accepts NaN weights | `the_oracle_refuses_a_non_finite_weight` |
+| T5-1e relaxed equal to limit refused | `a_relaxed_value_equal_to_the_true_limit_is_accepted` |

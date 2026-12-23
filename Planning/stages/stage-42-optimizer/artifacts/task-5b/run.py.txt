@@ -1,0 +1,72 @@
+import os, re, shutil, subprocess
+from concurrent.futures import ThreadPoolExecutor
+from queue import Queue
+from mutants import M
+
+T = os.environ["TMPDIR"] + "/mut"
+R = "/Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/priceless-meninsky-922c93"
+CON = "src/atlas/portfolio/constraints.py"
+VOL = "src/atlas/portfolio/vol_target.py"
+OW = "tests/unit/portfolio/opt_world.py"
+floor = "m.value < m.limit - _CHECK_TOL if m.floor"
+cap = "else m.value > m.limit + _CHECK_TOL)"
+ALL = [(n, CON, e) for n, e in M]
+ALL += [(n, CON, e) for n, e in [
+    ("X1 floors checked at 1e-3", [(floor, "m.value < m.limit - 1e-3 if m.floor")]),
+    ("X2 floors checked at 5e-3", [(floor, "m.value < m.limit - 5e-3 if m.floor")]),
+    ("X3 caps at 1e-5 except net_max", [(cap, "else m.value > m.limit + (_CHECK_TOL if m.name == 'net_max' else 1e-5))")]),
+    ("X4 caps at 1e-4 except net_max", [(cap, "else m.value > m.limit + (_CHECK_TOL if m.name == 'net_max' else 1e-4))")]),
+    ("X5 vol checked at +1%", [('_Measure("vol", cs.form.vol(w), cs.vol_cap)', '_Measure("vol", cs.form.vol(w) / 1.01, cs.vol_cap)')]),
+    ("X6 exact bounds at 1e-5", [("if x < low - _CHECK_TOL:", "if x < low - 1e-5:"), ("elif x > high + _CHECK_TOL:", "elif x > high + 1e-5:")]),
+    ("X7 pod check returns ()", [("    w = _vector(weights, cs)\n    out = [", "    w = _vector(weights, cs)\n    if cs.net_min is None:\n        return ()\n    out = [")]),
+    ("X8 pod active returns ()", [("    return tuple(\n        m.name\n", "    if cs.net_min is None:\n        return ()\n    return tuple(\n        m.name\n")]),
+    ("X9 beta_max never checked", [("beta is not None and cs.beta_max is not None", "False and cs.beta_max is not None")]),
+    ("T5-1a non-finite relaxed accepted", [("if not math.isfinite(value) or (", "if (")]),
+    ("T5-1b relaxed below limit accepted", [("(limit is not None and value < limit)", "False")]),
+    ("T5-1c cvxpy skips the relaxed check", [("    _check_relaxed(cs, relaxed or {})\n    missing", "    missing")]),
+    ("T5-1d check skips the relaxed check", [("    _check_relaxed(cs, relaxed or {})\n    w = _vector", "    w = _vector")]),
+    ("T5-3g vol may be relaxed", [('soft: dict[str, float | None] = {"turnover": cs.turnover_cap}', 'soft: dict[str, float | None] = {"turnover": cs.turnover_cap, "vol": cs.vol_cap}')]),
+]]
+ALL += [
+    ("T4-1a factor_form takes duplicates", VOL, [('    _refuse_duplicates(symbols)\n    if periods', '    if periods')]),
+    ("T4-1b benchmark_betas takes duplicates", VOL, [('    _refuse_duplicates(symbols)\n    rows', '    rows')]),
+    ("T4-3a specific vol hard-coded 252", VOL, [("np.sqrt(periods * model.d[rows])", "np.sqrt(252 * model.d[rows])")]),
+    ("T4-3b factor cov hard-coded 252", VOL, [("eigh(periods * model.f)", "eigh(252 * model.f)")]),
+    ("T4-3c budget tolerance 5e-7", VOL, [("_BUDGET_TOL = 1e-9", "_BUDGET_TOL = 5e-7")]),
+    ("TS-7a oracle: NaN is shortable", OW, [("isinstance(v, bool | np.bool_) and bool(v)", "bool(v)")]),
+    ("TS-7b market() turns NaN into True", OW, [("shortable=pd.Series(short_map),", "shortable=pd.Series(short_map, dtype=bool),")]),
+    ("TS-8 oracle accepts NaN weights", OW, [('        assert np.isfinite(out).all(), "the oracle needs finite weights"\n', "")]),
+]
+ALL += [("T5-1e relaxed equal to limit refused", CON, [("(limit is not None and value < limit)", "(limit is not None and value <= limit)")])]
+ORIG = {f: open(f"{T}/copy/{f}").read() for f in (CON, VOL, OW)}
+N = 6
+q = Queue()
+for k in range(N):
+    d = f"{T}/w{k}"
+    shutil.copytree(f"{T}/copy", d, dirs_exist_ok=True)
+    q.put(d)
+
+def run(m):
+    name, path, edits = m
+    s = ORIG[path]
+    for old, new in edits:
+        if s.count(old) != 1:
+            return name, f"BAD-PATTERN x{s.count(old)} {old[:60]}", ""
+        s = s.replace(old, new)
+    d = q.get()
+    try:
+        open(f"{d}/{path}", "w").write(s)
+        env = dict(os.environ, PYTHONPATH=f"{d}/src", PYTHONDONTWRITEBYTECODE="1", OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1")
+        p = subprocess.run([R + "/.venv/bin/python", "-m", "pytest", "-q", "-p", "no:cacheprovider",
+            "tests/unit/portfolio/test_constraints.py", "tests/unit/portfolio/test_vol_target.py"], cwd=d, env=env, capture_output=True, text=True)
+        failed = sorted({f.split("[")[0] for f in re.findall(r"^FAILED \S+?::(\S+)", p.stdout, re.M)})
+        last = p.stdout.strip().splitlines()[-1:]
+        verdict = "SURVIVED" if p.returncode == 0 else ("killed" if p.returncode == 1 else f"ERROR rc={p.returncode}")
+        return name, verdict, f"{last} {failed}"
+    finally:
+        open(f"{d}/{path}", "w").write(ORIG[path])
+        q.put(d)
+
+with ThreadPoolExecutor(N) as ex:
+    for r in ex.map(run, ALL):
+        print(" | ".join(r), flush=True)

@@ -64,12 +64,19 @@ def _read_only(array: np.ndarray) -> np.ndarray:
     return array
 
 
+def _refuse_duplicates(symbols: Sequence[str]) -> None:
+    if len(set(symbols)) != len(symbols):
+        raise ValueError("duplicate symbols")
+
+
 def factor_form(model: RiskModel, symbols: Sequence[str], *, periods: int) -> FactorForm:
     """The annual factor form of `symbols` under `model`, `periods` sessions a year.
 
     `g` comes from an eigendecomposition, so a rank-deficient factor covariance works where a
     Cholesky factor would not. A name the model does not cover, or a factor covariance that is
-    not positive semi-definite, raises `DataError`."""
+    not positive semi-definite, raises `DataError`; a repeated symbol raises `ValueError`
+    (each copy would carry its own specific risk and understate the vol)."""
+    _refuse_duplicates(symbols)
     if periods < 1:
         raise ValueError(f"periods must be at least 1, got {periods}")
     rows = model.positions(symbols)
@@ -91,14 +98,17 @@ def factor_form(model: RiskModel, symbols: Sequence[str], *, periods: int) -> Fa
 def ex_ante_vol(model: RiskModel, weights: pd.Series, *, config: AtlasConfig) -> float:
     """Annual ex-ante volatility (a fraction) of `weights` (NAV fractions indexed by symbol), as
     `atlas.quant.risk_model.analytics.portfolio_risk` measures it. A non-zero weight in a name
-    the model does not cover raises `DataError`."""
+    the model does not cover raises `DataError`. With a singular factor covariance, a
+    factor-neutral book can round to a tiny negative factor variance, and `portfolio_risk` then
+    raises `ValueError` (it fails safe; a well-conditioned model does not reach it)."""
     return portfolio_risk(model, weights).annual_vol(config=config)
 
 
 def benchmark_betas(model: RiskModel, symbols: Sequence[str], benchmark: str) -> pd.Series:
     """Each name's beta to `benchmark` under the risk model, `Sigma_{i,b} / Sigma_{b,b}`
     (dimensionless; the benchmark's own is 1). The benchmark and every symbol must be in the
-    model (`DataError`)."""
+    model (`DataError`); a repeated symbol raises `ValueError`."""
+    _refuse_duplicates(symbols)
     rows = model.positions(symbols)
     b = model.positions((benchmark,))[0]
     cov = model.x[rows] @ (model.f @ model.x[b]) + np.where(rows == b, model.d[b], 0.0)

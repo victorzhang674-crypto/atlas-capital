@@ -273,11 +273,21 @@ def _band(low: float | None, high: float | None) -> tuple[float | None, float | 
 
 
 def _check_relaxed(cs: ConstraintSet, relaxed: Mapping[str, float]) -> None:
-    """Only the soft limits (`turnover`, `style:<name>`) may ever be relaxed."""
-    soft = {"turnover", *(f"style:{s}" for s in cs.styles)}
-    hard = sorted(set(relaxed) - soft)
+    """Only the soft limits (`turnover`, `style:<name>`) may ever be relaxed, and only to a
+    finite value not below the true limit (each in the limit's own units): a NaN or an
+    infinity would switch the limit off in the post-check."""
+    soft: dict[str, float | None] = {"turnover": cs.turnover_cap}
+    soft |= {f"style:{s}": cs.style_cap for s in cs.styles}
+    hard = sorted(set(relaxed) - set(soft))
     if hard:
         raise ValueError(f"only turnover and style limits may be relaxed, not {hard}")
+    for name, value in relaxed.items():
+        limit = soft[name]
+        if not math.isfinite(value) or (limit is not None and value < limit):
+            raise ValueError(
+                f"the relaxed value of {name} must be finite and not below its limit "
+                f"{limit}, got {value}"
+            )
 
 
 def _unbuilt(cs: ConstraintSet) -> dict[str, bool]:
@@ -301,7 +311,8 @@ def cvxpy_constraints(
     """The constraints on `w` (one entry per `cs.symbols`) by family, each vectorised: `box`
     (the exact bounds, as they are), then the risk caps `single_long`, `single_short`, `adv`,
     `gross`, `net_min`, `net_max` and `vol`, moved inward by the margin (R4.1). `drop` leaves
-    whole families out; `relaxed` maps a soft limit's report name to its new value.
+    whole families out; `relaxed` maps a soft limit's report name to its new value (finite and
+    not below the true limit, else `ValueError`).
 
     A family that is set, not dropped and not yet built (beta, sector, style, turnover: Task 7)
     raises `NotImplementedError`; it is never skipped.
@@ -444,7 +455,8 @@ def check_constraints(
     weights: pd.Series, cs: ConstraintSet, *, relaxed: Mapping[str, float] | None = None
 ) -> tuple[Breach, ...]:
     """Every limit of `cs` that `weights` (NAV fractions by symbol) breaks by more than
-    `_CHECK_TOL`, at the true limits, or at `relaxed[name]` for a soft limit."""
+    `_CHECK_TOL`, at the true limits, or at `relaxed[name]` for a soft limit (finite and not
+    below the true limit, else `ValueError`)."""
     _check_relaxed(cs, relaxed or {})
     w = _vector(weights, cs)
     out = [

@@ -740,6 +740,7 @@ Update this file at the start and end of **every** stage (see `02-stage-protocol
 - (Stage 42 → 43 or a checkpoint) **Pair structure in `PodProposal`,** so that dust and caps drop both legs together. Expected impact: medium at low risk scalars.
 - (Stage 42 → checkpoint) **Sector look-through for broad ETFs.** Expected impact: low.
 - (Stage 42 → before 56) **Snapshots without SPY** before about 2018 cannot be optimised: extend the model or start the backtest later. Stage 42 Task 15 gives the exact date. Expected impact: high for early backtest years.
+- (Stage 42 review T4-2 → any stage that touches `atlas.quant.risk_model.analytics`) **`portfolio_risk` takes the square root of a rounding-negative factor variance** when the factor covariance is singular (`ValueError: math domain error`; clamp at 0). Stage 19's code; it fails safe and is not reachable with the shipped settings (0 of 5,000 cases at `max_condition` 1e5). Noted in the `ex_ante_vol` docstring. Expected impact: low.
 
 ## Handoff notes
 

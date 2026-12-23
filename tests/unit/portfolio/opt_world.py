@@ -146,10 +146,11 @@ def market(
     *,
     nav: float = 1e7,
     adv: float | Mapping[str, float] = 1e12,
-    shortable: bool | Mapping[str, bool] = True,
+    shortable: bool | Mapping[str, bool | float] = True,
 ) -> "MarketInputs":
     """`MarketInputs` at `AS_OF`: a number or bool applies to every name; a mapping only to the
-    names it lists (so a name can be missing)."""
+    names it lists (so a name can be missing). A NaN shortable flag is kept as NaN: it means
+    not shortable."""
     from atlas.portfolio.constraints import MarketInputs
 
     adv_map = adv if isinstance(adv, Mapping) else dict.fromkeys(symbols, adv)
@@ -158,7 +159,7 @@ def market(
         as_of=AS_OF,
         nav=nav,
         adv_usd=pd.Series(adv_map, dtype="float64"),
-        shortable=pd.Series(short_map, dtype=bool),
+        shortable=pd.Series(short_map),
     )
 
 
@@ -228,7 +229,9 @@ class Oracle:
         self.w0 = self.vector(w0 or {})
         spy = self.symbols.index(benchmark)
         self.betas = self.cov[:, spy] / self.cov[spy, spy]
-        self.short_ok = [bool(shortable.get(s, False)) for s in self.symbols]
+        # Only a real True flag allows a short: NaN, a text or a missing name does not.
+        flags = [shortable.get(s, False) for s in self.symbols]
+        self.short_ok = [isinstance(v, bool | np.bool_) and bool(v) for v in flags]
         self.adv_cap: list[float | None] = []
         for s in self.symbols:
             adv = adv_usd.get(s, math.nan)
@@ -245,7 +248,10 @@ class Oracle:
         given = dict(weights.items())
         unknown = set(given) - set(self.symbols)
         assert not unknown, f"the oracle does not know {unknown}"
-        return np.array([float(given.get(s, 0.0)) for s in self.symbols])
+        out = np.array([float(given.get(s, 0.0)) for s in self.symbols])
+        # every comparison with NaN is False, so a NaN book would look clean
+        assert np.isfinite(out).all(), "the oracle needs finite weights"
+        return out
 
     def gross(self, weights: Any) -> float:
         return float(np.abs(self.vector(weights)).sum())

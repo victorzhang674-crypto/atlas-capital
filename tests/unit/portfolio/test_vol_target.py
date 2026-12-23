@@ -121,6 +121,27 @@ def test_the_factor_form_of_no_names_has_no_risk() -> None:
     assert factor_form(risk_model(), (), periods=P).vol(np.zeros(0)) == 0.0
 
 
+@pytest.mark.parametrize("symbols", [("JPM", "JPM"), ("MSFT", "XOM", "MSFT")])
+def test_duplicated_symbols_are_refused(symbols: tuple[str, ...]) -> None:
+    # A repeated name would get independent specific risk per copy and understate the vol.
+    model = risk_model()
+    with pytest.raises(ValueError, match="duplicate"):
+        factor_form(model, symbols, periods=P)
+    with pytest.raises(ValueError, match="duplicate"):
+        benchmark_betas(model, symbols, "SPY")
+
+
+def test_the_factor_form_uses_its_periods() -> None:
+    model = risk_model()
+    symbols = ("MSFT", "XOM", "SPY")
+    w = np.array([0.05, -0.03, 0.10])
+    quarter = factor_form(model, symbols, periods=63).vol(w)
+    config = AtlasConfig(quant={"features": {"sessions_per_year": 63}})
+    weights = pd.Series(w, index=list(symbols))
+    assert quarter == pytest.approx(ex_ante_vol(model, weights, config=config), rel=1e-12)
+    assert quarter == pytest.approx(factor_form(model, symbols, periods=P).vol(w) / 2, rel=1e-12)
+
+
 def test_ex_ante_vol_is_the_risk_models_annual_vol() -> None:
     model = risk_model()
     config = AtlasConfig()
@@ -203,6 +224,7 @@ def test_a_budget_is_a_variance_share() -> None:
     "budgets",
     [
         {"a": 0.5, "b": 0.5 + 1e-6},
+        {"a": 0.5, "b": 0.5 + 2e-9},
         {"a": -0.1},
         {"a": 1.1},
         {"a": float("nan")},

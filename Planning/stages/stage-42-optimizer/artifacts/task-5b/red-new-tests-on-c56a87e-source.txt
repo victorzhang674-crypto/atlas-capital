@@ -1,0 +1,218 @@
+..................................................................FFFFFF [ 33%]
+FFFF.................................................................... [ 66%]
+.........................................FF............................. [100%]
+=================================== FAILURES ===================================
+_ test_a_relaxed_value_must_be_finite_and_not_below_the_true_limit[nan-turnover] _
+
+name = 'turnover', value = nan
+
+    @pytest.mark.parametrize("name", ["turnover", "style:momentum"])
+    @pytest.mark.parametrize("value", [math.nan, math.inf, -math.inf, -1.0, 0.0009])
+    def test_a_relaxed_value_must_be_finite_and_not_below_the_true_limit(
+        name: str, value: float
+    ) -> None:
+        # A NaN would switch the limit off: `breach > nan` is always False.
+        cs = build(small_model(), limits=loose_limits(max_style_exposure_sigma=0.001, max_turnover=0.05))
+        book = pd.Series({"S000": 0.2})
+>       with pytest.raises(ValueError, match="relaxed"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/portfolio/test_constraints.py:626: Failed
+_ test_a_relaxed_value_must_be_finite_and_not_below_the_true_limit[nan-style:momentum] _
+
+name = 'style:momentum', value = nan
+
+    @pytest.mark.parametrize("name", ["turnover", "style:momentum"])
+    @pytest.mark.parametrize("value", [math.nan, math.inf, -math.inf, -1.0, 0.0009])
+    def test_a_relaxed_value_must_be_finite_and_not_below_the_true_limit(
+        name: str, value: float
+    ) -> None:
+        # A NaN would switch the limit off: `breach > nan` is always False.
+        cs = build(small_model(), limits=loose_limits(max_style_exposure_sigma=0.001, max_turnover=0.05))
+        book = pd.Series({"S000": 0.2})
+>       with pytest.raises(ValueError, match="relaxed"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/portfolio/test_constraints.py:626: Failed
+_ test_a_relaxed_value_must_be_finite_and_not_below_the_true_limit[inf-turnover] _
+
+name = 'turnover', value = inf
+
+    @pytest.mark.parametrize("name", ["turnover", "style:momentum"])
+    @pytest.mark.parametrize("value", [math.nan, math.inf, -math.inf, -1.0, 0.0009])
+    def test_a_relaxed_value_must_be_finite_and_not_below_the_true_limit(
+        name: str, value: float
+    ) -> None:
+        # A NaN would switch the limit off: `breach > nan` is always False.
+        cs = build(small_model(), limits=loose_limits(max_style_exposure_sigma=0.001, max_turnover=0.05))
+        book = pd.Series({"S000": 0.2})
+>       with pytest.raises(ValueError, match="relaxed"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/portfolio/test_constraints.py:626: Failed
+_ test_a_relaxed_value_must_be_finite_and_not_below_the_true_limit[inf-style:momentum] _
+
+name = 'style:momentum', value = inf
+
+    @pytest.mark.parametrize("name", ["turnover", "style:momentum"])
+    @pytest.mark.parametrize("value", [math.nan, math.inf, -math.inf, -1.0, 0.0009])
+    def test_a_relaxed_value_must_be_finite_and_not_below_the_true_limit(
+        name: str, value: float
+    ) -> None:
+        # A NaN would switch the limit off: `breach > nan` is always False.
+        cs = build(small_model(), limits=loose_limits(max_style_exposure_sigma=0.001, max_turnover=0.05))
+        book = pd.Series({"S000": 0.2})
+>       with pytest.raises(ValueError, match="relaxed"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/portfolio/test_constraints.py:626: Failed
+_ test_a_relaxed_value_must_be_finite_and_not_below_the_true_limit[-inf-turnover] _
+
+name = 'turnover', value = -inf
+
+    @pytest.mark.parametrize("name", ["turnover", "style:momentum"])
+    @pytest.mark.parametrize("value", [math.nan, math.inf, -math.inf, -1.0, 0.0009])
+    def test_a_relaxed_value_must_be_finite_and_not_below_the_true_limit(
+        name: str, value: float
+    ) -> None:
+        # A NaN would switch the limit off: `breach > nan` is always False.
+        cs = build(small_model(), limits=loose_limits(max_style_exposure_sigma=0.001, max_turnover=0.05))
+        book = pd.Series({"S000": 0.2})
+>       with pytest.raises(ValueError, match="relaxed"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'relaxed'
+E         Actual message: '1 validation error for Breach\nthreshold\n  Input should be a finite number [type=finite_number, input_value=-inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number'
+
+tests/unit/portfolio/test_constraints.py:626: AssertionError
+_ test_a_relaxed_value_must_be_finite_and_not_below_the_true_limit[-inf-style:momentum] _
+
+name = 'style:momentum', value = -inf
+
+    @pytest.mark.parametrize("name", ["turnover", "style:momentum"])
+    @pytest.mark.parametrize("value", [math.nan, math.inf, -math.inf, -1.0, 0.0009])
+    def test_a_relaxed_value_must_be_finite_and_not_below_the_true_limit(
+        name: str, value: float
+    ) -> None:
+        # A NaN would switch the limit off: `breach > nan` is always False.
+        cs = build(small_model(), limits=loose_limits(max_style_exposure_sigma=0.001, max_turnover=0.05))
+        book = pd.Series({"S000": 0.2})
+>       with pytest.raises(ValueError, match="relaxed"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'relaxed'
+E         Actual message: '1 validation error for Breach\nthreshold\n  Input should be a finite number [type=finite_number, input_value=-inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number'
+
+tests/unit/portfolio/test_constraints.py:626: AssertionError
+_ test_a_relaxed_value_must_be_finite_and_not_below_the_true_limit[-1.0-turnover] _
+
+name = 'turnover', value = -1.0
+
+    @pytest.mark.parametrize("name", ["turnover", "style:momentum"])
+    @pytest.mark.parametrize("value", [math.nan, math.inf, -math.inf, -1.0, 0.0009])
+    def test_a_relaxed_value_must_be_finite_and_not_below_the_true_limit(
+        name: str, value: float
+    ) -> None:
+        # A NaN would switch the limit off: `breach > nan` is always False.
+        cs = build(small_model(), limits=loose_limits(max_style_exposure_sigma=0.001, max_turnover=0.05))
+        book = pd.Series({"S000": 0.2})
+>       with pytest.raises(ValueError, match="relaxed"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/portfolio/test_constraints.py:626: Failed
+_ test_a_relaxed_value_must_be_finite_and_not_below_the_true_limit[-1.0-style:momentum] _
+
+name = 'style:momentum', value = -1.0
+
+    @pytest.mark.parametrize("name", ["turnover", "style:momentum"])
+    @pytest.mark.parametrize("value", [math.nan, math.inf, -math.inf, -1.0, 0.0009])
+    def test_a_relaxed_value_must_be_finite_and_not_below_the_true_limit(
+        name: str, value: float
+    ) -> None:
+        # A NaN would switch the limit off: `breach > nan` is always False.
+        cs = build(small_model(), limits=loose_limits(max_style_exposure_sigma=0.001, max_turnover=0.05))
+        book = pd.Series({"S000": 0.2})
+>       with pytest.raises(ValueError, match="relaxed"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/portfolio/test_constraints.py:626: Failed
+_ test_a_relaxed_value_must_be_finite_and_not_below_the_true_limit[0.0009-turnover] _
+
+name = 'turnover', value = 0.0009
+
+    @pytest.mark.parametrize("name", ["turnover", "style:momentum"])
+    @pytest.mark.parametrize("value", [math.nan, math.inf, -math.inf, -1.0, 0.0009])
+    def test_a_relaxed_value_must_be_finite_and_not_below_the_true_limit(
+        name: str, value: float
+    ) -> None:
+        # A NaN would switch the limit off: `breach > nan` is always False.
+        cs = build(small_model(), limits=loose_limits(max_style_exposure_sigma=0.001, max_turnover=0.05))
+        book = pd.Series({"S000": 0.2})
+>       with pytest.raises(ValueError, match="relaxed"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/portfolio/test_constraints.py:626: Failed
+_ test_a_relaxed_value_must_be_finite_and_not_below_the_true_limit[0.0009-style:momentum] _
+
+name = 'style:momentum', value = 0.0009
+
+    @pytest.mark.parametrize("name", ["turnover", "style:momentum"])
+    @pytest.mark.parametrize("value", [math.nan, math.inf, -math.inf, -1.0, 0.0009])
+    def test_a_relaxed_value_must_be_finite_and_not_below_the_true_limit(
+        name: str, value: float
+    ) -> None:
+        # A NaN would switch the limit off: `breach > nan` is always False.
+        cs = build(small_model(), limits=loose_limits(max_style_exposure_sigma=0.001, max_turnover=0.05))
+        book = pd.Series({"S000": 0.2})
+>       with pytest.raises(ValueError, match="relaxed"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/portfolio/test_constraints.py:626: Failed
+________________ test_duplicated_symbols_are_refused[symbols0] _________________
+
+symbols = ('JPM', 'JPM')
+
+    @pytest.mark.parametrize("symbols", [("JPM", "JPM"), ("MSFT", "XOM", "MSFT")])
+    def test_duplicated_symbols_are_refused(symbols: tuple[str, ...]) -> None:
+        # A repeated name would get independent specific risk per copy and understate the vol.
+        model = risk_model()
+>       with pytest.raises(ValueError, match="duplicate"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/portfolio/test_vol_target.py:128: Failed
+________________ test_duplicated_symbols_are_refused[symbols1] _________________
+
+symbols = ('MSFT', 'XOM', 'MSFT')
+
+    @pytest.mark.parametrize("symbols", [("JPM", "JPM"), ("MSFT", "XOM", "MSFT")])
+    def test_duplicated_symbols_are_refused(symbols: tuple[str, ...]) -> None:
+        # A repeated name would get independent specific risk per copy and understate the vol.
+        model = risk_model()
+>       with pytest.raises(ValueError, match="duplicate"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/portfolio/test_vol_target.py:128: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/portfolio/test_constraints.py::test_a_relaxed_value_must_be_finite_and_not_below_the_true_limit[nan-turnover]
+FAILED tests/unit/portfolio/test_constraints.py::test_a_relaxed_value_must_be_finite_and_not_below_the_true_limit[nan-style:momentum]
+FAILED tests/unit/portfolio/test_constraints.py::test_a_relaxed_value_must_be_finite_and_not_below_the_true_limit[inf-turnover]
+FAILED tests/unit/portfolio/test_constraints.py::test_a_relaxed_value_must_be_finite_and_not_below_the_true_limit[inf-style:momentum]
+FAILED tests/unit/portfolio/test_constraints.py::test_a_relaxed_value_must_be_finite_and_not_below_the_true_limit[-inf-turnover]
+FAILED tests/unit/portfolio/test_constraints.py::test_a_relaxed_value_must_be_finite_and_not_below_the_true_limit[-inf-style:momentum]
+FAILED tests/unit/portfolio/test_constraints.py::test_a_relaxed_value_must_be_finite_and_not_below_the_true_limit[-1.0-turnover]
+FAILED tests/unit/portfolio/test_constraints.py::test_a_relaxed_value_must_be_finite_and_not_below_the_true_limit[-1.0-style:momentum]
+FAILED tests/unit/portfolio/test_constraints.py::test_a_relaxed_value_must_be_finite_and_not_below_the_true_limit[0.0009-turnover]
+FAILED tests/unit/portfolio/test_constraints.py::test_a_relaxed_value_must_be_finite_and_not_below_the_true_limit[0.0009-style:momentum]
+FAILED tests/unit/portfolio/test_vol_target.py::test_duplicated_symbols_are_refused[symbols0]
+FAILED tests/unit/portfolio/test_vol_target.py::test_duplicated_symbols_are_refused[symbols1]
+12 failed, 204 passed in 3.29s
