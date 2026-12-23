@@ -1,6 +1,8 @@
 # Stage 42 — Portfolio optimizer (cvxpy) · Plan v2
 
 > **v2 — complete, approved for execution by the orchestrator** (2026-12-23, part 4, `local_154b734e-d720-4063-b6cd-9458de8fb785`). It replaces v1 (`git show 7f65dcc:Planning/stages/stage-42-optimizer/plan.md`), which must not be executed: its review found 4 blockers, 34 major and 50 minor problems, all answered in "Review of v1 → decisions" below.
+>
+> **Amended 2026-12-23 (part 5, `local_fe2535e4-9ed2-44e9-884b-d352efb4bbc7`)** after the reviews of Tasks 2–5: Task 5b is new; R4.3, R10, R15 and Tasks 6, 7, 8, 13 and 14 carry small additions marked "(part 5)". No reading, limit or acceptance test was loosened.
 
 - **Brief:** [brief.md](brief.md). **Status:** `IN PROGRESS`. **Kick-off (owner):** "please plan, execute and audit stage 42" (2026-12-17); no review pause (Rule 9.5.2).
 - **Roles (Rule 9):** orchestrator Opus 5.6 `xhigh` (plans, decides); executors Sonnet 5.6 `medium`, one at a time, one per part (P1–P6); auditor Sonnet 5.6 `high`.
@@ -50,7 +52,7 @@
 
 1. **Margin** goes on risk caps only: gross, net, beta, single name, sector, style, ADV, turnover, vol. It never crosses 0: `ub' = max(ub − M, 0)` for `ub ≥ 0`, `lb' = min(lb + M, 0)` for `lb ≤ 0`; a bound on the other side of 0 (`lb > 0`, `ub < 0`) simply moves inward by M. A band is tightened only if it is wider than 2M.
 2. **Exact, no margin:** the netting box, side flags, shortability, shrink-only boxes.
-3. **Pinned names are not variables.** Names that must be 0 are removed from the problem and written as exact `0.0`. Their closing trades still count: turnover gets a constant `turnover_offset = Σ_pinned |w0_i|`, unmodelled names included.
+3. **Pinned names are not variables.** Names that must be 0 are removed from the problem and written as exact `0.0`. Their closing trades still count: turnover gets a constant `turnover_offset = Σ_pinned |w0_i|`, unmodelled names included. One helper does this for every caller, `constraints.restrict` (part 5, R15); the post-check still runs on the **full** set, with the pinned names at 0.
 4. **After an accepted solve:** clip to the exact box; snap within `_SNAP_TOL` to 0 and to the reference (`w0` at level 1, `s` at level 2); post-check at the true limits. If only the snapped book fails, use the clipped, unsnapped one.
 5. "Non-empty" means gross > `_ZERO_TOL`.
 
@@ -127,7 +129,9 @@ Each pod is sized on its **own pod-alone posterior** (`expected_returns` with th
 | `turnover` | `Σ\|w − w0\| + turnover_offset ≤ max_turnover`, per call | soft |
 
 - The 5%-of-ADV **order** cap is Stage 50's. VaR, CVaR and stress are Stage 44's.
-- `binding_constraints` lists only families in this table within `_BIND_TOL` of their limit at the final book, plus `pod_gross:<pod>` and `pod_vol:<pod>`. Never pins, boxes or shortability.
+- `binding_constraints` lists only families in this table within `_BIND_TOL` of their limit at the final book, plus `pod_gross:<pod>` and `pod_vol:<pod>`. Never pins, boxes or shortability. A relaxed limit is listed in `relaxations` only.
+- **Breach names of the exact bounds (part 5):** `shortability`, with the symbol in `detail`; `box:<sym>` for a mandate side, a shrink-only name or the netting box; `adv:<sym>` for the unusable-ADV bound.
+- **A relaxed value (part 5)** must be finite and not below the true limit, else `ValueError`: a NaN would switch the limit off in the post-check.
 - **Relaxation** (level 2 only; `relaxation_order = [turnover, style]`, first = given up first). When the full problem is infeasible, one pass from the most important soft family to the least:
   1. *style*, turnover dropped: minimise the largest slack, then, holding it, the sum of slacks (one slack per style);
   2. *turnover*, styles held at their relaxed limits: minimise the slack;
@@ -193,6 +197,9 @@ def build_constraint_set(symbols, model, market, *, w0, config, vol_cap=None, ma
 def cvxpy_constraints(w, cs, *, drop=frozenset(), relaxed=None) -> dict[str, list[cp.Constraint]]
 def check_constraints(weights: pd.Series, cs, *, relaxed=None) -> tuple[Breach, ...]
 def active_constraints(weights: pd.Series, cs) -> tuple[str, ...]
+def restrict(cs, pinned) -> ConstraintSet          # (part 5) the set without `pinned`; adds their |w0| to turnover_offset
+def soft_expressions(w, cs) -> dict[str, tuple[cp.Expression, float]]   # (part 5, Task 7) report name -> (value, true limit)
+    # the one definition of `turnover` and each `style:<name>`: cvxpy_constraints and the phase-1 problems of Task 10 both use it
 
 # vol_target.py
 def target_vol(limits, regime: RegimeState, *, as_of) -> float
@@ -207,7 +214,8 @@ def benchmark_betas(model, symbols, benchmark) -> pd.Series
 class PodInput:                # pod, status, budget, mandate, book, mu, horizon_days, shrink_only, weights, closed: Mapping[str, str], alerts, book_as_of, proposal_as_of
 @dataclass(frozen=True, eq=False)
 class OptimizerResult:         # target: TargetPortfolio, report: OptimizerReport, pod_mu, pod_horizons
-def solve_mvo(mu, cs, *, risk_aversion=None, costs=None, borrow=0.0, tie_break=0.0, solvers=...) -> MVOSolution
+def solve_mvo(mu, cs, *, risk_aversion=None, costs=None, borrow=0.0, tie_break=0.0, pinned=frozenset(), solvers=..., vol_tolerance=...) -> MVOSolution
+    # (part 5) names whose exact box is {0} are pinned as well; the two defaults are OptimizerConfig's, and `optimize` passes the config's values
 def optimize(pods: Sequence[PodInput], model, market, *, as_of, regime, config=None, calendar=None) -> OptimizerResult
 def pod_posteriors(proposals, model, *, as_of, universe, market=None, trust=None, config=None, calendar=None) -> dict[str, BLResult]
 def pod_inputs(proposals, posteriors, books, *, as_of, config=None, budgets=None, calendar=None) -> tuple[PodInput, ...]
@@ -296,7 +304,7 @@ Borrow on shorts only (R3): the brief's `‖w‖₁·borrow`, read with a borrow
 - [ ] **`opt_world.py`** (a helper module, like `bl_world.py`; dates `MODEL_DAY`, `AS_OF` from there):
   - `risk_model(n, *, seed, sectors, styles, x=None, specific=None, etfs=("SPY",))`: a valid `RiskModel` with `F = AAᵀ + εI`; `x` and `specific` can be set by hand; `diagonal_model(specific)` has zero style and sector exposure and a negligible market factor;
   - `loose_limits(**over)`: `max_gross` 5, single caps 1, net ±1, beta ±2, sector 1, style 5, turnover 10, `min_position` 0, `target_vol_annual` 0.99, very large ADV;
-  - builders `market(...)`, `regime(scalar)`, `view_pod(...)`, `weight_pod(...)`, `held_pod(...)`, `world500(seed)`;
+  - builders `market(...)`, `regime(scalar)`, `world500(seed)` (thin; Task 13 completes it). `view_pod`, `weight_pod` and `held_pod` need `PodInput`, so Task 8 adds them (part 5);
   - **`Oracle`**: first-principles numpy on the dense `P·model.cov()`. Gross, net, single names; beta from the SPY column; sector sums from the generator's own labels plus `etf_sectors`; `X[:, k]ᵀw`; ADV; shortability; turnover; `√(wᵀΣw)`. It imports nothing from `atlas.portfolio.constraints` or `vol_target`.
 - [ ] **Builder:** sorts symbols; maps sector SPDRs to sectors and leaves other ETFs uncapped; raises `DataError` without SPY; unusable ADV (NaN, 0, negative, infinite) gives a shrink-only box against `w0`; a name missing from `shortable` is not shortable; styles are only the model's factors in `STYLE_NAMES`; `mandate` given builds the pod-level set; `box` is intersected.
 - [ ] **Margin (R4.1):** `net_min = 0` stays 0; `net_max = 0.40` becomes 0.399999; `net_min = 0.3` becomes 0.300001; a band no wider than 2e-6 is untouched; boxes, sides and shortability never move.
@@ -304,7 +312,19 @@ Borrow on shorts only (R3): the brief's `‖w‖₁·borrow`, read with a borrow
 - [ ] **`active_constraints`:** hand-built books at, just inside (5e-6) and clearly inside (1e-4) each limit; never lists pins, boxes or shortability.
 - [ ] The cvxpy families of this task: bounds, gross, net, vol. Family constraints are vectorised.
 
+### Task 5b — Fixes from the reviews of Tasks 2–5 (part 5)
+The reviewers found no wrong number and no breached limit, but 51 of 91 injected faults in `constraints.py` survived its tests. Their findings are in `artifacts/step-reviews/tasks-2-5-journal.jsonl` (ids T4-…, TS-…, T5-…). All are accepted except T4-2.
+- [ ] **Code, test-first:** `factor_form` and `benchmark_betas` refuse duplicated symbols, `ValueError` (T4-1). `_check_relaxed` refuses a value that is not finite or is below the true limit, in both `check_constraints` and `cvxpy_constraints` (T5-1).
+- [ ] **Oracle and helpers:** a NaN shortable flag means not shortable, in `market()` (which keeps the NaN) and in the `Oracle` (TS-7); `Oracle` refuses a non-finite weight (TS-8).
+- [ ] **Tests:** TS-1 (pod-level check and active set), TS-2 = T5-2 (long-short and all-short solves that must bind), TS-3 (box intersections), TS-4 (the 1e-9 tolerance on every family and exact bound, both sides), TS-5, TS-6, TS-9, TS-10, T5-3 (NAV in the ADV cap; every hard family refused in `relaxed`), T4-3 (63 sessions; a budget sum of 1 + 2e-9).
+- [ ] **Random books (TS-11):** at least 40 distinct, non-zero clean books by the oracle, and at least 5 breaching books per family, some just past a single limit.
+- [ ] **Guards the reviewers called low value,** cheap now and needed by Task 16: duplicated symbols in `weights` and in `w0`, a negative `vol_cap`, an infinite NAV, a name with a negative beta.
+- [ ] **Proof:** each new test is seen to fail against the fault it names (inject it in a scratch copy, never in the tree). The worklog lists fault → test. A fault left alive is listed with a reason.
+- [ ] **T4-2 → Backlog:** `portfolio_risk` takes the square root of a rounding-negative variance when F is singular (`ValueError: math domain error`). Stage 19's code; it fails safe and was not reachable with the shipped settings (0 of 5,000). State it in the `ex_ante_vol` docstring; every `opt_world` F stays strictly positive definite.
+
 ### Task 6 — `solve_mvo` and the closed forms (brief task 1; R2–R5; T:M2, T:M3, T:m3, N2, N6, N10–N12, N19, C14, C16, S:M5, S:M9, S:m6)
+**Structure (part 5).** `restrict` in `constraints.py` first (R15), test-first: it equals the set built on the remaining names, with the offset increased. Then **one** solver chain, which takes the problem, its solver-specific form and its post-check, and which Tasks 8 and 10 reuse for the tracking-error and phase-1 problems: do not write a second chain later. A solution that is not finite is a failed solver, tested by name (a NaN passes every `>`). A true infeasibility (no known point passes) is returned as such, apart from "every solver failed".
+
 All with `loose_limits()` unless stated; each closed-form test also asserts that the active set is exactly what it should be.
 - [ ] (a) **Penalty form,** no costs, no borrow: `w = Σ⁻¹μ/(2λ)` at λ = 5, to 1e-6 relative.
 - [ ] (b) **Cap form:** `w = σ′·Σ⁻¹μ/√(μᵀΣ⁻¹μ)` with `σ′ = cap·(1 − 1e-6)`, to 1e-6; `λ_eff = √(μᵀΣ⁻¹μ)/(2σ′)` to 1e-5; a test pins the scalar cone form and `dual/(2·cap_used)`.
@@ -326,15 +346,18 @@ All with `loose_limits()` unless stated; each closed-form test also asserts that
 ## Part P2 — constraint families, two levels, vol targeting
 
 ### Task 7 — Every family binds (brief task 2; R10; T:M9, N8, C10, C17)
-- [ ] One test parametrised over `(family, constructor)` with ids: `gross`, `net_min`, `net_max`, `beta_min`, `beta_max`, `single_long`, `single_short`, `sector` (both signs), `style` (both signs), `adv`, `adv_unusable`, `not_shortable`, `unknown_shortable`, `turnover`, `vol`. For each:
+- [ ] One test parametrised over `(family, constructor)` with ids: `gross`, `net_min`, `net_max`, `beta_min`, `beta_max`, `single_long`, `single_short`, `sector` (both signs), `style` (both signs), `adv` (both signs, part 5), `adv_unusable`, `not_shortable`, `unknown_shortable`, `turnover`, `vol`. For each:
   - **counterfactual:** the same problem without this family only (`vol` keeps a finite gross) breaches it, by the oracle;
   - with it, the book sits within `_BIND_TOL` of the true limit;
   - `active_constraints` names it (not for shortability and the shrink-only box, which must hold exactly);
   - the oracle finds no other breach.
+  - (part 5) the `gross`, `vol` and `turnover` books hold longs **and** shorts, so that gross differs from net.
+- [ ] (part 5) `soft_expressions` (R15) is the only definition of turnover and the styles on the cvxpy side, and it equals the numpy side on random books to 1e-12.
 - [ ] Only momentum needs cutting while value is at its cap: both hold, and each style has its own entry.
 - [ ] A sector SPDR and the stocks of its sector share one cap; SPY is in no sector.
 
 ### Task 8 — Two levels and netting (brief task 3; R6, R7, R9, R11; T:M6–M8, N3, N15, N20, S:M1–M5, S:m1–m4, S:m8, S:m12, C1, C11, C18)
+- [ ] (part 5) `view_pod`, `weight_pod` and `held_pod` in `opt_world.py`, with `PodInput`.
 - [ ] **Level 1:** a view pod sits at `σ_p`; `mandate.max_gross`, `max_weight` and the side flags bind; a weight pod scales down only (vol and gross), never up; a held pod with slack caps comes back unchanged, exactly; a held pod above its budget only shrinks; budget 0 closes without a solve; a pod whose solvers all fail keeps its book exactly and the others go on; two pods share no variable (changing pod A leaves pod B's book bit-identical).
 - [ ] **Hedge view:** when gross binds before vol, a zero-alpha hedge gets no weight. Assert it, and document it (R2).
 - [ ] **Level 2, closed forms:** only vol binds → `w = s·t_eff·(1 − 1e-6)/σ(s)` to 1e-6. Only the beta cap binds, box slack → `w = s − Σ⁻¹a·(aᵀs − b′)/(aᵀΣ⁻¹a)` with `b′ = b − 1e-6`, to 1e-5.
@@ -400,6 +423,8 @@ Hypothesis draws a seed and structural choices; numpy builds the arrays, valid b
 - [ ] The same budget for a turnover-infeasible book: `RELAXED` and < 3.0 s.
 - [ ] SCS alone on `world500`: post-check passed. Record its time; if it is above 3 s or not `optimal`, ask.
 - [ ] Record the cold-call time.
+- [ ] (part 5) **OSQP alone on `world500`,** both levels: a reviewer saw it stop at its iteration limit after 22–25 s on 512 names. Record status and time. If one failing OSQP solve costs more than 3 s, report the iteration count that bounds it and ask. Never a wall-clock limit: reruns must be bit-identical.
+- [ ] (part 5) Record the time of `build_constraint_set`; `_sectors` took 0.07 s of 0.11 s, and a pod-level set does not need it.
 
 **End of P3:** the part's tests, push, CI, report.
 
@@ -410,7 +435,7 @@ Hypothesis draws a seed and structural choices; numpy builds the arrays, valid b
 ### Task 14 — Builders, API, docs (R6, R11, R15; T:m2, S:M1–M3, S:m3, S:m5, S:m9, C2, C4, C7–C9, C11, C18)
 - [ ] `pod_posteriors` equals `expected_returns` called with that pod's proposal alone; weight pods and pods without a proposal have none.
 - [ ] `pod_inputs`: **one test per row of both R6 tables**, each asserting status, reason, box and alert. Every drop reason is tested with and without another placed view. Ages: `max_weight_proposal_age_sessions` 0 accepts the same day and holds the day before; a proposal or book dated tomorrow raises `LookAheadError`. Budgets come from the config or the override.
-- [ ] The shared ADV-coverage helper in `quant/metrics/liquidity.py`; `liquidity_from_view` keeps its results (its tests stay unchanged). `market_inputs` with a fake `DataView`: coverage just below and at the minimum; ADV 0; a blocked symbol; `DataError` on shortability means not shortable; reindexed to `symbols`.
+- [ ] The shared ADV-coverage helper in `quant/metrics/liquidity.py`; `liquidity_from_view` keeps its results (its tests stay unchanged). `market_inputs` with a fake `DataView`: coverage just below and at the minimum; ADV 0; a blocked symbol; `DataError` on shortability means not shortable; reindexed to `symbols`; (part 5) `shortable` holds real booleans, because a text such as "N" would read as shortable.
 - [ ] `atlas.portfolio` exports: `STAGE_42_OPTIMIZER`, `STAGE_42_CONSTRAINTS`, `STAGE_42_VOL_TARGET` in `test_public_api`. Every public callable has a docstring with units; each module docstring has `**Units.**` and `**The maths**`.
 - [ ] **`docs/optimizer.md`:** the objective and λ, the two levels, budgets and `t_eff`, the R6 tables, families and relaxation, what `KEPT_BOOK` does, the alerts, the config keys, and the limits: ±0.5% is **in-model** accuracy; the model has under-predicted risk by 6–10% on average (bias 1.856 in 2020); snapshots are month-end; the turnover cap is per call; dust can break pairs; a hedge view gets no weight when gross binds first. `test_optimizer_docs.py` pins the headings and the in-model sentence.
 - [ ] `docs/black-litterman.md`: edit only inside its existing sections; keep the 13 headings and the 11 names; never write "without spillover from the other pods"; add the pointer to `optimizer.md` and its test.
