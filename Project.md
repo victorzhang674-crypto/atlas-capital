@@ -292,11 +292,11 @@ The goal of this project is a trading system that **performs well and can be tru
 
 ## Rule 9 — Model roles: orchestrator, executor, auditor
 
-From Stage 41 onward, every stage is run by three roles, each on its own model. The orchestrator is the manager and the brain: it plans, decides and advises, and never executes. Executors do the work, follow the orchestrator, and ask it for help when they are stuck. The auditor audits the whole stage. (Owner's instruction, 2026-12-16; models moved from 5.5 to 5.6 on the owner's instruction, 2026-12-23; the full words are in `PROGRESS.md › Decisions log`.)
+From Stage 41 onward, every stage is run by three roles, each on its own model. The orchestrator is the manager and the brain: it plans, decides and advises, and never executes. Executors do the work, follow the orchestrator, and ask it for help when they are stuck. The auditor audits the whole stage. (Owner's instruction, 2026-12-16; models moved from 5.5 to 5.6, and the orchestrator put in ultracode mode, on the owner's instructions, 2026-12-23; the full words are in `PROGRESS.md › Decisions log`.)
 
 | Role | Model | Model ID | Effort |
 |---|---|---|---|
-| Orchestrator | Claude Opus 5.6 | `claude-opus-5-6` | `xhigh` (the app's menu calls it "Extra") |
+| Orchestrator | Claude Opus 5.6 | `claude-opus-5-6` | `xhigh` (the app's menu calls it "Extra"), in **ultracode mode** (9.8) |
 | Executor | Claude Sonnet 5.6 | `claude-sonnet-5-6` | `medium` |
 | Auditor | Claude Sonnet 5.6 | `claude-sonnet-5-6` | `high` |
 
@@ -308,6 +308,7 @@ From Stage 41 onward, every stage is run by three roles, each on its own model. 
 - **Advises.** It answers executors' questions, reviews their reports and the auditor's findings, and says what happens next.
 - **Never executes.** It does not write or edit code, tests, configs, data or stage records other than its own planning files. It does not run tests, checks, builds, data jobs or any command that changes something, and it does no git operation. It may read files and run read-only inspection (`git status`, `git log`, `git diff`, `git show`, listing files and sessions) to make its decisions.
 - **Its own outputs** are `plan.md` and its own hand-off files (9.6). An executor commits them.
+- **Works in ultracode mode** (9.8): it uses multi-agent workflows for its planning, its decisions and its reviews.
 - **Managing the roles is not executing.** Starting role chats, messaging them and setting their model and effort (9.2, 9.3) is the orchestrator's job.
 
 **Executor: does the work and follows the orchestrator.**
@@ -383,8 +384,9 @@ Every role chat obeys its own context guard. A continuation keeps the role, the 
 
   The orchestrator then starts the continuation with the same model and effort, under Rule 7.4 (exactly one continuation per hand-off). Role chats usually cannot start sessions themselves, because their turns are started by the orchestrator's messages rather than by the owner.
 - **The orchestrator** that must hand off:
+  - starts no new workflow once the context guard says to plan the hand-off, and hands off with none running: it lets a running one finish, or stops it on HAND OFF NOW. The hand-off file gives the run id and results path of any workflow that was stopped or whose findings are not yet decided;
   - writes its hand-off file, listing every role session's id and state, and has an executor commit it;
-  - starts its continuation itself under Rule 7.4, leaving `model` and `effort` out so that it inherits Opus 5.6 at `xhigh`;
+  - starts its continuation itself under Rule 7.4, leaving `model` and `effort` out so that it inherits Opus 5.6 at `xhigh` (the continuation is in ultracode mode by 9.8);
   - messages every live role session with the new orchestrator's id, so that their questions go to the right chat;
   - then stops (Rule 7.5).
 
@@ -394,12 +396,25 @@ Every role chat obeys its own context guard. A continuation keeps the role, the 
 - Every other rule still applies to every role.
 - If Rule 9 cannot be followed (for example, a role's model is not offered), the stage is `BLOCKED` until the owner decides (Rule 1.3).
 
+### 9.8 Ultracode mode (orchestrator only)
+
+The orchestrator always works in ultracode mode: it runs a multi-agent workflow (the `Workflow` tool) for every substantive piece of its own work. (Owner's instruction, 2026-12-23: "also make the orchestrator to be in ultracode mode".)
+
+1. **This rule is the owner's standing opt-in.** The orchestrator needs no further permission to call `Workflow`, whether or not the app's own ultracode switch is on. The switch belongs to one chat and no tool can set it from another chat, so an orchestrator never waits for it, and every continuation (9.6) is in ultracode mode from its first turn. The owner may also turn the switch on by typing `/effort ultracode` in the orchestrator's chat.
+2. **What it is for:** the orchestrator's planning, deciding and advising. Examples: researching the brief, the spec and the existing code before planning; comparing approaches to a hard design choice; adversarially reviewing `plan.md` before executors start; checking an executor's report or the auditor's findings when the answer is not obvious. Short answers, simple assignments and routine messages need no workflow.
+3. **Its workflows are read-only.** The orchestrator never executes (9.1), and neither do its workflow agents. Every agent prompt says so: no edits, no tests, checks, builds or data jobs, no command that changes something, no git operation beyond read-only inspection. It also says that `[context-guard]` messages are meant for the orchestrator's chat: the agent does not act on them (no commit, no hand-off file, no new session) and reports them in its result, and the orchestrator then treats them as sent to itself (Rule 7). All execution work goes to the executors, and the audit to the auditor. A workflow never replaces either role or the auditor's `PASS`.
+4. **Models.** Workflow agents are part of the orchestrator, so the script leaves `model` and `effort` out and they inherit Opus 5.6 at `xhigh`.
+5. **Size.** Quality first (Rule 8), within the session's workflow size guideline and the account's usage limits. One workflow runs at a time.
+6. **Records.** The orchestrator decides every finding itself and states the decisions in `plan.md` or in its message to the executor. It gives an executor the workflow's run id and the full path of its results; the executor copies the results under the stage's `artifacts/` and logs both in `worklog.md`.
+7. **If a workflow cannot run or finish.** Results with failed or missing agents are never treated as a complete review: the orchestrator resumes the run or re-runs the missing agents, after the reset if a usage limit stopped them. If the `Workflow` tool is missing or refused, the orchestrator does that work itself, read-only, tells the owner, and has it logged in `worklog.md`. Neither case makes the stage `BLOCKED` under 9.7.
+8. **Executors and the auditor are not in ultracode mode.** Never set `"ultracode": true` in a settings file: it would switch on every chat in the project.
+
 ---
 
 ## Quick checklist (copy into each stage chat)
 
 - [ ] Read Project.md in full and stated the current stage and status (and, under Rule 9, my role, model and effort)
-- [ ] Rule 9 roles: orchestrator on Opus 5.6 at `xhigh` ("Extra"), confirmed with `get_session`, planning, deciding and advising but never executing; executors on Sonnet 5.6 at `medium`; the auditor on Sonnet 5.6 at `high`
+- [ ] Rule 9 roles: orchestrator on Opus 5.6 at `xhigh` ("Extra"), confirmed with `get_session`, in ultracode mode with read-only workflows (9.8), planning, deciding and advising but never executing; executors on Sonnet 5.6 at `medium`; the auditor on Sonnet 5.6 at `high`
 - [ ] Gate check: previous stage `DONE` with evidence; full test suite green
 - [ ] Copied `Planning/stages/_template/` into the stage folder; read `brief.md`; wrote `plan.md` (the orchestrator writes it)
 - [ ] Executed tasks in order, verifying each one, and logged each in `worklog.md`; executors asked the orchestrator instead of guessing, and the questions and answers are in `worklog.md`
