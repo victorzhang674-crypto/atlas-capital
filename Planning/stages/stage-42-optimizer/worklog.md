@@ -14,3 +14,9 @@ Append entries in order. Record failures and dead ends as honestly as successes.
 - Copied the raw planning records into `artifacts/plan-review/`: `review-v1-journal.jsonl` (4 reviewers, 88 findings, in the order codebase, testability, maths, safety) and `research-journal.jsonl` (5 research reports). Sources: the orchestrator's workflow journals `wf_a9310557-336` and `wf_efcf3c21-f36`. Scanned both for secrets (key, token and private-key patterns): none found.
 - `plan.md` and `handoffs/handoff-1.md` committed exactly as the orchestrator wrote them. No code, tests or config touched; no `plan.md` task started.
 - Next: wait for the next orchestrator's message (or a fresh executor start).
+
+## 2026-12-23 — Orchestrator hand-off 2 (executor, session `local_0d7b3b2e-c4b0-4853-9a52-3324f3a528b1`, `claude-sonnet-5-6`, medium; confirmed with `get_session` self)
+- Did: the orchestrator (`local_c9dfc17f-d2ad-4536-9e17-046d4c2aa144`) asked me to add a role-model row to the Decisions log, with a line saying the rule-file change awaited the owner's approval. Before editing, I found that the owner had since approved it ("yes, keep opus 5.6 and update the rule files", chat `local_5aadd5fb-a1f4-432d-9370-36e57ef1860b`), so I asked how to record it. My first message was not delivered; I sent it again.
+- Answer: do not write the row or edit the rule files. The change is already on `main` as `431c59e` (rule files, `02-stage-protocol.md`, the `verification.md` template and the Decisions-log row); merge `main` into the stage branch instead. The orchestrator's earlier row request is withdrawn.
+- Orchestrator hand-off 2 is `handoffs/handoff-2.md` (written by the orchestrator, committed unchanged). No code, tests or config touched; no `plan.md` task started.
+- Next: merge `main`, re-run `uv run pytest -q` and `make check`, record, push.
