@@ -68,3 +68,7 @@ Append entries in order. Record failures and dead ends as honestly as successes.
 - Files: `src/atlas/portfolio/vol_target.py`, the test, `pyproject.toml` (mypy override).
 - mypy override (deferred from Task 1): it lists `atlas.portfolio.vol_target` only. Listing `constraints` and `optimizer` too made mypy report `unused section(s)`, so **Task 5 adds `atlas.portfolio.constraints` and Task 6 `atlas.portfolio.optimizer`** to the override's `module` list in `pyproject.toml`.
 - Choices the plan leaves open: a pod with a vol but no vol budget, and a negative or non-finite vol, budget or fund target, raise `ValueError`. The package API (`atlas.portfolio.__init__`) is left to Task 14.
+
+## 2026-12-23 — CI and push after Task 4 (executor, Agent subagent of `local_154b734e-d720-4063-b6cd-9458de8fb785`, `claude-sonnet-5-6`, medium)
+- CI run 51396121578 on `3778f716f6daebe9ab7478b604d947a27574b545` (plan v2, decisions): **success**, finished 18:01:35 UTC (`make check` 21 min, `make test-integration` 4 min). It was still running when Task 4 was committed, so the push waited for it.
+- Next: push the branch (`5fbf220`, `243f3dd`, Tasks 2–4 as `cdcfa2e`, `7003352`, `334c8c5`, and this record). Its CI result is not waited for here: the next executor checks it on the pushed SHA.
