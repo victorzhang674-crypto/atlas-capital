@@ -11,10 +11,13 @@ requires-python = ">=3.12,<3.13"
 # Stage 21, which brings scikit-learn; threadpoolctl from Stage 21 for single-threaded,
 # reproducible HMM fits; jinja2 from Stage 26 for the versioned agent prompt templates; chromadb
 # from Stage 27 for agent memory; langgraph and langgraph-checkpoint-sqlite from Stage 28 for the
-# fund graph and its SQLite checkpoints).
+# fund graph and its SQLite checkpoints; cvxpy, clarabel, scs and osqp from Stage 42 for the
+# portfolio optimizer, the solvers listed by name because the config names them).
 dependencies = [
     "arch>=8.0",
     "chromadb>=1.5",
+    "clarabel>=0.11",
+    "cvxpy>=1.9",
     "duckdb>=2.0",
     "exchange-calendars>=4.5",
     "hmmlearn>=0.3",
@@ -24,6 +27,7 @@ dependencies = [
     "langgraph-checkpoint-sqlite>=3.1",
     "lxml>=5.0",
     "matplotlib>=3.11",
+    "osqp>=1.0",
     "pandas>=3.0",
     "pyarrow>=19.0",
     "pydantic>=2.9",
@@ -33,6 +37,7 @@ dependencies = [
     "pyyaml>=6.0",
     "rapidfuzz>=3.9",
     "rich>=13.7",
+    "scs>=3.2.4",
     "structlog>=24.1",
     "threadpoolctl>=3.1",
     "typer>=0.12",

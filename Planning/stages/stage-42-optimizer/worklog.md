@@ -36,3 +36,12 @@ Append entries in order. Record failures and dead ends as honestly as successes.
 - Saved the finding printer as `artifacts/plan-review/show_findings.py` (the hand-off 3 script, ids from `sys.argv`, journal path relative to the script; typed and documented so ruff passes). `safety:M10` prints.
 - `plan.md` committed unchanged (the orchestrator's finished v2). `PROGRESS.md`: 12 Decisions-log rows and the Backlog rows from the plan; "Last updated" line. Two risk-model-bias items aimed at Stage 19 / 42 merged into one; the context-guard row went into the existing context-guard item instead of a duplicate.
 - `verification.md`: the two `claude-sonnet-5-5` mentions changed to `claude-sonnet-5-6`. No code, tests or config touched; Task 1 not started.
+
+## 2026-12-23 — Part P1 assigned (executor, session `local_0d7b3b2e-c4b0-4853-9a52-3324f3a528b1`, `claude-sonnet-5-6`, medium)
+- The orchestrator (`local_154b734e-d720-4063-b6cd-9458de8fb785`) gave P1 (Tasks 1–6) to this executor instead of a fresh one, because it cannot start a session from its current turn.
+
+## 2026-12-23 — Task 1: dependencies (executor, same session)
+- Test added: `tests/unit/test_dependency_floors.py::test_cvxpy_and_solvers_are_runtime_dependencies`. Red: 1 failed (no `cvxpy>=` requirement), 4 passed. Green: 5 passed.
+- Files: `pyproject.toml` (`clarabel>=0.11`, `cvxpy>=1.9`, `osqp>=1.0`, `scs>=3.2.4`, comment), `uv.lock`, the test.
+- Resolved: cvxpy 1.10.0, clarabel 0.11.1, scs 3.4.0, osqp 1.1.3, highspy 1.16.1 (the probe had cvxpy 1.9.4 / scs 3.3.2; newer releases). numpy 2.5.4 and scipy 1.18.1 unchanged.
+- `cvxpy.installed_solvers()` → CLARABEL, SCS, SCIPY, HIGHS, OSQP. `uv run mypy src/atlas` clean. The C6 mypy override waits for the first of the three modules.

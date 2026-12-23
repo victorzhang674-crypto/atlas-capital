@@ -56,3 +56,15 @@ def test_arch_is_a_runtime_dependency(pyproject: dict[str, object]) -> None:
     project = pyproject["project"]
     assert isinstance(project, dict)
     assert _floor(project["dependencies"], "arch") >= (8, 0)
+
+
+def test_cvxpy_and_solvers_are_runtime_dependencies(pyproject: dict[str, object]) -> None:
+    # Stage 42: the portfolio optimizer (`atlas.portfolio.optimizer`) models with cvxpy, and
+    # the config names its solvers (CLARABEL, SCS, OSQP), so each is a direct runtime
+    # dependency with a floor, not just a transitive one.
+    project = pyproject["project"]
+    assert isinstance(project, dict)
+    assert _floor(project["dependencies"], "cvxpy") >= (1, 9)
+    assert _floor(project["dependencies"], "clarabel") >= (0, 11)
+    assert _floor(project["dependencies"], "scs") >= (3, 2, 4)
+    assert _floor(project["dependencies"], "osqp") >= (1, 0)
