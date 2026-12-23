@@ -20,3 +20,9 @@ Append entries in order. Record failures and dead ends as honestly as successes.
 - Answer: do not write the row or edit the rule files. The change is already on `main` as `431c59e` (rule files, `02-stage-protocol.md`, the `verification.md` template and the Decisions-log row); merge `main` into the stage branch instead. The orchestrator's earlier row request is withdrawn.
 - Orchestrator hand-off 2 is `handoffs/handoff-2.md` (written by the orchestrator, committed unchanged). No code, tests or config touched; no `plan.md` task started.
 - Next: merge `main`, re-run `uv run pytest -q` and `make check`, record, push.
+
+## 2026-12-23 — Orchestrator hand-off 3 (executor, session `local_0d7b3b2e-c4b0-4853-9a52-3324f3a528b1`, `claude-sonnet-5-6`, medium)
+- The orchestrator chat (part 3, `local_e5aa6ff0-ae47-475d-8e48-b8c65bf0f6eb`) was compacted at 380,730 tokens, so a new orchestrator takes over (Rule 7.7).
+- `plan.md` now holds an **unfinished** draft of plan v2 (readings R1–R17 only); it is not for execution.
+- The post-merge `uv run pytest -q` / `make check` run, started on `3168274`, was still going at that point. Only Markdown files under `Planning/` changed while it ran.
+- Committed `plan.md` and `handoffs/handoff-3.md` exactly as the orchestrator wrote them, with this entry. No code, tests or config touched; no `plan.md` task started. Not pushed yet: the push follows the post-merge checks.
