@@ -26,3 +26,13 @@ Append entries in order. Record failures and dead ends as honestly as successes.
 - `plan.md` now holds an **unfinished** draft of plan v2 (readings R1–R17 only); it is not for execution.
 - The post-merge `uv run pytest -q` / `make check` run, started on `3168274`, was still going at that point. Only Markdown files under `Planning/` changed while it ran.
 - Committed `plan.md` and `handoffs/handoff-3.md` exactly as the orchestrator wrote them, with this entry. No code, tests or config touched; no `plan.md` task started. Not pushed yet: the push follows the post-merge checks.
+
+## 2026-12-23 — Post-merge checks on `3168274` (executor, session `local_0d7b3b2e-c4b0-4853-9a52-3324f3a528b1`, `claude-sonnet-5-6`, medium)
+- Ran: `uv run pytest -q` → **9440 passed, 92 deselected in 957.94 s**, exit 0 (17:05:10 → 17:21:15 UTC). Output: `artifacts/merge-pytest-3168274.txt`.
+- Ran: `make check` → exit 0: ruff all checks passed, 726 files already formatted, mypy no issues in 240 source files, 9437 passed in 663.56 s, then 3 timing tests passed (17:21:15 → 17:33:31 UTC). Output: `artifacts/merge-make-check-3168274.txt`.
+- The run started on `3168274`. Only Markdown files under `Planning/` changed while it ran (hand-off 3 commit `0490f82`, then the orchestrator's `plan.md` edits).
+
+## 2026-12-23 — Task 0b: records (executor, same session, orchestrator `local_154b734e-d720-4063-b6cd-9458de8fb785`)
+- Saved the finding printer as `artifacts/plan-review/show_findings.py` (the hand-off 3 script, ids from `sys.argv`, journal path relative to the script; typed and documented so ruff passes). `safety:M10` prints.
+- `plan.md` committed unchanged (the orchestrator's finished v2). `PROGRESS.md`: 12 Decisions-log rows and the Backlog rows from the plan; "Last updated" line. Two risk-model-bias items aimed at Stage 19 / 42 merged into one; the context-guard row went into the existing context-guard item instead of a duplicate.
+- `verification.md`: the two `claude-sonnet-5-5` mentions changed to `claude-sonnet-5-6`. No code, tests or config touched; Task 1 not started.
