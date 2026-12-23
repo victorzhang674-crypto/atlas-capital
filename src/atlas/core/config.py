@@ -112,7 +112,11 @@ def _default_drawdown_tiers() -> tuple[DrawdownTier, ...]:
 
 class LimitsConfig(_Frozen):
     """Every risk limit in spec §9. Exposures are fractions of NAV; VaR/CVaR/stress are
-    1-day losses as fractions of NAV; style exposure is in cross-sectional sigmas."""
+    1-day losses as fractions of NAV; style exposure is in cross-sectional sigmas.
+
+    `max_turnover` ((0, 10]): the most Sum|w - w0| of one optimiser run, a fraction of NAV
+    (Stage 42; a soft limit). `min_position` ([0, 1), below both single-name caps): a
+    non-zero position smaller than this is dust and is dropped (Stage 42)."""
 
     target_vol_annual: _OpenFrac = 0.10
     max_gross: Annotated[float, Field(gt=0, le=5)] = 2.00
@@ -133,6 +137,8 @@ class LimitsConfig(_Frozen):
     cvar_confidence: _Confidence = 0.975
     max_cvar: _OpenFrac = 0.025
     max_stress_loss: _OpenFrac = 0.15
+    max_turnover: Annotated[float, BeforeValidator(reject_bool), Field(gt=0, le=10)] = 1.00
+    min_position: Annotated[float, BeforeValidator(reject_bool), Field(ge=0, lt=1)] = 0.0025
     drawdown_tiers: tuple[DrawdownTier, ...] = Field(default_factory=_default_drawdown_tiers)
     pod_stops: PodStops = Field(default_factory=PodStops)
 
@@ -143,6 +149,11 @@ class LimitsConfig(_Frozen):
         if self.beta_min >= self.beta_max:
             raise ValueError(
                 f"beta_min ({self.beta_min}) must be less than beta_max ({self.beta_max})"
+            )
+        if self.min_position >= min(self.max_single_long, self.max_single_short):
+            raise ValueError(
+                f"min_position ({self.min_position}) must be below max_single_long "
+                f"({self.max_single_long}) and max_single_short ({self.max_single_short})"
             )
         tiers = self.drawdown_tiers
         if not tiers:
@@ -2834,12 +2845,83 @@ class BlackLittermanConfig(_Frozen):
         return self
 
 
+def _default_etf_sectors() -> FrozenDict[str, str]:
+    return FrozenDict(
+        {
+            "XLB": "Materials",
+            "XLC": "Communication Services",
+            "XLE": "Energy",
+            "XLF": "Financials",
+            "XLI": "Industrials",
+            "XLK": "Information Technology",
+            "XLP": "Consumer Staples",
+            "XLRE": "Real Estate",
+            "XLU": "Utilities",
+            "XLV": "Health Care",
+            "XLY": "Consumer Discretionary",
+        }
+    )
+
+
+class OptimizerConfig(_Frozen):
+    """The portfolio optimiser (Stage 42, `atlas.portfolio.optimizer`).
+
+    `solvers` (tried in order): CLARABEL, SCS, OSQP. `cost_aversion` ((0, 10]): multiplier on
+    the one-way trading cost, 2 because a position is opened and later closed.
+    `borrow_aversion` ([0, 10]): multiplier on the annual borrow fee of shorts.
+    `held_horizon_sessions` (1-504): the cost horizon of a held name that has no view.
+    `relaxation_order` (turnover, style; first = given up first; may be empty): the soft
+    limits that may be relaxed when the fund problem is infeasible. `vol_tolerance`
+    ((0, 0.1]): relative accuracy of the vol target. `max_weight_proposal_age_sessions`
+    (0-252; 0 = same day): an older target-weight proposal is not traded on.
+    `dust_alert_share` ((0, 1]): alert when dust removes more than this share of a pod's
+    gross. `etf_sectors`: the sector of each sector ETF, for the sector net cap; every value
+    is a sector of `quant.risk_model.factor_model.sectors`.
+    """
+
+    solvers: Annotated[tuple[Literal["CLARABEL", "SCS", "OSQP"], ...], Field(min_length=1)] = (
+        "CLARABEL",
+        "SCS",
+        "OSQP",
+    )
+    cost_aversion: Annotated[_Num, Field(gt=0, le=10)] = 2.0
+    borrow_aversion: Annotated[_Num, Field(ge=0, le=10)] = 1.0
+    held_horizon_sessions: Annotated[_Int, Field(ge=1, le=504)] = 21
+    relaxation_order: tuple[Literal["turnover", "style"], ...] = ("turnover", "style")
+    vol_tolerance: Annotated[_Num, Field(gt=0, le=0.1)] = 0.005
+    max_weight_proposal_age_sessions: Annotated[_Int, Field(ge=0, le=252)] = 0
+    dust_alert_share: Annotated[_Num, Field(gt=0, le=1)] = 0.25
+    etf_sectors: FrozenMap[str, _Name] = Field(default_factory=_default_etf_sectors)
+
+    @field_validator("etf_sectors", mode="before")
+    @classmethod
+    def _normalise_tickers(cls, value: object) -> object:
+        if not isinstance(value, Mapping):
+            return value
+        out: dict[str, object] = {}
+        for raw, sector in value.items():
+            symbol = normalize_symbol(str(raw))
+            if symbol in out:
+                raise ValueError(f"etf_sectors lists {symbol} twice")
+            out[symbol] = sector
+        return out
+
+    @field_validator("solvers", "relaxation_order", mode="after")
+    @classmethod
+    def _no_repeats(cls, value: tuple[str, ...]) -> tuple[str, ...]:
+        if len(set(value)) != len(value):
+            raise ValueError(f"duplicate entries: {list(value)}")
+        return value
+
+
 class PortfolioConfig(_Frozen):
     """Portfolio management (Phase 5). `screening`: the research funnel (Stage 37).
-    `black_litterman`: the views-to-returns step (Stage 41)."""
+    `black_litterman`: the views-to-returns step (Stage 41). `optimizer`: the constrained
+    optimiser (Stage 42)."""
 
     screening: ScreeningConfig = Field(default_factory=ScreeningConfig)
     black_litterman: BlackLittermanConfig = Field(default_factory=BlackLittermanConfig)
+    optimizer: OptimizerConfig = Field(default_factory=OptimizerConfig)
 
 
 class AtlasConfig(BaseSettings):
@@ -2906,6 +2988,19 @@ class AtlasConfig(BaseSettings):
             raise ValueError(
                 f"portfolio.screening.universe: unknown universe {name!r}; known: {known}"
             )
+        return self
+
+    @model_validator(mode="after")
+    def _check_etf_sectors(self) -> Self:
+        """Every `portfolio.optimizer.etf_sectors` value is a sector of the risk model (Stage
+        42: a misspelt sector would leave its ETF outside the sector net cap)."""
+        known = self.quant.risk_model.factor_model.sectors
+        for symbol, sector in self.portfolio.optimizer.etf_sectors.items():
+            if sector not in known:
+                raise ValueError(
+                    f"portfolio.optimizer.etf_sectors.{symbol}: unknown sector {sector!r}; "
+                    f"known: {', '.join(known)}"
+                )
         return self
 
     @classmethod

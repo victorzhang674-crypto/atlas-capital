@@ -21,6 +21,8 @@ max_var: 0.015  # 1-day 95% VaR cap (1.5% NAV)
 cvar_confidence: 0.975  # confidence level of the 1-day CVaR (expected shortfall)
 max_cvar: 0.025  # 1-day 97.5% CVaR cap (2.5% NAV)
 max_stress_loss: 0.15  # worst historical stress scenario loss cap (15% NAV)
+max_turnover: 1.00  # most sum of |weight change| in one optimiser run (100% NAV); a soft limit (Stage 42)
+min_position: 0.0025  # dust: a smaller non-zero position is dropped (0.25% NAV); below both single-name caps
 
 # Fund drawdown circuit breakers, strictly increasing by drawdown (Stage 45 runs them).
 # drawdown: from the high-water mark; degross_frac: share of gross to cut;

@@ -705,6 +705,28 @@ portfolio:
     min_confidence: 0.000001  # a view with a smaller effective confidence is dropped (negligible_confidence); below max_confidence
     max_proposal_age_sessions: 10  # a proposal older than this many sessions is dropped as stale
     max_model_age_sessions: 30  # a risk-model snapshot older than this many sessions is an error (snapshots are month-end)
+  # The constrained optimiser (Stage 42, atlas.portfolio.optimizer; docs/optimizer.md).
+  optimizer:
+    solvers: [CLARABEL, SCS, OSQP]  # tried in this order; OSQP solves a QP form (it cannot solve the vol cone)
+    cost_aversion: 2.0  # multiplier on the one-way half spread (a position is opened and later closed), in (0, 10]
+    borrow_aversion: 1.0  # multiplier on the annual borrow fee of shorts, in [0, 10]
+    held_horizon_sessions: 21  # cost horizon of a held name with no view, sessions (1-504)
+    relaxation_order: [turnover, style]  # soft limits given up when the fund problem is infeasible, first = given up first
+    vol_tolerance: 0.005  # relative accuracy of the vol target (0.5%), in (0, 0.1]
+    max_weight_proposal_age_sessions: 0  # a target-weight proposal older than this is not traded on (0 = same day), 0-252
+    dust_alert_share: 0.25  # alert when dust removes more than this share of a pod's gross, in (0, 1]
+    etf_sectors:  # sector of each sector ETF, for the sector net cap (values: the risk model's sectors)
+      XLB: Materials  # Materials Select Sector SPDR
+      XLC: Communication Services  # Communication Services Select Sector SPDR
+      XLE: Energy  # Energy Select Sector SPDR
+      XLF: Financials  # Financial Select Sector SPDR
+      XLI: Industrials  # Industrial Select Sector SPDR
+      XLK: Information Technology  # Technology Select Sector SPDR
+      XLP: Consumer Staples  # Consumer Staples Select Sector SPDR
+      XLRE: Real Estate  # Real Estate Select Sector SPDR
+      XLU: Utilities  # Utilities Select Sector SPDR
+      XLV: Health Care  # Health Care Select Sector SPDR
+      XLY: Consumer Discretionary  # Consumer Discretionary Select Sector SPDR
 
 # Backtest window and simulated costs.
 backtest:

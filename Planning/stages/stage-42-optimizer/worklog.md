@@ -48,3 +48,10 @@ Append entries in order. Record failures and dead ends as honestly as successes.
 
 ## 2026-12-23 — Executor hand-off (executor, session `local_0d7b3b2e-c4b0-4853-9a52-3324f3a528b1`, `claude-sonnet-5-6`, medium)
 - The context guard reported a compaction and 61% of the compaction point after Task 1. Stopped at the Task 1 boundary (Rule 7.7, 9.6) and wrote `handoffs/handoff-4.md`. CI run 51396121578 on `3778f71` was still in progress, so nothing was pushed (a push could cancel it).
+
+## 2026-12-23 — Task 2: config (executor, Agent subagent of `local_154b734e-d720-4063-b6cd-9458de8fb785`, `claude-sonnet-5-6`, medium)
+- Role note: the orchestrator ran this role through the `Agent` tool (Rule 9.2.5) because its turn was started by a session's message, on which the app does not start new sessions. P1 is split: Tasks 2–4 (this executor) and Tasks 5–6 (the next one).
+- Tests added: `tests/unit/portfolio/test_optimizer_config.py` (61 cases: defaults, shipped = defaults, key set = `model_fields`, comments, every bound, ticker normalisation, the sector cross-check, file override, env override).
+- Red: collection error, `cannot import name 'OptimizerConfig'`. Green: 61 passed; `tests/unit/core`, `tests/unit/portfolio` and the dependency floors 2192 passed (includes the three whole-config tests).
+- Files: `src/atlas/core/config.py` (`limits.max_turnover`, `limits.min_position` and its check against both single-name caps; `OptimizerConfig`; `PortfolioConfig.optimizer`; `AtlasConfig._check_etf_sectors`), `config/limits.yaml`, `config/fund.yaml`, the test.
+- Trade-off: `etf_sectors` keys are normalised before validation and two spellings of one ticker are refused (not silently collapsed). No model-age key (C8: BL's key is read).
