@@ -56,7 +56,7 @@ def settings(tmp_path: Path) -> Any:
     return cg.load_settings(
         {
             "ATLAS_CONTEXT_GUARD_STATE": str(tmp_path / "state"),
-            "ATLAS_CONTEXT_COMPACT_AT": "100000",
+            "ATLAS_CONTEXT_HANDOFF_AT": "100000",
             "ATLAS_CONTEXT_REMIND_EVERY": "3",
         }
     )
@@ -74,59 +74,60 @@ def test_context_is_the_last_main_chat_usage(tmp_path: Path) -> None:
         tmp_path / "t.jsonl",
         [_assistant(1_000), {"type": "user"}, _assistant(5_000), _assistant(9_999, sidechain=True)],
     )
-    reading = cg.read_context(path)
-    assert reading.tokens == 5_000  # input + cache read + cache write + output; subagent ignored
-    assert reading.compacted_at is None
+    # input + cache read + cache write + output; the subagent's usage is ignored
+    assert cg.read_context(path) == 5_000
 
 
 def test_compaction_boundary_resets_the_context(tmp_path: Path) -> None:
     path = _transcript(tmp_path / "t.jsonl", [_assistant(90_000), _boundary(91_000, 12_000)])
-    assert cg.read_context(path) == cg.ContextReading(tokens=12_000, compacted_at=91_000)
+    assert cg.read_context(path) == 12_000
     path = _transcript(
         tmp_path / "t2.jsonl", [_assistant(90_000), _boundary(91_000, 12_000), _assistant(15_000)]
     )
-    assert cg.read_context(path) == cg.ContextReading(tokens=15_000, compacted_at=91_000)
+    assert cg.read_context(path) == 15_000
 
 
 def test_reading_only_the_tail_drops_the_cut_line(tmp_path: Path) -> None:
     filler = [{"type": "user", "pad": "x" * 500} for _ in range(50)]
     path = _transcript(tmp_path / "t.jsonl", [_assistant(1_000), *filler, _assistant(7_000)])
-    assert cg.read_context(path, max_bytes=2_000).tokens == 7_000
-    assert cg.read_context(_transcript(tmp_path / "e.jsonl", [])).tokens is None
+    assert cg.read_context(path, max_bytes=2_000) == 7_000
+    assert cg.read_context(_transcript(tmp_path / "e.jsonl", [])) is None
 
 
 def test_garbage_lines_are_skipped(tmp_path: Path) -> None:
     path = tmp_path / "t.jsonl"
     path.write_text(json.dumps(_assistant(3_000)) + "\nnot json\n[1, 2]\n", encoding="utf-8")
-    assert cg.read_context(path).tokens == 3_000
+    assert cg.read_context(path) == 3_000
 
 
 # --- what the AI is told ----------------------------------------------------------------
 
 
-def test_quiet_below_the_warning_threshold(tmp_path: Path, settings: Any) -> None:
-    path = _transcript(tmp_path / "t.jsonl", [_assistant(59_000)])
-    assert cg.on_activity(_event(path), "PostToolUse", settings) is None
+def test_default_limit_is_just_under_one_million_tokens(tmp_path: Path) -> None:
+    default = cg.load_settings({"ATLAS_CONTEXT_GUARD_STATE": str(tmp_path / "state")})
+    assert default.handoff_at == 930_000
+    assert cg.CONTEXT_LIMIT == 1_000_000
+    for tokens in (400_000, 700_000, 929_999):
+        path = _transcript(tmp_path / f"{tokens}.jsonl", [_assistant(tokens)])
+        for hook in ("PostToolUse", "UserPromptSubmit"):
+            assert cg.on_activity(_event(path), hook, default) is None
+    path = _transcript(tmp_path / "full.jsonl", [_assistant(930_000)])
+    assert cg.on_activity(_event(path), "PostToolUse", default) is not None
 
 
-def test_warning_is_given_once(tmp_path: Path, settings: Any) -> None:
-    path = _transcript(tmp_path / "t.jsonl", [_assistant(61_000)])
-    reply = cg.on_activity(_event(path), "PostToolUse", settings)
-    assert reply is not None
-    text = reply["hookSpecificOutput"]["additionalContext"]
-    assert "61,000 tokens" in text and "Rule 7" in text and "plan the hand-off" in text
-    assert "decision" not in reply  # a warning does not block
-    assert cg.on_activity(_event(path), "PostToolUse", settings) is None
+@pytest.mark.parametrize("bad", ["", "abc", "0", "-5", "nan", "inf"])
+def test_bad_limit_falls_back_to_the_default(bad: str) -> None:
+    assert cg.load_settings({"ATLAS_CONTEXT_HANDOFF_AT": bad}).handoff_at == 930_000
 
 
-def test_urgent_blocks_and_repeats_every_n_calls(tmp_path: Path, settings: Any) -> None:
-    path = _transcript(tmp_path / "t.jsonl", [_assistant(80_000)])
+def test_hand_off_message_blocks_and_repeats_every_n_calls(tmp_path: Path, settings: Any) -> None:
+    path = _transcript(tmp_path / "t.jsonl", [_assistant(100_000)])
     replies = [cg.on_activity(_event(path), "PostToolUse", settings) for _ in range(8)]
     spoken = [i for i, r in enumerate(replies) if r is not None]
     assert spoken == [0, 4]  # first call, then after 3 quiet calls
     first = replies[0]
     assert first is not None and first["decision"] == "block"
-    assert "HAND OFF NOW" in first["reason"]
+    assert "100,000 tokens" in first["reason"] and "HAND OFF NOW" in first["reason"]
     assert cg.SESSION_TOOL in first["reason"] and '"user_asked"' in first["reason"]
     assert "hand_off_to_session" in first["reason"]  # told not to fork the full chat
 
@@ -134,7 +135,7 @@ def test_urgent_blocks_and_repeats_every_n_calls(tmp_path: Path, settings: Any) 
 def test_user_prompt_always_gets_the_urgent_reminder_without_blocking(
     tmp_path: Path, settings: Any
 ) -> None:
-    path = _transcript(tmp_path / "t.jsonl", [_assistant(80_000)])
+    path = _transcript(tmp_path / "t.jsonl", [_assistant(120_000)])
     for _ in range(2):
         reply = cg.on_activity(_event(path), "UserPromptSubmit", settings)
         assert reply is not None and "decision" not in reply
@@ -142,22 +143,38 @@ def test_user_prompt_always_gets_the_urgent_reminder_without_blocking(
 
 
 def test_starting_the_continuation_chat_silences_the_guard(tmp_path: Path, settings: Any) -> None:
-    path = _transcript(tmp_path / "t.jsonl", [_assistant(95_000)])
+    path = _transcript(tmp_path / "t.jsonl", [_assistant(105_000)])
     assert cg.on_activity(_event(path), "PostToolUse", settings) is not None
     assert cg.on_activity(_event(path, tool=cg.SESSION_TOOL), "PostToolUse", settings) is None
     for _ in range(5):
         assert cg.on_activity(_event(path), "PostToolUse", settings) is None
 
 
-def test_an_earlier_compaction_lowers_the_threshold(tmp_path: Path, settings: Any) -> None:
-    # compacted at 70k before: 50k is now past warn (60% of 70k = 42k)
-    path = _transcript(tmp_path / "t.jsonl", [_boundary(70_000, 10_000), _assistant(50_000)])
-    reply = cg.on_activity(_event(path), "PostToolUse", settings)
-    assert reply is not None and "~70,000" in reply["hookSpecificOutput"]["additionalContext"]
+def test_starting_a_role_chat_early_does_not_silence_the_guard(
+    tmp_path: Path, settings: Any
+) -> None:
+    # An orchestrator starts executors with the same tool (Rule 9.2), long before the limit.
+    path = _transcript(tmp_path / "t.jsonl", [_assistant(20_000)])
+    assert cg.on_activity(_event(path, tool=cg.SESSION_TOOL), "PostToolUse", settings) is None
+    _transcript(path, [_assistant(105_000)])
+    assert cg.on_activity(_event(path), "PostToolUse", settings) is not None
+
+
+def test_an_earlier_compaction_does_not_lower_the_limit(tmp_path: Path, settings: Any) -> None:
+    path = _transcript(tmp_path / "t.jsonl", [_boundary(35_000, 10_000), _assistant(90_000)])
+    assert cg.on_activity(_event(path), "PostToolUse", settings) is None
+
+
+def test_subagent_events_are_ignored(tmp_path: Path, settings: Any) -> None:
+    path = _transcript(tmp_path / "t.jsonl", [_assistant(105_000)])
+    subagent = {**_event(path), "agent_id": "a1", "agent_type": "general-purpose"}
+    assert cg.on_activity(subagent, "PostToolUse", settings) is None
+    # and it did not use up the main chat's message
+    assert cg.on_activity(_event(path), "PostToolUse", settings) is not None
 
 
 def test_sessions_are_tracked_separately(tmp_path: Path, settings: Any) -> None:
-    path = _transcript(tmp_path / "t.jsonl", [_assistant(61_000)])
+    path = _transcript(tmp_path / "t.jsonl", [_assistant(101_000)])
     assert cg.on_activity(_event(path, session="a"), "PostToolUse", settings) is not None
     assert cg.on_activity(_event(path, session="b"), "PostToolUse", settings) is not None
 
@@ -184,8 +201,7 @@ def test_pre_compact_snapshot_and_session_start_message(tmp_path: Path, settings
     project = _git_repo(tmp_path / "repo")
     path = _transcript(tmp_path / "t.jsonl", [_assistant(99_000)])
     event = {"session_id": "s1", "transcript_path": str(path), "trigger": "auto"}
-    reply = cg.on_pre_compact(event, settings, project)
-    assert "compacted" in reply["systemMessage"]
+    cg.on_pre_compact(event, settings, project)
     snapshots = list((project / ".context-guard").glob("precompact-s1-*.json"))
     assert len(snapshots) == 1
     snap = json.loads(snapshots[0].read_text(encoding="utf-8"))
@@ -198,23 +214,26 @@ def test_pre_compact_snapshot_and_session_start_message(tmp_path: Path, settings
     start = cg.on_session_start({"session_id": "s1", "source": "compact"}, settings)
     assert start is not None
     text = start["hookSpecificOutput"]["additionalContext"]
-    assert "COMPACTED" in text and "Rule 7.7" in text
+    assert "Rule 7.7" in text and "git status" in text
     assert str(snapshots[0]) in text and str(path) in text
-    # SessionStart already spoke, so the fallback stays quiet
-    small = _transcript(tmp_path / "t2.jsonl", [_assistant(10_000)])
-    assert cg.on_activity(_event(small), "PostToolUse", settings) is None
 
 
-def test_fallback_announces_compaction_once_if_session_start_did_not_run(
-    tmp_path: Path, settings: Any
-) -> None:
+def test_after_a_compaction_the_same_chat_carries_on(settings: Any) -> None:
+    start = cg.on_session_start({"session_id": "s1", "source": "compact"}, settings)
+    assert start is not None
+    text = start["hookSpecificOutput"]["additionalContext"]
+    assert "carry on in this chat" in text and "Do not start a new chat" in text
+    assert cg.SESSION_TOOL not in text and "HAND OFF" not in text
+
+
+def test_a_compaction_prepared_in_advance_is_not_announced(tmp_path: Path, settings: Any) -> None:
+    # The app fires PreCompact when it only prepares a compaction; nothing was compacted yet.
     project = _git_repo(tmp_path / "repo")
-    path = _transcript(tmp_path / "t.jsonl", [_assistant(99_000)])
-    cg.on_pre_compact({"session_id": "s1", "transcript_path": str(path)}, settings, project)
-    small = _transcript(tmp_path / "t2.jsonl", [_assistant(10_000)])
-    reply = cg.on_activity(_event(small), "PostToolUse", settings)
-    assert reply is not None and "Rule 7.7" in reply["hookSpecificOutput"]["additionalContext"]
-    assert cg.on_activity(_event(small), "PostToolUse", settings) is None
+    path = _transcript(tmp_path / "t.jsonl", [_assistant(60_000)])
+    event = {"session_id": "s1", "transcript_path": str(path)}
+    cg.on_pre_compact(event, settings, project)
+    assert cg.on_activity(_event(path), "PostToolUse", settings) is None
+    assert cg.on_activity(_event(path), "UserPromptSubmit", settings) is None
 
 
 # --- the script as the hooks run it -------------------------------------------------------
@@ -227,14 +246,14 @@ def _run(tmp_path: Path, hook: str, stdin: str) -> subprocess.CompletedProcess[s
         input=stdin,
         capture_output=True,
         text=True,
-        env={**env, "ATLAS_CONTEXT_COMPACT_AT": "100000"},
+        env={**env, "ATLAS_CONTEXT_HANDOFF_AT": "100000"},
         timeout=30,
         check=False,
     )
 
 
 def test_script_prints_hook_json_and_always_exits_zero(tmp_path: Path) -> None:
-    path = _transcript(tmp_path / "t.jsonl", [_assistant(80_000)])
+    path = _transcript(tmp_path / "t.jsonl", [_assistant(120_000)])
     done = _run(tmp_path, "post-tool-use", json.dumps(_event(path)))
     assert done.returncode == 0
     reply = json.loads(done.stdout)
@@ -262,6 +281,13 @@ def test_project_settings_wire_every_hook_to_the_guard() -> None:
         assert any(f'tools/context_guard.py" {argument}' in c for c in commands), event
     session_start = [g for g in hooks["SessionStart"] if "context_guard" in json.dumps(g)]
     assert session_start and session_start[0].get("matcher") == "compact"
+
+
+def test_project_settings_let_a_chat_use_its_whole_context() -> None:
+    # Without these the app compacts at about 367k tokens, or after an idle hour from 200k.
+    settings = json.loads((REPO / ".claude" / "settings.json").read_text(encoding="utf-8"))
+    assert settings["autoCompactWindow"] == cg.CONTEXT_LIMIT
+    assert settings["idleCompaction"] is False
 
 
 def test_rule_7_names_the_guard() -> None:

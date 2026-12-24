@@ -49,7 +49,7 @@ ask it when stuck; an auditor (Claude Sonnet 5.6, high) audits the whole stage b
 6. **Use no real network calls in unit tests.** Use recorded fixtures under `tests/fixtures/` (VCR-style JSON/Parquet) or fakes. Live-network tests are marked `@pytest.mark.live` and skipped by default.
 7. **Use no real LLM calls in unit tests.** Use `FakeLLM` (from Stage 24) with scripted responses. Live-LLM tests are marked `@pytest.mark.llm`.
 8. **Quality over convenience.** In every task, pick the approach that best serves a correct, point-in-time-honest, robust and well-performing trading system, not the quickest one. Cut no corners. Record meaningful trade-offs in `worklog.md`, and put out-of-scope improvements in the Backlog (`Project.md` Rule 8).
-9. **Hand off before context runs out.** The AI cannot see its own context size, so the context guard (`tools/context_guard.py`, run by the hooks in `.claude/settings.json`) measures it and says when: a `[context-guard]` message to plan the hand-off at 60% of the compaction point, and **HAND OFF NOW** at 75%. A context-guard message is obeyed at once. When it comes (or earlier, if the context is plainly close to full), stop at a safe boundary, commit, write `handoffs/handoff-<k>.md` and start the new chat yourself, instead of letting the chat be compacted (`Project.md` Rule 7; see §7).
+9. **Hand off only when the context is full.** A chat keeps working until its context reaches about 1 million tokens. The AI cannot see its own context size, so the context guard (`tools/context_guard.py`, run by the hooks in `.claude/settings.json`) measures it and says **HAND OFF NOW** from 930,000 tokens, which leaves room for the hand-off. The message is obeyed at once: stop at a safe boundary, commit, write `handoffs/handoff-<k>.md` and start the new chat yourself. Never hand off earlier because of size. If the chat is compacted before that, check the true state in git and the stage files and carry on in the same chat (`Project.md` Rule 7; see §7).
 10. **Do all git work yourself.** Branching, committing, merging `main` in, resolving conflicts and merging the finished stage into `main` are done and verified by the AI (`Project.md` Rule 6A).
 11. **Run every command yourself.** Installs, tests, checks, data syncs, backfills, servers and visual checks are all run and inspected by the AI. Long jobs run in the background. The owner is never asked to run or check something unless a `Project.md` Rule 6 exception applies, and then the AI states the exception, gives the exact command, and keeps the item `BLOCKED` until it sees real output.
 12. **Audit before DONE (`Project.md` Rule 9.1, 9.5).** The auditor checks that the output matches `plan.md` and `brief.md`, re-runs `uv run pytest -q`, `make check` and the brief's Verify commands itself, and checks that nothing is missing. It writes an `#### Audit — Stage NN — YYYY-MM-DD` block in `verification.md` (verdict `PASS` or `FAIL`, numbered findings) with raw output under `artifacts/audit/`. On `FAIL` the orchestrator assigns the fixes to an executor, and the auditor re-audits until `PASS`.
@@ -120,9 +120,9 @@ A stage is `DONE` only when **every** box below is ticked from checks **run in t
 Full evidence: [verification.md](stages/stage-NN-<slug>/verification.md)
 ```
 
-## 7. When a stage is too big, or the context runs low
+## 7. When the context is full
 
-Do not let the chat be compacted (`Project.md` Rule 7). Instead:
+When the context guard says HAND OFF NOW (about 1 million tokens, `Project.md` Rule 7), or the owner asks for a new chat:
 
 1. Stop at a safe, green test boundary.
 2. Commit `stage-NN (part k): …` on the stage branch, with the Rule 6A checks.
