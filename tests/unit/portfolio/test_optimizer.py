@@ -3,9 +3,11 @@ solver chain under it (plan R2-R5). Every solved book is judged by the independe
 its reported objective and vol are recomputed here on the dense annual covariance."""
 
 import dataclasses
+import inspect
 import math
 from collections.abc import Callable, Mapping, Sequence
 from typing import Any
+from weakref import WeakKeyDictionary
 
 import clarabel
 import cvxpy as cp
@@ -25,13 +27,14 @@ from opt_world import (
 )
 from structlog.testing import capture_logs
 
-from atlas.core.config import PodMandate
+from atlas.core.config import OptimizerConfig, PodMandate
 from atlas.portfolio import optimizer
 from atlas.portfolio.constraints import (
     ConstraintSet,
     active_constraints,
     build_constraint_set,
     check_constraints,
+    restrict,
 )
 from atlas.portfolio.optimizer import MVOSolution, solve_mvo
 from atlas.quant.risk_model.factor_model import MARKET, RiskModel
@@ -40,6 +43,11 @@ M = 1e-6
 """The margin the solver's caps are moved in by (plan R4)."""
 CAP = 0.05
 ALL_SOLVERS = ("CLARABEL", "SCS", "OSQP")
+
+
+_BUILT: "WeakKeyDictionary[ConstraintSet, tuple[Any, ...]]" = WeakKeyDictionary()
+"""What each set of `build` was made from, so that the `Oracle` judges it from the inputs and
+not from the set's own arrays."""
 
 
 def build(
@@ -54,16 +62,20 @@ def build(
     **kw: Any,
 ) -> ConstraintSet:
     """A pod-level set over the model's names (`cap=None`: no vol cap)."""
-    return build_constraint_set(
+    given_market = mk if mk is not None else market(model.symbols)
+    given_mandate = mandate if mandate is not None else PodMandate(max_gross=max_gross)
+    cs = build_constraint_set(
         model.symbols if symbols is None else symbols,
         model,
-        mk if mk is not None else market(model.symbols),
+        given_market,
         w0=pd.Series(dict(w0 or {}), dtype="float64"),
         config=config_with(),
         vol_cap=cap,
-        mandate=mandate if mandate is not None else PodMandate(max_gross=max_gross),
+        mandate=given_mandate,
         **kw,
     )
+    _BUILT[cs] = (given_mandate, given_market, kw.get("shrink_only", frozenset()), kw.get("box"))
+    return cs
 
 
 def series(cs: ConstraintSet, values: Any) -> pd.Series:
@@ -72,17 +84,29 @@ def series(cs: ConstraintSet, values: Any) -> pd.Series:
 
 
 def oracle_for(model: RiskModel, cs: ConstraintSet) -> Oracle:
-    mk = market(model.symbols)
+    """The independent judge of `cs`. For a set of `build` it gets the pod's sides, `max_weight`,
+    shrink-only names, box and market; otherwise (a set built by hand) the loose market."""
+    mandate, mk, shrink_only, box = _BUILT.get(
+        cs, (PodMandate(max_gross=cs.gross), market(model.symbols), frozenset(), None)
+    )
+    cap = 1.0 if mandate.max_weight is None else mandate.max_weight
+    low = dict.fromkeys(model.symbols, -math.inf if mandate.short_allowed else 0.0)
+    high = dict.fromkeys(model.symbols, math.inf if mandate.long_allowed else 0.0)
+    if box is not None:
+        low = {s: max(v, float(box[0].get(s, v))) for s, v in low.items()}
+        high = {s: min(v, float(box[1].get(s, v))) for s, v in high.items()}
     return Oracle(
         model,
         mk.nav,
         mk.adv_usd.to_dict(),
         mk.shortable.to_dict(),
-        loose_limits(max_gross=cs.gross),
+        loose_limits(max_gross=cs.gross, max_single_long=cap, max_single_short=cap),
         labels=sector_labels(sum(s.startswith("S0") for s in model.symbols)),
         w0=dict(zip(cs.symbols, cs.w0.tolist(), strict=True)),
         vol_cap=cs.vol_cap,
         turnover_offset=cs.turnover_offset,
+        shrink_only=shrink_only,
+        box=(low, high),
     )
 
 
@@ -596,12 +620,20 @@ def test_h_a_chain_without_solvers_raises() -> None:
         optimizer._solve_chain((), never, never, (), labels={"problem": "mvo"})
 
 
-def boxed(model: RiskModel, lows: Mapping[str, float], **kw: Any) -> ConstraintSet:
-    lower = pd.Series(-1.0, index=list(model.symbols))
-    upper = pd.Series(1.0, index=list(model.symbols))
+def boxed(
+    model: RiskModel,
+    lows: Mapping[str, float],
+    *,
+    upper: Mapping[str, float] | None = None,
+    **kw: Any,
+) -> ConstraintSet:
+    lows_all = pd.Series(-1.0, index=list(model.symbols))
+    highs = pd.Series(1.0, index=list(model.symbols))
     for symbol, low in lows.items():
-        lower[symbol] = low
-    return build(model, box=(lower, upper), **kw)
+        lows_all[symbol] = low
+    for symbol, high in (upper or {}).items():
+        highs[symbol] = high
+    return build(model, box=(lows_all, highs), **kw)
 
 
 @pytest.mark.parametrize("solvers", [ALL_SOLVERS, ("SCS",), ("OSQP",)])
@@ -1148,3 +1180,380 @@ def test_l_a_bad_input_raises_before_any_solve(monkeypatch: pytest.MonkeyPatch, 
     no_solve(monkeypatch)
     with pytest.raises(ValueError, match=message):
         solve_mvo(given, cs, **changes)
+
+
+# The oracle itself sees each of the pod's own limits (T5)
+
+
+@pytest.mark.parametrize(
+    ("kwargs", "weights", "breach"),
+    [
+        ({"mandate": PodMandate(max_gross=4, short_allowed=False)}, {"S000": -0.01}, "box:S000"),
+        ({"mandate": PodMandate(max_gross=4, long_allowed=False)}, {"S000": 0.01}, "box:S000"),
+        ({"mandate": PodMandate(max_gross=4, max_weight=0.02)}, {"S000": 0.03}, "single_long:S000"),
+        ({"shrink_only": frozenset({"S000"}), "w0": {"S000": 0.01}}, {"S000": 0.02}, "box:S000"),
+        (
+            {
+                "box": (
+                    pd.Series(-1.0, index=["S000", "S001", "SPY"]),
+                    pd.Series({"S000": 0.01, "S001": 1.0, "SPY": 1.0}),
+                )
+            },
+            {"S000": 0.02},
+            "box:S000",
+        ),
+        ({"mk": "thin adv"}, {"S000": 0.3}, "adv:S000"),
+        ({"mk": "not shortable"}, {"S000": -0.01}, "shortability"),
+    ],
+    ids=["no shorts", "no longs", "max weight", "shrink only", "box", "adv", "shortability"],
+)
+def test_j_the_oracle_judges_each_limit_of_the_pod(
+    kwargs: dict[str, Any], weights: dict[str, float], breach: str
+) -> None:
+    model = diagonal_model([1e-4] * 2)
+    markets = {
+        "thin adv": market(model.symbols, adv={"S000": 1e6, "S001": 1e12, "SPY": 1e12}),
+        "not shortable": market(model.symbols, shortable={"S000": False, "S001": True}),
+    }
+    if "mk" in kwargs:
+        kwargs = {**kwargs, "mk": markets[kwargs["mk"]]}
+    cs = build(model, cap=0.9, **kwargs)
+    found = oracle_for(model, cs).breaches(weights)
+    assert [name for name, _ in found] == [breach]
+
+
+# Pins and names are read by symbol (T1)
+
+
+def test_j_mu_and_costs_are_read_by_symbol() -> None:
+    model, mu = closed_world()
+    cs = build(model, w0={"S001": 0.01})
+    means, costs = series(cs, mu), series(cs, np.linspace(0.001, 0.009, 9))
+    want = solve_mvo(means, cs, costs=costs)
+    got = solve_mvo(means.iloc[::-1], cs, costs=costs.sample(frac=1, random_state=3))
+    assert np.array_equal(weights_of(want), weights_of(got))
+
+
+def test_j_a_name_in_mu_that_is_not_in_the_set_is_ignored() -> None:
+    model, mu = closed_world()
+    cs = build(model)
+    extra = pd.concat([pd.Series({"AAA": 9.0}), series(cs, mu)])
+    want = solve_mvo(series(cs, mu), cs)
+    assert np.array_equal(weights_of(want), weights_of(solve_mvo(extra, cs)))
+
+
+@pytest.mark.parametrize("solver", ALL_SOLVERS)
+def test_j_a_pinned_solve_is_the_solve_of_the_remaining_names(solver: str) -> None:
+    """Distinct `mu` and costs, so that a shifted name would show."""
+    model, mu = closed_world()
+    cs = build(model, w0={"S000": 0.04, "S003": -0.02})
+    costs = series(cs, np.linspace(0.001, 0.009, 9))
+    pins = frozenset({"S000", "S004"})
+    rest = [s for s in cs.symbols if s not in pins]
+    alone = build(model, symbols=rest, w0={"S003": -0.02})
+    got = solve(model, cs, mu, costs=costs, pinned=pins, solvers=(solver,))
+    want = solve_mvo(series(cs, mu)[rest], alone, costs=costs[rest], solvers=(solver,))
+    assert got.weights is not None and want.weights is not None
+    np.testing.assert_allclose(
+        got.weights[rest].to_numpy(), want.weights.to_numpy(), rtol=0, atol=1e-9
+    )
+
+
+# A closed form of costs and borrow for all three solvers (T2)
+
+
+@pytest.mark.parametrize("solver", ALL_SOLVERS)
+def test_a_costs_and_borrow_on_a_diagonal_model(solver: str) -> None:
+    """`mu_i - 2 lambda v w_i - c_i sign(w_i - w0_i) + b [w_i < 0] = 0`, name by name: a buy, a
+    short, short more, part of a short covered, part of a long sold, and buy more."""
+    v, lam, b = 252e-4, 5.0, 0.004
+    model = diagonal_model([1e-4] * 6)
+    w0 = [0.0, 0.0, -0.05, -0.15, 0.20, 0.03]
+    mu = [0.05, -0.03, -0.04, -0.02, 0.01, 0.06]
+    c = [0.002, 0.003, 0.004, 0.005, 0.006, 0.001]
+    gradient = [
+        0.05 - 0.002,
+        -0.03 + 0.003 + b,
+        -0.04 + 0.004 + b,
+        -0.02 - 0.005 + b,
+        0.01 + 0.006,
+        0.06 - 0.001,
+    ]
+    want = np.array(gradient) / (2 * lam * v)
+    assert np.sign(want - np.array(w0)).tolist() == [1, -1, -1, 1, -1, 1], want
+    cs = build(model, cap=None, w0=dict(zip(model.symbols, w0, strict=False)))
+    sol = solve(
+        model,
+        cs,
+        [*mu, 0.0],
+        costs=series(cs, [*c, 0.0]),
+        borrow=b,
+        risk_aversion=lam,
+        solvers=(solver,),
+    )
+    atol = 2e-5 if solver == "OSQP" else 1e-6
+    np.testing.assert_allclose(weights_of(sol)[:6], want, rtol=0, atol=atol)
+
+
+# The post-check refuses a book a hair over a limit (T3)
+
+
+def scaled_to(factor: float) -> Fault:
+    """An `optimal` solve whose weights are `factor` times the solver's."""
+
+    def fault(problem: cp.Problem, run: Callable[[cp.Problem, str], str], solver: str) -> str:
+        run(problem, solver)
+        (w,) = problem.variables()
+        w.save_value(np.array(w.value) * factor)
+        return "optimal"
+
+    return fault
+
+
+def test_h_a_book_a_hair_over_the_vol_cap_is_refused_and_named(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    model, mu = closed_world()
+    break_solvers(monkeypatch, {"CLARABEL": scaled_to(1 + 2e-6)})
+    with capture_logs() as logs:
+        sol = solve(model, build(model), mu)
+    assert sol.attempts == ("CLARABEL:post_check_failed", "SCS:optimal")
+    assert logs[0]["breaches"] == ["vol"]
+
+
+def test_h_a_single_name_breach_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
+    model, mu = closed_world()
+    cs = build(model, cap=0.9, mandate=PodMandate(max_gross=4, max_weight=0.05))
+    break_solvers(monkeypatch, {"CLARABEL": scaled_to(1 + 4e-5)})
+    assert solve(model, cs, mu, tie_break=1e-6).attempts[0] == "CLARABEL:post_check_failed"
+
+
+def test_h_a_solve_is_clipped_to_the_exact_box(monkeypatch: pytest.MonkeyPatch) -> None:
+    model = diagonal_model([1e-4] * 3)
+    cs = boxed(model, {}, upper={"S000": 0.01}, cap=0.9)
+
+    def over(problem: cp.Problem, run: Callable[[cp.Problem, str], str], solver: str) -> str:
+        run(problem, solver)
+        (w,) = problem.variables()
+        w.save_value(np.array([0.02, 0.0, 0.0, 0.0]))
+        return "optimal"
+
+    break_solvers(monkeypatch, {"CLARABEL": over})
+    sol = solve(model, cs, [0.05, 0.0, 0.0, 0.0])
+    assert sol.attempts == ("CLARABEL:optimal",)
+    assert weights_of(sol)[0] == 0.01
+
+
+# Infeasibility and the known points (T4)
+
+
+def test_h_zero_is_a_known_point_when_the_book_breaches(monkeypatch: pytest.MonkeyPatch) -> None:
+    model, mu = closed_world()
+    cs = build(model, w0={"S000": 0.9})  # far over the vol cap
+    break_solvers(monkeypatch, {"CLARABEL": reports("infeasible")})
+    assert solve(model, cs, mu).attempts == ("CLARABEL:infeasible", "SCS:optimal")
+
+
+def test_h_a_book_over_the_vol_cap_is_not_a_known_point(monkeypatch: pytest.MonkeyPatch) -> None:
+    model, mu = closed_world()
+    cs = boxed(model, {"S000": 0.01}, w0={"S000": 0.9})
+    break_solvers(monkeypatch, {"CLARABEL": reports("infeasible")})
+    assert solve(model, cs, mu).attempts == ("CLARABEL:infeasible",)
+
+
+@pytest.mark.parametrize("status", ["infeasible_inaccurate", "unbounded"])
+def test_h_only_infeasible_is_an_answer(monkeypatch: pytest.MonkeyPatch, status: str) -> None:
+    model, mu = closed_world()
+    cs = boxed(model, {"S000": 0.5}, max_gross=0.4)
+    break_solvers(monkeypatch, {"CLARABEL": reports(status)})
+    sol = solve(model, cs, mu)
+    assert sol.attempts == (f"CLARABEL:{status}", "SCS:infeasible")
+    assert sol.outcome == "infeasible"
+
+
+def test_h_a_false_infeasible_then_failures_is_solver_failed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    model, mu = closed_world()
+    break_solvers(
+        monkeypatch,
+        {
+            "CLARABEL": reports("infeasible"),
+            "SCS": reports("solver_error"),
+            "OSQP": reports("infeasible"),
+        },
+    )
+    sol = solve(model, build(model), mu)
+    assert sol.outcome == "solver_failed"
+    assert sol.attempts == ("CLARABEL:infeasible", "SCS:solver_error", "OSQP:infeasible")
+
+
+def test_h_a_known_point_may_miss_a_constraint_by_round_off_only(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    model, mu = closed_world()
+    held = {"S000": 0.5 - M + 5e-8}  # 5e-8 over the solver's gross cap
+    cs = boxed(model, {"S000": 0.01}, cap=0.9, max_gross=0.5, w0=held)
+    break_solvers(monkeypatch, {"CLARABEL": reports("infeasible")})
+    assert solve(model, cs, mu).outcome == "infeasible"
+
+
+# The active set of the solved books of (f) and (g) (T6)
+
+
+def test_f_and_g_leave_only_the_vol_cap_active() -> None:
+    model, mu = closed_world()
+    cs = build(model, mandate=PodMandate(max_gross=4, short_allowed=False))
+    assert active_constraints(solve(model, cs, mu).weights, cs) == ("vol",)
+    diagonal = diagonal_model([1e-4] * 3)
+    cs = build(diagonal)
+    sol = solve(diagonal, cs, [0.05, -0.002, -0.01, 0.0], borrow=0.003)
+    assert active_constraints(sol.weights, cs) == ("vol",)
+    scaled = dataclasses.replace(model, f=4 * model.f, d=4 * model.d)
+    cs = build(scaled)
+    assert active_constraints(solve(scaled, cs, mu).weights, cs) == ("vol",)
+
+
+# Exact values and the clean-up (T7)
+
+
+def test_j_shrink_only_shorts_come_back_exactly() -> None:
+    model = diagonal_model([1e-4] * 4)
+    held = {"S000": -0.0123, "S001": -0.0217}
+    cs = build(model, w0=held, shrink_only=frozenset(held))
+    w = weights_of(solve_mvo(series(cs, [-0.08, 0.08, 0.01, 0.03, 0.0]), cs))
+    assert w[0] == -0.0123 and w[1] == 0.0
+
+
+def test_the_clean_up_of_shorts_and_of_a_reference_outside_the_box() -> None:
+    book, _ = clean(
+        [-5e-8, -0.02 + 5e-8, 4e-8, -5e-8],
+        lower=[-1, -0.02, -1, -1],
+        upper=[0, 1, 1, -1e-8],
+        reference=[0, -0.02, 5e-8, 0],
+    )
+    assert book is not None
+    assert book.tolist() == [0.0, -0.02, 5e-8, -5e-8]
+
+
+# Restriction keeps the long and the short cap apart (T8)
+
+
+def test_j_restrict_keeps_the_long_and_short_caps_apart() -> None:
+    model, _ = closed_world()
+    fund = build_constraint_set(
+        model.symbols,
+        model,
+        market(model.symbols),
+        w0=pd.Series(dtype="float64"),
+        config=config_with(loose_limits(max_single_long=0.05, max_single_short=0.03)),
+        vol_cap=CAP,
+    )
+    got = restrict(fund, frozenset({"S000"}))
+    assert got.single_long is not None and got.single_short is not None
+    assert set(got.single_long) == {0.05} and set(got.single_short) == {0.03}
+
+
+# The solver seam and the defaults (T9)
+
+
+def test_h_the_solvers_status_is_passed_on(monkeypatch: pytest.MonkeyPatch) -> None:
+    model, mu = closed_world()
+    monkeypatch.setitem(optimizer._SETTINGS, "SCS", {**optimizer._SCS_SETTINGS, "max_iters": 60})
+    cs = build(model)
+    sol = solve_mvo(series(cs, mu), cs, solvers=("SCS",))
+    assert sol.outcome == "solver_failed"
+    assert sol.attempts == ("SCS:optimal_inaccurate",)
+
+
+def test_osqp_has_no_time_limit(monkeypatch: pytest.MonkeyPatch) -> None:
+    seen: list[Any] = []
+    original = osqp.OSQP.setup
+
+    def spy(self: Any, *args: Any, **kwargs: Any) -> Any:
+        seen.append(self)
+        return original(self, *args, **kwargs)
+
+    monkeypatch.setattr(osqp.OSQP, "setup", spy)
+    model, mu = closed_world()
+    solve(model, build(model), mu, solvers=("OSQP",))
+    assert seen and all(s.settings.time_limit >= 1e9 for s in seen)
+
+
+def test_the_defaults_of_solve_mvo_are_the_configs() -> None:
+    parameters = inspect.signature(solve_mvo).parameters
+    assert parameters["solvers"].default == OptimizerConfig().solvers
+    assert parameters["vol_tolerance"].default == OptimizerConfig().vol_tolerance
+
+
+# The solution object and lambda (T11)
+
+
+def test_j_every_name_pinned_reports_its_lambda_in_the_penalty_form() -> None:
+    model, mu = closed_world()
+    cs = build(model, cap=None)
+    sol = solve(model, cs, mu, risk_aversion=5.0, pinned=frozenset(model.symbols))
+    assert sol.risk_aversion == 5.0
+
+
+def test_j_a_solution_is_frozen() -> None:
+    model, mu = closed_world()
+    sol = solve(model, build(model), mu)
+    with pytest.raises(dataclasses.FrozenInstanceError):
+        sol.vol = 0.0  # type: ignore[misc]
+
+
+@pytest.mark.parametrize(("gap", "zero"), [(5e-6, False), (2e-5, True)])
+def test_h_lambda_is_zero_only_beyond_the_binding_tolerance(
+    monkeypatch: pytest.MonkeyPatch, gap: float, zero: bool
+) -> None:
+    model, mu = closed_world()
+    break_solvers(monkeypatch, {"CLARABEL": scaled_to(1 - gap)})
+    assert (solve(model, build(model), mu).risk_aversion == 0.0) is zero
+
+
+# More bad inputs (T12)
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "one nan",
+        "infinite borrow",
+        "infinite tie break",
+        "vol tolerance of one",
+        "a tiny cap",
+        "one negative cost",
+        "an unknown pinned name",
+    ],
+)
+def test_l_more_bad_inputs(monkeypatch: pytest.MonkeyPatch, name: str) -> None:
+    model, mu = closed_world()
+    cs = build(model, cap=1e-10 if name == "a tiny cap" else CAP)
+    kwargs: dict[str, Any] = {
+        "infinite borrow": {"borrow": math.inf},
+        "infinite tie break": {"tie_break": math.inf},
+        "vol tolerance of one": {"vol_tolerance": 1.0},
+        "one negative cost": {"costs": series(cs, [0.001] * 8 + [-0.001])},
+        "an unknown pinned name": {"pinned": frozenset({"ZZZ"})},
+    }.get(name, {})
+    means = series(cs, mu)
+    if name == "one nan":
+        means.iloc[2] = math.nan
+    no_solve(monkeypatch)
+    with pytest.raises(ValueError):
+        solve_mvo(means, cs, **kwargs)
+
+
+def test_h_one_nan_in_the_solution_is_enough(monkeypatch: pytest.MonkeyPatch) -> None:
+    def fault(problem: cp.Problem, run: Callable[[cp.Problem, str], str], solver: str) -> str:
+        run(problem, solver)
+        (w,) = problem.variables()
+        x = np.array(w.value)
+        x[2] = math.nan
+        w.save_value(x)
+        return "optimal"
+
+    model, mu = closed_world()
+    break_solvers(monkeypatch, {"CLARABEL": fault})
+    assert solve(model, build(model), mu).attempts == ("CLARABEL:non_finite", "SCS:optimal")
