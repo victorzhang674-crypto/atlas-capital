@@ -329,3 +329,17 @@ Start: tree clean at `64e1b5e`; `tests/unit/portfolio` 1407 passed. Every commit
 CI on `27b1e0bbd` (full SHA `27b1e0b2bbd48426e4def4062d27de8fe1f6c75a`): run 51552299458, **success**. The part 9 orchestrator accepted Task 6d on the diff and the fault table and asked for P2 (Tasks 7, 8); this chat is past the 60% context mark, so it hands off before starting them (`handoffs/handoff-13.md`, Rule 9.6). `handoffs/handoff-12.md` (the orchestrator's) is committed unchanged with these records.
 
 (executor, `claude-sonnet-5-6` medium) The chat was compacted after hand-off 13 was begun; state re-checked against git and CI (addendum in `handoffs/handoff-13.md`). The continuation is the orchestrator's to start (Rule 9.6).
+
+## 2026-12-24 — part 10: how this executor was started
+The orchestrator is `local_eec3b6ca-f702-49c4-8322-83e04d27c18a` (`claude-opus-5-6` / `xhigh`). Auto mode refused `start_session` for the executor ("Destructive or Unwanted Actions"); the owner approved it in the part 10 chat on 2026-12-24 ("Start the executor"); the app's session limit then refused it; so the orchestrator ran this executor through the `Agent` tool with the same model and effort (`claude-sonnet-5-6`, medium; Rule 9.2.5). Model ID checked in the executor's own system prompt.
+
+Start: tree clean at `242ea86`; `tests/unit/portfolio` 1472 passed.
+
+## 2026-12-24 — Task 7: every family binds (executor, part 10, `Agent` subagent, `claude-sonnet-5-6`, medium)
+- **Code:** `soft_expressions` (the only cvxpy definition of `turnover` and `style:<name>`); `cvxpy_constraints` builds `beta_min`, `beta_max`, `sector` (one vectorised constraint), one `style` entry per style and `turnover`, with the margin and `relaxed`; `_unbuilt` and the `NotImplementedError` are gone. `solve_mvo`'s docstring no longer mentions it.
+- **Tests:** `test_optimizer.py` — one test over 18 cases (ids `gross` … `vol`, sector, style and ADV in both signs), each with a counterfactual without that family that the oracle sees breached; the three name caps also for SCS alone and OSQP alone (T10; OSQP stays under a tenth of its probe limit, asserted); a pinned held name using up turnover in a fund solve; momentum cut while value sits at its cap; a sector ETF and its stocks share one cap, SPY none. `test_constraints.py` — `soft_expressions` against the oracle on 50 random books (1e-12), that the cvxpy side uses it, margins and relaxed values, vectorisation, models without styles or sectors, and `dropping_a_family` now over all families (fault #51).
+- **Red:** 31 failed, 161 passed, plus the import error of `test_constraints.py` (`soft_expressions`), all `NotImplementedError` / missing name. **Green:** `tests/unit/portfolio` 1503 passed; mypy (243 files), `ruff check`, `ruff format --check` clean.
+- **Removed tests:** `test_a_family_that_is_set_but_not_built_raises` (5 cases) and `test_a_fund_level_set_waits_for_the_cvxpy_forms_of_its_families` asserted the pre-Task-7 state (`NotImplementedError`); the fund solve is now covered by the Task 7 tests. No tolerance changed. `UNBUILT` renamed `TASK_7`.
+- **Two of my own tests were wrong on first run** (data, not code): the gross book was one name (added single caps so it holds longs and shorts), and the sector test let other IT names be shorted to offset (made unshortable).
+- **Fault proof** (`artifacts/task-7/`): 23 of 23 killed, among them Q03, G17 and #51.
+- Files: `src/atlas/portfolio/constraints.py`, `optimizer.py`, `tests/unit/portfolio/test_constraints.py`, `test_optimizer.py`, `PROGRESS.md`.

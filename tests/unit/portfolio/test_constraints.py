@@ -30,6 +30,7 @@ from opt_world import (
 
 from atlas.core.config import LimitsConfig, PodMandate
 from atlas.core.errors import DataError
+from atlas.portfolio import constraints
 from atlas.portfolio.constraints import (
     ConstraintSet,
     active_constraints,
@@ -37,11 +38,12 @@ from atlas.portfolio.constraints import (
     check_constraints,
     cvxpy_constraints,
     restrict,
+    soft_expressions,
 )
 from atlas.quant.risk_model.factor_model import MARKET, RiskModel
 
 M = 1e-6
-UNBUILT = ("beta_min", "beta_max", "sector", "style", "turnover")
+TASK_7 = ("beta_min", "beta_max", "sector", "style", "turnover")
 
 
 def build(
@@ -281,7 +283,7 @@ def test_a_bad_nav_raises(nav: float) -> None:
 
 def solver_limits(cs: ConstraintSet) -> dict[str, np.ndarray]:
     w = cp.Variable(len(cs.symbols))
-    cons = cvxpy_constraints(w, cs, drop=frozenset(UNBUILT))
+    cons = cvxpy_constraints(w, cs, drop=frozenset(TASK_7))
     return {k: constants(v[0]) for k, v in cons.items() if k in ("net_min", "net_max", "gross")}
 
 
@@ -312,7 +314,7 @@ def test_the_margin_on_caps() -> None:
     limits = loose_limits(max_gross=2.0, max_single_long=0.05, max_single_short=0.03)
     cs = build(model, limits=limits, mk=market(model.symbols, adv=2e6), vol_cap=0.1)
     w = cp.Variable(len(cs.symbols))
-    cons = cvxpy_constraints(w, cs, drop=frozenset(UNBUILT))
+    cons = cvxpy_constraints(w, cs, drop=frozenset(TASK_7))
     assert float(constants(cons["gross"][0])) == pytest.approx(2.0 - M, abs=1e-15)
     assert constants(cons["single_long"][0]) == pytest.approx(0.05 - M, abs=1e-15)
     assert constants(cons["single_short"][0]) == pytest.approx(-(0.03 - M), abs=1e-15)
@@ -323,7 +325,7 @@ def test_the_margin_on_caps() -> None:
 
 def test_a_single_name_cap_smaller_than_the_margin_stays_at_zero() -> None:
     cs = build(small_model(), limits=loose_limits(max_single_long=5e-7, max_single_short=5e-7))
-    cons = cvxpy_constraints(cp.Variable(8), cs, drop=frozenset(UNBUILT))
+    cons = cvxpy_constraints(cp.Variable(8), cs, drop=frozenset(TASK_7))
     assert constants(cons["single_long"][0]).tolist() == pytest.approx([0.0] * 8, abs=0.0)
     assert constants(cons["single_short"][0]).tolist() == pytest.approx([0.0] * 8, abs=0.0)
 
@@ -332,7 +334,7 @@ def test_a_cap_smaller_than_the_margin_stays_at_zero() -> None:
     model = small_model()
     cs = build(model, mk=market(model.symbols, adv=1.0))
     w = cp.Variable(len(cs.symbols))
-    cons = cvxpy_constraints(w, cs, drop=frozenset(UNBUILT))
+    cons = cvxpy_constraints(w, cs, drop=frozenset(TASK_7))
     for con in cons["adv"]:
         assert constants(con).tolist() == [0.0] * 8
 
@@ -347,22 +349,13 @@ def test_exact_boxes_sides_and_shortability_never_move() -> None:
         box=(pd.Series(-0.0300001, index=names), pd.Series(0.0200001, index=names)),
     )
     w = cp.Variable(len(cs.symbols))
-    cons = cvxpy_constraints(w, cs, drop=frozenset(UNBUILT))
+    cons = cvxpy_constraints(w, cs, drop=frozenset(TASK_7))
     lo, hi = (constants(c) for c in cons["box"])
     assert lo.tolist() == [0.0 if s == "S000" else -0.0300001 for s in cs.symbols]
     assert hi.tolist() == [0.0200001] * 8
 
 
 # --- the cvxpy families -----------------------------------------------------------------------
-
-
-@pytest.mark.parametrize("family", ["beta_min", "beta_max", "sector", "style", "turnover"])
-def test_a_family_that_is_set_but_not_built_raises(family: str) -> None:
-    cs = build(small_model())
-    w = cp.Variable(len(cs.symbols))
-    drop = frozenset(UNBUILT) - {family}
-    with pytest.raises(NotImplementedError, match=family):
-        cvxpy_constraints(w, cs, drop=drop)
 
 
 def test_a_family_that_is_not_set_needs_no_drop() -> None:
@@ -375,16 +368,16 @@ def test_an_unknown_family_to_drop_or_relax_raises() -> None:
     cs = build(small_model())
     w = cp.Variable(len(cs.symbols))
     with pytest.raises(ValueError, match="gros"):
-        cvxpy_constraints(w, cs, drop=frozenset({"gros", *UNBUILT}))
+        cvxpy_constraints(w, cs, drop=frozenset({"gros", *TASK_7}))
     with pytest.raises(ValueError, match="gross"):
-        cvxpy_constraints(w, cs, drop=frozenset(UNBUILT), relaxed={"gross": 3.0})
+        cvxpy_constraints(w, cs, drop=frozenset(TASK_7), relaxed={"gross": 3.0})
 
 
 def test_the_families_are_vectorised() -> None:
     def count(n: int) -> int:
         model = risk_model(n, seed=3)
         cs = build(model, vol_cap=0.1, mk=market(model.symbols, shortable=False))
-        cons = cvxpy_constraints(cp.Variable(len(cs.symbols)), cs, drop=frozenset(UNBUILT))
+        cons = cvxpy_constraints(cp.Variable(len(cs.symbols)), cs, drop=frozenset(TASK_7))
         return sum(len(v) for v in cons.values())
 
     assert count(5) == count(60)
@@ -415,7 +408,7 @@ def test_a_solved_problem_binds_the_families_built(case: str) -> None:
     mk = market(model.symbols, adv=adv)
     cs = build(model, limits=limits, mk=mk, vol_cap=vol_cap)
     w = cp.Variable(len(cs.symbols))
-    cons = cvxpy_constraints(w, cs, drop=frozenset(UNBUILT))
+    cons = cvxpy_constraints(w, cs, drop=frozenset(TASK_7))
     problem = cp.Problem(
         cp.Maximize(direction @ w),
         [c for v in cons.values() for c in v] + [w <= 0.3, w >= -0.3],
@@ -631,14 +624,14 @@ def test_a_relaxed_value_must_be_finite_and_not_below_the_true_limit(
         check_constraints(book, cs, relaxed={name: value})
     w = cp.Variable(len(cs.symbols))
     with pytest.raises(ValueError, match="relaxed"):
-        cvxpy_constraints(w, cs, drop=frozenset(UNBUILT), relaxed={name: value})
+        cvxpy_constraints(w, cs, drop=frozenset(TASK_7), relaxed={name: value})
 
 
 def test_a_relaxed_value_equal_to_the_true_limit_is_accepted() -> None:
     cs = build(small_model(), limits=loose_limits(max_style_exposure_sigma=0.5, max_turnover=0.05))
     relaxed = {"turnover": 0.05, "style:momentum": 0.5}
     assert check_constraints(pd.Series(dtype="float64"), cs, relaxed=relaxed) == ()
-    cvxpy_constraints(cp.Variable(8), cs, drop=frozenset(UNBUILT), relaxed=relaxed)
+    cvxpy_constraints(cp.Variable(8), cs, drop=frozenset(TASK_7), relaxed=relaxed)
 
 
 def test_a_zero_weight_outside_the_set_is_allowed() -> None:
@@ -931,11 +924,15 @@ def test_the_adv_rule_the_benchmark_and_the_sessions_come_from_the_config() -> N
 def test_dropping_a_family_removes_only_that_family() -> None:
     cs = build(small_model(), vol_cap=0.1)
     w = cp.Variable(len(cs.symbols))
-    full = set(cvxpy_constraints(w, cs, drop=frozenset(UNBUILT)))
-    built = {"single_long", "single_short", "adv", "gross", "net_min", "net_max", "vol"}
-    assert full == built
+    full = cvxpy_constraints(w, cs)
+    built = {"single_long", "single_short", "adv", "gross", "net_min", "net_max", "vol", *TASK_7}
+    assert set(full) == built
     for family in built:
-        assert set(cvxpy_constraints(w, cs, drop=frozenset({*UNBUILT, family}))) == full - {family}
+        rest = cvxpy_constraints(w, cs, drop=frozenset({family}))
+        assert set(rest) == built - {family}
+        assert {k: len(v) for k, v in rest.items()} == {
+            k: len(v) for k, v in full.items() if k != family
+        }
 
 
 # --- only soft limits are relaxed (T5-3) ------------------------------------------------------
@@ -954,7 +951,7 @@ def test_no_hard_limit_can_be_relaxed(name: str) -> None:
     with pytest.raises(ValueError, match="only turnover and style"):
         check_constraints(pd.Series({"S000": 0.1}), cs, relaxed={name: 9.0})
     with pytest.raises(ValueError, match="only turnover and style"):
-        cvxpy_constraints(cp.Variable(8), cs, drop=frozenset(UNBUILT), relaxed={name: 9.0})
+        cvxpy_constraints(cp.Variable(8), cs, drop=frozenset(TASK_7), relaxed={name: 9.0})
 
 
 # --- guards (Task 16) -------------------------------------------------------------------------
@@ -1123,3 +1120,86 @@ def test_restrict_accepts_a_box_that_ends_at_zero(low: float, high: float) -> No
     upper = pd.Series(1.0, index=list(model.symbols))
     lower["S000"], upper["S000"] = low, high
     assert "S000" not in restrict(build(model, box=(lower, upper)), frozenset({"S000"})).symbols
+
+
+# --- Task 7: the soft limits have one definition; the new families ----------------------------
+
+
+def test_soft_expressions_equal_the_numpy_measures_on_random_books() -> None:
+    model = risk_model(12, seed=11)
+    names = list(model.symbols)
+    w0 = {names[0]: 0.05, names[1]: -0.04}
+    cs = build(model, w0=w0, turnover_offset=0.02)
+    w = cp.Variable(len(cs.symbols))
+    soft = soft_expressions(w, cs)
+    assert list(soft) == ["turnover", "style:momentum", "style:value"]
+    assert [limit for _, limit in soft.values()] == [
+        cs.turnover_cap,
+        cs.style_cap,
+        cs.style_cap,
+    ]
+    truth = oracle(model, LimitsConfig(), n=12, sectors=SECTORS, w0=w0, turnover_offset=0.02)
+    rng = np.random.default_rng(9)
+    for _ in range(50):
+        values = rng.normal(0.0, 0.05, len(cs.symbols))
+        book = dict(zip(cs.symbols, values, strict=True))
+        w.value = values
+        assert float(soft["turnover"][0].value) == pytest.approx(truth.turnover(book), abs=1e-12)
+        for style, exposure in truth.style(book).items():
+            got = float(soft[f"style:{style}"][0].value)
+            assert got == pytest.approx(abs(exposure), abs=1e-12)
+
+
+def test_an_absent_soft_limit_has_no_expression() -> None:
+    cs = build(small_model(), mandate=PodMandate())
+    assert soft_expressions(cp.Variable(8), cs) == {}
+    no_styles = build(small_model(styles=()))
+    assert list(soft_expressions(cp.Variable(8), no_styles)) == ["turnover"]
+    assert "style" not in cvxpy_constraints(cp.Variable(8), no_styles)
+
+
+def test_the_cvxpy_form_of_turnover_and_styles_is_soft_expressions(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    cs = build(small_model())
+    w = cp.Variable(len(cs.symbols))
+    sentinel = cp.sum(w) * 3.0
+    fake = {"turnover": (sentinel, 7.0), "style:momentum": (sentinel, 5.0)}
+    monkeypatch.setattr(constraints, "soft_expressions", lambda w, cs: fake)
+    out = cvxpy_constraints(w, cs)
+    assert out["turnover"][0].args[0] is sentinel
+    assert out["style"][0].args[0] is sentinel
+    assert constants(out["turnover"][0]) == pytest.approx(7.0 - M)
+    assert constants(out["style"][0]) == pytest.approx(5.0 - M)
+
+
+def test_the_new_families_take_the_margin_and_a_relaxed_value() -> None:
+    limits = LimitsConfig()
+    cs = build(small_model(), limits=limits)
+    w = cp.Variable(len(cs.symbols))
+    out = cvxpy_constraints(w, cs)
+    assert constants(out["beta_min"][0]) == pytest.approx(limits.beta_min + M)
+    assert constants(out["beta_max"][0]) == pytest.approx(limits.beta_max - M)
+    assert constants(out["sector"][0]) == pytest.approx(limits.max_sector_net - M)
+    assert constants(out["turnover"][0]) == pytest.approx(limits.max_turnover - M)
+    for con in out["style"]:
+        assert constants(con) == pytest.approx(limits.max_style_exposure_sigma - M)
+    relaxed = cvxpy_constraints(w, cs, relaxed={"turnover": 1.7, "style:value": 0.9})
+    assert constants(relaxed["turnover"][0]) == pytest.approx(1.7 - M)
+    assert [float(constants(c)) for c in relaxed["style"]] == pytest.approx(
+        [limits.max_style_exposure_sigma - M, 0.9 - M]
+    )
+
+
+def test_the_new_families_stay_vectorised() -> None:
+    def count(n: int) -> int:
+        model = risk_model(n, seed=3)
+        out = cvxpy_constraints(cp.Variable(n + 1), build(model, vol_cap=0.1))
+        return sum(len(v) for v in out.values())
+
+    assert count(8) == count(60)
+
+
+def test_a_model_without_sectors_has_no_sector_constraint() -> None:
+    cs = build(diagonal_model([1e-4, 1e-4]))
+    assert "sector" not in cvxpy_constraints(cp.Variable(3), cs)

@@ -34,6 +34,7 @@ from atlas.portfolio.constraints import (
     active_constraints,
     build_constraint_set,
     check_constraints,
+    cvxpy_constraints,
     restrict,
 )
 from atlas.portfolio.optimizer import MVOSolution, solve_mvo
@@ -1175,20 +1176,6 @@ def test_j_every_name_pinned_is_infeasible_when_the_empty_book_fails(
     assert sol.outcome == "infeasible"
 
 
-def test_a_fund_level_set_waits_for_the_cvxpy_forms_of_its_families() -> None:
-    model, mu = closed_world()
-    fund = build_constraint_set(
-        model.symbols,
-        model,
-        market(model.symbols),
-        w0=pd.Series(dtype="float64"),
-        config=config_with(),
-        vol_cap=CAP,
-    )
-    with pytest.raises(NotImplementedError):
-        solve_mvo(series(fund, mu), fund)
-
-
 @pytest.mark.parametrize("solver", ALL_SOLVERS)
 def test_k_two_calls_are_bit_identical(solver: str) -> None:
     model, mu = closed_world()
@@ -1663,3 +1650,417 @@ def test_j_the_weights_are_indexed_by_symbol() -> None:
     model, mu = closed_world()
     sol = solve(model, build(model), mu)
     assert sol.weights is not None and sol.weights.index.name == "symbol"
+
+
+# Task 7: every family binds (brief task 2; R10)
+
+SLACK_VOL = 5.0
+"""An annual vol cap no book here comes near: the set needs one, and it binds nothing."""
+
+
+def fam_model() -> RiskModel:
+    """6 stocks in Energy and Information Technology, momentum and value, SPY and XLK."""
+    return risk_model(6, seed=7, sectors=("Energy", "Information Technology"), etfs=("SPY", "XLK"))
+
+
+def fam_oracle(
+    model: RiskModel,
+    limits: Any,
+    mk: Any,
+    *,
+    w0: Mapping[str, float] | None = None,
+    vol_cap: float | None = None,
+) -> Oracle:
+    return Oracle(
+        model,
+        mk.nav,
+        mk.adv_usd.to_dict(),
+        mk.shortable.to_dict(),
+        limits,
+        labels=sector_labels(6, ("Energy", "Information Technology")),
+        w0=dict(w0 or {}),
+        vol_cap=vol_cap,
+    )
+
+
+def fund_set(
+    model: RiskModel,
+    limits: Any,
+    mk: Any,
+    *,
+    w0: Mapping[str, float] | None = None,
+    vol_cap: float = SLACK_VOL,
+) -> ConstraintSet:
+    return build_constraint_set(
+        model.symbols,
+        model,
+        mk,
+        w0=pd.Series(dict(w0 or {}), dtype="float64"),
+        config=config_with(limits),
+        vol_cap=vol_cap,
+    )
+
+
+def without(cs: ConstraintSet, mu: np.ndarray, drop: frozenset[str]) -> dict[str, float]:
+    """The counterfactual: maximise `mu'w` under `cs` with only the `drop` families left out."""
+    w = cp.Variable(len(cs.symbols))
+    families = cvxpy_constraints(w, cs, drop=drop)
+    problem = cp.Problem(cp.Maximize(mu @ w), [c for group in families.values() for c in group])
+    problem.solve(solver=cp.CLARABEL)
+    assert problem.status == cp.OPTIMAL
+    return dict(zip(cs.symbols, w.value.tolist(), strict=True))
+
+
+@dataclasses.dataclass(frozen=True)
+class Case:
+    """One family binding. `mu` is by name (0 elsewhere). The counterfactual drops `drop`, or,
+    for an exact box, is built on `free_market`. `value` measures the family on a book, `limit`
+    is its true limit, `breach` the oracle's key and `active` the report name (None for an
+    exact box, which must hold exactly)."""
+
+    mu: Mapping[str, float]
+    value: Callable[[Oracle, Mapping[str, float]], float]
+    limit: float
+    breach: tuple[str, str]
+    active: str | None
+    limits: Mapping[str, Any] = dataclasses.field(default_factory=dict)
+    drop: frozenset[str] = frozenset()
+    market: Mapping[str, Any] = dataclasses.field(default_factory=dict)
+    free_market: Mapping[str, Any] | None = None
+    w0: Mapping[str, float] = dataclasses.field(default_factory=dict)
+    vol_cap: float = SLACK_VOL
+    both_sides: bool = False
+
+
+def total(oracle: Oracle, book: Mapping[str, float]) -> float:
+    return oracle.net(book)
+
+
+def name_value(name: str, sign: float = 1.0) -> Callable[[Oracle, Mapping[str, float]], float]:
+    return lambda oracle, book: sign * book[name]
+
+
+def sector_value(oracle: Oracle, book: Mapping[str, float]) -> float:
+    return oracle.sector_net(book)["Information Technology"]
+
+
+def momentum(oracle: Oracle, book: Mapping[str, float]) -> float:
+    return oracle.style(book)["momentum"]
+
+
+ENERGY, TECH = ("S000", "S002", "S004"), ("S001", "S003", "S005", "XLK")
+MIXED = {"S000": 0.05, "S001": -0.04, "S002": 0.03, "S003": -0.02, "S004": 0.01, "S005": -0.06}
+"""A current book with longs and shorts."""
+LS_MU = {"S000": -0.05, "S001": 0.06, "S002": -0.07, "S003": 0.04, "S004": 0.08, "S005": 0.03}
+ALL_UP = {s: 0.02 + 0.005 * i for i, s in enumerate((*ENERGY, *TECH, "SPY"))}
+ALL_DOWN = {s: -v for s, v in ALL_UP.items()}
+ADV = 5e5  # 3 days x 10% x 5e5 / 1e7 = 1.5% of NAV
+STYLE_MU = {
+    s: float(v)
+    for s, v in zip(
+        fam_model().symbols, fam_model().x[:, fam_model().factors.index("momentum")], strict=True
+    )
+}
+
+CASES: dict[str, Case] = {
+    "gross": Case(
+        LS_MU,
+        lambda o, b: o.gross(b),
+        0.3,
+        ("gross", ""),
+        "gross",
+        limits={"max_gross": 0.3, "max_single_long": 0.1, "max_single_short": 0.1},
+        drop=frozenset({"gross"}),
+        both_sides=True,
+    ),
+    "net_min": Case(
+        ALL_DOWN,
+        total,
+        0.2,
+        ("net_min", ""),
+        "net_min",
+        limits={"net_min": 0.2, "max_gross": 0.6},
+        drop=frozenset({"net_min"}),
+    ),
+    "net_max": Case(
+        ALL_UP,
+        total,
+        0.1,
+        ("net_max", ""),
+        "net_max",
+        limits={"net_max": 0.1, "max_gross": 0.6},
+        drop=frozenset({"net_max"}),
+    ),
+    "beta_min": Case(
+        ALL_DOWN,
+        lambda o, b: o.beta(b),
+        -0.1,
+        ("beta_min", ""),
+        "beta_min",
+        limits={"beta_min": -0.1, "max_gross": 0.6},
+        drop=frozenset({"beta_min"}),
+    ),
+    "beta_max": Case(
+        ALL_UP,
+        lambda o, b: o.beta(b),
+        0.1,
+        ("beta_max", ""),
+        "beta_max",
+        limits={"beta_max": 0.1, "max_gross": 0.6},
+        drop=frozenset({"beta_max"}),
+    ),
+    "single_long": Case(
+        {"S001": 0.05},
+        name_value("S001"),
+        0.1,
+        ("single_long:S001", ""),
+        "single_long:S001",
+        limits={"max_single_long": 0.1},
+        drop=frozenset({"single_long"}),
+    ),
+    "single_short": Case(
+        {"S002": -0.05},
+        name_value("S002", -1.0),
+        0.08,
+        ("single_short:S002", ""),
+        "single_short:S002",
+        limits={"max_single_short": 0.08},
+        drop=frozenset({"single_short"}),
+    ),
+    "sector_long": Case(
+        {s: 0.02 + 0.01 * i for i, s in enumerate(TECH)},
+        sector_value,
+        0.1,
+        ("sector:Information Technology", ""),
+        "sector:Information Technology",
+        limits={"max_sector_net": 0.1, "max_gross": 0.6},
+        drop=frozenset({"sector"}),
+    ),
+    "sector_short": Case(
+        {s: -0.02 - 0.01 * i for i, s in enumerate(TECH)},
+        lambda o, b: -sector_value(o, b),
+        0.1,
+        ("sector:Information Technology", ""),
+        "sector:Information Technology",
+        limits={"max_sector_net": 0.1, "max_gross": 0.6},
+        drop=frozenset({"sector"}),
+    ),
+    "style_long": Case(
+        STYLE_MU,
+        momentum,
+        0.1,
+        ("style:momentum", ""),
+        "style:momentum",
+        limits={"max_style_exposure_sigma": 0.1, "max_gross": 0.6},
+        drop=frozenset({"style"}),
+    ),
+    "style_short": Case(
+        {s: -v for s, v in STYLE_MU.items()},
+        lambda o, b: -momentum(o, b),
+        0.1,
+        ("style:momentum", ""),
+        "style:momentum",
+        limits={"max_style_exposure_sigma": 0.1, "max_gross": 0.6},
+        drop=frozenset({"style"}),
+    ),
+    "adv_long": Case(
+        {"S003": 0.05},
+        name_value("S003"),
+        0.015,
+        ("adv:S003", ""),
+        "adv:S003",
+        market={"adv": ADV},
+        drop=frozenset({"adv"}),
+    ),
+    "adv_short": Case(
+        {"S004": -0.05},
+        name_value("S004", -1.0),
+        0.015,
+        ("adv:S004", ""),
+        "adv:S004",
+        market={"adv": ADV},
+        drop=frozenset({"adv"}),
+    ),
+    "adv_unusable": Case(
+        {"S000": 0.05},
+        name_value("S000"),
+        0.05,
+        ("adv:S000", ""),
+        None,
+        market={"adv": {**dict.fromkeys(fam_model().symbols, 1e12), "S000": math.nan}},
+        free_market={},
+        w0={"S000": 0.05},
+    ),
+    "not_shortable": Case(
+        {"S000": -0.05},
+        name_value("S000"),
+        0.0,
+        ("shortability", "S000"),
+        None,
+        market={"shortable": {**dict.fromkeys(fam_model().symbols, True), "S000": False}},
+        free_market={},
+    ),
+    "unknown_shortable": Case(
+        {"S000": -0.05},
+        name_value("S000"),
+        0.0,
+        ("shortability", "S000"),
+        None,
+        market={"shortable": dict.fromkeys(fam_model().symbols[1:], True)},
+        free_market={},
+    ),
+    "turnover": Case(
+        LS_MU,
+        lambda o, b: o.turnover(b),
+        0.1,
+        ("turnover", ""),
+        "turnover",
+        limits={"max_turnover": 0.1},
+        drop=frozenset({"turnover"}),
+        w0=MIXED,
+        both_sides=True,
+    ),
+    "vol": Case(
+        LS_MU,
+        lambda o, b: o.vol(b),
+        0.02,
+        ("vol", ""),
+        "vol",
+        limits={"max_gross": 4.0},
+        drop=frozenset({"vol"}),
+        vol_cap=0.02,
+        both_sides=True,
+    ),
+}
+
+
+def run_case(name: str, solver: str) -> None:
+    case, model = CASES[name], fam_model()
+    limits = loose_limits(**case.limits)
+    mk = market(model.symbols, **case.market)
+    cs = fund_set(model, limits, mk, w0=case.w0, vol_cap=case.vol_cap)
+    mu = np.array([case.mu.get(s, 0.0) for s in cs.symbols])
+    truth = fam_oracle(model, limits, mk, w0=case.w0, vol_cap=case.vol_cap)
+
+    free_cs = cs
+    if case.free_market is not None:
+        free_cs = fund_set(
+            model,
+            limits,
+            market(model.symbols, **case.free_market),
+            w0=case.w0,
+            vol_cap=case.vol_cap,
+        )
+    counterfactual = without(free_cs, mu, case.drop)
+    assert case.breach in truth.breaches(counterfactual), "the family must really bind"
+
+    sol = solve_mvo(series(cs, mu), cs, solvers=(solver,))
+    assert sol.outcome == "solved", sol.attempts
+    assert sol.weights is not None
+    book = sol.weights.to_dict()
+    assert truth.breaches(book) == {}
+    active = active_constraints(sol.weights, cs)
+    if case.active is None:
+        assert case.value(truth, book) == case.limit  # an exact box holds exactly
+        assert not any(a.startswith(("adv:", "shortability", "box:")) for a in active)
+    else:
+        assert case.value(truth, book) == pytest.approx(case.limit, abs=1e-5)
+        assert case.active in active
+    if case.both_sides:
+        assert min(book.values()) < -1e-3 < 1e-3 < max(book.values())
+
+
+@pytest.mark.parametrize("name", CASES)
+def test_task7_every_family_binds(name: str) -> None:
+    run_case(name, "CLARABEL")
+
+
+@pytest.mark.parametrize("solver", ["SCS", "OSQP"])
+@pytest.mark.parametrize(
+    "name", ["single_long", "single_short", "adv_long", "adv_short", "adv_unusable"]
+)
+def test_task7_name_caps_bind_for_the_other_solvers_alone(
+    name: str, solver: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """T10. OSQP converges on these far inside a tenth of its probe limit, so the platform
+    cannot flip the result."""
+    iterations: list[int] = []
+    original = optimizer._run_solver
+
+    def spy(problem: cp.Problem, used: str, **settings: Any) -> str:
+        status = original(problem, used, **settings)
+        iterations.append(int(problem.solver_stats.num_iters))
+        return status
+
+    monkeypatch.setattr(optimizer, "_run_solver", spy)
+    run_case(name, solver)
+    if solver == "OSQP":
+        assert iterations and max(iterations) < optimizer._OSQP_PROBE_MAX_ITER // 10
+
+
+def test_task7_a_pinned_held_name_uses_up_turnover_in_the_solve() -> None:
+    model = fam_model()
+    limits = loose_limits(max_turnover=0.25)
+    mk = market(model.symbols)
+    held = {"S000": 0.1}
+    cs = fund_set(model, limits, mk, w0=held)
+    mu = series(cs, [0.0 if s == "S000" else LS_MU.get(s, 0.0) for s in cs.symbols])
+    sol = solve_mvo(mu, cs, pinned=frozenset({"S000"}))
+    assert sol.outcome == "solved", sol.attempts
+    assert sol.weights is not None
+    book = sol.weights.to_dict()
+    assert book["S000"] == 0.0
+    truth = fam_oracle(model, limits, mk, w0=held, vol_cap=SLACK_VOL)
+    assert truth.breaches(book) == {}
+    assert truth.turnover(book) == pytest.approx(0.25, abs=1e-5)
+    traded = sum(abs(v) for s, v in book.items() if s != "S000")
+    assert traded == pytest.approx(0.25 - 0.1, abs=1e-5)
+    assert "turnover" in active_constraints(sol.weights, cs)
+
+
+def style_pair_model() -> RiskModel:
+    """6 stocks whose momentum and value exposures are chosen by hand (SPY has none)."""
+    drawn = fam_model()
+    x = drawn.x.copy()
+    m, v = drawn.factors.index("momentum"), drawn.factors.index("value")
+    x[:, [m, v]] = 0.0
+    x[:4, m] = [1.0, -1.0, 0.0, 0.0]
+    x[:4, v] = [0.0, 0.0, 1.0, -1.0]
+    return dataclasses.replace(drawn, x=x)
+
+
+def test_task7_momentum_is_cut_while_value_stays_at_its_cap() -> None:
+    model = style_pair_model()
+    limits = loose_limits(max_style_exposure_sigma=0.1, max_gross=1.0)
+    mk = market(model.symbols)
+    held = {"S000": 0.3, "S002": 0.1}  # momentum 0.3 over its cap, value exactly at it
+    cs = fund_set(model, limits, mk, w0=held)
+    assert [b.limit for b in check_constraints(pd.Series(held), cs)] == ["style:momentum"]
+    mu = series(cs, [{"S000": 0.05, "S002": 0.04}.get(s, 0.0) for s in cs.symbols])
+    sol = solve_mvo(mu, cs)
+    assert sol.outcome == "solved", sol.attempts
+    assert sol.weights is not None
+    book = sol.weights.to_dict()
+    truth = fam_oracle(model, limits, mk, w0=held, vol_cap=SLACK_VOL)
+    assert truth.breaches(book) == {}
+    assert truth.style(book)["momentum"] == pytest.approx(0.1, abs=1e-5)
+    assert truth.style(book)["value"] == pytest.approx(0.1, abs=1e-5)
+    active = active_constraints(sol.weights, cs)
+    assert "style:momentum" in active and "style:value" in active
+
+
+def test_task7_a_sector_etf_and_its_stocks_share_one_cap_and_spy_has_no_sector() -> None:
+    model = fam_model()
+    limits = loose_limits(max_sector_net=0.1, max_gross=1.0, max_single_long=0.06)
+    mk = market(model.symbols, shortable=False)  # no short IT stock can offset the sector
+    cs = fund_set(model, limits, mk)
+    both = pd.Series({"S001": 0.06, "XLK": 0.06, "SPY": 0.06})
+    assert [b.limit for b in check_constraints(both, cs)] == ["sector:Information Technology"]
+    mu = series(cs, [{"S001": 0.05, "XLK": 0.04, "SPY": 0.01}.get(s, 0.0) for s in cs.symbols])
+    sol = solve_mvo(mu, cs)
+    assert sol.outcome == "solved", sol.attempts
+    assert sol.weights is not None
+    w = sol.weights
+    assert w["S001"] + w["XLK"] == pytest.approx(0.1, abs=1e-5)
+    assert w["S001"] == pytest.approx(0.06, abs=1e-5)  # its own cap, then XLK takes the rest
+    assert w["SPY"] == pytest.approx(0.06, abs=1e-5)

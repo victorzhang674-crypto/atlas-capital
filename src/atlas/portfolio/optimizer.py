@@ -309,9 +309,9 @@ def solve_mvo(
     count in turnover and in the objective. Exactly one of `cs.vol_cap` (above 0) and
     `risk_aversion` is needed.
 
-    A bad input raises `ValueError` before any solve. A family with no cvxpy form raises
-    `NotImplementedError`. No solve is needed, and `solver` is None, when every name is pinned.
-    Infeasibility and the failure of every solver are outcomes, not exceptions.
+    A bad input raises `ValueError` before any solve. No solve is needed, and `solver` is None,
+    when every name is pinned. Infeasibility and the failure of every solver are outcomes, not
+    exceptions.
 
     Two limits of the numbers: `lambda` is not reliable at vol caps of about 1e-3 (annual) and
     below; and a `vol_tolerance` near 1e-7 is finer than OSQP's bisection can reach, so OSQP

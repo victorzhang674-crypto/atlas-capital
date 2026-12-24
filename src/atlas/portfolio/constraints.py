@@ -334,15 +334,25 @@ def _check_relaxed(cs: ConstraintSet, relaxed: Mapping[str, float]) -> None:
             )
 
 
-def _unbuilt(cs: ConstraintSet) -> dict[str, bool]:
-    """The families without a cvxpy form yet, and whether this set has them."""
-    return {
-        "beta_min": cs.beta_min is not None,
-        "beta_max": cs.beta_max is not None,
-        "sector": cs.sector_cap is not None and any(s is not None for s in cs.sectors),
-        "style": cs.style_cap is not None and bool(cs.styles),
-        "turnover": cs.turnover_cap is not None,
-    }
+def soft_expressions(w: cp.Variable, cs: ConstraintSet) -> dict[str, tuple[cp.Expression, float]]:
+    """The soft limits of `cs` as `report name -> (value of w, true limit)`: `turnover`
+    (`sum |w - w0| + turnover_offset`, NAV fractions) and `style:<name>` (the book's absolute
+    exposure to the style, in cross-sectional sigmas). A limit the set does not have is left
+    out. This is the only cvxpy definition of them: `cvxpy_constraints` and the phase-1
+    problems use it."""
+    out: dict[str, tuple[cp.Expression, float]] = {}
+    if cs.turnover_cap is not None:
+        out["turnover"] = (cp.norm1(w - cs.w0) + cs.turnover_offset, cs.turnover_cap)
+    if cs.style_cap is not None:
+        for k, style in enumerate(cs.styles):
+            out[f"style:{style}"] = (cp.abs(cs.style_x[:, k] @ w), cs.style_cap)
+    return out
+
+
+def _sector_matrix(cs: ConstraintSet) -> np.ndarray:
+    """(sectors x N) with 1 where the name is in the sector (sectors with a name only)."""
+    present = sorted({s for s in cs.sectors if s is not None})
+    return np.array([[1.0 if x == s else 0.0 for x in cs.sectors] for s in present])
 
 
 def cvxpy_constraints(
@@ -352,22 +362,18 @@ def cvxpy_constraints(
     drop: frozenset[str] = frozenset(),
     relaxed: Mapping[str, float] | None = None,
 ) -> dict[str, list[cp.Constraint]]:
-    """The constraints on `w` (one entry per `cs.symbols`) by family, each vectorised: `box`
-    (the exact bounds, as they are), then the risk caps `single_long`, `single_short`, `adv`,
-    `gross`, `net_min`, `net_max` and `vol`, moved inward by the margin (R4.1). `drop` leaves
-    whole families out; `relaxed` maps a soft limit's report name to its new value (finite and
-    not below the true limit, else `ValueError`).
-
-    A family that is set, not dropped and not yet built (beta, sector, style, turnover: Task 7)
-    raises `NotImplementedError`; it is never skipped.
+    """The constraints on `w` (one entry per `cs.symbols`) by family: `box` (the exact bounds,
+    as they are), then the risk caps `single_long`, `single_short`, `adv`, `gross`, `net_min`,
+    `net_max`, `beta_min`, `beta_max`, `sector`, `style` (one per style), `turnover` and `vol`,
+    moved inward by the margin (R4.1). The number of constraints does not grow with the names.
+    `drop` leaves whole families out; `relaxed` maps a soft limit's report name to its new
+    value (finite and not below the true limit, else `ValueError`).
     """
     unknown = sorted(drop - _FAMILIES)
     if unknown:
         raise ValueError(f"unknown constraint families to drop: {unknown}")
-    _check_relaxed(cs, relaxed or {})
-    missing = sorted(name for name, present in _unbuilt(cs).items() if present and name not in drop)
-    if missing:
-        raise NotImplementedError(f"no cvxpy form yet for the constraint families {missing}")
+    relaxed = relaxed or {}
+    _check_relaxed(cs, relaxed)
 
     out: dict[str, list[cp.Constraint]] = {}
     box: list[cp.Constraint] = []
@@ -394,6 +400,19 @@ def cvxpy_constraints(
         out["net_min"] = [cp.sum(w) >= net_min]
     if net_max is not None and "net_max" not in drop:
         out["net_max"] = [cp.sum(w) <= net_max]
+    beta_min, beta_max = _band(cs.beta_min, cs.beta_max)
+    if beta_min is not None and "beta_min" not in drop:
+        out["beta_min"] = [cs.betas @ w >= beta_min]
+    if beta_max is not None and "beta_max" not in drop:
+        out["beta_max"] = [cs.betas @ w <= beta_max]
+    if cs.sector_cap is not None and "sector" not in drop:
+        matrix = _sector_matrix(cs)
+        if matrix.size:
+            out["sector"] = [cp.abs(matrix @ w) <= _upper_inward(cs.sector_cap)]
+    for name, (value, limit) in soft_expressions(w, cs).items():
+        family = name.split(":", 1)[0]
+        if family not in drop:
+            out.setdefault(family, []).append(value <= _upper_inward(relaxed.get(name, limit)))
     if cs.vol_cap is not None and "vol" not in drop:
         form = cs.form
         parts = cp.hstack([(form.g @ form.x.T) @ w, cp.multiply(form.specific_vol, w)])

@@ -1,0 +1,121 @@
+"""Task 7 fault proof: each fault injected into a throwaway copy under $TMPDIR; run from the
+repository root."""
+
+import os
+import re
+import shutil
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from queue import Queue
+
+ROOT = Path.cwd()
+WORK = Path(os.environ["TMPDIR"]) / "fault" / "copies"
+OPT, CON = "src/atlas/portfolio/optimizer.py", "src/atlas/portfolio/constraints.py"
+ONLY = []
+TESTS = [f"tests/unit/portfolio/test_{n}.py" for n in ("optimizer", "constraints", "optimizer_config")]
+
+NEW = [
+    ("Q03", "osqp drops adv too", [('families = cvxpy_constraints(w, free, drop=frozenset({"vol"}))', 'families = cvxpy_constraints(w, free, drop=frozenset({"vol", "adv"}))')]),
+    ("G17", "fund-level pinned names keep turnover offset out", [("free = restrict(cs, pinned | closed)", "free = __import__(\"dataclasses\").replace(restrict(cs, pinned | closed), turnover_offset=cs.turnover_offset)")]),
+    ("F51", "dropping style drops single_short", [('cs.single_short is not None and "single_short" not in drop', 'cs.single_short is not None and "single_short" not in drop and not ("style" in drop and "turnover" not in drop)')]),
+    ("F51b", "dropping turnover drops single_short", [('cs.single_short is not None and "single_short" not in drop', 'cs.single_short is not None and "single_short" not in drop and "turnover" not in drop')]),
+    ("S01", "no beta_min", [('out["beta_min"] = [cs.betas @ w >= beta_min]', 'pass')]),
+    ("S02", "no beta_max", [('out["beta_max"] = [cs.betas @ w <= beta_max]', 'pass')]),
+    ("S03", "no sector", [('out["sector"] = [cp.abs(matrix @ w) <= _upper_inward(cs.sector_cap)]', 'pass')]),
+    ("S04", "sector one-sided", [('out["sector"] = [cp.abs(matrix @ w) <= _upper_inward(cs.sector_cap)]', 'out["sector"] = [matrix @ w <= _upper_inward(cs.sector_cap)]')]),
+    ("S05", "no soft limits", [('if family not in drop:', 'if False:')]),
+    ("S06", "soft limits ignore drop", [('if family not in drop:', 'if True:')]),
+    ("S07", "soft limits no margin", [('value <= _upper_inward(relaxed.get(name, limit))', 'value <= relaxed.get(name, limit)')]),
+    ("S08", "relaxed ignored", [('value <= _upper_inward(relaxed.get(name, limit))', 'value <= _upper_inward(limit)')]),
+    ("S09", "sector no margin", [('<= _upper_inward(cs.sector_cap)]', '<= cs.sector_cap]')]),
+    ("S10", "beta no margin", [('beta_min, beta_max = _band(cs.beta_min, cs.beta_max)', 'beta_min, beta_max = cs.beta_min, cs.beta_max')]),
+    ("S11", "turnover without offset", [('cp.norm1(w - cs.w0) + cs.turnover_offset', 'cp.norm1(w - cs.w0)')]),
+    ("S12", "turnover without w0", [('cp.norm1(w - cs.w0) + cs.turnover_offset', 'cp.norm1(w) + cs.turnover_offset')]),
+    ("S13", "style one-sided", [('cp.abs(cs.style_x[:, k] @ w)', 'cs.style_x[:, k] @ w')]),
+    ("S14", "only the first style", [('for k, style in enumerate(cs.styles):', 'for k, style in enumerate(cs.styles[:1]):')]),
+    ("S15", "one shared style entry", [('out[f"style:{style}"] = ', 'out["style:x"] = ')]),
+    ("S16", "sector matrix leaves ETFs out", [('[1.0 if x == s else 0.0 for x in cs.sectors]', '[1.0 if x == s and n != "XLK" else 0.0 for n, x in zip(cs.symbols, cs.sectors, strict=True)]')]),
+    ("S17", "unclassified treated as a sector", [('present = sorted({s for s in cs.sectors if s is not None})', 'present = sorted({s for s in cs.sectors}, key=str)')]),
+    ("S18", "beta_max uses beta_min band", [('out["beta_max"] = [cs.betas @ w <= beta_max]', 'out["beta_max"] = [cs.betas @ w <= beta_max + 1.0]')]),
+    ("S19", "solver gets soft cap twice as wide", [('value <= _upper_inward(relaxed.get(name, limit))', 'value <= 2 * _upper_inward(relaxed.get(name, limit))')]),
+]
+
+def faults():
+    for ident, name, pairs in NEW:
+        for old, new in pairs:
+            yield ident, name, old, new
+
+
+def target(old):
+    for path in (OPT, CON):
+        if old in (ROOT / path).read_text():
+            return path
+    return None
+
+
+def one(fault, pool):
+    ident, name, old, new = fault
+    path = target(old)
+    if path is None:
+        return ident, name, "NO MATCH", ""
+    copy = pool.get()
+    try:
+        original = (ROOT / path).read_text()
+        (copy / path).write_text(original.replace(old, new, 1))
+        env = os.environ | {"PYTHONPATH": str(copy / "src")}
+        run = subprocess.run(
+            [sys.executable, "-m", "pytest", "-x", "-q", "-p", "no:cacheprovider", *ONLY, *TESTS],
+            cwd=copy, env=env, capture_output=True, text=True, timeout=600,
+        )
+        (copy / path).write_text(original)
+        if run.returncode == 0:
+            return ident, name, "SURVIVES", ""
+        first = re.search(r"^(?:FAILED|ERROR) (\S+)", run.stdout, flags=re.M)
+        if run.returncode != 1 or first is None:
+            return ident, name, f"BROKEN rc={run.returncode}", run.stdout[-300:]
+        return ident, name, "killed", first.group(1).split("::", 1)[-1]
+    finally:
+        pool.put(copy)
+
+
+def main():
+    pool = Queue()
+    for i in range(4):
+        copy = WORK / str(i)
+        shutil.rmtree(copy, ignore_errors=True)
+        copy.mkdir(parents=True)
+        for name in ("src", "tests", "config"):
+            shutil.copytree(ROOT / name, copy / name, ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copy(ROOT / "pyproject.toml", copy)
+        pool.put(copy)
+    # control: the copy is what gets imported, and it is green unmodified
+    probe = subprocess.run(
+        [sys.executable, "-c", "import atlas.portfolio.optimizer as m; print(m.__file__)"],
+        cwd=WORK / "0", env=os.environ | {"PYTHONPATH": str(WORK / "0" / "src")},
+        capture_output=True, text=True,
+    ).stdout.strip()
+    assert probe.startswith(str((WORK / "0").resolve())) or probe.startswith(str(WORK / "0")), probe
+    control = subprocess.run(
+        [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", *ONLY, *TESTS],
+        cwd=WORK / "0", env=os.environ | {"PYTHONPATH": str(WORK / "0" / "src")},
+        capture_output=True, text=True,
+    )
+    print("control:", control.stdout.strip().splitlines()[-1], file=sys.stderr)
+    assert control.returncode == 0
+    everything = [f for f in faults() if f[0].startswith(os.environ.get("FAULTS", ""))]
+    with ThreadPoolExecutor(4) as executor:
+        results = list(executor.map(lambda f: one(f, pool), everything))
+    print(f"control (unmodified copy): {control.stdout.strip().splitlines()[-1]}")
+    print(f"copy imported from: {probe}")
+    totals = {}
+    for r in results:
+        totals[r[2]] = totals.get(r[2], 0) + 1
+    print(f"faults: {len(results)}; " + ", ".join(f"{k}: {v}" for k, v in sorted(totals.items())))
+    print("\n| Fault | What | Result | First test that failed |\n|---|---|---|---|")
+    for ident, name, result, test in results:
+        print(f"| {ident} | {name} | {result} | {test} |")
+
+
+main()
