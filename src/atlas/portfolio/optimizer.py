@@ -103,7 +103,8 @@ def _run_solver(
     errors: list[str] | None = None,
 ) -> str:
     """Solve `problem` with `solver` and its fixed settings; the only call to `Problem.solve`.
-    `max_iter` replaces the solver's iteration cap. Returns the cvxpy status, or
+    `max_iter` replaces the solver's iteration cap; it is for OSQP only (the other solvers name
+    their cap differently). Returns the cvxpy status, or
     `"solver_error"` when the solver raises one of `_SOLVER_ERRORS`; the exception's text is
     then appended to `errors`, if given (the chain logs it)."""
     settings = dict(_SETTINGS[solver])
@@ -311,6 +312,10 @@ def solve_mvo(
     A bad input raises `ValueError` before any solve. A family with no cvxpy form raises
     `NotImplementedError`. No solve is needed, and `solver` is None, when every name is pinned.
     Infeasibility and the failure of every solver are outcomes, not exceptions.
+
+    Two limits of the numbers: `lambda` is not reliable at vol caps of about 1e-3 (annual) and
+    below; and a `vol_tolerance` near 1e-7 is finer than OSQP's bisection can reach, so OSQP
+    then always ends in `bisection_limit` (it fails safe).
     """
     _validate(cs, risk_aversion, borrow, tie_break, solvers, vol_tolerance)
     mu_all = _per_name(mu, cs.symbols, "mu")
