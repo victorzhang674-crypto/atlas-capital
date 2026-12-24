@@ -437,6 +437,39 @@ def test_h_a_negative_dual_is_noise_and_gives_a_zero_lambda(
     assert solve(model, build(model), mu).risk_aversion == 0.0
 
 
+@pytest.mark.parametrize("dual", [None, math.nan, math.inf])
+def test_h_a_vol_dual_that_is_missing_or_not_finite_is_a_failed_solver(
+    monkeypatch: pytest.MonkeyPatch, dual: float | None
+) -> None:
+    def fault(problem: cp.Problem, run: Callable[[cp.Problem, str], str], solver: str) -> str:
+        status = run(problem, solver)
+        value = None if dual is None else np.array(dual)
+        problem.constraints[-1].dual_variables[0].save_value(value)
+        return status
+
+    model, mu = closed_world()
+    break_solvers(monkeypatch, {"CLARABEL": fault})
+    sol = solve(model, build(model), mu)
+    assert sol.solver == "SCS"
+    assert sol.attempts == ("CLARABEL:no_dual", "SCS:optimal")
+
+
+def test_h_a_missing_dual_is_of_no_account_without_a_vol_cap(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def no_duals(problem: cp.Problem, run: Callable[[cp.Problem, str], str], solver: str) -> str:
+        status = run(problem, solver)
+        for constraint in problem.constraints:
+            for variable in constraint.dual_variables:
+                variable.save_value(None)
+        return status
+
+    model, mu = closed_world()
+    break_solvers(monkeypatch, {"CLARABEL": no_duals})
+    sol = solve(model, build(model, cap=None), mu, risk_aversion=5.0)
+    assert sol.attempts == ("CLARABEL:optimal",)
+
+
 @pytest.mark.parametrize("value", [math.nan, math.inf])
 def test_h_a_solution_that_is_not_finite_is_a_failed_solver(
     monkeypatch: pytest.MonkeyPatch, value: float
@@ -577,6 +610,7 @@ def test_a_solved_book_is_cleaned(monkeypatch: pytest.MonkeyPatch) -> None:
     cs = build(model, w0={"S001": 0.01})
 
     def noisy(problem: cp.Problem, run: Callable[[cp.Problem, str], str], solver: str) -> str:
+        run(problem, solver)  # for the vol dual: without one the attempt fails
         (w,) = problem.variables()
         values = np.zeros(w.shape)
         values[0], values[1] = 5e-8, 0.01 - 5e-8

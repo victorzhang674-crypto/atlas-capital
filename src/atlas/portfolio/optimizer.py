@@ -358,11 +358,13 @@ def solve_mvo(
         status = _run_solver(problem, solver)
         candidate = _finite(w.value)
         lam = risk_aversion if risk_aversion is not None else 0.0
-        if free.vol_cap is not None and candidate is not None:
+        if free.vol_cap is not None and status == cp.OPTIMAL and candidate is not None:
             dual = families["vol"][0].dual_value
-            if dual is not None:
-                cap_used = free.vol_cap * (1.0 - _MARGIN)
-                lam = max(float(np.squeeze(dual)), 0.0) / (2.0 * cap_used)
+            value = None if dual is None else float(np.squeeze(dual))
+            if value is None or not math.isfinite(value):
+                status = "no_dual"  # no lambda to report: a failed solver
+            else:
+                lam = max(value, 0.0) / (2.0 * free.vol_cap * (1.0 - _MARGIN))
         return _Attempt(status, candidate, lambda p: _meets(problem, w, p), lam)
 
     def penalised() -> _Attempt:
