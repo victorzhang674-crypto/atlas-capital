@@ -1,4 +1,10 @@
-"""The portfolio optimiser (Stage 42): one mean-variance solve and the solver chain under it.
+"""The portfolio optimiser (Stage 42): the two-level allocation, one mean-variance solve and the
+solver chain under them.
+
+`optimize` sizes each pod alone inside its own risk budget (level 1), adds the pod books up and
+projects the sum onto the fund limits, only ever shrinking it (level 2). It returns the target
+book and a report, or keeps the current book (`KEPT_BOOK`) when the fund problem has no solution
+or every solver fails.
 
 Units: weights are fractions of NAV (shorts negative). Expected returns `mu`, costs (`kappa c`,
 per unit of weight traded), the borrow rate and volatilities are **annual** fractions.
@@ -22,26 +28,48 @@ optimum.
 
 import math
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from datetime import date, timedelta
 from typing import Any, Literal
 
 import cvxpy as cp
 import numpy as np
 import osqp
 import pandas as pd
+import structlog
 
-from atlas.core.config import OptimizerConfig
+from atlas.core.calendar import TradingCalendar
+from atlas.core.config import AtlasConfig, OptimizerConfig, PodMandate, load_config
+from atlas.core.errors import DataError, LookAheadError
 from atlas.core.logging import get_logger
-from atlas.core.types.portfolio import Breach
+from atlas.core.types.portfolio import (
+    Breach,
+    OptimizerReport,
+    OptimizerStatus,
+    PodStatus,
+    TargetPortfolio,
+)
 from atlas.portfolio.constraints import (
     _BIND_TOL,
     _MARGIN,
     _ZERO_TOL,
     ConstraintSet,
+    MarketInputs,
+    active_constraints,
+    build_constraint_set,
     check_constraints,
     cvxpy_constraints,
     restrict,
 )
+from atlas.portfolio.vol_target import (
+    benchmark_betas,
+    effective_target,
+    ex_ante_vol,
+    pod_vol_budgets,
+    target_vol,
+)
+from atlas.quant.regime.state import RegimeState
+from atlas.quant.risk_model.factor_model import RiskModel
 
 _log = get_logger(__name__)
 
@@ -483,3 +511,529 @@ def solve_mvo(
         ):
             lam = 0.0
     return solution(result.book, lam, result.solver, result.attempts)
+
+
+# The two levels (plan R6-R9, R11)
+
+
+_INPUT_STATUSES = frozenset(
+    {
+        PodStatus.OPTIMIZED,
+        PodStatus.WEIGHTS,
+        PodStatus.FLAT,
+        PodStatus.HELD_NO_PROPOSAL,
+        PodStatus.HELD_MIXED_PROPOSAL,
+        PodStatus.HELD_STALE_WEIGHTS,
+        PodStatus.HELD_NO_USABLE_VIEW,
+        PodStatus.ZERO_BUDGET,
+    }
+)
+"""The statuses a `PodInput` may have; the other two are outcomes of `optimize`."""
+_HELD = frozenset(
+    {
+        PodStatus.HELD_NO_PROPOSAL,
+        PodStatus.HELD_MIXED_PROPOSAL,
+        PodStatus.HELD_STALE_WEIGHTS,
+        PodStatus.HELD_NO_USABLE_VIEW,
+    }
+)
+
+
+@dataclass(frozen=True, eq=False, kw_only=True)
+class PodInput:
+    """What the optimiser is told about one pod (plan R6 decides it).
+
+    `status`: what the pod wants. `OPTIMIZED` (a view pod: `mu`, annual, and `horizon_days` per
+    name), `WEIGHTS` (`weights`, NAV fractions), `FLAT`, `ZERO_BUDGET` or one of the `HELD_*`
+    ones. `budget` is the pod's share of the fund's variance in [0, 1]; `book` its current
+    weights (NAV fractions). `shrink_only` names may only move toward 0; in a view pod a held
+    name with no `mu` is shrink-only too, and in a held pod every name is. `closed` maps a
+    name to the reason it goes to 0. `alerts` are reported under the pod's name. `book_as_of`
+    and `proposal_as_of` (None = no proposal) date the inputs.
+    """
+
+    pod: str
+    status: PodStatus
+    budget: float
+    mandate: PodMandate
+    book: Mapping[str, float]
+    book_as_of: date
+    proposal_as_of: date | None
+    mu: Mapping[str, float] | None = None
+    horizon_days: Mapping[str, float] = field(default_factory=dict)
+    shrink_only: frozenset[str] = frozenset()
+    weights: Mapping[str, float] | None = None
+    closed: Mapping[str, str] = field(default_factory=dict)
+    alerts: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True, eq=False)
+class OptimizerResult:
+    """`optimize`'s answer: the `target` book, how it was reached (`report`), and each view
+    pod's `mu` (annual) and view horizons (sessions), for Stage 43."""
+
+    target: TargetPortfolio
+    report: OptimizerReport
+    pod_mu: Mapping[str, Mapping[str, float]]
+    pod_horizons: Mapping[str, Mapping[str, float]]
+
+
+@dataclass(frozen=True)
+class _Level1:
+    """One pod's level-1 result. `book`: its non-zero weights. `vol`: annual. `closed`: name to
+    reason. `binding`: the pod caps the book sits on."""
+
+    status: PodStatus
+    book: dict[str, float]
+    vol_budget: float
+    closed: Mapping[str, str]
+    vol: float = 0.0
+    risk_aversion: float = 0.0
+    attempts: tuple[str, ...] = ()
+    binding: tuple[str, ...] = ()
+    alerts: tuple[str, ...] = ()
+
+
+def _nonzero(weights: Mapping[str, float]) -> dict[str, float]:
+    return {s: float(weights[s]) for s in sorted(weights) if weights[s] != 0.0}
+
+
+def _as_dict(weights: pd.Series) -> dict[str, float]:
+    return {str(s): float(v) for s, v in weights.items()}
+
+
+def _finite_values(values: Mapping[str, float], what: str) -> None:
+    bad = sorted(s for s, v in values.items() if not math.isfinite(v))
+    if bad:
+        raise ValueError(f"{what} must be finite: {bad[:10]}")
+
+
+def _check_inputs(
+    pods: Sequence[PodInput],
+    model: RiskModel,
+    market: MarketInputs,
+    *,
+    as_of: date,
+    config: AtlasConfig,
+    calendar: TradingCalendar,
+) -> int:
+    """The fail-safe checks of R11, before any solve; returns the risk model's age in trading
+    sessions. The regime is checked by `target_vol`, the budgets by `pod_vol_budgets`."""
+    if model.as_of >= as_of:
+        raise LookAheadError(
+            f"the risk model is dated {model.as_of}, not before the decision day {as_of}"
+        )
+    age = len(calendar.sessions(model.as_of + timedelta(days=1), as_of))
+    limit = config.portfolio.black_litterman.max_model_age_sessions
+    if age > limit:
+        raise DataError(
+            f"the risk model is {age} sessions old (as of {model.as_of}); the limit is {limit}"
+        )
+    if market.as_of > as_of:
+        raise LookAheadError(f"the market inputs are dated {market.as_of}, after {as_of}")
+    if market.as_of < as_of:
+        raise DataError(f"the market inputs are dated {market.as_of}, not the decision day {as_of}")
+    if not (math.isfinite(market.nav) and market.nav > 0):
+        raise ValueError(f"nav must be finite and positive, got {market.nav}")
+    for p in pods:
+        dated = [p.book_as_of] + ([] if p.proposal_as_of is None else [p.proposal_as_of])
+        if max(dated) > as_of:
+            raise LookAheadError(f"pod {p.pod!r} is dated {max(dated)}, after {as_of}")
+        if p.status not in _INPUT_STATUSES:
+            raise ValueError(f"pod {p.pod!r}: {p.status} is not an input status")
+        if p.status == PodStatus.WEIGHTS and p.weights is None:
+            raise ValueError(f"pod {p.pod!r}: a weight pod needs weights")
+        if p.status == PodStatus.OPTIMIZED and p.mu is None:
+            raise ValueError(f"pod {p.pod!r}: a view pod needs mu")
+        _finite_values(p.book, f"the book of pod {p.pod!r}")
+        _finite_values(p.mu or {}, f"mu of pod {p.pod!r}")
+        _finite_values(p.weights or {}, f"the weights of pod {p.pod!r}")
+        _finite_values(p.horizon_days, f"the horizons of pod {p.pod!r}")
+        short = sorted(s for s, h in p.horizon_days.items() if h < 1)
+        if short:
+            raise ValueError(f"pod {p.pod!r}: horizons must be at least 1 session: {short[:10]}")
+    return age
+
+
+def _pod_book_vol(model: RiskModel, book: Mapping[str, float], config: AtlasConfig) -> float:
+    if not book:
+        return 0.0
+    return ex_ante_vol(model, pd.Series(dict(book), dtype="float64"), config=config)
+
+
+def _level1(
+    pod: PodInput,
+    model: RiskModel,
+    market: MarketInputs,
+    *,
+    vol_budget: float,
+    config: AtlasConfig,
+) -> _Level1:
+    """One pod alone inside its own budget (R6, R7). It reads nothing of the other pods."""
+    known = set(model.symbols)
+    closed = dict(pod.closed)
+    named = set(pod.book) | set(pod.weights or {})
+    closed |= {s: "unmodelled" for s in sorted(named - known)}
+    held = {s: float(v) for s, v in pod.book.items() if v != 0.0 and s in known}
+
+    def result(status: PodStatus, book: Mapping[str, float], **kw: Any) -> _Level1:
+        clean = _nonzero(book)
+        vol = _pod_book_vol(model, clean, config)
+        return _Level1(status, clean, vol_budget, closed, vol=vol, **kw)
+
+    if pod.budget == 0.0 or pod.status == PodStatus.ZERO_BUDGET:
+        closed |= {s: "zero_budget" for s in held if s not in closed}
+        return result(PodStatus.ZERO_BUDGET, {})
+    if pod.status == PodStatus.FLAT:
+        closed |= {s: "not_proposed" for s in held if s not in closed}
+        return result(PodStatus.FLAT, {})
+    if pod.status == PodStatus.WEIGHTS:
+        assert pod.weights is not None  # checked
+        wanted = _nonzero({s: v for s, v in pod.weights.items() if s in known and s not in closed})
+        gross = math.fsum(abs(v) for v in wanted.values())
+        vol = _pod_book_vol(model, wanted, config)
+        scale = min(
+            1.0,
+            vol_budget / vol if vol > 0 else 1.0,
+            pod.mandate.max_gross / gross if gross > 0 else 1.0,
+        )
+        if scale >= 1.0:
+            return result(PodStatus.WEIGHTS, wanted)
+        return result(PodStatus.WEIGHTS_SCALED, {s: v * scale for s, v in wanted.items()})
+
+    views = {} if pod.status in _HELD else dict(pod.mu or {})
+    names = sorted((set(views) & known | set(held)) - set(closed))
+    status = pod.status
+    if not names:
+        return result(status, {})
+    shrink_only = frozenset(s for s in names if s in pod.shrink_only or s not in views)
+    w0 = pd.Series({s: held[s] for s in names if s in held}, dtype="float64")
+    cs = build_constraint_set(
+        names,
+        model,
+        market,
+        w0=w0,
+        config=config,
+        vol_cap=vol_budget,
+        mandate=pod.mandate,
+        shrink_only=shrink_only,
+    )
+    opt = config.portfolio.optimizer
+    costs = config.backtest.costs
+    one_way = costs.half_spread_bps / 1e4
+    periods = config.quant.features.sessions_per_year
+    horizon = {
+        s: pod.horizon_days.get(s, opt.held_horizon_sessions)
+        if s in views
+        else opt.held_horizon_sessions
+        for s in names
+    }
+    mu = pd.Series({s: 0.0 if s in shrink_only else views[s] for s in names}, dtype="float64")
+    kappa_c = pd.Series(
+        {s: opt.cost_aversion * periods / horizon[s] * one_way for s in names}, dtype="float64"
+    )
+    solution = solve_mvo(
+        mu,
+        cs,
+        costs=kappa_c,
+        borrow=opt.borrow_aversion * costs.borrow_gc_annual,
+        tie_break=_TIE_BREAK,
+        solvers=opt.solvers,
+        vol_tolerance=opt.vol_tolerance,
+    )
+    if solution.weights is None:
+        kept = {s: v for s, v in pod.book.items() if s in known}
+        closed = {s: r for s, r in closed.items() if r == "unmodelled"}
+        return result(
+            PodStatus.KEPT_SOLVER_FAILED,
+            kept,
+            attempts=solution.attempts,
+            alerts=("every solver failed; the pod keeps its book",),
+        )
+    active = active_constraints(solution.weights, cs)
+    return result(
+        status,
+        _as_dict(solution.weights),
+        risk_aversion=solution.risk_aversion or 0.0,
+        attempts=solution.attempts,
+        binding=tuple(n for n in ("gross", "vol") if n in active),
+    )
+
+
+@dataclass(frozen=True)
+class _Netted:
+    """Level 2's result: the fund `book` (None = no solution), the solver used (None = none),
+    the tries, the fund limits binding, and why it failed."""
+
+    book: dict[str, float] | None
+    solver: str | None = None
+    attempts: tuple[str, ...] = ()
+    binding: tuple[str, ...] = ()
+    failure: str = ""
+
+
+def _net(
+    total: Mapping[str, float],
+    current: Mapping[str, float],
+    model: RiskModel,
+    market: MarketInputs,
+    *,
+    t_eff: float,
+    config: AtlasConfig,
+) -> _Netted:
+    """The fund book closest to the pod sum `total` under the fund limits, never adding to it
+    (R9). `current` is the fund's book `w0`; `total` must name every pod-book symbol. Weights
+    below `_ZERO_TOL` in the sum are 0."""
+    names = sorted(total)
+    s = pd.Series(
+        {n: 0.0 if abs(total[n]) <= _ZERO_TOL else total[n] for n in names}, dtype="float64"
+    )
+    inside = {n: current[n] for n in names if n in current}
+    offset = math.fsum(abs(v) for n, v in current.items() if n not in total)
+    cs = build_constraint_set(
+        names,
+        model,
+        market,
+        w0=pd.Series(inside, dtype="float64"),
+        config=config,
+        vol_cap=t_eff,
+        box=(s.clip(upper=0.0), s.clip(lower=0.0)),
+        turnover_offset=offset,
+    )
+
+    def done(book: pd.Series, solver: str | None, attempts: tuple[str, ...]) -> _Netted:
+        return _Netted(_nonzero(_as_dict(book)), solver, attempts, active_constraints(book, cs))
+
+    if not check_constraints(s, cs):
+        return done(s, None, ())
+
+    pinned = frozenset(
+        n for n, low, high in zip(cs.symbols, cs.lower, cs.upper, strict=True) if low == high == 0.0
+    )
+    free = restrict(cs, pinned)
+    keep = np.isin(cs.symbols, free.symbols)
+
+    def full(book: Vector) -> pd.Series:
+        out = np.zeros(len(cs.symbols))
+        out[keep] = book
+        return pd.Series(out, index=pd.Index(cs.symbols, name="symbol"))
+
+    infeasible = "no book meets the fund limits"
+    if not free.symbols:
+        zero = full(np.zeros(0))
+        if check_constraints(zero, cs):
+            return _Netted(None, failure=infeasible)
+        return done(zero, None, ())
+
+    values = s.to_numpy()
+    wanted, dropped = values[keep], values[~keep]
+    sigma_s = cs.form.vol(values)
+    form = free.form
+    pinned_factor = (form.g @ cs.form.x[~keep].T) @ dropped
+    cap_used = t_eff * (1.0 - _MARGIN)
+
+    def tracking(w: cp.Variable) -> cp.Expression:
+        """The squared tracking error to `s` as a share of its variance (less a constant)."""
+        diff = w - wanted
+        factor = (form.g @ form.x.T) @ diff - pinned_factor
+        specific = cp.multiply(form.specific_vol, diff)
+        return (cp.sum_squares(factor) + cp.sum_squares(specific)) / sigma_s**2
+
+    def attempt(solver: str) -> _Attempt:
+        w = cp.Variable(len(free.symbols))
+        scaled = solver == "OSQP"  # OSQP cannot solve the cone: drop it, then scale to it
+        families = cvxpy_constraints(w, free, drop=frozenset({"vol"}) if scaled else frozenset())
+        problem = cp.Problem(
+            cp.Minimize(tracking(w)), [c for group in families.values() for c in group]
+        )
+
+        def feasible_at(point: Vector) -> bool:
+            return _meets(problem, w, point)
+
+        if scaled and {b.limit for b in check_constraints(s, cs)} == {"vol"}:
+            return _Attempt(cp.OPTIMAL, wanted * (cap_used / sigma_s), feasible_at)
+        errors: list[str] = []
+        status = _run_solver(problem, solver, errors=errors)
+        candidate = _finite(w.value)
+        if scaled and candidate is not None:
+            vol = form.vol(candidate)
+            if vol > cap_used:
+                candidate = candidate * (cap_used / vol)
+        return _Attempt(status, candidate, feasible_at, error=errors[-1] if errors else None)
+
+    def accept(candidate: Vector) -> tuple[Vector | None, tuple[Breach, ...]]:
+        return _clean(
+            candidate,
+            free.lower,
+            free.upper,
+            wanted,
+            lambda book: check_constraints(full(book), cs),
+        )
+
+    result = _solve_chain(
+        config.portfolio.optimizer.solvers,
+        attempt,
+        accept,
+        (np.zeros(len(free.symbols)), np.array(free.w0)),
+        labels={"problem": "netting"},
+    )
+    if result.book is None:
+        why = infeasible if result.outcome == "infeasible" else "every solver failed"
+        return _Netted(None, attempts=result.attempts, failure=why)
+    return done(full(result.book), result.solver, result.attempts)
+
+
+def _attribute(
+    books: Mapping[str, Mapping[str, float]],
+    total: Mapping[str, float],
+    fund: Mapping[str, float],
+) -> dict[str, dict[str, float]]:
+    """Each pod's share of the fund book (R9). For a name with `total > 0` (mirrored for
+    `< 0`), the pods on that side keep the share `(fund - others) / same side` of their book and
+    the opposite-side pods keep theirs, so the shares add up to the fund weight and none
+    exceeds its level-1 book. A name whose `total` is 0 changes nobody."""
+    out = {pod: dict(book) for pod, book in books.items()}
+    for symbol in sorted(total):
+        s, w = total[symbol], fund.get(symbol, 0.0)
+        if abs(s) <= _ZERO_TOL or w == s:
+            continue
+        holders = {p: b[symbol] for p, b in books.items() if symbol in b}
+        same = math.fsum(v for v in holders.values() if v * s > 0)
+        opposite = math.fsum(v for v in holders.values() if v * s < 0)
+        share = (w - opposite) / same
+        for pod, value in holders.items():
+            if value * s > 0:
+                out[pod][symbol] = value * share
+    return {pod: _nonzero(book) for pod, book in out.items()}
+
+
+def _sum_books(books: Sequence[Mapping[str, float]]) -> dict[str, float]:
+    names = sorted({s for book in books for s in book})
+    return {s: math.fsum(book.get(s, 0.0) for book in books) for s in names}
+
+
+def optimize(
+    pods: Sequence[PodInput],
+    model: RiskModel,
+    market: MarketInputs,
+    *,
+    as_of: date,
+    regime: RegimeState,
+    config: AtlasConfig | None = None,
+    calendar: TradingCalendar | None = None,
+) -> OptimizerResult:
+    """The target book of the fund on `as_of`, from each pod's `PodInput` (module docstring).
+
+    Level 1 sizes each pod alone: `sigma_p = sqrt(budget) * t`, with `t` the regime's vol target.
+    Level 2 nets the pod books and projects the sum onto every fund limit, at the vol target
+    `t_eff` the pods' books earn. Weights are NAV fractions, volatilities annual.
+
+    Bad or look-ahead inputs raise (`ValueError`, `DataError`, `LookAheadError`) before any
+    solve. A fund problem with no solution, or one every solver fails, gives `KEPT_BOOK`: the
+    target is the current book exactly. Neither raises.
+    """
+    config = config if config is not None else load_config()
+    calendar = calendar if calendar is not None else TradingCalendar(config=config.calendar)
+    age = _check_inputs(pods, model, market, as_of=as_of, config=config, calendar=calendar)
+    fund_target = target_vol(config.limits, regime, as_of=as_of)
+    budgets = pod_vol_budgets({p.pod: p.budget for p in pods}, fund_target)
+    if len({p.pod for p in pods}) != len(pods):
+        raise ValueError("duplicate pods")
+    ordered = sorted(pods, key=lambda p: p.pod)
+
+    levels: dict[str, _Level1] = {}
+    for pod in ordered:
+        with structlog.contextvars.bound_contextvars(optimizer_level=1, pod=pod.pod):
+            levels[pod.pod] = _level1(
+                pod, model, market, vol_budget=budgets[pod.pod], config=config
+            )
+
+    books = {name: level.book for name, level in levels.items()}
+    current_books = {p.pod: _nonzero(p.book) for p in ordered}
+    current = _sum_books(list(current_books.values()))
+    total = _sum_books(list(books.values()))
+    t_eff = effective_target({p: lv.vol for p, lv in levels.items()}, budgets)
+    if any(books.values()):
+        with structlog.contextvars.bound_contextvars(optimizer_level=2):
+            netted = _net(total, current, model, market, t_eff=t_eff, config=config)
+    else:
+        t_eff = 0.0
+        netted = _Netted({})
+
+    alerts = [f"pod {p.pod}: {text}" for p in ordered for text in p.alerts]
+    alerts += [f"pod {p}: {text}" for p, lv in levels.items() for text in lv.alerts]
+    for message in alerts:
+        _log.warning("optimizer.alert", message=message)
+
+    fund = netted.book
+    kept = fund is None
+    if fund is None:
+        fund = _nonzero(current)
+        exits = sorted({s for p in ordered for s, r in p.closed.items() if r == "exit"})
+        message = f"the fund keeps its current book: {netted.failure}; exits not applied: {exits}"
+        alerts.append(message)
+        _log.error("optimizer.kept_book", message=message)
+        books = current_books
+        targets = current_books
+    else:
+        targets = _attribute(books, total, fund)
+
+    unmodelled = bool(set(fund) - set(model.symbols))
+    vol = None if unmodelled else _pod_book_vol(model, fund, config)
+    beta: float | None = None
+    if not unmodelled:
+        beta = 0.0
+        if fund:
+            betas = benchmark_betas(model, sorted(fund), config.fund.benchmark)
+            beta = math.fsum(betas[s] * fund[s] for s in fund)
+
+    closed: dict[str, set[str]] = {}
+    if not kept:
+        for level in levels.values():
+            for symbol, reason in level.closed.items():
+                closed.setdefault(reason, set()).add(symbol)
+
+    attempts = [f"{p}:{a}" for p, lv in levels.items() for a in lv.attempts]
+    attempts += [f"fund:{a}" for a in netted.attempts]
+    binding = list(netted.binding)
+    binding += [f"pod_{n}:{p}" for p, lv in levels.items() for n in lv.binding]
+    report = OptimizerReport(
+        status=OptimizerStatus.KEPT_BOOK if kept else OptimizerStatus.OPTIMAL,
+        binding_constraints=() if kept else tuple(binding),
+        ex_ante_vol=vol,
+        beta=beta,
+        as_of=as_of,
+        target_vol=t_eff,
+        fund_target_vol=fund_target,
+        risk_scalar=regime.risk_scalar,
+        gross=math.fsum(abs(v) for v in fund.values()),
+        net=math.fsum(fund.values()),
+        turnover=math.fsum(
+            abs(fund.get(s, 0.0) - current.get(s, 0.0)) for s in set(fund) | set(current)
+        ),
+        solver=netted.solver,
+        solver_attempts=tuple(attempts),
+        model_as_of=model.as_of,
+        model_age_sessions=age,
+        pod_status={p: lv.status for p, lv in levels.items()},
+        pod_books=books,
+        pod_targets=targets,
+        pod_vols={
+            p: _pod_book_vol(model, book, config)
+            for p, book in books.items()
+            if set(book) <= set(model.symbols)
+        },
+        pod_vol_budgets={p: lv.vol_budget for p, lv in levels.items()},
+        pod_risk_aversion={p: lv.risk_aversion for p, lv in levels.items()},
+        dust_gross={p: 0.0 for p in levels},
+        closed={reason: tuple(sorted(symbols)) for reason, symbols in closed.items()},
+        alerts=tuple(alerts),
+    )
+    target = TargetPortfolio(as_of=as_of, weights=fund, expected_vol=vol, expected_beta=beta)
+    view_pods = [p for p in ordered if p.status == PodStatus.OPTIMIZED]
+    return OptimizerResult(
+        target,
+        report,
+        {p.pod: dict(p.mu or {}) for p in view_pods},
+        {p.pod: dict(p.horizon_days) for p in view_pods},
+    )

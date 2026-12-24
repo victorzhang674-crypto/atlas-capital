@@ -10,8 +10,8 @@ must stay independent of `atlas.portfolio.constraints` and `atlas.portfolio.vol_
 (the stage's acceptance test rests on that), so this module imports neither at module level;
 only the `market` builder imports the `MarketInputs` type, inside the function.
 
-The pod builders of the plan (`view_pod`, `weight_pod`, `held_pod`) need `PodInput`, which
-does not exist yet; they are written with it (Task 8).
+The pod builders (`view_pod`, `weight_pod`, `held_pod`) import `PodInput` inside the function,
+for the same reason.
 """
 
 import math
@@ -22,13 +22,14 @@ import numpy as np
 import pandas as pd
 from bl_world import AS_OF, MODEL_DAY
 
-from atlas.core.config import AtlasConfig, LimitsConfig
+from atlas.core.config import AtlasConfig, LimitsConfig, PodMandate
+from atlas.core.types.portfolio import PodStatus
 from atlas.quant.regime.state import RegimeState
-from atlas.quant.regime.vol_trend import TrendRegime, VolRegime
 from atlas.quant.risk_model.factor_model import MARKET, STYLE_NAMES, RiskModel
 
 if TYPE_CHECKING:
     from atlas.portfolio.constraints import MarketInputs
+    from atlas.portfolio.optimizer import PodInput
 
 SECTORS = ("Energy", "Financials", "Health Care", "Information Technology")
 ALL_SECTORS = (
@@ -167,14 +168,47 @@ def regime(scalar: float = 1.0) -> RegimeState:
     return RegimeState(
         as_of=AS_OF,
         data_date=MODEL_DAY,
-        vol_regime=VolRegime.NORMAL,
-        trend_regime=TrendRegime.UP,
+        vol_regime="NORMAL",
+        trend_regime="UP",
         hmm_probs=None,
         hmm_labels=(),
         macro_quadrant=None,
         stress_flag=False,
         risk_scalar=scalar,
     )
+
+
+def _pod(pod: str, status: str, **kw: Any) -> "PodInput":
+    """A `PodInput` of `status` at `AS_OF` with a permissive mandate and no book unless given."""
+    from atlas.portfolio.optimizer import PodInput
+
+    values: dict[str, Any] = {
+        "budget": 0.5,
+        "mandate": PodMandate(max_gross=4.0),
+        "book": {},
+        "book_as_of": AS_OF,
+        "proposal_as_of": AS_OF,
+    }
+    values.update(kw)
+    return PodInput(pod=pod, status=PodStatus(status), **values)
+
+
+def view_pod(pod: str, mu: Mapping[str, float], **kw: Any) -> "PodInput":
+    """A pod whose views give annual `mu`; a `horizon_days` of 63 per name unless given."""
+    kw.setdefault("horizon_days", dict.fromkeys(mu, 63.0))
+    return _pod(pod, "OPTIMIZED", mu=dict(mu), **kw)
+
+
+def weight_pod(pod: str, weights: Mapping[str, float], **kw: Any) -> "PodInput":
+    """A pod that sends target `weights` (NAV fractions)."""
+    return _pod(pod, "WEIGHTS", weights=dict(weights), **kw)
+
+
+def held_pod(
+    pod: str, book: Mapping[str, float], *, status: str = "HELD_NO_PROPOSAL", **kw: Any
+) -> "PodInput":
+    """A pod that holds its `book`."""
+    return _pod(pod, status, book=dict(book), proposal_as_of=None, **kw)
 
 
 def world500(seed: int) -> "tuple[RiskModel, MarketInputs, dict[str, str]]":

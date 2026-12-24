@@ -1,0 +1,154 @@
+"""Task 8 fault proof: each fault injected into a throwaway copy under $TMPDIR; run from the
+repository root."""
+
+import os
+import re
+import shutil
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from queue import Queue
+
+ROOT = Path.cwd()
+WORK = Path(os.environ["TMPDIR"]) / "fault" / "copies"
+OPT, CON = "src/atlas/portfolio/optimizer.py", "src/atlas/portfolio/constraints.py"
+ONLY = []
+TESTS = [f"tests/unit/portfolio/test_{n}.py" for n in ("optimizer",)]
+
+NEW = [
+    ('L01', 'held pod gets its mu', [('views = {} if pod.status in _HELD else dict(pod.mu or {})', 'views = dict(pod.mu or {})')]),
+    ('L02', 'nothing is shrink-only', [('shrink_only = frozenset(s for s in names if s in pod.shrink_only or s not in views)', 'shrink_only = frozenset()')]),
+    ('L03', 'unlisted held name free', [('if s in pod.shrink_only or s not in views)', 'if s in pod.shrink_only)')]),
+    ('L04', 'shrink-only keeps its mu', [('mu = pd.Series({s: 0.0 if s in shrink_only else views[s] for s in names}', 'mu = pd.Series({s: views.get(s, 0.0) for s in names}')]),
+    ('L05', 'closed names stay', [('names = sorted((set(views) & known | set(held)) - set(closed))', 'names = sorted(set(views) & known | set(held))')]),
+    ('L06', 'unmodelled not closed', [('closed |= {s: "unmodelled" for s in sorted(named - known)}', 'closed |= {}')]),
+    ('L07', 'zero budget solved', [('if pod.budget == 0.0 or pod.status == PodStatus.ZERO_BUDGET:', 'if pod.status == PodStatus.ZERO_BUDGET:')]),
+    ('L08', 'weight pod scaled up', [('scale = min(\n            1.0,', 'scale = min(\n            9.0,')]),
+    ('L09', 'weight pod no vol scale', [('vol_budget / vol if vol > 0 else 1.0,', '1.0,')]),
+    ('L10', 'weight pod no gross scale', [('pod.mandate.max_gross / gross if gross > 0 else 1.0,', '1.0,')]),
+    ('L11', 'mandate not passed', [('mandate=pod.mandate,', 'mandate=PodMandate(max_gross=4.0),')]),
+    ('L12', 'no costs', [('costs=kappa_c,', 'costs=None,')]),
+    ('L13', 'costs not doubled', [('opt.cost_aversion * periods / horizon[s] * one_way', 'periods / horizon[s] * one_way')]),
+    ('L14', 'horizon ignored', [('pod.horizon_days.get(s, opt.held_horizon_sessions)', 'opt.held_horizon_sessions')]),
+    ('L15', 'no borrow', [('borrow=opt.borrow_aversion * costs.borrow_gc_annual,', 'borrow=0.0,')]),
+    ('L16', 'no tie break', [('tie_break=_TIE_BREAK,', 'tie_break=0.0,')]),
+    ('L17', 'tie break 1e-3', [('_TIE_BREAK = 1e-6', '_TIE_BREAK = 1e-3')]),
+    ('L18', 'failed pod goes flat', [('kept = {s: v for s, v in pod.book.items() if s in known}', 'kept = {}')]),
+    ('L19', 'failed pod applies exits', [('closed = {s: r for s, r in closed.items() if r == "unmodelled"}', 'closed = dict(closed)')]),
+    ('L20', 'pod vol budget linear', [('pod, model, market, vol_budget=budgets[pod.pod], config=config', 'pod, model, market, vol_budget=pod.budget * fund_target, config=config')]),
+    ('N01', 't_eff is fund target', [('t_eff = effective_target({p: lv.vol for p, lv in levels.items()}, budgets)', 't_eff = fund_target')]),
+    ('N02', 'no netting box', [('box=(s.clip(upper=0.0), s.clip(lower=0.0)),', 'box=None,')]),
+    ('N03', 'no turnover offset', [('turnover_offset=offset,', 'turnover_offset=0.0,')]),
+    ('N04', 'never skip the solve', [('if not check_constraints(s, cs):\n        return done(s, None, ())', 'if False:\n        return done(s, None, ())')]),
+    ('N05', 'euclidean', [('return (cp.sum_squares(factor) + cp.sum_squares(specific)) / sigma_s**2', 'return cp.sum_squares(diff)')]),
+    ('N06', 'pinned trade not in factor term', [('factor = (form.g @ form.x.T) @ diff - pinned_factor', 'factor = (form.g @ form.x.T) @ diff')]),
+    ('N07', 'OSQP does not scale', [('candidate = candidate * (cap_used / vol)', 'candidate = candidate')]),
+    ('N08', 'OSQP shortcut off', [('if scaled and {b.limit for b in check_constraints(s, cs)} == {"vol"}:', 'if False:')]),
+    ('N09', 'shortcut on any breach', [('== {"vol"}:', '!= set():')]),
+    ('N10', 'OSQP keeps the cone', [('drop=frozenset({"vol"}) if scaled else frozenset())', 'drop=frozenset())')]),
+    ('N11', 'failed netting returns the sum', [('return _Netted(None, attempts=result.attempts, failure=why)', 'return done(s, None, result.attempts)')]),
+    ('N12', 'kept book is the sum', [('fund = _nonzero(current)', 'fund = _nonzero(total)')]),
+    ('N13', 'kept pod books are level 1', [('books = current_books\n', 'books = books\n')]),
+    ('N14', 'kept targets attributed', [('targets = current_books\n', 'targets = _attribute(books, total, fund)\n')]),
+    ('N15', 'kept reports closed', [('if not kept:\n        for level', 'if True:\n        for level')]),
+    ('N16', 'exits not named', [('if r == "exit"})', 'if r == "none"})')]),
+    ('N17', 'kept not logged', [('_log.error("optimizer.kept_book", message=message)', 'pass')]),
+    ('A01', 'attribution pro rata over all', [('holders = {p: b[symbol] for p, b in books.items() if symbol in b}\n', 'holders = {p: b[symbol] for p, b in books.items() if symbol in b}\n        holders = holders\n        for p, v in holders.items():\n            out[p][symbol] = v * w / s\n        continue\n')]),
+    ('A02', 'opposite side lost', [('share = (w - opposite) / same', 'share = w / same')]),
+    ('A03', 'mirrored side wrong', [('if value * s > 0:\n                out', 'if value > 0:\n                out')]),
+    ('I01', 'model today allowed', [('if model.as_of >= as_of:', 'if model.as_of > as_of:')]),
+    ('I02', 'age limit off by one', [('if age > limit:', 'if age >= limit:')]),
+    ('I03', 'later market allowed', [('if market.as_of > as_of:', 'if False:')]),
+    ('I04', 'older market allowed', [('if market.as_of < as_of:', 'if False:')]),
+    ('I05', 'later proposal allowed', [('dated = [p.book_as_of] + ([] if p.proposal_as_of is None else [p.proposal_as_of])', 'dated = [p.book_as_of]')]),
+    ('I06', 'nav not checked', [('if not (math.isfinite(market.nav) and market.nav > 0):', 'if False:')]),
+    ('I07', 'horizon below 1 ok', [('if h < 1)', 'if h < 0)')]),
+    ('I08', 'duplicate pods ok', [('raise ValueError("duplicate pods")', 'pass')]),
+    ('I09', 'any status in', [('if p.status not in _INPUT_STATUSES:', 'if False:')]),
+    ('C01', 'no level binding', [('with structlog.contextvars.bound_contextvars(optimizer_level=1, pod=pod.pod):', 'if True:')]),
+    ('C02', 'no level 2 binding', [('with structlog.contextvars.bound_contextvars(optimizer_level=2):', 'if True:')]),
+    ('C03', 'input alerts dropped', [('alerts = [f"pod {p.pod}: {text}" for p in ordered for text in p.alerts]', 'alerts = []')]),
+    ('C04', 'pods unsorted', [('ordered = sorted(pods, key=lambda p: p.pod)', 'ordered = list(pods)')]),
+    ('R01', 'turnover only over fund names', [('for s in set(fund) | set(current)', 'for s in set(fund)')]),
+    ('R02', 'beta of nothing', [('beta = math.fsum(betas[s] * fund[s] for s in fund)', 'beta = 0.0')]),
+    ('R03', 'no pod binding', [('binding += [f"pod_{n}:{p}" for p, lv in levels.items() for n in lv.binding]', 'pass')]),
+]
+
+def faults():
+    for ident, name, pairs in NEW:
+        for old, new in pairs:
+            yield ident, name, old, new
+
+
+def target(old):
+    for path in (OPT, CON):
+        if old in (ROOT / path).read_text():
+            return path
+    return None
+
+
+def one(fault, pool):
+    ident, name, old, new = fault
+    path = target(old)
+    if path is None:
+        return ident, name, "NO MATCH", ""
+    copy = pool.get()
+    try:
+        original = (ROOT / path).read_text()
+        (copy / path).write_text(original.replace(old, new, 1))
+        env = os.environ | {"PYTHONPATH": str(copy / "src")}
+        run = subprocess.run(
+            [sys.executable, "-m", "pytest", "-x", "-q", "-p", "no:cacheprovider", *ONLY, *TESTS],
+            cwd=copy, env=env, capture_output=True, text=True, timeout=600,
+        )
+        (copy / path).write_text(original)
+        if run.returncode == 0:
+            return ident, name, "SURVIVES", ""
+        first = re.search(r"^(?:FAILED|ERROR) (\S+)", run.stdout, flags=re.M)
+        if run.returncode != 1 or first is None:
+            return ident, name, f"BROKEN rc={run.returncode}", run.stdout[-300:]
+        return ident, name, "killed", first.group(1).split("::", 1)[-1]
+    finally:
+        pool.put(copy)
+
+
+def main():
+    pool = Queue()
+    for i in range(4):
+        copy = WORK / str(i)
+        shutil.rmtree(copy, ignore_errors=True)
+        copy.mkdir(parents=True)
+        for name in ("src", "tests", "config"):
+            shutil.copytree(ROOT / name, copy / name, ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copy(ROOT / "pyproject.toml", copy)
+        pool.put(copy)
+    # control: the copy is what gets imported, and it is green unmodified
+    probe = subprocess.run(
+        [sys.executable, "-c", "import atlas.portfolio.optimizer as m; print(m.__file__)"],
+        cwd=WORK / "0", env=os.environ | {"PYTHONPATH": str(WORK / "0" / "src")},
+        capture_output=True, text=True,
+    ).stdout.strip()
+    assert probe.startswith(str((WORK / "0").resolve())) or probe.startswith(str(WORK / "0")), probe
+    control = subprocess.run(
+        [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", *ONLY, *TESTS],
+        cwd=WORK / "0", env=os.environ | {"PYTHONPATH": str(WORK / "0" / "src")},
+        capture_output=True, text=True,
+    )
+    print("control:", control.stdout.strip().splitlines()[-1], file=sys.stderr)
+    assert control.returncode == 0
+    everything = [f for f in faults() if f[0].startswith(os.environ.get("FAULTS", ""))]
+    with ThreadPoolExecutor(4) as executor:
+        results = list(executor.map(lambda f: one(f, pool), everything))
+    print(f"control (unmodified copy): {control.stdout.strip().splitlines()[-1]}")
+    print(f"copy imported from: {probe}")
+    totals = {}
+    for r in results:
+        totals[r[2]] = totals.get(r[2], 0) + 1
+    print(f"faults: {len(results)}; " + ", ".join(f"{k}: {v}" for k, v in sorted(totals.items())))
+    print("\n| Fault | What | Result | First test that failed |\n|---|---|---|---|")
+    for ident, name, result, test in results:
+        print(f"| {ident} | {name} | {result} | {test} |")
+
+
+main()
