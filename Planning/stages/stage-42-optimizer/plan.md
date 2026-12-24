@@ -4,7 +4,7 @@
 >
 > **Amended 2026-12-23 (part 5, `local_fe2535e4-9ed2-44e9-884b-d352efb4bbc7`)** after the reviews of Tasks 2–5: Task 5b is new; R4.3, R10, R15 and Tasks 6, 7, 8, 13 and 14 carry small additions marked "(part 5)". No reading, limit or acceptance test was loosened.
 >
-> **Amended 2026-12-24 (part 6, `local_4c48c9b7-166e-480e-9977-3d1dd8cd9ea4`):** 13 decisions for Task 6 and one more test in Task 7, marked "(part 6)". No reading, limit, tolerance or acceptance test was loosened.
+> **Amended 2026-12-24 (part 6, `local_4c48c9b7-166e-480e-9977-3d1dd8cd9ea4`):** 13 decisions for Task 6, one more test in Task 7 and one item in Task 8, marked "(part 6)". No reading, limit, tolerance or acceptance test was loosened.
 
 - **Brief:** [brief.md](brief.md). **Status:** `IN PROGRESS`. **Kick-off (owner):** "please plan, execute and audit stage 42" (2026-12-17); no review pause (Rule 9.5.2).
 - **Roles (Rule 9):** orchestrator Opus 5.6 `xhigh` (plans, decides); executors Sonnet 5.6 `medium`, one at a time, one per part (P1–P6); auditor Sonnet 5.6 `high`.
@@ -378,6 +378,7 @@ All with `loose_limits()` unless stated; each closed-form test also asserts that
 
 ### Task 8 — Two levels and netting (brief task 3; R6, R7, R9, R11; T:M6–M8, N3, N15, N20, S:M1–M5, S:m1–m4, S:m8, S:m12, C1, C11, C18)
 - [ ] (part 5) `view_pod`, `weight_pod` and `held_pod` in `opt_world.py`, with `PodInput`.
+- [ ] (part 6) `optimizer.solver_failed` carries which level and which pod it came from (R5): Task 6 logs only `problem`, because `solve_mvo` knows neither. Not under the key `level`, which structlog overwrites. A test reads both fields from the log.
 - [ ] **Level 1:** a view pod sits at `σ_p`; `mandate.max_gross`, `max_weight` and the side flags bind; a weight pod scales down only (vol and gross), never up; a held pod with slack caps comes back unchanged, exactly; a held pod above its budget only shrinks; budget 0 closes without a solve; a pod whose solvers all fail keeps its book exactly and the others go on; two pods share no variable (changing pod A leaves pod B's book bit-identical).
 - [ ] **Hedge view:** when gross binds before vol, a zero-alpha hedge gets no weight. Assert it, and document it (R2).
 - [ ] **Level 2, closed forms:** only vol binds → `w = s·t_eff·(1 − 1e-6)/σ(s)` to 1e-6. Only the beta cap binds, box slack → `w = s − Σ⁻¹a·(aᵀs − b′)/(aᵀΣ⁻¹a)` with `b′ = b − 1e-6`, to 1e-5.
