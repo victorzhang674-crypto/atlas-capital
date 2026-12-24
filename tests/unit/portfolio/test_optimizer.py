@@ -513,6 +513,41 @@ def test_h_a_solver_error_raised_by_cvxpy_is_the_solver_error_status(
     assert optimizer._run_solver(cp.Problem(cp.Minimize(0)), "SCS") == "solver_error"
 
 
+@pytest.mark.parametrize(
+    "error",
+    [
+        cp.error.SolverError("boom"),
+        ValueError("boom"),
+        ArithmeticError("boom"),
+        ZeroDivisionError("boom"),
+        osqp.OSQPException(1),
+    ],
+    ids=lambda e: type(e).__name__,
+)
+def test_h_a_library_error_is_the_solver_error_status(
+    monkeypatch: pytest.MonkeyPatch, error: Exception
+) -> None:
+    def raises(*args: Any, **kwargs: Any) -> None:
+        raise error
+
+    monkeypatch.setattr(cp.Problem, "solve", raises)
+    assert optimizer._run_solver(cp.Problem(cp.Minimize(0)), "SCS") == "solver_error"
+
+
+@pytest.mark.parametrize(
+    "error", [cp.error.DCPError("bug"), TypeError("bug")], ids=lambda e: type(e).__name__
+)
+def test_h_a_programming_error_is_not_a_solver_error(
+    monkeypatch: pytest.MonkeyPatch, error: Exception
+) -> None:
+    def raises(*args: Any, **kwargs: Any) -> None:
+        raise error
+
+    monkeypatch.setattr(cp.Problem, "solve", raises)
+    with pytest.raises(type(error)):
+        optimizer._run_solver(cp.Problem(cp.Minimize(0)), "SCS")
+
+
 def boxed(model: RiskModel, lows: Mapping[str, float], **kw: Any) -> ConstraintSet:
     lower = pd.Series(-1.0, index=list(model.symbols))
     upper = pd.Series(1.0, index=list(model.symbols))

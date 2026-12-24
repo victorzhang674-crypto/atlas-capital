@@ -27,6 +27,7 @@ from typing import Any, Literal
 
 import cvxpy as cp
 import numpy as np
+import osqp
 import pandas as pd
 
 from atlas.core.config import OptimizerConfig
@@ -85,6 +86,9 @@ is accepted, with `lambda = 0`, once `lambda (cap^2 - sigma^2)` is at most this.
 duality that number bounds how far the book is from the optimum."""
 
 _DEFAULTS = OptimizerConfig()
+_SOLVER_ERRORS = (cp.error.SolverError, ValueError, ArithmeticError, osqp.OSQPException)
+"""What a solver (or cvxpy on its behalf) raises when it fails. Named, never `Exception`: a
+`DCPError` or a `TypeError` is a bug here and must still raise."""
 
 Outcome = Literal["solved", "infeasible", "solver_failed"]
 Vector = np.ndarray
@@ -94,13 +98,13 @@ Accept = Callable[[Vector], tuple[Vector | None, tuple[Breach, ...]]]
 def _run_solver(problem: cp.Problem, solver: str, *, max_iter: int | None = None) -> str:
     """Solve `problem` with `solver` and its fixed settings; the only call to `Problem.solve`.
     `max_iter` replaces the solver's iteration cap. Returns the cvxpy status, or
-    `"solver_error"` when the solver raises `SolverError` (the chain logs it)."""
+    `"solver_error"` when the solver raises one of `_SOLVER_ERRORS` (the chain logs it)."""
     settings = dict(_SETTINGS[solver])
     if max_iter is not None:
         settings["max_iter"] = max_iter
     try:
         problem.solve(solver=solver, **settings)
-    except cp.error.SolverError:
+    except _SOLVER_ERRORS:
         return "solver_error"
     return str(problem.status)
 
