@@ -4,7 +4,7 @@
 >
 > **Amended 2026-12-23 (part 5, `local_fe2535e4-9ed2-44e9-884b-d352efb4bbc7`)** after the reviews of Tasks 2–5: Task 5b is new; R4.3, R10, R15 and Tasks 6, 7, 8, 13 and 14 carry small additions marked "(part 5)". No reading, limit or acceptance test was loosened.
 >
-> **Amended 2026-12-24 (part 6, `local_4c48c9b7-166e-480e-9977-3d1dd8cd9ea4`):** 12 decisions for Task 6 and one more test in Task 7, marked "(part 6)". No reading, limit, tolerance or acceptance test was loosened.
+> **Amended 2026-12-24 (part 6, `local_4c48c9b7-166e-480e-9977-3d1dd8cd9ea4`):** 13 decisions for Task 6 and one more test in Task 7, marked "(part 6)". No reading, limit, tolerance or acceptance test was loosened.
 
 - **Brief:** [brief.md](brief.md). **Status:** `IN PROGRESS`. **Kick-off (owner):** "please plan, execute and audit stage 42" (2026-12-17); no review pause (Rule 9.5.2).
 - **Roles (Rule 9):** orchestrator Opus 5.6 `xhigh` (plans, decides); executors Sonnet 5.6 `medium`, one at a time, one per part (P1–P6); auditor Sonnet 5.6 `high`.
@@ -342,6 +342,7 @@ The reviewers found no wrong number and no breached limit, but 51 of 91 injected
 10. **Check that every setting is honoured, not ignored,** as `eps` is by SCS: OSQP 1.1 calls its option `polishing`, not `polish`, and cvxpy may or may not translate it. One test per solver asserts what the solver really receives, or shows the effect.
 11. **Every solved book is also judged by the `Oracle`** (limits set to the pod's), not only by `check_constraints`.
 12. **Report with the results:** every Clarabel result at 1e-10 that is not `optimal`, with its status and test. Do not loosen a tolerance; if a closed form misses its tolerance, ask.
+13. **What "to 1e-6" means in (b) and (g)** (the executor's question): `max|Δw| ≤ 1e-6` in **NAV units**, the unit of `_MARGIN` and the measure of finding N6; only (a) says relative. On a linear objective under a vol cap the weights are only as good as the square root of the solver's gap, while the objective, σ and λ are accurate to the gap itself. So (b) and (g) also assert the objective (`σ′·√(μᵀΣ⁻¹μ)`, halved in (g)) and σ(w) = σ′, each within 1e-9, and in (g) that `λ_eff` halves within 1e-5 relative. Clarabel stays at 1e-10.
 
 All with `loose_limits()` unless stated; each closed-form test also asserts that the active set is exactly what it should be.
 - [ ] (a) **Penalty form,** no costs, no borrow: `w = Σ⁻¹μ/(2λ)` at λ = 5, to 1e-6 relative.

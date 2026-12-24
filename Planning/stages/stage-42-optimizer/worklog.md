@@ -222,3 +222,54 @@ Append entries in order. Record failures and dead ends as honestly as successes.
 - `make check`: ruff check clean, 733 files formatted, mypy clean in 242 files, 9766 + 3 timing tests passed, exit 0 (finished 02:05:33 UTC). It took 96 minutes instead of about 12; cause unknown (the machine may have slept). The two `xcrun_db` "Operation not permitted" lines at the top are the sandbox refusing a cache file to `make`. `artifacts/merge-make-check-ca39a0a.txt`.
 - `make test-integration`: 53 passed, 15 skipped, exit 0 (finished 02:07:54 UTC): 14 skips because `ATLAS__DATA__LAKE_PATH` does not point at a populated lake, 1 because `ATLAS_RISK_MODEL_FULL` is not set. `artifacts/merge-integration-ca39a0a.txt`.
 - `PROGRESS.md` in the merge against both parents (orchestrator): 23 lines added on the stage branch and 3 on `main`, none missing, no conflict markers.
+
+## 2026-12-23 — Task 6: `restrict`, the solver chain, `solve_mvo` (executor, `Agent` subagent of `local_4c48c9b7-166e-480e-9977-3d1dd8cd9ea4`, `claude-sonnet-5-6`, medium)
+**`restrict`** (`dd2e97d`). Red: `ImportError: cannot import name 'restrict'`. Green: `test_constraints.py` 189 passed (two tests first failed on my own message pattern, "exclude 0" for "excludes 0").
+
+**`optimizer.py`** (`_run_solver`, `_solve_chain`, `_clean`, `MVOSolution`, `solve_mvo`).
+- Order, honestly: I drafted the module before the tests. I then moved it out of the tree, wrote the tests, saw them fail (`ImportError: cannot import name 'optimizer'`) and put it back. That red run only shows the module was missing; the fault injections below are what show the tests have teeth.
+- First green run: 73 passed, 3 failed. (b) and (g): see the question below. (e') hedge test: my own fixture (first a `DataError`, the two names had no sector row and were not listed as ETFs; then a 10% cap at which the single-name cap bound, now 4%).
+- Question to the orchestrator: is "to 1e-6" in (b) and (g) absolute or relative? Measured at Clarabel 1e-10, status `optimal`: (b) `max|Δw|` 1.8e-7 absolute, 1.1e-6 relative to `max|w|`, 2.9e-5 elementwise; (g) 3.4e-7, 4e-6, 1.1e-4; λ in (b) exact to 5e-12. (At 1e-11 both pass relative to `max|w|`: 2.7e-7, 3.8e-7.) Answer: **absolute**, with objective and σ(w) = σ′ within 1e-9 in both and λ halving within 1e-5 in (g); Clarabel stays at 1e-10 (decision 13; `plan.md` committed unchanged; Decisions-log row). All the added checks hold as given.
+- Green: `test_optimizer.py` 84 passed; `tests/unit/portfolio`, `tests/unit/core`, dependency floors 2558 passed, exit 0; `mypy src/atlas` (243 files), `ruff check .`, `ruff format --check .` exit 0.
+- Clarabel: 31 real solves in the test file as it stood before the last 8 tests; one was not `optimal`: `infeasible` in `test_h_a_true_infeasibility_is_returned_as_such`, which is the expected answer. No `optimal_inaccurate`.
+- Settings received (asserted by test): Clarabel `tol_gap_abs = tol_gap_rel = tol_feas = 1e-10`, `max_threads = 1`, no time limit; SCS `eps_abs = eps_rel = 1e-9`, `max_iters = 100000`, no `eps`; OSQP `eps_abs = eps_rel = 1e-8`, `max_iter = 200000`, `polishing = 1`, `adaptive_rho = 1` (by iterations), interval 50.
+- Readings and trade-offs:
+  - The chain logs `optimizer.solver_failed` with `solver`, `status`, `breaches` and `problem="mvo"`. R5 also names level and pod, which `solve_mvo` does not know: Task 8 binds them as structlog context. The key must not be `level` (structlog's `add_log_level` overwrites it).
+  - `attempts` holds `solver:status` for every try, the successful one too; a post-check failure reads `post_check_failed`, a non-finite answer `non_finite`, OSQP at its solve limit `bisection_limit`.
+  - The "λ = 0 when the cap is slack" rule applies to the dual's λ only: OSQP's λ is the penalty it really solved, although its σ may sit up to 0.5% below the cap.
+  - (c) "same objective" is read as the penalised objective `μᵀw − λ_eff·σ²` of both books.
+  - The clean-up snaps to 0 and to the reference only, as R4.4 says; other exact-box values are not snapped (every box the builder or level 2 makes ends at 0 or at the reference).
+  - (j) turnover part: `test_constraints.py::test_a_pinned_held_name_uses_up_turnover`; a fund-level `solve_mvo` raises `NotImplementedError` until Task 7.
+- Faults, each injected in a copy under `$TMPDIR` (fault → a test that failed):
+
+| Fault | Test |
+|---|---|
+| accepts `optimal_inaccurate` | `h_a_failed_solver_is_logged_and_the_next_one_is_tried` |
+| no finite check | `h_a_solution_that_is_not_finite` |
+| no post-check | `a_book_that_fails_both_ways_is_refused`, `h_a_failed_solver` |
+| `infeasible` always final / never final | `h_a_known_point_must_meet` / also `h_a_true_infeasibility` |
+| known point judged at 1e-5; only zero is a known point | `h_a_known_point_must_meet` |
+| failures not logged; failed tries not recorded; stops at first failure | `h_a_failed_solver` |
+| `SolverError` not caught | `h_a_solver_error_raised_by_cvxpy` |
+| order reversed | `a_solved_book_is_cleaned` and 17 more |
+| Clarabel threads, gap 1e-8; SCS 1e-6; OSQP interval 0 | the three `receives_its_settings` tests |
+| no clip; zero or reference snap ignores the box | `the_box_is_clipped_to_and_a_snap_never_leaves_it` |
+| no zero snap; no reference snap | `j_the_book_and_the_exact_bounds` |
+| snap tolerance 1e-6 or 1e-8 | `noise_is_snapped_to_zero_and_to_the_reference` |
+| no clipped fallback | `the_clipped_book_is_used` |
+| post-check run on an empty book | `h_a_failed_solver` |
+| λ = dual/cap; dual not read; conic λ always zeroed; binding tolerance dropped | `b_the_cap_form` |
+| λ over the unmargined cap | `b_the_vol_cap_is_a_scalar_cone` |
+| no slack-cap zero rule | `d_no_alpha_and_no_book` |
+| zero rule applied to OSQP | `i_osqp_alone` |
+| negative dual not floored | `h_a_negative_dual` (added after it survived) |
+| OSQP: no lower vol bound / no downward bracket / no λ=0 try | `i_osqp_alone`, `i_osqp_brackets` |
+| OSQP bisects to the true cap | `i_osqp_stops_inside_the_cap` (added after it survived) |
+| OSQP one solve over the limit | `i_osqp_reaching_its_solve_limit` |
+| costs ignored; borrow on longs | `e_an_alpha_below_its_cost`; `f_borrow_does_not_change` |
+| tie-break ignored | `d_the_tie_break_weighs` (added after it survived: (d') splits equally without it, by symmetry) |
+| zero-box names stay variables; empty book not checked | `j_a_name_whose_box_is_zero`; `j_every_name_pinned_is_infeasible` |
+| zero vol cap or negative cost accepted | `l_a_bad_input` |
+
+  - **One fault survives, equivalent:** removing `polishing: True` changes nothing, because cvxpy sets it on every new OSQP setup and the bisection's re-solves always change `P`. The key stays, so the setting does not rest on cvxpy's default.
+- Files: `src/atlas/portfolio/optimizer.py` (new), `src/atlas/portfolio/constraints.py`, `tests/unit/portfolio/test_optimizer.py` (new), `tests/unit/portfolio/test_constraints.py`, `pyproject.toml` (mypy override), `plan.md` (decision 13, the orchestrator's), `PROGRESS.md`.
