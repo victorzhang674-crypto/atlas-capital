@@ -95,16 +95,25 @@ Vector = np.ndarray
 Accept = Callable[[Vector], tuple[Vector | None, tuple[Breach, ...]]]
 
 
-def _run_solver(problem: cp.Problem, solver: str, *, max_iter: int | None = None) -> str:
+def _run_solver(
+    problem: cp.Problem,
+    solver: str,
+    *,
+    max_iter: int | None = None,
+    errors: list[str] | None = None,
+) -> str:
     """Solve `problem` with `solver` and its fixed settings; the only call to `Problem.solve`.
     `max_iter` replaces the solver's iteration cap. Returns the cvxpy status, or
-    `"solver_error"` when the solver raises one of `_SOLVER_ERRORS` (the chain logs it)."""
+    `"solver_error"` when the solver raises one of `_SOLVER_ERRORS`; the exception's text is
+    then appended to `errors`, if given (the chain logs it)."""
     settings = dict(_SETTINGS[solver])
     if max_iter is not None:
         settings["max_iter"] = max_iter
     try:
         problem.solve(solver=solver, **settings)
-    except _SOLVER_ERRORS:
+    except _SOLVER_ERRORS as error:
+        if errors is not None:
+            errors.append(str(error))
         return "solver_error"
     return str(problem.status)
 
@@ -113,12 +122,14 @@ def _run_solver(problem: cp.Problem, solver: str, *, max_iter: int | None = None
 class _Attempt:
     """What one solver made of one problem: the `status`, the `candidate` (None if it has no
     finite one), `feasible_at(point)`, whether `point` meets every constraint of the problem
-    that was solved, and `info`, the caller's own number."""
+    that was solved, `info`, the caller's own number, and `error`, the text of the exception
+    the solver raised (None if none)."""
 
     status: str
     candidate: Vector | None
     feasible_at: Callable[[Vector], bool]
     info: float = 0.0
+    error: str | None = None
 
 
 @dataclass(frozen=True, eq=False)
@@ -206,6 +217,10 @@ def _solve_chain(
             solver=solver,
             status=status,
             breaches=[b.limit for b in breaches],
+            breach_detail=[
+                {"limit": b.limit, "value": b.value, "threshold": b.threshold} for b in breaches
+            ],
+            error=result.error,
             **labels,
         )
     return _ChainResult("solver_failed", None, None, tuple(attempts))
@@ -359,7 +374,8 @@ def solve_mvo(
         if risk_aversion is not None:
             goal = goal - risk_aversion * variance(w)
         problem = cp.Problem(cp.Maximize(goal), [c for group in families.values() for c in group])
-        status = _run_solver(problem, solver)
+        errors: list[str] = []
+        status = _run_solver(problem, solver, errors=errors)
         candidate = _finite(w.value)
         lam = risk_aversion if risk_aversion is not None else 0.0
         if free.vol_cap is not None and status == cp.OPTIMAL and candidate is not None:
@@ -369,7 +385,8 @@ def solve_mvo(
                 status = "no_dual"  # no lambda to report: a failed solver
             else:
                 lam = max(value, 0.0) / (2.0 * free.vol_cap * (1.0 - _MARGIN))
-        return _Attempt(status, candidate, lambda p: _meets(problem, w, p), lam)
+        error = errors[-1] if errors else None
+        return _Attempt(status, candidate, lambda p: _meets(problem, w, p), lam, error)
 
     def penalised() -> _Attempt:
         """OSQP's QP form: the penalty at a `lambda`, bisected in the cap form (plan R5)."""
@@ -381,16 +398,18 @@ def solve_mvo(
             [c for group in families.values() for c in group],
         )
 
+        errors: list[str] = []
+
         def feasible_at(point: Vector) -> bool:
             return _meets(problem, w, point)
 
         def at(value: float, max_iter: int | None = None) -> tuple[str, Vector | None]:
             lam.value = value
-            status = _run_solver(problem, "OSQP", max_iter=max_iter)
+            status = _run_solver(problem, "OSQP", max_iter=max_iter, errors=errors)
             return status, _finite(w.value) if status == cp.OPTIMAL else None
 
         def done(status: str, x: Vector | None, value: float) -> _Attempt:
-            return _Attempt(status, x, feasible_at, value)
+            return _Attempt(status, x, feasible_at, value, errors[-1] if errors else None)
 
         if free.vol_cap is None:
             assert risk_aversion is not None  # exactly one of the two (checked)

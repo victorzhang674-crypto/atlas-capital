@@ -27,7 +27,12 @@ from structlog.testing import capture_logs
 
 from atlas.core.config import PodMandate
 from atlas.portfolio import optimizer
-from atlas.portfolio.constraints import ConstraintSet, active_constraints, build_constraint_set
+from atlas.portfolio.constraints import (
+    ConstraintSet,
+    active_constraints,
+    build_constraint_set,
+    check_constraints,
+)
 from atlas.portfolio.optimizer import MVOSolution, solve_mvo
 from atlas.quant.risk_model.factor_model import MARKET, RiskModel
 
@@ -546,6 +551,41 @@ def test_h_a_programming_error_is_not_a_solver_error(
     monkeypatch.setattr(cp.Problem, "solve", raises)
     with pytest.raises(type(error)):
         optimizer._run_solver(cp.Problem(cp.Minimize(0)), "SCS")
+
+
+@pytest.mark.parametrize("solver", ALL_SOLVERS)
+def test_h_the_log_carries_the_text_of_the_solvers_exception(
+    monkeypatch: pytest.MonkeyPatch, solver: str
+) -> None:
+    def raises(*args: Any, **kwargs: Any) -> None:
+        raise cp.error.SolverError("ran out of luck")
+
+    monkeypatch.setattr(cp.Problem, "solve", raises)
+    model, mu = closed_world()
+    with capture_logs() as logs:
+        sol = solve(model, build(model), mu, solvers=(solver,))
+    assert sol.attempts == (f"{solver}:solver_error",)
+    (entry,) = [e for e in logs if e["event"] == "optimizer.solver_failed"]
+    assert entry["error"] == "ran out of luck"
+    assert entry["breaches"] == [] and entry["breach_detail"] == []
+
+
+def test_h_the_log_has_no_error_text_when_nothing_was_raised_and_details_each_breach(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    model, mu = closed_world()
+    cs = build(model)
+    break_solvers(monkeypatch, {"CLARABEL": overwrites_with(0.9)})
+    with capture_logs() as logs:
+        solve(model, cs, mu)
+    (entry,) = [e for e in logs if e["event"] == "optimizer.solver_failed"]
+    assert entry["error"] is None
+    expected = check_constraints(series(cs, 0.9), cs)
+    assert expected
+    assert entry["breaches"] == [b.limit for b in expected]
+    assert entry["breach_detail"] == [
+        {"limit": b.limit, "value": b.value, "threshold": b.threshold} for b in expected
+    ]
 
 
 def boxed(model: RiskModel, lows: Mapping[str, float], **kw: Any) -> ConstraintSet:
