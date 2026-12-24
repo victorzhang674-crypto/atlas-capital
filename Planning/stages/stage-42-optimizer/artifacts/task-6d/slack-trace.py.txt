@@ -1,0 +1,19 @@
+import sys, numpy as np
+sys.path.insert(0,'tests/unit/portfolio')
+from test_optimizer import *
+from atlas.portfolio import optimizer
+orig=optimizer._run_solver
+def spy(p,s,**k):
+    st=orig(p,s,**k)
+    lam=[x.value for x in p.parameters()]
+    w=p.variables()[0].value
+    cs=CS
+    from atlas.portfolio.constraints import restrict
+    v=None if w is None else CS.form.vol(w)
+    print(s,"lam",lam,st,"vol",v,"gap",None if v is None else lam[0]*((0.1*(1-1e-6))**2-v*v), "iter", p.solver_stats.num_iters)
+    return st
+optimizer._run_solver=spy
+for n in (60,120):
+    model,mu=large_pod(n,1,2)
+    CS=build(model,cap=0.1,mandate=PodMandate(max_gross=1.0,max_weight=0.05))
+    print(n); r=solve_mvo(series(CS,mu),CS,solvers=("OSQP",),**production_terms(CS)); print(r.attempts)

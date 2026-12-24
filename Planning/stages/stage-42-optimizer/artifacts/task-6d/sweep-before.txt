@@ -1,0 +1,6 @@
+FAIL n=60 seed=5 mu=(51,0.1) cap=0.1 gross=1.0 last_solved_lambda=0.0625 gap_bound=0.000383 then lambda=0.03125 user_limit solves=7
+FAIL n=60 seed=1 mu=(2,0.1) cap=0.1 gross=1.0 last_solved_lambda=0.0078125 gap_bound=4.76e-05 then lambda=0.00390625 user_limit solves=10
+FAIL n=60 seed=11 mu=(12,0.04) cap=0.1 gross=1.0 last_solved_lambda=0.015625 gap_bound=4.17e-05 then lambda=0.0078125 user_limit solves=9
+FAIL n=120 seed=1 mu=(2,0.1) cap=0.05 gross=0.5 last_solved_lambda=0.03125 gap_bound=2.53e-05 then lambda=0.015625 user_limit solves=8
+FAIL n=120 seed=3 mu=(31,0.1) cap=0.05 gross=0.5 last_solved_lambda=0.03125 gap_bound=2.71e-05 then lambda=0.015625 user_limit solves=8
+solved,total by n: {60: [26, 29], 120: [26, 28]} total 57 failed 5

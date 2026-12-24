@@ -3,6 +3,7 @@ solver chain under it (plan R2-R5). Every solved book is judged by the independe
 its reported objective and vol are recomputed here on the dense annual covariance."""
 
 import dataclasses
+import itertools
 import math
 from collections.abc import Callable, Mapping, Sequence
 from typing import Any
@@ -122,7 +123,7 @@ def weights_of(sol: MVOSolution) -> np.ndarray:
 
 
 def no_solve(monkeypatch: pytest.MonkeyPatch) -> None:
-    def fail(problem: cp.Problem, solver: str) -> str:
+    def fail(problem: cp.Problem, solver: str, **settings: Any) -> str:
         pytest.fail("no solve is expected")
 
     monkeypatch.setattr(optimizer, "_run_solver", fail)
@@ -133,9 +134,9 @@ def spy_solver(monkeypatch: pytest.MonkeyPatch) -> list[tuple[cp.Problem, str]]:
     seen: list[tuple[cp.Problem, str]] = []
     original = optimizer._run_solver
 
-    def spy(problem: cp.Problem, solver: str) -> str:
+    def spy(problem: cp.Problem, solver: str, **settings: Any) -> str:
         seen.append((problem, solver))
-        return original(problem, solver)
+        return original(problem, solver, **settings)
 
     monkeypatch.setattr(optimizer, "_run_solver", spy)
     return seen
@@ -386,11 +387,11 @@ def break_solvers(monkeypatch: pytest.MonkeyPatch, faults: Mapping[str, Fault]) 
     called: list[str] = []
     original = optimizer._run_solver
 
-    def fake(problem: cp.Problem, solver: str) -> str:
+    def fake(problem: cp.Problem, solver: str, **settings: Any) -> str:
         called.append(solver)
         if solver in faults:
             return faults[solver](problem, original, solver)
-        return original(problem, solver)
+        return original(problem, solver, **settings)
 
     monkeypatch.setattr(optimizer, "_run_solver", fake)
     return called
@@ -678,9 +679,9 @@ def test_i_osqp_failing_in_the_middle_of_the_bisection_is_a_failure(
     original = optimizer._run_solver
     calls: list[str] = []
 
-    def second_fails(problem: cp.Problem, solver: str) -> str:
+    def second_fails(problem: cp.Problem, solver: str, **settings: Any) -> str:
         calls.append(solver)
-        return "user_limit" if len(calls) == 2 else original(problem, solver)
+        return "user_limit" if len(calls) == 2 else original(problem, solver, **settings)
 
     monkeypatch.setattr(optimizer, "_run_solver", second_fails)
     model, mu = closed_world()
@@ -688,6 +689,161 @@ def test_i_osqp_failing_in_the_middle_of_the_bisection_is_a_failure(
     assert sol.outcome == "solver_failed"
     assert sol.attempts == ("OSQP:user_limit",)
     assert len(calls) == 2
+
+
+def large_pod(n: int, seed: int, mu_seed: int) -> tuple[RiskModel, np.ndarray]:
+    """`n - 1` stocks and SPY with large alphas. At these sizes OSQP's solve at `lambda = 0`
+    runs out of iterations (finding M1)."""
+    model = risk_model(n - 1, seed=seed)
+    mu = np.random.default_rng(mu_seed).normal(0.0, 0.1, size=len(model.symbols))
+    return model, mu
+
+
+def production_terms(cs: ConstraintSet) -> dict[str, Any]:
+    """Costs, borrow and the production tie-break."""
+    costs = np.linspace(0.001, 0.004, len(cs.symbols))
+    return {"costs": series(cs, costs), "borrow": 0.003, "tie_break": optimizer._TIE_BREAK}
+
+
+@pytest.mark.parametrize("n", [60, 120])
+def test_i_osqp_solves_a_large_pod_with_the_vol_cap_binding(n: int) -> None:
+    model, mu = large_pod(n, 5, 51)
+    cs = build(model, mandate=PodMandate(max_gross=1.0, max_weight=0.05))
+    kw = production_terms(cs)
+    best = solve(model, cs, mu, **kw)
+    assert "vol" in active_constraints(best.weights, cs)
+    sol = solve(model, cs, mu, solvers=("OSQP",), **kw)
+    assert sol.solver == "OSQP" and sol.attempts == ("OSQP:optimal",)
+    used, floor = CAP * (1.0 - M), (1.0 - 0.005) * CAP
+    assert sol.vol is not None and floor <= sol.vol <= used
+    assert best.objective is not None and sol.objective is not None
+    assert sol.risk_aversion is not None and sol.risk_aversion > 0
+    # weak duality: no book under the cap beats this one by more than lambda (cap^2 - sigma^2)
+    allowed = sol.risk_aversion * (used**2 - floor**2)
+    assert best.objective - allowed - 1e-7 <= sol.objective <= best.objective + 1e-7
+
+
+def slack_pod(n: int, seed: int) -> tuple[RiskModel, np.ndarray, ConstraintSet]:
+    """A large pod (model seed `seed`, mu seed `seed + 1`) whose gross cap binds and whose vol
+    cap of 10% is slack."""
+    model, mu = large_pod(n, seed, seed + 1)
+    return model, mu, build(model, cap=0.1, mandate=PodMandate(max_gross=1.0, max_weight=0.05))
+
+
+@pytest.mark.parametrize(("n", "seed"), [(60, 2), (120, 1)])
+def test_i_osqp_solves_a_large_pod_with_gross_binding_and_the_vol_cap_slack(
+    n: int, seed: int
+) -> None:
+    """Rule for the fixtures: `seed` is the first of 1, 2, ... whose `slack_pod` OSQP alone
+    solves. It does not solve every such pod (see the next test)."""
+    model, mu, cs = slack_pod(n, seed)
+    kw = production_terms(cs)
+    best = solve(model, cs, mu, **kw)
+    active = active_constraints(best.weights, cs)
+    assert "gross" in active and "vol" not in active
+    sol = solve(model, cs, mu, solvers=("OSQP",), **kw)
+    assert sol.solver == "OSQP" and sol.attempts == ("OSQP:optimal",)
+    assert sol.risk_aversion == 0.0
+    assert best.objective is not None and sol.objective is not None
+    assert best.objective - 2e-5 - 1e-7 <= sol.objective <= best.objective + 1e-7
+
+
+def test_i_osqp_returns_no_book_when_the_slack_stop_is_out_of_its_reach() -> None:
+    """Fails safe: seed 1 at 60 names. OSQP stops converging at a `lambda` above the one the
+    slack stop needs."""
+    model, mu, cs = slack_pod(60, 1)
+    with capture_logs() as logs:
+        sol = solve(model, cs, mu, solvers=("OSQP",), **production_terms(cs))
+    assert sol.outcome == "solver_failed" and sol.weights is None
+    assert sol.attempts == ("OSQP:user_limit",)
+    (entry,) = [e for e in logs if e["event"] == "optimizer.solver_failed"]
+    assert (entry["solver"], entry["status"]) == ("OSQP", "user_limit")
+
+
+def test_i_after_a_failed_probe_lambda_does_not_step_past_the_certificate(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Halving `lambda` can go up to twice below what the slack stop needs, where OSQP fails.
+    No step is below `0.99 _SLACK_GAP / (cap^2 - sigma^2)` of the book before it."""
+    model, mu = large_pod(120, 1, 2)
+    cs = build(model, cap=0.1, mandate=PodMandate(max_gross=1.0, max_weight=0.05))
+    original = optimizer._run_solver
+    solves: list[tuple[float, float]] = []
+
+    def spy(problem: cp.Problem, solver: str, **settings: Any) -> str:
+        status = original(problem, solver, **settings)
+        (lam,), (w,) = problem.parameters(), problem.variables()
+        solves.append((float(lam.value), cs.form.vol(w.value)))
+        return status
+
+    monkeypatch.setattr(optimizer, "_run_solver", spy)
+    sol = solve_mvo(series(cs, mu), cs, solvers=("OSQP",), **production_terms(cs))
+    assert sol.outcome == "solved"
+    used, floor = 0.1 * (1.0 - M), (1.0 - 0.005) * 0.1
+    after_probe = solves[1:]
+    assert len(after_probe) > 2
+    for (before, vol), (lam, _) in itertools.pairwise(after_probe):
+        assert lam < before and vol < floor  # this case only steps down
+        assert lam >= 0.99 * 2e-5 / (used**2 - vol**2) * (1.0 - 1e-9)
+
+
+def test_i_the_osqp_probe_has_its_own_iteration_bound(monkeypatch: pytest.MonkeyPatch) -> None:
+    bounds: list[int] = []
+    original = osqp.OSQP.solve
+
+    def spy(self: Any, *args: Any, **kwargs: Any) -> Any:
+        bounds.append(self.settings.max_iter)
+        return original(self, *args, **kwargs)
+
+    monkeypatch.setattr(osqp.OSQP, "solve", spy)
+    model, mu = closed_world()
+    solve(model, build(model), mu, solvers=("OSQP",))
+    assert len(bounds) > 1
+    assert bounds[0] == 20_000 and set(bounds[1:]) == {200_000}
+
+
+@pytest.mark.parametrize("status", ["user_limit", "optimal_inaccurate"])
+def test_i_a_probe_that_does_not_solve_goes_on_to_the_bracket(
+    monkeypatch: pytest.MonkeyPatch, status: str
+) -> None:
+    original = optimizer._run_solver
+    calls: list[str] = []
+
+    def first_fails(problem: cp.Problem, solver: str, **settings: Any) -> str:
+        calls.append(solver)
+        return status if len(calls) == 1 else original(problem, solver, **settings)
+
+    monkeypatch.setattr(optimizer, "_run_solver", first_fails)
+    model, mu = closed_world()
+    sol = solve(model, build(model), mu, solvers=("OSQP",))
+    assert sol.attempts == ("OSQP:optimal",)
+    assert sol.vol is not None and 0.995 * CAP <= sol.vol <= CAP
+    assert len(calls) > 2
+
+
+@pytest.mark.parametrize("status", ["solver_error", "infeasible_inaccurate", "unbounded"])
+def test_i_any_other_probe_status_ends_the_attempt(
+    monkeypatch: pytest.MonkeyPatch, status: str
+) -> None:
+    calls: list[str] = []
+
+    def fails(problem: cp.Problem, solver: str, **settings: Any) -> str:
+        calls.append(solver)
+        return status
+
+    monkeypatch.setattr(optimizer, "_run_solver", fails)
+    model, mu = closed_world()
+    sol = solve(model, build(model), mu, solvers=("OSQP",))
+    assert sol.attempts == (f"OSQP:{status}",) and len(calls) == 1
+
+
+def test_i_the_slack_stop_is_only_for_a_failed_probe() -> None:
+    """mu so small that lambda (cap^2 - sigma^2) is under the gap long before sigma reaches the
+    floor: after a solved probe the bisection still goes on to the floor."""
+    model, mu = closed_world()
+    sol = solve(model, build(model), 2e-4 * mu, solvers=("OSQP",))
+    assert sol.vol is not None and 0.995 * CAP <= sol.vol <= CAP
+    assert sol.risk_aversion is not None and sol.risk_aversion > 0
 
 
 # Settings: what each solver really receives

@@ -15,7 +15,9 @@ Every solve goes through `_run_solver`, and every problem through one chain (`_s
 solvers are tried in order, and a book is accepted only if the status is `optimal`, it is
 finite and it passes the post-check at the true limits (plan R4, R5). OSQP cannot solve the
 cone, so in the cap form it bisects on `lambda` until `sigma(w)` is within `vol_tolerance`
-below the cap (and then reports that `lambda`).
+below the cap (and then reports that `lambda`). Its probe at `lambda = 0` may not converge; then
+a book below the floor is accepted, with `lambda = 0`, once it is within `_SLACK_GAP` of the
+optimum.
 """
 
 import math
@@ -74,6 +76,13 @@ _SETTINGS: Mapping[str, Mapping[str, Any]] = {
 }
 _OSQP_MAX_SOLVES = 100
 """The most solves of OSQP's bisection on `lambda` (a count); reaching it is a failure."""
+_OSQP_PROBE_MAX_ITER = 20_000
+"""OSQP's iteration cap for its first solve, at `lambda = 0` (a count). From about 60 names this
+linear problem usually does not converge, so it is only a probe."""
+_SLACK_GAP = 2e-5
+"""Objective tolerance (annual NAV fraction) after a failed probe: a book below the vol floor
+is accepted, with `lambda = 0`, once `lambda (cap^2 - sigma^2)` is at most this. By weak
+duality that number bounds how far the book is from the optimum."""
 
 _DEFAULTS = OptimizerConfig()
 
@@ -82,12 +91,15 @@ Vector = np.ndarray
 Accept = Callable[[Vector], tuple[Vector | None, tuple[Breach, ...]]]
 
 
-def _run_solver(problem: cp.Problem, solver: str) -> str:
+def _run_solver(problem: cp.Problem, solver: str, *, max_iter: int | None = None) -> str:
     """Solve `problem` with `solver` and its fixed settings; the only call to `Problem.solve`.
-    Returns the cvxpy status, or `"solver_error"` when the solver raises `SolverError` (the
-    chain logs it)."""
+    `max_iter` replaces the solver's iteration cap. Returns the cvxpy status, or
+    `"solver_error"` when the solver raises `SolverError` (the chain logs it)."""
+    settings = dict(_SETTINGS[solver])
+    if max_iter is not None:
+        settings["max_iter"] = max_iter
     try:
-        problem.solve(solver=solver, **_SETTINGS[solver])
+        problem.solve(solver=solver, **settings)
     except cp.error.SolverError:
         return "solver_error"
     return str(problem.status)
@@ -366,9 +378,9 @@ def solve_mvo(
         def feasible_at(point: Vector) -> bool:
             return _meets(problem, w, point)
 
-        def at(value: float) -> tuple[str, Vector | None]:
+        def at(value: float, max_iter: int | None = None) -> tuple[str, Vector | None]:
             lam.value = value
-            status = _run_solver(problem, "OSQP")
+            status = _run_solver(problem, "OSQP", max_iter=max_iter)
             return status, _finite(w.value) if status == cp.OPTIMAL else None
 
         def done(status: str, x: Vector | None, value: float) -> _Attempt:
@@ -381,8 +393,9 @@ def solve_mvo(
 
         cap_used = free.vol_cap * (1.0 - _MARGIN)
         floor = (1.0 - vol_tolerance) * free.vol_cap
-        status, x = at(0.0)
-        if x is None or form.vol(x) <= cap_used:
+        status, x = at(0.0, _OSQP_PROBE_MAX_ITER)
+        failed_probe = status in (cp.USER_LIMIT, cp.OPTIMAL_INACCURATE)
+        if not failed_probe and (x is None or form.vol(x) <= cap_used):
             return done(status, x, 0.0)
         low: float | None = None
         high: float | None = None
@@ -395,6 +408,8 @@ def solve_mvo(
             vol = form.vol(x)
             if floor <= vol <= cap_used:
                 return done(status, x, value)
+            if failed_probe and vol < floor and value * (cap_used**2 - vol**2) <= _SLACK_GAP:
+                return done(status, x, 0.0)
             if vol > cap_used:
                 low = value
             else:
@@ -402,6 +417,11 @@ def solve_mvo(
             if low is None:
                 assert high is not None
                 value = high / 2.0
+                if failed_probe:
+                    # every book so far is below the floor. Halving can go up to twice below the
+                    # lambda the slack stop needs, where OSQP fails. sigma does not fall as lambda
+                    # falls, so this smaller step ends at a certified book, the band or a bind.
+                    value = max(value, 0.99 * _SLACK_GAP / (cap_used**2 - vol**2))
             elif high is None:
                 value = low * 2.0
             else:
