@@ -166,16 +166,17 @@ def _clean(
 ) -> tuple[Vector | None, tuple[Breach, ...]]:
     """The clean-up of an accepted solve (plan R4.4): clip to the exact box, snap to 0 and then
     to `reference` where that lies in the box, and post-check. If the snapped book fails, the
-    clipped one is tried. Returns `(book, ())`, or `(None, breaches)` if neither passes."""
+    clipped one is tried. Returns `(book, ())`, or `(None, breaches)` if neither passes. A
+    returned book has no minus zero."""
     clipped = np.clip(candidate, lower, upper)
     snapped = clipped.copy()
     snapped[(np.abs(snapped) <= _SNAP_TOL) & (lower <= 0.0) & (upper >= 0.0)] = 0.0
     near = (np.abs(snapped - reference) <= _SNAP_TOL) & (lower <= reference) & (reference <= upper)
     snapped[near] = reference[near]
     if not check(snapped):
-        return snapped, ()
+        return snapped + 0.0, ()  # x + 0.0 turns -0.0 into 0.0
     breaches = check(clipped)
-    return (clipped, ()) if not breaches else (None, breaches)
+    return (clipped + 0.0, ()) if not breaches else (None, breaches)
 
 
 def _solve_chain(

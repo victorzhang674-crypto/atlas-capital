@@ -688,6 +688,19 @@ def test_a_book_that_fails_both_ways_is_refused_with_its_breaches() -> None:
     assert breaches == ("limit",)
 
 
+def test_no_weight_comes_out_as_minus_zero() -> None:
+    def only_clipped(w: np.ndarray) -> tuple[str, ...]:
+        return () if np.signbit(w[0]) else ("limit",)
+
+    for book in (
+        clean([0.0], reference=[-0.0])[0],
+        clean([-0.0], check=only_clipped)[0],
+    ):
+        assert book is not None
+        assert book.tolist() == [0.0]
+        assert not np.signbit(book).any()
+
+
 def test_a_solved_book_is_cleaned(monkeypatch: pytest.MonkeyPatch) -> None:
     model, mu = closed_world()
     cs = build(model, w0={"S001": 0.01})
