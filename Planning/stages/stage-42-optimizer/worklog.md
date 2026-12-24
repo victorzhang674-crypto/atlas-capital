@@ -273,3 +273,4 @@ Append entries in order. Record failures and dead ends as honestly as successes.
 
   - **One fault survives, equivalent:** removing `polishing: True` changes nothing, because cvxpy sets it on every new OSQP setup and the bisection's re-solves always change `P`. The key stays, so the setting does not rest on cvxpy's default.
 - Files: `src/atlas/portfolio/optimizer.py` (new), `src/atlas/portfolio/constraints.py`, `tests/unit/portfolio/test_optimizer.py` (new), `tests/unit/portfolio/test_constraints.py`, `pyproject.toml` (mypy override), `plan.md` (decision 13, the orchestrator's), `PROGRESS.md`.
+- After the push of `ed52e5a`: one more test (OSQP failing in the middle of the bisection, the only uncovered line). `optimizer.py` line 100%, `constraints.py` 99% with four partial branches (Task 16). Clarabel re-counted on the 84-test file: 33 real solves, the same single expected `infeasible`.

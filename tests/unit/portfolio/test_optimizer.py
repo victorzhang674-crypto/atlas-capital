@@ -672,6 +672,24 @@ def test_i_osqp_reaching_its_solve_limit_is_a_failure(monkeypatch: pytest.Monkey
     assert len(seen) == 3
 
 
+def test_i_osqp_failing_in_the_middle_of_the_bisection_is_a_failure(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    original = optimizer._run_solver
+    calls: list[str] = []
+
+    def second_fails(problem: cp.Problem, solver: str) -> str:
+        calls.append(solver)
+        return "user_limit" if len(calls) == 2 else original(problem, solver)
+
+    monkeypatch.setattr(optimizer, "_run_solver", second_fails)
+    model, mu = closed_world()
+    sol = solve(model, build(model), mu, solvers=("OSQP",))
+    assert sol.outcome == "solver_failed"
+    assert sol.attempts == ("OSQP:user_limit",)
+    assert len(calls) == 2
+
+
 # Settings: what each solver really receives
 
 
