@@ -69,6 +69,8 @@ MONTH_ENDS = (
 )
 SETTINGS = {
     "fund": {"benchmark": "SPY"},
+    # Three sectors and no sector ETF, so the sector ETF map is empty (Stage 42).
+    "portfolio": {"optimizer": {"etf_sectors": {}}},
     "quant": {
         "factors": {"min_names": 5},
         "risk_model": {

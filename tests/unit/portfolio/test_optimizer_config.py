@@ -204,3 +204,98 @@ def test_settings_load_from_the_environment(monkeypatch: pytest.MonkeyPatch) -> 
     cfg = load_config("dev", config_dir=REPO_ROOT / "config")
     assert cfg.portfolio.optimizer.vol_tolerance == 0.01
     assert cfg.limits.min_position == 0.001
+
+
+def test_a_config_that_narrows_the_risk_models_sectors_must_narrow_the_etf_sectors_too() -> None:
+    narrowed = {"risk_model": {"factor_model": {"sectors": ["Information Technology"]}}}
+    with pytest.raises(ValidationError, match="unknown sector"):
+        AtlasConfig(quant=narrowed)
+    AtlasConfig(quant=narrowed, portfolio={"optimizer": {"etf_sectors": {}}})
+
+
+# --- `etf_sectors` is a whole collection: a fund.yaml map replaces the default (R14) -----------
+
+
+def _config_dir(tmp_path: Path, fund: str, *, profile: str = "") -> Path:
+    directory = tmp_path / "config"
+    (directory / "profiles").mkdir(parents=True)
+    (directory / "fund.yaml").write_text(fund)
+    if profile:
+        (directory / "profiles" / "dev.yaml").write_text(profile)
+    return directory
+
+
+def _etf_map(directory: Path, **kwargs: Any) -> dict[str, str]:
+    return dict(load_config("dev", config_dir=directory, **kwargs).portfolio.optimizer.etf_sectors)
+
+
+ONE_ETF = "portfolio: {optimizer: {etf_sectors: {XLK: Information Technology}}}\n"
+
+
+def test_a_map_in_fund_yaml_is_the_whole_map(tmp_path: Path) -> None:
+    assert _etf_map(_config_dir(tmp_path, ONE_ETF)) == {"XLK": "Information Technology"}
+
+
+def test_an_empty_map_in_fund_yaml_is_empty(tmp_path: Path) -> None:
+    directory = _config_dir(tmp_path, "portfolio: {optimizer: {etf_sectors: {}}}\n")
+    assert _etf_map(directory) == {}
+
+
+@pytest.mark.parametrize(
+    "fund", ["", "portfolio: {}\n", "portfolio: {optimizer: {cost_aversion: 3.0}}\n"]
+)
+def test_a_fund_yaml_without_the_map_keeps_the_defaults(tmp_path: Path, fund: str) -> None:
+    assert _etf_map(_config_dir(tmp_path, fund)) == SECTOR_SPDRS
+
+
+@pytest.mark.parametrize(
+    "fund",
+    [
+        "portfolio: {optimizer: {etf_sectors: null}}\n",
+        "portfolio: {optimizer: null}\n",
+        "portfolio: null\n",
+    ],
+)
+def test_a_null_is_refused_not_read_as_empty(tmp_path: Path, fund: str) -> None:
+    with pytest.raises(ConfigError, match="portfolio"):
+        _etf_map(_config_dir(tmp_path, fund))
+
+
+def test_a_profile_merges_into_the_fund_map_key_by_key(tmp_path: Path) -> None:
+    profile = "portfolio: {optimizer: {etf_sectors: {XLF: Financials}}}\n"
+    directory = _config_dir(tmp_path, ONE_ETF, profile=profile)
+    assert _etf_map(directory) == {"XLK": "Information Technology", "XLF": "Financials"}
+
+
+def test_the_environment_still_overrides_one_etf(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("ATLAS__PORTFOLIO__OPTIMIZER__ETF_SECTORS__XLK", "Financials")
+    assert _etf_map(_config_dir(tmp_path, ONE_ETF)) == {"XLK": "Financials"}
+
+
+NARROWED = 'quant: {risk_model: {factor_model: {sectors: ["Information Technology"]}}}\n'
+
+
+def test_narrowed_sectors_load_with_a_map_inside_them(tmp_path: Path) -> None:
+    directory = _config_dir(tmp_path, NARROWED + "portfolio: {optimizer: {etf_sectors: {}}}\n")
+    assert _etf_map(directory) == {}
+
+
+def test_narrowed_sectors_refuse_an_etf_outside_them(tmp_path: Path) -> None:
+    fund = NARROWED + "portfolio: {optimizer: {etf_sectors: {XLF: Financials}}}\n"
+    with pytest.raises(ConfigError, match=r"etf_sectors\.XLF: unknown sector 'Financials'"):
+        _etf_map(_config_dir(tmp_path, fund))
+
+
+def test_the_environment_overrides_one_etf_of_the_shipped_map(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("ATLAS__PORTFOLIO__OPTIMIZER__ETF_SECTORS__XLK", "Financials")
+    assert _etf_map(REPO_ROOT / "config") == SECTOR_SPDRS | {"XLK": "Financials"}
+
+
+def test_a_dotenv_file_overrides_one_etf(tmp_path: Path) -> None:
+    directory = _config_dir(tmp_path, ONE_ETF)
+    (tmp_path / ".env").write_text("ATLAS__PORTFOLIO__OPTIMIZER__ETF_SECTORS__XLK=Financials\n")
+    assert _etf_map(directory) == {"XLK": "Financials"}

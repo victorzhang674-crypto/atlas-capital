@@ -1,0 +1,1026 @@
+check	UNKNOWN STEP	﻿2026-12-23T18:02:34.1195678Z Current runner version: '2.338.2'
+check	UNKNOWN STEP	2026-12-23T18:02:34.1224176Z ##[group]Runner Image Provisioner
+check	UNKNOWN STEP	2026-12-23T18:02:34.1225190Z Hosted Compute Agent
+check	UNKNOWN STEP	2026-12-23T18:02:34.1225822Z Version: 20261207.648
+check	UNKNOWN STEP	2026-12-23T18:02:34.1226547Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+check	UNKNOWN STEP	2026-12-23T18:02:34.1227274Z Build Date: 2026-12-07T12:11:09Z
+check	UNKNOWN STEP	2026-12-23T18:02:34.1227955Z Worker ID: {a96e0c3b-b08d-4885-8dec-49488c72364d}
+check	UNKNOWN STEP	2026-12-23T18:02:34.1228741Z Region: centralus
+check	UNKNOWN STEP	2026-12-23T18:02:34.1229340Z Cloud: Azure
+check	UNKNOWN STEP	2026-12-23T18:02:34.1230336Z ##[endgroup]
+check	UNKNOWN STEP	2026-12-23T18:02:34.1232508Z ##[group]Operating System
+check	UNKNOWN STEP	2026-12-23T18:02:34.1233221Z Ubuntu
+check	UNKNOWN STEP	2026-12-23T18:02:34.1233871Z 26.04.1
+check	UNKNOWN STEP	2026-12-23T18:02:34.1234420Z LTS
+check	UNKNOWN STEP	2026-12-23T18:02:34.1234964Z ##[endgroup]
+check	UNKNOWN STEP	2026-12-23T18:02:34.1235534Z ##[group]Runner Image
+check	UNKNOWN STEP	2026-12-23T18:02:34.1236144Z Image: ubuntu-26.04
+check	UNKNOWN STEP	2026-12-23T18:02:34.1236759Z Version: 20261214.36.1
+check	UNKNOWN STEP	2026-12-23T18:02:34.1238108Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+check	UNKNOWN STEP	2026-12-23T18:02:34.1239740Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+check	UNKNOWN STEP	2026-12-23T18:02:34.1240727Z ##[endgroup]
+check	UNKNOWN STEP	2026-12-23T18:02:34.1241940Z ##[group]GITHUB_TOKEN Permissions
+check	UNKNOWN STEP	2026-12-23T18:02:34.1244387Z Contents: read
+check	UNKNOWN STEP	2026-12-23T18:02:34.1245162Z Metadata: read
+check	UNKNOWN STEP	2026-12-23T18:02:34.1245734Z ##[endgroup]
+check	UNKNOWN STEP	2026-12-23T18:02:34.1247895Z Secret source: Actions
+check	UNKNOWN STEP	2026-12-23T18:02:34.1248890Z Cache mode: write
+check	UNKNOWN STEP	2026-12-23T18:02:34.1249935Z Prepare workflow directory
+check	UNKNOWN STEP	2026-12-23T18:02:34.2421617Z Prepare all required actions
+check	UNKNOWN STEP	2026-12-23T18:02:34.2491241Z Getting action download info
+check	UNKNOWN STEP	2026-12-23T18:02:34.5915256Z Download action repository 'actions/checkout@v7.0.1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+check	UNKNOWN STEP	2026-12-23T18:02:34.7075756Z Download action repository 'astral-sh/setup-uv@v10.3.3' (SHA:68559e99cc807c1eb7e9238fd43a15bba460eec2)
+check	UNKNOWN STEP	2026-12-23T18:02:35.3281861Z Complete job name: check
+check	UNKNOWN STEP	2026-12-23T18:02:35.6787344Z ##[group]Run actions/checkout@v7.0.1
+check	UNKNOWN STEP	2026-12-23T18:02:35.6788881Z with:
+check	UNKNOWN STEP	2026-12-23T18:02:35.6789865Z   repository: victorzhang674-crypto/atlas-capital
+check	UNKNOWN STEP	2026-12-23T18:02:35.6799945Z   token: ***
+check	UNKNOWN STEP	2026-12-23T18:02:35.6800802Z   ssh-strict: true
+check	UNKNOWN STEP	2026-12-23T18:02:35.6801671Z   ssh-user: git
+check	UNKNOWN STEP	2026-12-23T18:02:35.6802679Z   persist-credentials: true
+check	UNKNOWN STEP	2026-12-23T18:02:35.6803667Z   clean: true
+check	UNKNOWN STEP	2026-12-23T18:02:35.6804572Z   sparse-checkout-cone-mode: true
+check	UNKNOWN STEP	2026-12-23T18:02:35.6805631Z   fetch-depth: 1
+check	UNKNOWN STEP	2026-12-23T18:02:35.6806504Z   fetch-tags: false
+check	UNKNOWN STEP	2026-12-23T18:02:35.6807393Z   show-progress: true
+check	UNKNOWN STEP	2026-12-23T18:02:35.6808297Z   lfs: false
+check	UNKNOWN STEP	2026-12-23T18:02:35.6809132Z   submodules: false
+check	UNKNOWN STEP	2026-12-23T18:02:35.6810027Z   set-safe-directory: true
+check	UNKNOWN STEP	2026-12-23T18:02:35.6811046Z   allow-unsafe-pr-checkout: false
+check	UNKNOWN STEP	2026-12-23T18:02:35.6812486Z ##[endgroup]
+check	UNKNOWN STEP	2026-12-23T18:02:35.7887356Z Syncing repository: victorzhang674-crypto/atlas-capital
+check	UNKNOWN STEP	2026-12-23T18:02:35.7891883Z ##[group]Getting Git version info
+check	UNKNOWN STEP	2026-12-23T18:02:35.7894736Z Working directory is '/home/runner/work/atlas-capital/atlas-capital'
+check	UNKNOWN STEP	2026-12-23T18:02:35.7899520Z [command]/usr/bin/git version
+check	UNKNOWN STEP	2026-12-23T18:02:35.7928242Z git version 2.56.1
+check	UNKNOWN STEP	2026-12-23T18:02:35.7952267Z ##[endgroup]
+check	UNKNOWN STEP	2026-12-23T18:02:35.7963181Z Temporarily overriding HOME='/home/runner/work/_temp/587be2a4-fbee-446b-ac56-f9b7bef84a35' before making global git config changes
+check	UNKNOWN STEP	2026-12-23T18:02:35.7968225Z Adding repository directory to the temporary git global config as a safe directory
+check	UNKNOWN STEP	2026-12-23T18:02:35.7973306Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/atlas-capital/atlas-capital
+check	UNKNOWN STEP	2026-12-23T18:02:35.8041550Z Deleting the contents of '/home/runner/work/atlas-capital/atlas-capital'
+check	UNKNOWN STEP	2026-12-23T18:02:35.8045752Z ##[group]Determining repository object format
+check	UNKNOWN STEP	2026-12-23T18:02:35.8048766Z ##[endgroup]
+check	UNKNOWN STEP	2026-12-23T18:02:35.8051275Z ##[group]Initializing the repository
+check	UNKNOWN STEP	2026-12-23T18:02:35.8054404Z [command]/usr/bin/git init /home/runner/work/atlas-capital/atlas-capital
+check	UNKNOWN STEP	2026-12-23T18:02:35.8197262Z hint: Using 'master' as the name for the initial branch. This default branch name
+check	UNKNOWN STEP	2026-12-23T18:02:35.8201566Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+check	UNKNOWN STEP	2026-12-23T18:02:35.8205408Z hint: to use in all of your new repositories, which will suppress this warning,
+check	UNKNOWN STEP	2026-12-23T18:02:35.8208065Z hint: call:
+check	UNKNOWN STEP	2026-12-23T18:02:35.8209466Z hint:
+check	UNKNOWN STEP	2026-12-23T18:02:35.8211201Z hint: 	git config --global init.defaultBranch <name>
+check	UNKNOWN STEP	2026-12-23T18:02:35.8213541Z hint:
+check	UNKNOWN STEP	2026-12-23T18:02:35.8215526Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+check	UNKNOWN STEP	2026-12-23T18:02:35.8218815Z hint: 'development'. The just-created branch can be renamed via this command:
+check	UNKNOWN STEP	2026-12-23T18:02:35.8221653Z hint:
+check	UNKNOWN STEP	2026-12-23T18:02:35.8223750Z hint: 	git branch -m <name>
+check	UNKNOWN STEP	2026-12-23T18:02:35.8224954Z hint:
+check	UNKNOWN STEP	2026-12-23T18:02:35.8226568Z hint: Disable this message with "git config set advice.defaultBranchName false"
+check	UNKNOWN STEP	2026-12-23T18:02:35.8237418Z Initialized empty Git repository in /home/runner/work/atlas-capital/atlas-capital/.git/
+check	UNKNOWN STEP	2026-12-23T18:02:35.8252848Z [command]/usr/bin/git remote add origin https://github.com/victorzhang674-crypto/atlas-capital
+check	UNKNOWN STEP	2026-12-23T18:02:35.8331878Z ##[endgroup]
+check	UNKNOWN STEP	2026-12-23T18:02:35.8335305Z ##[group]Disabling automatic garbage collection
+check	UNKNOWN STEP	2026-12-23T18:02:35.8338229Z [command]/usr/bin/git config --local gc.auto 0
+check	UNKNOWN STEP	2026-12-23T18:02:35.8376033Z ##[endgroup]
+check	UNKNOWN STEP	2026-12-23T18:02:35.8378858Z ##[group]Setting up auth
+check	UNKNOWN STEP	2026-12-23T18:02:35.8381312Z Removing SSH command configuration
+check	UNKNOWN STEP	2026-12-23T18:02:35.8384635Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+check	UNKNOWN STEP	2026-12-23T18:02:35.8424294Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+check	UNKNOWN STEP	2026-12-23T18:02:35.8924437Z Removing HTTP extra header
+check	UNKNOWN STEP	2026-12-23T18:02:35.8930052Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+check	UNKNOWN STEP	2026-12-23T18:02:35.8964553Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+check	UNKNOWN STEP	2026-12-23T18:02:35.9228057Z Removing includeIf entries pointing to credentials config files
+check	UNKNOWN STEP	2026-12-23T18:02:35.9239064Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+check	UNKNOWN STEP	2026-12-23T18:02:35.9272517Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+check	UNKNOWN STEP	2026-12-23T18:02:35.9543009Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-fd3624e7-e89e-4813-8a68-3af81f533752.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+check	UNKNOWN STEP	2026-12-23T18:02:35.9581434Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/atlas-capital/atlas-capital/.git.path /home/runner/work/_temp/git-credentials-fd3624e7-e89e-4813-8a68-3af81f533752.config
+check	UNKNOWN STEP	2026-12-23T18:02:35.9613178Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/atlas-capital/atlas-capital/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-fd3624e7-e89e-4813-8a68-3af81f533752.config
+check	UNKNOWN STEP	2026-12-23T18:02:35.9651566Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-fd3624e7-e89e-4813-8a68-3af81f533752.config
+check	UNKNOWN STEP	2026-12-23T18:02:35.9686247Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-fd3624e7-e89e-4813-8a68-3af81f533752.config
+check	UNKNOWN STEP	2026-12-23T18:02:35.9717921Z ##[endgroup]
+check	UNKNOWN STEP	2026-12-23T18:02:35.9720498Z ##[group]Fetching the repository
+check	UNKNOWN STEP	2026-12-23T18:02:35.9726806Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c2259005c6294edde8288e1f54079e2aa2186e8c:refs/remotes/origin/claude/priceless-meninsky-922c93
+check	UNKNOWN STEP	2026-12-23T18:02:38.3316214Z From https://github.com/victorzhang674-crypto/atlas-capital
+check	UNKNOWN STEP	2026-12-23T18:02:38.3319843Z  * [new ref]         c2259005c6294edde8288e1f54079e2aa2186e8c -> origin/claude/priceless-meninsky-922c93
+check	UNKNOWN STEP	2026-12-23T18:02:38.3331000Z [command]/usr/bin/git branch --list --remote origin/claude/priceless-meninsky-922c93
+check	UNKNOWN STEP	2026-12-23T18:02:38.3364201Z   origin/claude/priceless-meninsky-922c93
+check	UNKNOWN STEP	2026-12-23T18:02:38.3372842Z [command]/usr/bin/git rev-parse refs/remotes/origin/claude/priceless-meninsky-922c93
+check	UNKNOWN STEP	2026-12-23T18:02:38.3398039Z c2259005c6294edde8288e1f54079e2aa2186e8c
+check	UNKNOWN STEP	2026-12-23T18:02:38.3402640Z ##[endgroup]
+check	UNKNOWN STEP	2026-12-23T18:02:38.3403476Z ##[group]Determining the checkout info
+check	UNKNOWN STEP	2026-12-23T18:02:38.3404419Z ##[endgroup]
+check	UNKNOWN STEP	2026-12-23T18:02:38.3407783Z [command]/usr/bin/git sparse-checkout disable
+check	UNKNOWN STEP	2026-12-23T18:02:38.5229126Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+check	UNKNOWN STEP	2026-12-23T18:02:38.5264926Z ##[group]Checking out the ref
+check	UNKNOWN STEP	2026-12-23T18:02:38.5271545Z [command]/usr/bin/git checkout --progress --force -B claude/priceless-meninsky-922c93 refs/remotes/origin/claude/priceless-meninsky-922c93
+check	UNKNOWN STEP	2026-12-23T18:02:39.1147943Z Switched to a new branch 'claude/priceless-meninsky-922c93'
+check	UNKNOWN STEP	2026-12-23T18:02:39.1154517Z branch 'claude/priceless-meninsky-922c93' set up to track 'origin/claude/priceless-meninsky-922c93'.
+check	UNKNOWN STEP	2026-12-23T18:02:39.1183907Z ##[endgroup]
+check	UNKNOWN STEP	2026-12-23T18:02:39.1272993Z [command]/usr/bin/git log -1 --format=%H
+check	UNKNOWN STEP	2026-12-23T18:02:39.1284561Z c2259005c6294edde8288e1f54079e2aa2186e8c
+check	UNKNOWN STEP	2026-12-23T18:02:39.5053779Z ##[group]Run astral-sh/setup-uv@v10.3.3
+check	UNKNOWN STEP	2026-12-23T18:02:39.5054142Z with:
+check	UNKNOWN STEP	2026-12-23T18:02:39.5054354Z   enable-cache: true
+check	UNKNOWN STEP	2026-12-23T18:02:39.5054604Z   activate-environment: false
+check	UNKNOWN STEP	2026-12-23T18:02:39.5054876Z   no-project: false
+check	UNKNOWN STEP	2026-12-23T18:02:39.5055207Z   working-directory: /home/runner/work/atlas-capital/atlas-capital
+check	UNKNOWN STEP	2026-12-23T18:02:39.5058153Z   github-token: ***
+check	UNKNOWN STEP	2026-12-23T18:02:39.5058754Z   cache-dependency-glob: **/*requirements*.txt
+check	UNKNOWN STEP	**/*requirements*.in
+check	UNKNOWN STEP	**/*constraints*.txt
+check	UNKNOWN STEP	**/*constraints*.in
+check	UNKNOWN STEP	**/pyproject.toml
+check	UNKNOWN STEP	**/uv.lock
+check	UNKNOWN STEP	**/*.py.lock
+check	UNKNOWN STEP	
+check	UNKNOWN STEP	2026-12-23T18:02:39.5059397Z   restore-cache: true
+check	UNKNOWN STEP	2026-12-23T18:02:39.5059625Z   save-cache: auto
+check	UNKNOWN STEP	2026-12-23T18:02:39.5059843Z   prune-cache: false
+check	UNKNOWN STEP	2026-12-23T18:02:39.5060103Z   cache-python: false
+check	UNKNOWN STEP	2026-12-23T18:02:39.5060394Z   ignore-nothing-to-cache: false
+check	UNKNOWN STEP	2026-12-23T18:02:39.5060667Z   ignore-empty-workdir: false
+check	UNKNOWN STEP	2026-12-23T18:02:39.5060940Z   download-from-astral-mirror: true
+check	UNKNOWN STEP	2026-12-23T18:02:39.5061258Z   add-problem-matchers: true
+check	UNKNOWN STEP	2026-12-23T18:02:39.5061505Z   quiet: false
+check	UNKNOWN STEP	2026-12-23T18:02:39.5061726Z   resolution-strategy: highest
+check	UNKNOWN STEP	2026-12-23T18:02:39.5061977Z ##[endgroup]
+check	UNKNOWN STEP	2026-12-23T18:02:39.6904522Z Trying to find version for uv in: /home/runner/work/atlas-capital/atlas-capital/uv.toml
+check	UNKNOWN STEP	2026-12-23T18:02:39.6905167Z Could not find file: /home/runner/work/atlas-capital/atlas-capital/uv.toml
+check	UNKNOWN STEP	2026-12-23T18:02:39.6905775Z Trying to find version for uv in: /home/runner/work/atlas-capital/atlas-capital/pyproject.toml
+check	UNKNOWN STEP	2026-12-23T18:02:39.6914410Z Could not determine uv version from uv.toml or pyproject.toml. Falling back to latest.
+check	UNKNOWN STEP	2026-12-23T18:02:39.6919961Z Fetching manifest data from https://releases.astral.sh/github/versions/main/v1/uv.ndjson ...
+check	UNKNOWN STEP	2026-12-23T18:02:39.7954175Z Downloading uv from "https://releases.astral.sh/github/uv/releases/download/0.14.0/uv-x86_64-unknown-linux-gnu.tar.gz" ...
+check	UNKNOWN STEP	2026-12-23T18:02:40.0040617Z [command]/usr/bin/tar xz --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/34ebfb8f-734c-49f5-a2a8-183c63f20daf -f /home/runner/work/_temp/0bc6c8f9-9556-4d14-905e-8c87d53c254c
+check	UNKNOWN STEP	2026-12-23T18:02:40.2306390Z Added /home/runner/.local/bin to the path
+check	UNKNOWN STEP	2026-12-23T18:02:40.2309767Z Added /opt/hostedtoolcache/uv/0.14.0/x86_64 to the path
+check	UNKNOWN STEP	2026-12-23T18:02:40.2311544Z Set UV_PYTHON_INSTALL_DIR to /home/runner/work/_temp/uv-python-dir
+check	UNKNOWN STEP	2026-12-23T18:02:40.2312419Z Added /home/runner/work/_temp/uv-python-dir to the path
+check	UNKNOWN STEP	2026-12-23T18:02:40.2335163Z Set UV_CACHE_DIR to /home/runner/work/_temp/setup-uv-cache
+check	UNKNOWN STEP	2026-12-23T18:02:40.2335582Z Successfully installed uv version 0.14.0
+check	UNKNOWN STEP	2026-12-23T18:02:40.3437855Z Searching files using cache dependency glob: /home/runner/work/atlas-capital/atlas-capital/**/*requirements*.txt,/home/runner/work/atlas-capital/atlas-capital/**/*requirements*.in,/home/runner/work/atlas-capital/atlas-capital/**/*constraints*.txt,/home/runner/work/atlas-capital/atlas-capital/**/*constraints*.in,/home/runner/work/atlas-capital/atlas-capital/**/pyproject.toml,/home/runner/work/atlas-capital/atlas-capital/**/uv.lock,/home/runner/work/atlas-capital/atlas-capital/**/*.py.lock
+check	UNKNOWN STEP	2026-12-23T18:02:40.6165314Z /home/runner/work/atlas-capital/atlas-capital/pyproject.toml
+check	UNKNOWN STEP	2026-12-23T18:02:40.8619424Z /home/runner/work/atlas-capital/atlas-capital/uv.lock
+check	UNKNOWN STEP	2026-12-23T18:02:40.8633458Z Found 2 files to hash.
+check	UNKNOWN STEP	2026-12-23T18:02:40.8714482Z Trying to restore cache from GitHub Actions cache with key: setup-uv-2-x86_64-unknown-linux-gnu-ubuntu-26.04-unknown-0174bab38ca3e7714a9d5ea81411040cbf5784bf9adb371baadd2b23a8c7c735
+check	UNKNOWN STEP	2026-12-23T18:02:41.0393890Z No GitHub Actions cache found for key: setup-uv-2-x86_64-unknown-linux-gnu-ubuntu-26.04-unknown-0174bab38ca3e7714a9d5ea81411040cbf5784bf9adb371baadd2b23a8c7c735
+check	UNKNOWN STEP	2026-12-23T18:02:41.1650580Z ##[group]Run uv sync --locked --group dev
+check	UNKNOWN STEP	2026-12-23T18:02:41.1650981Z ^[[36;1muv sync --locked --group dev^[[0m
+check	UNKNOWN STEP	2026-12-23T18:02:41.1694504Z shell: /usr/bin/bash -e {0}
+check	UNKNOWN STEP	2026-12-23T18:02:41.1694779Z env:
+check	UNKNOWN STEP	2026-12-23T18:02:41.1695068Z   UV_PYTHON_INSTALL_DIR: /home/runner/work/_temp/uv-python-dir
+check	UNKNOWN STEP	2026-12-23T18:02:41.1695477Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+check	UNKNOWN STEP	2026-12-23T18:02:41.1695789Z ##[endgroup]
+check	UNKNOWN STEP	2026-12-23T18:02:41.2887027Z Downloading cpython-3.12.16-linux-x86_64-gnu (download) (29.6MiB)
+check	UNKNOWN STEP	2026-12-23T18:02:41.7921982Z  Downloaded cpython-3.12.16-linux-x86_64-gnu (download)
+check	UNKNOWN STEP	2026-12-23T18:02:41.9345657Z Using CPython 3.12.16
+check	UNKNOWN STEP	2026-12-23T18:02:41.9346016Z Creating virtual environment at: .venv
+check	UNKNOWN STEP	2026-12-23T18:02:41.9398442Z Resolved 188 packages in 1ms
+check	UNKNOWN STEP	2026-12-23T18:02:41.9609735Z    Building atlas-capital @ file:///home/runner/work/atlas-capital/atlas-capital
+check	UNKNOWN STEP	2026-12-23T18:02:42.0117724Z Downloading scikit-learn (8.7MiB)
+check	UNKNOWN STEP	2026-12-23T18:02:42.0118963Z Downloading grpcio (7.0MiB)
+check	UNKNOWN STEP	2026-12-23T18:02:42.0120881Z Downloading zstandard (5.3MiB)
+check	UNKNOWN STEP	2026-12-23T18:02:42.0122463Z Downloading fonttools (5.2MiB)
+check	UNKNOWN STEP	2026-12-23T18:02:42.0124105Z Downloading hf-xet (4.1MiB)
+check	UNKNOWN STEP	2026-12-23T18:02:42.0125855Z Downloading tokenizers (3.2MiB)
+check	UNKNOWN STEP	2026-12-23T18:02:42.0128232Z Downloading highspy (3.1MiB)
+check	UNKNOWN STEP	2026-12-23T18:02:42.0130463Z Downloading pydantic-core (2.1MiB)
+check	UNKNOWN STEP	2026-12-23T18:02:42.0132545Z Downloading kiwisolver (1.4MiB)
+check	UNKNOWN STEP	2026-12-23T18:02:42.0134145Z Downloading qdldl (1.4MiB)
+check	UNKNOWN STEP	2026-12-23T18:02:42.0265002Z Downloading pygments (1.2MiB)
+check	UNKNOWN STEP	2026-12-23T18:02:42.0276288Z Downloading chromadb (22.2MiB)
+check	UNKNOWN STEP	2026-12-23T18:02:42.0277667Z Downloading numpy (16.0MiB)
+check	UNKNOWN STEP	2026-12-23T18:02:42.0281642Z Downloading aiohttp (1.8MiB)
+check	UNKNOWN STEP	2026-12-23T18:02:42.0283116Z Downloading clarabel (1.1MiB)
+check	UNKNOWN STEP	2026-12-23T18:02:42.0291495Z Downloading statsmodels (11.5MiB)
+check	UNKNOWN STEP	2026-12-23T18:02:42.0296029Z Downloading scipy (33.7MiB)
+check	UNKNOWN STEP	2026-12-23T18:02:42.0299957Z Downloading ast-serialize (1.3MiB)
+check	UNKNOWN STEP	2026-12-23T18:02:42.0301921Z Downloading pandas (11.5MiB)
+check	UNKNOWN STEP	2026-12-23T18:02:42.0305755Z Downloading ruff (10.0MiB)
+check	UNKNOWN STEP	2026-12-23T18:02:42.0307849Z Downloading curl-cffi (13.4MiB)
+check	UNKNOWN STEP	2026-12-23T18:02:42.0311705Z Downloading pyarrow (51.4MiB)
+check	UNKNOWN STEP	2026-12-23T18:02:42.0314051Z Downloading virtualenv (5.3MiB)
+check	UNKNOWN STEP	2026-12-23T18:02:42.0316161Z Downloading onnxruntime (26.5MiB)
+check	UNKNOWN STEP	2026-12-23T18:02:42.0318257Z Downloading mypy (14.8MiB)
+check	UNKNOWN STEP	2026-12-23T18:02:42.0320553Z Downloading hypothesis (1.1MiB)
+check	UNKNOWN STEP	2026-12-23T18:02:42.0323138Z Downloading pillow (6.8MiB)
+check	UNKNOWN STEP	2026-12-23T18:02:42.0324811Z Downloading rapidfuzz (3.0MiB)
+check	UNKNOWN STEP	2026-12-23T18:02:42.0327946Z Downloading sparsediffpy (11.6MiB)
+check	UNKNOWN STEP	2026-12-23T18:02:42.0330686Z Downloading duckdb (23.2MiB)
+check	UNKNOWN STEP	2026-12-23T18:02:42.0333701Z Downloading kubernetes (7.2MiB)
+check	UNKNOWN STEP	2026-12-23T18:02:42.0336345Z Downloading uvloop (4.3MiB)
+check	UNKNOWN STEP	2026-12-23T18:02:42.0339191Z Downloading lxml (5.0MiB)
+check	UNKNOWN STEP	2026-12-23T18:02:42.0341950Z Downloading matplotlib (9.4MiB)
+check	UNKNOWN STEP	2026-12-23T18:02:42.0367241Z Downloading anthropic (2.3MiB)
+check	UNKNOWN STEP	2026-12-23T18:02:42.0367687Z Downloading cvxpy (4.3MiB)
+check	UNKNOWN STEP	2026-12-23T18:02:42.0368280Z Downloading scs (53.3MiB)
+check	UNKNOWN STEP	2026-12-23T18:02:42.4021366Z  Downloaded hypothesis
+check	UNKNOWN STEP	2026-12-23T18:02:42.4021884Z  Downloaded clarabel
+check	UNKNOWN STEP	2026-12-23T18:02:42.4023839Z  Downloaded pygments
+check	UNKNOWN STEP	2026-12-23T18:02:42.4258484Z  Downloaded ast-serialize
+check	UNKNOWN STEP	2026-12-23T18:02:42.4833403Z  Downloaded qdldl
+check	UNKNOWN STEP	2026-12-23T18:02:42.4872865Z  Downloaded kiwisolver
+check	UNKNOWN STEP	2026-12-23T18:02:42.5734503Z  Downloaded aiohttp
+check	UNKNOWN STEP	2026-12-23T18:02:42.6118332Z  Downloaded pydantic-core
+check	UNKNOWN STEP	2026-12-23T18:02:42.7097911Z  Downloaded anthropic
+check	UNKNOWN STEP	2026-12-23T18:02:42.8187549Z  Downloaded highspy
+check	UNKNOWN STEP	2026-12-23T18:02:42.8328211Z  Downloaded rapidfuzz
+check	UNKNOWN STEP	2026-12-23T18:02:42.8878708Z  Downloaded tokenizers
+check	UNKNOWN STEP	2026-12-23T18:02:42.9766794Z  Downloaded hf-xet
+check	UNKNOWN STEP	2026-12-23T18:02:43.0417237Z  Downloaded cvxpy
+check	UNKNOWN STEP	2026-12-23T18:02:43.0418470Z  Downloaded uvloop
+check	UNKNOWN STEP	2026-12-23T18:02:43.0882488Z  Downloaded lxml
+check	UNKNOWN STEP	2026-12-23T18:02:43.1291048Z  Downloaded fonttools
+check	UNKNOWN STEP	2026-12-23T18:02:43.1300634Z  Downloaded zstandard
+check	UNKNOWN STEP	2026-12-23T18:02:43.1317537Z  Downloaded virtualenv
+check	UNKNOWN STEP	2026-12-23T18:02:43.3016117Z  Downloaded grpcio
+check	UNKNOWN STEP	2026-12-23T18:02:43.3043010Z  Downloaded pillow
+check	UNKNOWN STEP	2026-12-23T18:02:43.3773476Z  Downloaded kubernetes
+check	UNKNOWN STEP	2026-12-23T18:02:43.4633915Z  Downloaded scikit-learn
+check	UNKNOWN STEP	2026-12-23T18:02:43.5103744Z  Downloaded matplotlib
+check	UNKNOWN STEP	2026-12-23T18:02:43.5311904Z  Downloaded ruff
+check	UNKNOWN STEP	2026-12-23T18:02:43.6598220Z  Downloaded sparsediffpy
+check	UNKNOWN STEP	2026-12-23T18:02:43.6599186Z  Downloaded pandas
+check	UNKNOWN STEP	2026-12-23T18:02:43.7255473Z  Downloaded statsmodels
+check	UNKNOWN STEP	2026-12-23T18:02:43.7273009Z  Downloaded curl-cffi
+check	UNKNOWN STEP	2026-12-23T18:02:43.8503674Z  Downloaded numpy
+check	UNKNOWN STEP	2026-12-23T18:02:43.8933671Z  Downloaded mypy
+check	UNKNOWN STEP	2026-12-23T18:02:44.0283943Z  Downloaded chromadb
+check	UNKNOWN STEP	2026-12-23T18:02:44.0513661Z  Downloaded duckdb
+check	UNKNOWN STEP	2026-12-23T18:02:44.1373401Z  Downloaded onnxruntime
+check	UNKNOWN STEP	2026-12-23T18:02:44.1764371Z       Built atlas-capital @ file:///home/runner/work/atlas-capital/atlas-capital
+check	UNKNOWN STEP	2026-12-23T18:02:44.2337007Z  Downloaded scipy
+check	UNKNOWN STEP	2026-12-23T18:02:44.3751509Z  Downloaded pyarrow
+check	UNKNOWN STEP	2026-12-23T18:02:44.4142529Z  Downloaded scs
+check	UNKNOWN STEP	2026-12-23T18:02:44.4146037Z Prepared 186 packages in 2.47s
+check	UNKNOWN STEP	2026-12-23T18:02:44.9340828Z Installed 186 packages in 519ms
+check	UNKNOWN STEP	2026-12-23T18:02:44.9341517Z  + aiohappyeyeballs==2.7.1
+check	UNKNOWN STEP	2026-12-23T18:02:44.9342459Z  + aiohttp==3.14.5
+check	UNKNOWN STEP	2026-12-23T18:02:44.9342967Z  + aiohttp-retry==2.9.1
+check	UNKNOWN STEP	2026-12-23T18:02:44.9343412Z  + aiosignal==1.4.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9343884Z  + aiosqlite==0.22.1
+check	UNKNOWN STEP	2026-12-23T18:02:44.9344290Z  + annotated-doc==0.0.5
+check	UNKNOWN STEP	2026-12-23T18:02:44.9344812Z  + annotated-types==0.8.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9345303Z  + anthropic==2.7.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9345784Z  + anyio==4.15.1
+check	UNKNOWN STEP	2026-12-23T18:02:44.9346227Z  + arch==8.0.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9346690Z  + ast-serialize==0.13.1
+check	UNKNOWN STEP	2026-12-23T18:02:44.9347720Z  + atlas-capital==0.1.0 (from file:///home/runner/work/atlas-capital/atlas-capital)
+check	UNKNOWN STEP	2026-12-23T18:02:44.9348951Z  + attrs==26.1.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9349544Z  + bcrypt==5.0.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9350163Z  + beautifulsoup4==4.15.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9350914Z  + build==1.6.1
+check	UNKNOWN STEP	2026-12-23T18:02:44.9351325Z  + certifi==2026.10.23
+check	UNKNOWN STEP	2026-12-23T18:02:44.9351739Z  + cffi==2.1.1
+check	UNKNOWN STEP	2026-12-23T18:02:44.9352276Z  + cfgv==3.5.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9352676Z  + charset-normalizer==3.5.2
+check	UNKNOWN STEP	2026-12-23T18:02:44.9353105Z  + chromadb==1.5.9
+check	UNKNOWN STEP	2026-12-23T18:02:44.9353474Z  + clarabel==0.11.1
+check	UNKNOWN STEP	2026-12-23T18:02:44.9353847Z  + click==8.5.1
+check	UNKNOWN STEP	2026-12-23T18:02:44.9354213Z  + cloudpickle==3.1.2
+check	UNKNOWN STEP	2026-12-23T18:02:44.9354599Z  + contourpy==1.4.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9354970Z  + coverage==7.17.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9355339Z  + curl-cffi==0.17.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9355709Z  + cvxpy==1.10.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9356069Z  + cycler==0.12.1
+check	UNKNOWN STEP	2026-12-23T18:02:44.9356428Z  + distlib==0.4.4
+check	UNKNOWN STEP	2026-12-23T18:02:44.9356794Z  + distro==1.9.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9357172Z  + docstring-parser==0.18.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9357590Z  + duckdb==2.0.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9357948Z  + durationpy==0.11
+check	UNKNOWN STEP	2026-12-23T18:02:44.9358341Z  + exchange-calendars==4.13.2
+check	UNKNOWN STEP	2026-12-23T18:02:44.9359085Z  + execnet==2.1.2
+check	UNKNOWN STEP	2026-12-23T18:02:44.9359448Z  + filelock==4.2.4
+check	UNKNOWN STEP	2026-12-23T18:02:44.9359823Z  + flatbuffers==25.12.19
+check	UNKNOWN STEP	2026-12-23T18:02:44.9360232Z  + fonttools==4.68.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9360616Z  + formulaic==1.2.2
+check	UNKNOWN STEP	2026-12-23T18:02:44.9360991Z  + frozenlist==1.8.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9361363Z  + fsspec==2026.9.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9361763Z  + googleapis-common-protos==1.76.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9362385Z  + grpcio==1.85.1
+check	UNKNOWN STEP	2026-12-23T18:02:44.9362740Z  + h11==0.16.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9363090Z  + hf-xet==1.8.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9363440Z  + highspy==1.16.1
+check	UNKNOWN STEP	2026-12-23T18:02:44.9363798Z  + hmmlearn==0.3.3
+check	UNKNOWN STEP	2026-12-23T18:02:44.9364145Z  + httpcore==1.0.9
+check	UNKNOWN STEP	2026-12-23T18:02:44.9364501Z  + httpcore2==2.16.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9364867Z  + httptools==0.9.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9365219Z  + httpx==0.28.1
+check	UNKNOWN STEP	2026-12-23T18:02:44.9365569Z  + httpx2==2.16.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9365932Z  + huggingface-hub==2.4.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9366336Z  + hypothesis==6.170.11
+check	UNKNOWN STEP	2026-12-23T18:02:44.9366716Z  + identify==2.6.20
+check	UNKNOWN STEP	2026-12-23T18:02:44.9367070Z  + idna==3.20
+check	UNKNOWN STEP	2026-12-23T18:02:44.9367435Z  + importlib-resources==7.1.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9367851Z  + iniconfig==2.3.1
+check	UNKNOWN STEP	2026-12-23T18:02:44.9368436Z  + interface-meta==2.0.1
+check	UNKNOWN STEP	2026-12-23T18:02:44.9368838Z  + jinja2==3.1.6
+check	UNKNOWN STEP	2026-12-23T18:02:44.9369190Z  + jiter==0.19.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9369533Z  + joblib==1.6.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9369885Z  + jsonpatch==1.47
+check	UNKNOWN STEP	2026-12-23T18:02:44.9370302Z  + jsonpointer==3.12
+check	UNKNOWN STEP	2026-12-23T18:02:44.9370778Z  + jsonschema==4.26.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9371219Z  + jsonschema-specifications==2025.9.1
+check	UNKNOWN STEP	2026-12-23T18:02:44.9371699Z  + kiwisolver==1.5.1
+check	UNKNOWN STEP	2026-12-23T18:02:44.9385683Z  + korean-lunar-calendar==0.4.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9386166Z  + kubernetes==37.0.1
+check	UNKNOWN STEP	2026-12-23T18:02:44.9386572Z  + langchain-core==1.8.1
+check	UNKNOWN STEP	2026-12-23T18:02:44.9387008Z  + langchain-protocol==0.0.21
+check	UNKNOWN STEP	2026-12-23T18:02:44.9387444Z  + langgraph==1.2.22
+check	UNKNOWN STEP	2026-12-23T18:02:44.9387842Z  + langgraph-checkpoint==4.3.2
+check	UNKNOWN STEP	2026-12-23T18:02:44.9388313Z  + langgraph-checkpoint-sqlite==3.1.3
+check	UNKNOWN STEP	2026-12-23T18:02:44.9388825Z  + langgraph-prebuilt==1.1.2
+check	UNKNOWN STEP	2026-12-23T18:02:44.9389256Z  + langgraph-sdk==0.4.14
+check	UNKNOWN STEP	2026-12-23T18:02:44.9389653Z  + langsmith==0.14.17
+check	UNKNOWN STEP	2026-12-23T18:02:44.9390027Z  + librt==0.16.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9390440Z  + lxml==6.1.3
+check	UNKNOWN STEP	2026-12-23T18:02:44.9390801Z  + markdown-it-py==4.2.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9391204Z  + markupsafe==3.0.4
+check	UNKNOWN STEP	2026-12-23T18:02:44.9391587Z  + matplotlib==3.11.2
+check	UNKNOWN STEP	2026-12-23T18:02:44.9391951Z  + mdurl==0.1.2
+check	UNKNOWN STEP	2026-12-23T18:02:44.9392469Z  + mmh3==5.3.1
+check	UNKNOWN STEP	2026-12-23T18:02:44.9392825Z  + multidict==7.2.1
+check	UNKNOWN STEP	2026-12-23T18:02:44.9393204Z  + multitasking==0.0.13
+check	UNKNOWN STEP	2026-12-23T18:02:44.9393585Z  + mypy==2.4.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9393986Z  + mypy-extensions==1.1.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9394386Z  + narwhals==2.28.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9394758Z  + nodeenv==1.11.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9395110Z  + numpy==2.5.4
+check	UNKNOWN STEP	2026-12-23T18:02:44.9395460Z  + oauthlib==4.0.1
+check	UNKNOWN STEP	2026-12-23T18:02:44.9395819Z  + onnxruntime==1.32.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9396224Z  + opentelemetry-api==1.45.2
+check	UNKNOWN STEP	2026-12-23T18:02:44.9396723Z  + opentelemetry-exporter-otlp-common==0.66b2
+check	UNKNOWN STEP	2026-12-23T18:02:44.9397362Z  + opentelemetry-exporter-otlp-proto-common==1.45.2
+check	UNKNOWN STEP	2026-12-23T18:02:44.9398026Z  + opentelemetry-exporter-otlp-proto-grpc==1.45.2
+check	UNKNOWN STEP	2026-12-23T18:02:44.9398598Z  + opentelemetry-proto==1.45.2
+check	UNKNOWN STEP	2026-12-23T18:02:44.9399051Z  + opentelemetry-sdk==1.45.2
+check	UNKNOWN STEP	2026-12-23T18:02:44.9399554Z  + opentelemetry-semantic-conventions==0.66b2
+check	UNKNOWN STEP	2026-12-23T18:02:44.9400068Z  + orjson==3.13.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9400453Z  + ormsgpack==1.13.1
+check	UNKNOWN STEP	2026-12-23T18:02:44.9400816Z  + osqp==1.1.3
+check	UNKNOWN STEP	2026-12-23T18:02:44.9401183Z  + overrides==7.7.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9401544Z  + packaging==26.3
+check	UNKNOWN STEP	2026-12-23T18:02:44.9401898Z  + pandas==3.1.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9402412Z  + pandas-stubs==3.0.5.260914
+check	UNKNOWN STEP	2026-12-23T18:02:44.9402792Z  + pathspec==1.1.1
+check	UNKNOWN STEP	2026-12-23T18:02:44.9403119Z  + patsy==1.0.3
+check	UNKNOWN STEP	2026-12-23T18:02:44.9403447Z  + peewee==4.5.3
+check	UNKNOWN STEP	2026-12-23T18:02:44.9403782Z  + pillow==13.0.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9404258Z  + platformdirs==4.13.5
+check	UNKNOWN STEP	2026-12-23T18:02:44.9404731Z  + pluggy==1.7.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9405343Z  + pre-commit==4.7.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9405698Z  + pre-commit-hooks==6.0.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9406082Z  + propcache==0.5.4
+check	UNKNOWN STEP	2026-12-23T18:02:44.9406424Z  + protobuf==7.36.2
+check	UNKNOWN STEP	2026-12-23T18:02:44.9406759Z  + pyarrow==26.0.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9407161Z  + pybase64==1.5.2
+check	UNKNOWN STEP	2026-12-23T18:02:44.9407486Z  + pycparser==3.12
+check	UNKNOWN STEP	2026-12-23T18:02:44.9407823Z  + pydantic==2.14.1
+check	UNKNOWN STEP	2026-12-23T18:02:44.9408155Z  + pydantic-core==2.50.1
+check	UNKNOWN STEP	2026-12-23T18:02:44.9408540Z  + pydantic-settings==2.16.1
+check	UNKNOWN STEP	2026-12-23T18:02:44.9408928Z  + pygments==2.21.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9409259Z  + pyluach==2.3.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9409584Z  + pyparsing==3.3.3
+check	UNKNOWN STEP	2026-12-23T18:02:44.9409904Z  + pypika==0.51.1
+check	UNKNOWN STEP	2026-12-23T18:02:44.9410244Z  + pyproject-hooks==1.3.3
+check	UNKNOWN STEP	2026-12-23T18:02:44.9410623Z  + pytest==9.1.1
+check	UNKNOWN STEP	2026-12-23T18:02:44.9410958Z  + pytest-cov==7.1.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9411313Z  + pytest-xdist==3.8.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9411698Z  + python-dateutil==3.0.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9412356Z  + python-discovery==1.6.4
+check	UNKNOWN STEP	2026-12-23T18:02:44.9412809Z  + python-dotenv==1.2.4
+check	UNKNOWN STEP	2026-12-23T18:02:44.9413227Z  + python-ulid==4.0.1
+check	UNKNOWN STEP	2026-12-23T18:02:44.9413614Z  + pytz==2026.5
+check	UNKNOWN STEP	2026-12-23T18:02:44.9414085Z  + pyyaml==6.0.3
+check	UNKNOWN STEP	2026-12-23T18:02:44.9414498Z  + qdldl==0.1.9.post1
+check	UNKNOWN STEP	2026-12-23T18:02:44.9414906Z  + rapidfuzz==3.14.6
+check	UNKNOWN STEP	2026-12-23T18:02:44.9415299Z  + referencing==0.37.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9415686Z  + requests==2.34.2
+check	UNKNOWN STEP	2026-12-23T18:02:44.9416070Z  + requests-oauthlib==2.0.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9416501Z  + requests-toolbelt==1.0.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9416914Z  + respx==0.23.1
+check	UNKNOWN STEP	2026-12-23T18:02:44.9417273Z  + rich==15.0.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9417641Z  + rpds-py==2026.9.1
+check	UNKNOWN STEP	2026-12-23T18:02:44.9418026Z  + ruamel-yaml==0.19.1
+check	UNKNOWN STEP	2026-12-23T18:02:44.9418406Z  + ruff==0.17.2
+check	UNKNOWN STEP	2026-12-23T18:02:44.9418771Z  + scikit-learn==1.9.1
+check	UNKNOWN STEP	2026-12-23T18:02:44.9419150Z  + scipy==1.18.1
+check	UNKNOWN STEP	2026-12-23T18:02:44.9419515Z  + scs==3.4.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9419871Z  + setuptools==84.2.1
+check	UNKNOWN STEP	2026-12-23T18:02:44.9420264Z  + shellingham==1.5.4
+check	UNKNOWN STEP	2026-12-23T18:02:44.9420641Z  + six==1.17.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9420998Z  + sniffio==1.3.1
+check	UNKNOWN STEP	2026-12-23T18:02:44.9421377Z  + sortedcontainers==2.4.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9421812Z  + soupsieve==3.0.4
+check	UNKNOWN STEP	2026-12-23T18:02:44.9422445Z  + sparsediffpy==0.10.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9422864Z  + sqlite-vec==0.1.9
+check	UNKNOWN STEP	2026-12-23T18:02:44.9423264Z  + statsmodels==0.15.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9423500Z  + structlog==26.1.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9423906Z  + tenacity==9.2.1
+check	UNKNOWN STEP	2026-12-23T18:02:44.9424297Z  + threadpoolctl==3.8.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9424702Z  + tokenizers==0.23.3
+check	UNKNOWN STEP	2026-12-23T18:02:44.9425079Z  + toolz==1.2.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9425430Z  + tqdm==4.70.1
+check	UNKNOWN STEP	2026-12-23T18:02:44.9425805Z  + truststore==0.10.5
+check	UNKNOWN STEP	2026-12-23T18:02:44.9426189Z  + typer==0.27.3
+check	UNKNOWN STEP	2026-12-23T18:02:44.9426574Z  + types-pyyaml==6.0.12.20260906
+check	UNKNOWN STEP	2026-12-23T18:02:44.9427028Z  + typing-extensions==4.16.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9427480Z  + typing-inspection==0.4.4
+check	UNKNOWN STEP	2026-12-23T18:02:44.9427906Z  + tzdata==2026.5
+check	UNKNOWN STEP	2026-12-23T18:02:44.9428269Z  + urllib3==2.8.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9428640Z  + uuid-utils==0.19.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9429152Z  + uvicorn==0.54.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9429526Z  + uvloop==0.23.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9429896Z  + virtualenv==21.14.13
+check	UNKNOWN STEP	2026-12-23T18:02:44.9430297Z  + watchfiles==1.3.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9430702Z  + websocket-client==1.9.2
+check	UNKNOWN STEP	2026-12-23T18:02:44.9431119Z  + websockets==17.3
+check	UNKNOWN STEP	2026-12-23T18:02:44.9431497Z  + wrapt==2.5.2
+check	UNKNOWN STEP	2026-12-23T18:02:44.9431850Z  + xxhash==4.1.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9432377Z  + yarl==1.25.1
+check	UNKNOWN STEP	2026-12-23T18:02:44.9432742Z  + yfinance==1.7.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9433117Z  + zstandard==0.25.0
+check	UNKNOWN STEP	2026-12-23T18:02:44.9711795Z ##[group]Run make check
+check	UNKNOWN STEP	2026-12-23T18:02:44.9712440Z ^[[36;1mmake check^[[0m
+check	UNKNOWN STEP	2026-12-23T18:02:44.9748957Z shell: /usr/bin/bash -e {0}
+check	UNKNOWN STEP	2026-12-23T18:02:44.9749221Z env:
+check	UNKNOWN STEP	2026-12-23T18:02:44.9749515Z   UV_PYTHON_INSTALL_DIR: /home/runner/work/_temp/uv-python-dir
+check	UNKNOWN STEP	2026-12-23T18:02:44.9749921Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+check	UNKNOWN STEP	2026-12-23T18:02:44.9750246Z ##[endgroup]
+check	UNKNOWN STEP	2026-12-23T18:02:44.9839494Z uv run ruff check .
+check	UNKNOWN STEP	2026-12-23T18:02:45.2486452Z All checks passed!
+check	UNKNOWN STEP	2026-12-23T18:02:45.2524546Z uv run ruff format --check .
+check	UNKNOWN STEP	2026-12-23T18:02:45.4502949Z 730 files already formatted
+check	UNKNOWN STEP	2026-12-23T18:02:45.4537619Z uv run mypy src/atlas
+check	UNKNOWN STEP	2026-12-23T18:03:24.2703610Z Success: no issues found in 241 source files
+check	UNKNOWN STEP	2026-12-23T18:03:24.3434206Z uv run pytest -q -n auto --dist loadfile -m 'not live and not llm and not integration and not timing'
+check	UNKNOWN STEP	2026-12-23T18:04:01.0153914Z bringing up nodes...
+check	UNKNOWN STEP	2026-12-23T18:04:01.0154933Z bringing up nodes...
+check	UNKNOWN STEP	2026-12-23T18:04:01.0155456Z 
+check	UNKNOWN STEP	2026-12-23T18:04:01.0343663Z ........................................................................ [  0%]
+check	UNKNOWN STEP	2026-12-23T18:04:01.0482827Z ........................................................................ [  1%]
+check	UNKNOWN STEP	2026-12-23T18:04:01.1104692Z ........................................................................ [  2%]
+check	UNKNOWN STEP	2026-12-23T18:04:01.1953217Z ........................................................................ [  3%]
+check	UNKNOWN STEP	2026-12-23T18:04:01.2743208Z ........................................................................ [  3%]
+check	UNKNOWN STEP	2026-12-23T18:04:01.3472951Z ........................................................................ [  4%]
+check	UNKNOWN STEP	2026-12-23T18:04:01.4213151Z ........................................................................ [  5%]
+check	UNKNOWN STEP	2026-12-23T18:04:01.5053236Z ........................................................................ [  6%]
+check	UNKNOWN STEP	2026-12-23T18:04:01.5914851Z ........................................................................ [  6%]
+check	UNKNOWN STEP	2026-12-23T18:04:01.6943380Z ........................................................................ [  7%]
+check	UNKNOWN STEP	2026-12-23T18:04:01.7943193Z ........................................................................ [  8%]
+check	UNKNOWN STEP	2026-12-23T18:04:01.8973202Z ........................................................................ [  9%]
+check	UNKNOWN STEP	2026-12-23T18:04:01.9894856Z ........................................................................ [  9%]
+check	UNKNOWN STEP	2026-12-23T18:04:02.0740018Z ........................................................................ [ 10%]
+check	UNKNOWN STEP	2026-12-23T18:04:02.1560711Z ........................................................................ [ 11%]
+check	UNKNOWN STEP	2026-12-23T18:04:02.2843728Z ........................................................................ [ 12%]
+check	UNKNOWN STEP	2026-12-23T18:04:02.4115021Z ........................................................................ [ 12%]
+check	UNKNOWN STEP	2026-12-23T18:04:03.0153725Z ........................................................................ [ 13%]
+check	UNKNOWN STEP	2026-12-23T18:04:03.3583350Z ........................................................................ [ 14%]
+check	UNKNOWN STEP	2026-12-23T18:04:03.7223404Z ........................................................................ [ 15%]
+check	UNKNOWN STEP	2026-12-23T18:04:04.2948324Z ........................................................................ [ 15%]
+check	UNKNOWN STEP	2026-12-23T18:04:04.5663331Z ........................................................................ [ 16%]
+check	UNKNOWN STEP	2026-12-23T18:04:04.8900811Z ........................................................................ [ 17%]
+check	UNKNOWN STEP	2026-12-23T18:04:05.0157612Z ........................................................................ [ 18%]
+check	UNKNOWN STEP	2026-12-23T18:04:05.1403819Z ........................................................................ [ 18%]
+check	UNKNOWN STEP	2026-12-23T18:04:05.7697407Z ........................................................................ [ 19%]
+check	UNKNOWN STEP	2026-12-23T18:04:06.1383588Z ........................................................................ [ 20%]
+check	UNKNOWN STEP	2026-12-23T18:04:06.8276394Z ........................................................................ [ 21%]
+check	UNKNOWN STEP	2026-12-23T18:04:07.2853804Z ........................................................................ [ 21%]
+check	UNKNOWN STEP	2026-12-23T18:04:08.4823312Z ........................................................................ [ 22%]
+check	UNKNOWN STEP	2026-12-23T18:04:08.9283388Z ........................................................................ [ 23%]
+check	UNKNOWN STEP	2026-12-23T18:04:10.0044158Z ........................................................................ [ 24%]
+check	UNKNOWN STEP	2026-12-23T18:04:11.8723758Z ........................................................................ [ 24%]
+check	UNKNOWN STEP	2026-12-23T18:04:13.2704571Z ........................................................................ [ 25%]
+check	UNKNOWN STEP	2026-12-23T18:04:14.2777234Z ........................................................................ [ 26%]
+check	UNKNOWN STEP	2026-12-23T18:04:16.0893343Z ........................................................................ [ 27%]
+check	UNKNOWN STEP	2026-12-23T18:04:27.7247911Z ........................................................................ [ 27%]
+check	UNKNOWN STEP	2026-12-23T18:04:31.2863315Z ........................................................................ [ 28%]
+check	UNKNOWN STEP	2026-12-23T18:04:38.1913171Z ........................................................................ [ 29%]
+check	UNKNOWN STEP	2026-12-23T18:04:40.3836396Z ........................................................................ [ 30%]
+check	UNKNOWN STEP	2026-12-23T18:04:53.5093334Z ........................................................................ [ 30%]
+check	UNKNOWN STEP	2026-12-23T18:05:04.3924859Z ........................................................................ [ 31%]
+check	UNKNOWN STEP	2026-12-23T18:05:04.5836086Z ........................................................................ [ 32%]
+check	UNKNOWN STEP	2026-12-23T18:05:08.8523736Z ........................................................................ [ 33%]
+check	UNKNOWN STEP	2026-12-23T18:05:09.1336973Z ........................................................................ [ 33%]
+check	UNKNOWN STEP	2026-12-23T18:05:09.4823586Z ........................................................................ [ 34%]
+check	UNKNOWN STEP	2026-12-23T18:05:16.0309142Z ........................................................................ [ 35%]
+check	UNKNOWN STEP	2026-12-23T18:05:32.5183469Z ........................................................................ [ 36%]
+check	UNKNOWN STEP	2026-12-23T18:05:36.9169219Z ........................................................................ [ 36%]
+check	UNKNOWN STEP	2026-12-23T18:05:37.5993262Z ........................................................................ [ 37%]
+check	UNKNOWN STEP	2026-12-23T18:05:37.9375693Z ........................................................................ [ 38%]
+check	UNKNOWN STEP	2026-12-23T18:05:38.5483340Z ........................................................................ [ 39%]
+check	UNKNOWN STEP	2026-12-23T18:05:39.1503468Z ........................................................................ [ 39%]
+check	UNKNOWN STEP	2026-12-23T18:05:40.0243794Z ........................................................................ [ 40%]
+check	UNKNOWN STEP	2026-12-23T18:05:40.2893230Z ........................................................................ [ 41%]
+check	UNKNOWN STEP	2026-12-23T18:05:41.0353273Z ........................................................................ [ 42%]
+check	UNKNOWN STEP	2026-12-23T18:05:41.2053456Z ........................................................................ [ 42%]
+check	UNKNOWN STEP	2026-12-23T18:05:45.5572627Z ........................................................................ [ 43%]
+check	UNKNOWN STEP	2026-12-23T18:05:51.3983558Z ........................................................................ [ 44%]
+check	UNKNOWN STEP	2026-12-23T18:05:52.5083710Z ........................................................................ [ 45%]
+check	UNKNOWN STEP	2026-12-23T18:05:57.1953452Z ........................................................................ [ 45%]
+check	UNKNOWN STEP	2026-12-23T18:06:07.0863522Z ........................................................................ [ 46%]
+check	UNKNOWN STEP	2026-12-23T18:06:08.3473372Z ........................................................................ [ 47%]
+check	UNKNOWN STEP	2026-12-23T18:06:09.1655022Z ........................................................................ [ 48%]
+check	UNKNOWN STEP	2026-12-23T18:06:09.3233170Z ........................................................................ [ 48%]
+check	UNKNOWN STEP	2026-12-23T18:06:11.8684032Z ........................................................................ [ 49%]
+check	UNKNOWN STEP	2026-12-23T18:06:12.2403439Z ........................................................................ [ 50%]
+check	UNKNOWN STEP	2026-12-23T18:06:15.0539520Z ........................................................................ [ 51%]
+check	UNKNOWN STEP	2026-12-23T18:06:17.9093723Z ........................................................................ [ 51%]
+check	UNKNOWN STEP	2026-12-23T18:06:20.1913495Z ........................................................................ [ 52%]
+check	UNKNOWN STEP	2026-12-23T18:06:22.1836050Z ........................................................................ [ 53%]
+check	UNKNOWN STEP	2026-12-23T18:06:48.5143357Z ........................................................................ [ 54%]
+check	UNKNOWN STEP	2026-12-23T18:07:01.1445428Z ........................................................................ [ 54%]
+check	UNKNOWN STEP	2026-12-23T18:07:06.2293320Z ........................................................................ [ 55%]
+check	UNKNOWN STEP	2026-12-23T18:07:09.0309487Z ........................................................................ [ 56%]
+check	UNKNOWN STEP	2026-12-23T18:07:09.9503465Z ........................................................................ [ 57%]
+check	UNKNOWN STEP	2026-12-23T18:07:14.2803390Z ........................................................................ [ 57%]
+check	UNKNOWN STEP	2026-12-23T18:07:16.9098193Z ........................................................................ [ 58%]
+check	UNKNOWN STEP	2026-12-23T18:07:19.0733371Z ........................................................................ [ 59%]
+check	UNKNOWN STEP	2026-12-23T18:07:22.2253429Z ........................................................................ [ 60%]
+check	UNKNOWN STEP	2026-12-23T18:07:23.6246383Z ........................................................................ [ 60%]
+check	UNKNOWN STEP	2026-12-23T18:07:32.5743223Z ........................................................................ [ 61%]
+check	UNKNOWN STEP	2026-12-23T18:07:38.6823278Z ........................................................................ [ 62%]
+check	UNKNOWN STEP	2026-12-23T18:07:40.6823321Z ........................................................................ [ 63%]
+check	UNKNOWN STEP	2026-12-23T18:07:42.0808524Z ........................................................................ [ 63%]
+check	UNKNOWN STEP	2026-12-23T18:07:44.7666972Z ........................................................................ [ 64%]
+check	UNKNOWN STEP	2026-12-23T18:07:49.4613098Z ........................................................................ [ 65%]
+check	UNKNOWN STEP	2026-12-23T18:08:02.1473061Z ........................................................................ [ 66%]
+check	UNKNOWN STEP	2026-12-23T18:08:11.2973084Z ........................................................................ [ 66%]
+check	UNKNOWN STEP	2026-12-23T18:08:34.2734255Z ........................................................................ [ 67%]
+check	UNKNOWN STEP	2026-12-23T18:08:42.8109702Z ........................................................................ [ 68%]
+check	UNKNOWN STEP	2026-12-23T18:11:35.0843188Z ........................................................................ [ 69%]
+check	UNKNOWN STEP	2026-12-23T18:12:08.6303033Z ........................................................................ [ 69%]
+check	UNKNOWN STEP	2026-12-23T18:13:06.2352996Z ........................................................................ [ 70%]
+check	UNKNOWN STEP	2026-12-23T18:14:13.9555064Z ........................................................................ [ 71%]
+check	UNKNOWN STEP	2026-12-23T18:14:15.5933207Z ........................................................................ [ 72%]
+check	UNKNOWN STEP	2026-12-23T18:14:37.3182951Z ........................................................................ [ 72%]
+check	UNKNOWN STEP	2026-12-23T18:14:41.5119258Z ........................................................................ [ 73%]
+check	UNKNOWN STEP	2026-12-23T18:15:07.2283122Z ........................................................................ [ 74%]
+check	UNKNOWN STEP	2026-12-23T18:15:49.2904205Z ........................................................................ [ 75%]
+check	UNKNOWN STEP	2026-12-23T18:16:02.4743138Z ........................................................................ [ 75%]
+check	UNKNOWN STEP	2026-12-23T18:16:07.2233161Z ........................................................................ [ 76%]
+check	UNKNOWN STEP	2026-12-23T18:16:15.9663064Z ........................................................................ [ 77%]
+check	UNKNOWN STEP	2026-12-23T18:16:26.5273514Z ........................................................................ [ 78%]
+check	UNKNOWN STEP	2026-12-23T18:16:37.8105565Z ........................................................................ [ 78%]
+check	UNKNOWN STEP	2026-12-23T18:20:22.7843211Z ........................................................................ [ 79%]
+check	UNKNOWN STEP	2026-12-23T18:20:42.8013036Z ........................................................................ [ 80%]
+check	UNKNOWN STEP	2026-12-23T18:20:49.6293173Z ........................................................................ [ 81%]
+check	UNKNOWN STEP	2026-12-23T18:21:10.0413220Z ........................................................................ [ 81%]
+check	UNKNOWN STEP	2026-12-23T18:21:21.3083211Z ........................................................................ [ 82%]
+check	UNKNOWN STEP	2026-12-23T18:21:25.7363757Z ........................................................................ [ 83%]
+check	UNKNOWN STEP	2026-12-23T18:21:29.4863110Z ........................................................................ [ 84%]
+check	UNKNOWN STEP	2026-12-23T18:21:44.7697903Z ........................................................................ [ 84%]
+check	UNKNOWN STEP	2026-12-23T18:21:46.3672840Z ........................................................................ [ 85%]
+check	UNKNOWN STEP	2026-12-23T18:22:06.3063127Z ........................................................................ [ 86%]
+check	UNKNOWN STEP	2026-12-23T18:22:35.4544999Z ........................................................................ [ 87%]
+check	UNKNOWN STEP	2026-12-23T18:23:19.8723003Z ........................................................................ [ 87%]
+check	UNKNOWN STEP	2026-12-23T18:23:25.7153036Z ........................................................................ [ 88%]
+check	UNKNOWN STEP	2026-12-23T18:26:38.7773387Z ........................................................................ [ 89%]
+check	UNKNOWN STEP	2026-12-23T18:27:26.1813045Z ........................................................................ [ 90%]
+check	UNKNOWN STEP	2026-12-23T18:27:39.4878651Z ........................................................................ [ 91%]
+check	UNKNOWN STEP	2026-12-23T18:27:49.8283164Z ........................................................................ [ 91%]
+check	UNKNOWN STEP	2026-12-23T18:28:04.6823115Z ........................................................................ [ 92%]
+check	UNKNOWN STEP	2026-12-23T18:29:01.3867351Z ........................................................................ [ 93%]
+check	UNKNOWN STEP	2026-12-23T18:29:11.7873373Z ........................................................................ [ 94%]
+check	UNKNOWN STEP	2026-12-23T18:30:02.1580510Z ........................................................................ [ 94%]
+check	UNKNOWN STEP	2026-12-23T18:30:47.9323380Z ........................................................................ [ 95%]
+check	UNKNOWN STEP	2026-12-23T18:31:32.8494814Z ........................................................................ [ 96%]
+check	UNKNOWN STEP	2026-12-23T18:31:44.3993342Z ........................................................................ [ 97%]
+check	UNKNOWN STEP	2026-12-23T18:32:22.5757559Z ........................................................................ [ 97%]
+check	UNKNOWN STEP	2026-12-23T18:32:33.2373225Z ........................................................................ [ 98%]
+check	UNKNOWN STEP	2026-12-23T18:32:46.8354002Z ........................................................................ [ 99%]
+check	UNKNOWN STEP	2026-12-23T18:35:29.0213294Z nanobind: leaked 27 instances!
+check	UNKNOWN STEP	2026-12-23T18:35:29.0252890Z nanobind: leaked 6 types!
+check	UNKNOWN STEP	2026-12-23T18:35:29.0256148Z  - leaked type "_duckdb._sqltypes.DuckDBPyType"
+check	UNKNOWN STEP	2026-12-23T18:35:29.0262831Z  - leaked type "_duckdb.DuckDBPyConnection"
+check	UNKNOWN STEP	2026-12-23T18:35:29.0263365Z  - leaked type "FunctionNullHandling"
+check	UNKNOWN STEP	2026-12-23T18:35:29.0263901Z  - leaked type "PythonUDFType"
+check	UNKNOWN STEP	2026-12-23T18:35:29.0264378Z  - leaked type "ExplainType"
+check	UNKNOWN STEP	2026-12-23T18:35:29.0264903Z  - leaked type "PythonExceptionHandling"
+check	UNKNOWN STEP	2026-12-23T18:35:29.0265571Z nanobind: leaked 84 functions!
+check	UNKNOWN STEP	2026-12-23T18:35:29.0266037Z  - leaked function "enum_type"
+check	UNKNOWN STEP	2026-12-23T18:35:29.0266507Z  - leaked function "string_type"
+check	UNKNOWN STEP	2026-12-23T18:35:29.0267016Z  - leaked function "row_type"
+check	UNKNOWN STEP	2026-12-23T18:35:29.0267505Z  - leaked function "_register_collection"
+check	UNKNOWN STEP	2026-12-23T18:35:29.0268146Z  - leaked function "__enter__"
+check	UNKNOWN STEP	2026-12-23T18:35:29.0268676Z  - leaked function "torch"
+check	UNKNOWN STEP	2026-12-23T18:35:29.0293305Z  - leaked function "fetch_df_chunk"
+check	UNKNOWN STEP	2026-12-23T18:35:29.0293801Z  - leaked function "rollback"
+check	UNKNOWN STEP	2026-12-23T18:35:29.0294199Z  - leaked function "enable_profiling"
+check	UNKNOWN STEP	2026-12-23T18:35:29.0294609Z  - leaked function "appender"
+check	UNKNOWN STEP	2026-12-23T18:35:29.0294968Z  - ... skipped remainder
+check	UNKNOWN STEP	2026-12-23T18:35:29.0295491Z nanobind: this is likely caused by a reference counting issue in the binding code.
+check	UNKNOWN STEP	2026-12-23T18:35:29.1573994Z See https://nanobind.readthedocs.io/en/latest/refleaks.htmlnanobind: leaked 27 instances!
+check	UNKNOWN STEP	2026-12-23T18:35:29.1575632Z nanobind: leaked 6 types!
+check	UNKNOWN STEP	2026-12-23T18:35:29.1576307Z  - leaked type "_duckdb._sqltypes.DuckDBPyType"
+check	UNKNOWN STEP	2026-12-23T18:35:29.1577134Z  - leaked type "_duckdb.DuckDBPyConnection"
+check	UNKNOWN STEP	2026-12-23T18:35:29.1577825Z  - leaked type "FunctionNullHandling"
+check	UNKNOWN STEP	2026-12-23T18:35:29.1578422Z  - leaked type "PythonUDFType"
+check	UNKNOWN STEP	2026-12-23T18:35:29.1578956Z  - leaked type "ExplainType"
+check	UNKNOWN STEP	2026-12-23T18:35:29.1579529Z  - leaked type "PythonExceptionHandling"
+check	UNKNOWN STEP	2026-12-23T18:35:29.1580141Z nanobind: leaked 84 functions!
+check	UNKNOWN STEP	2026-12-23T18:35:29.1580699Z  - leaked function "_bind"
+check	UNKNOWN STEP	2026-12-23T18:35:29.1581230Z  - leaked function "_table_kind"
+check	UNKNOWN STEP	2026-12-23T18:35:29.1581752Z  - leaked function ""
+check	UNKNOWN STEP	2026-12-23T18:35:29.1582484Z  - leaked function "_register_source"
+check	UNKNOWN STEP	2026-12-23T18:35:29.1583064Z  - leaked function "array_type"
+check	UNKNOWN STEP	2026-12-23T18:35:29.1583596Z  - leaked function "_own_sources"
+check	UNKNOWN STEP	2026-12-23T18:35:29.1584136Z  - leaked function "sqltype"
+check	UNKNOWN STEP	2026-12-23T18:35:29.1584670Z  - leaked function "appender"
+check	UNKNOWN STEP	2026-12-23T18:35:29.1585222Z  - leaked function "install_extension"
+check	UNKNOWN STEP	2026-12-23T18:35:29.1588305Z  - leaked function "_check_text"
+check	UNKNOWN STEP	2026-12-23T18:35:29.1589367Z  - ... skipped remainder
+check	UNKNOWN STEP	2026-12-23T18:35:29.1590167Z nanobind: this is likely caused by a reference counting issue in the binding code.
+check	UNKNOWN STEP	2026-12-23T18:35:29.2163507Z See https://nanobind.readthedocs.io/en/latest/refleaks.htmlnanobind: leaked 27 instances!
+check	UNKNOWN STEP	2026-12-23T18:35:29.2164709Z nanobind: leaked 6 types!
+check	UNKNOWN STEP	2026-12-23T18:35:29.2192872Z  - leaked type "_duckdb._sqltypes.DuckDBPyType"
+check	UNKNOWN STEP	2026-12-23T18:35:29.2193449Z  - leaked type "_duckdb.DuckDBPyConnection"
+check	UNKNOWN STEP	2026-12-23T18:35:29.2193933Z  - leaked type "FunctionNullHandling"
+check	UNKNOWN STEP	2026-12-23T18:35:29.2194358Z  - leaked type "PythonUDFType"
+check	UNKNOWN STEP	2026-12-23T18:35:29.2194737Z  - leaked type "ExplainType"
+check	UNKNOWN STEP	2026-12-23T18:35:29.2195121Z  - leaked type "PythonExceptionHandling"
+check	UNKNOWN STEP	2026-12-23T18:35:29.2195580Z nanobind: leaked 84 functions!
+check	UNKNOWN STEP	2026-12-23T18:35:29.2195959Z  - leaked function "execute"
+check	UNKNOWN STEP	2026-12-23T18:35:29.2196342Z  - leaked function "load_extension"
+check	UNKNOWN STEP	2026-12-23T18:35:29.2196805Z  - leaked function "fetchall"
+check	UNKNOWN STEP	2026-12-23T18:35:29.2197214Z  - leaked function "array_type"
+check	UNKNOWN STEP	2026-12-23T18:35:29.2197609Z  - leaked function "row_type"
+check	UNKNOWN STEP	2026-12-23T18:35:29.2198003Z  - leaked function "_catalog_version"
+check	UNKNOWN STEP	2026-12-23T18:35:29.2198418Z  - leaked function "__enter__"
+check	UNKNOWN STEP	2026-12-23T18:35:29.2198789Z  - leaked function "_own_sources"
+check	UNKNOWN STEP	2026-12-23T18:35:29.2199169Z  - leaked function "enum_type"
+check	UNKNOWN STEP	2026-12-23T18:35:29.2199541Z  - leaked function "tf"
+check	UNKNOWN STEP	2026-12-23T18:35:29.2199915Z  - ... skipped remainder
+check	UNKNOWN STEP	2026-12-23T18:35:29.2200483Z nanobind: this is likely caused by a reference counting issue in the binding code.
+check	UNKNOWN STEP	2026-12-23T18:35:29.6087334Z See https://nanobind.readthedocs.io/en/latest/refleaks.htmlnanobind: leaked 27 instances!
+check	UNKNOWN STEP	2026-12-23T18:35:29.6088758Z nanobind: leaked 6 types!
+check	UNKNOWN STEP	2026-12-23T18:35:29.6089565Z  - leaked type "_duckdb._sqltypes.DuckDBPyType"
+check	UNKNOWN STEP	2026-12-23T18:35:29.6090495Z  - leaked type "_duckdb.DuckDBPyConnection"
+check	UNKNOWN STEP	2026-12-23T18:35:29.6091213Z  - leaked type "FunctionNullHandling"
+check	UNKNOWN STEP	2026-12-23T18:35:29.6091821Z  - leaked type "PythonUDFType"
+check	UNKNOWN STEP	2026-12-23T18:35:29.6092489Z  - leaked type "ExplainType"
+check	UNKNOWN STEP	2026-12-23T18:35:29.6104475Z  - leaked type "PythonExceptionHandling"
+check	UNKNOWN STEP	2026-12-23T18:35:29.6105051Z nanobind: leaked 84 functions!
+check	UNKNOWN STEP	2026-12-23T18:35:29.6105465Z  - leaked function "__eq__"
+check	UNKNOWN STEP	2026-12-23T18:35:29.6105859Z  - leaked function "array_type"
+check	UNKNOWN STEP	2026-12-23T18:35:29.6106300Z  - leaked function "_own_sources"
+check	UNKNOWN STEP	2026-12-23T18:35:29.6106730Z  - leaked function "torch"
+check	UNKNOWN STEP	2026-12-23T18:35:29.6107693Z  - leaked function "_register_collection"
+check	UNKNOWN STEP	2026-12-23T18:35:29.6108126Z  - leaked function "duplicate"
+check	UNKNOWN STEP	2026-12-23T18:35:29.6108565Z  - leaked function "__init__"
+check	UNKNOWN STEP	2026-12-23T18:35:29.6108978Z  - leaked function "append"
+check	UNKNOWN STEP	2026-12-23T18:35:29.6109310Z  - leaked function "df"
+check	UNKNOWN STEP	2026-12-23T18:35:29.6109655Z  - leaked function "_register_map"
+check	UNKNOWN STEP	2026-12-23T18:35:29.6110066Z  - ... skipped remainder
+check	UNKNOWN STEP	2026-12-23T18:35:29.6110575Z nanobind: this is likely caused by a reference counting issue in the binding code.
+check	UNKNOWN STEP	2026-12-23T18:35:30.1734533Z .....................................................................    [100%]
+check	UNKNOWN STEP	2026-12-23T18:35:30.1735218Z 9573 passed in 1920.64s (0:32:00)
+check	UNKNOWN STEP	2026-12-23T18:35:30.8122978Z uv run pytest -q -m timing
+check	UNKNOWN STEP	2026-12-23T18:35:47.8261198Z .
+check	UNKNOWN STEP	2026-12-23T18:35:47.8261747Z compute_features: 41 features x 500 symbols x 2000 sessions in 5.82 s (limit 20 s)
+check	UNKNOWN STEP	2026-12-23T18:36:02.0967970Z ..                                                                      [100%]
+check	UNKNOWN STEP	2026-12-23T18:36:02.0968621Z 3 passed, 9665 deselected in 29.21s
+check	UNKNOWN STEP	2026-12-23T18:36:03.4257192Z See https://nanobind.readthedocs.io/en/latest/refleaks.html
+check	UNKNOWN STEP	2026-12-23T18:36:03.4377728Z ##[group]Run make test-integration
+check	UNKNOWN STEP	2026-12-23T18:36:03.4378108Z ^[[36;1mmake test-integration^[[0m
+check	UNKNOWN STEP	2026-12-23T18:36:03.4415169Z shell: /usr/bin/bash -e {0}
+check	UNKNOWN STEP	2026-12-23T18:36:03.4415437Z env:
+check	UNKNOWN STEP	2026-12-23T18:36:03.4415733Z   UV_PYTHON_INSTALL_DIR: /home/runner/work/_temp/uv-python-dir
+check	UNKNOWN STEP	2026-12-23T18:36:03.4416140Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+check	UNKNOWN STEP	2026-12-23T18:36:03.4416481Z ##[endgroup]
+check	UNKNOWN STEP	2026-12-23T18:36:03.4491548Z uv run pytest -m integration -q -n auto --dist loadfile
+check	UNKNOWN STEP	2026-12-23T18:36:16.8543214Z bringing up nodes...
+check	UNKNOWN STEP	2026-12-23T18:36:16.8543944Z bringing up nodes...
+check	UNKNOWN STEP	2026-12-23T18:36:16.8572690Z 
+check	UNKNOWN STEP	2026-12-23T18:41:15.8743239Z nanobind: leaked 27 instances!
+check	UNKNOWN STEP	2026-12-23T18:41:15.8752605Z nanobind: leaked 6 types!
+check	UNKNOWN STEP	2026-12-23T18:41:15.8772723Z  - leaked type "_duckdb._sqltypes.DuckDBPyType"
+check	UNKNOWN STEP	2026-12-23T18:41:15.8802768Z  - leaked type "_duckdb.DuckDBPyConnection"
+check	UNKNOWN STEP	2026-12-23T18:41:15.8807034Z  - leaked type "FunctionNullHandling"
+check	UNKNOWN STEP	2026-12-23T18:41:15.8807816Z  - leaked type "PythonUDFType"
+check	UNKNOWN STEP	2026-12-23T18:41:15.8808393Z  - leaked type "ExplainType"
+check	UNKNOWN STEP	2026-12-23T18:41:15.8808955Z  - leaked type "PythonExceptionHandling"
+check	UNKNOWN STEP	2026-12-23T18:41:15.8809526Z nanobind: leaked 84 functions!
+check	UNKNOWN STEP	2026-12-23T18:41:15.8810030Z  - leaked function "__exit__"
+check	UNKNOWN STEP	2026-12-23T18:41:15.8810519Z  - leaked function "df"
+check	UNKNOWN STEP	2026-12-23T18:41:15.8811010Z  - leaked function "install_extension"
+check	UNKNOWN STEP	2026-12-23T18:41:15.8811563Z  - leaked function "__getattr__"
+check	UNKNOWN STEP	2026-12-23T18:41:15.8812059Z  - leaked function "df"
+check	UNKNOWN STEP	2026-12-23T18:41:15.8813015Z  - leaked function "executemany"
+check	UNKNOWN STEP	2026-12-23T18:41:15.8814074Z  - leaked function "enum_type"
+check	UNKNOWN STEP	2026-12-23T18:41:15.8814611Z  - leaked function "query_appender"
+check	UNKNOWN STEP	2026-12-23T18:41:15.8815165Z  - leaked function "complete"
+check	UNKNOWN STEP	2026-12-23T18:41:15.8815670Z  - leaked function "_name_scope"
+check	UNKNOWN STEP	2026-12-23T18:41:15.8816180Z  - ... skipped remainder
+check	UNKNOWN STEP	2026-12-23T18:41:15.8816847Z nanobind: this is likely caused by a reference counting issue in the binding code.
+check	UNKNOWN STEP	2026-12-23T18:41:16.4511216Z ssssss.....sssssssss........EEEEEEE.................................     [100%]
+check	UNKNOWN STEP	2026-12-23T18:41:16.4512234Z ==================================== ERRORS ====================================
+check	UNKNOWN STEP	2026-12-23T18:41:16.4512950Z ______________ ERROR at setup of test_features_feed_every_member _______________
+check	UNKNOWN STEP	2026-12-23T18:41:16.4513850Z [gw1] linux -- Python 3.12.16 /home/runner/work/atlas-capital/atlas-capital/.venv/bin/python
+check	UNKNOWN STEP	2026-12-23T18:41:16.4514345Z 
+check	UNKNOWN STEP	2026-12-23T18:41:16.4515487Z tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/tmp/pytest-of-runner/pytest-2/popen-gw1'), _trace=<pluggy._tracing.TagTrac...f733bf0>, _basetemp=PosixPath('/tmp/pytest-of-runner/pytest-2/popen-gw1'), _retention_count=3, _retention_policy='all')
+check	UNKNOWN STEP	2026-12-23T18:41:16.4516771Z 
+check	UNKNOWN STEP	2026-12-23T18:41:16.4516915Z     @pytest.fixture(scope="module")
+check	UNKNOWN STEP	2026-12-23T18:41:16.4517407Z     def world(tmp_path_factory: pytest.TempPathFactory) -> World:
+check	UNKNOWN STEP	2026-12-23T18:41:16.4517957Z >       return World(tmp_path_factory.mktemp("phase2"))
+check	UNKNOWN STEP	2026-12-23T18:41:16.4518386Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+check	UNKNOWN STEP	2026-12-23T18:41:16.4518642Z 
+check	UNKNOWN STEP	2026-12-23T18:41:16.4518799Z tests/integration/test_phase2_run.py:165: 
+check	UNKNOWN STEP	2026-12-23T18:41:16.4519251Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+check	UNKNOWN STEP	2026-12-23T18:41:16.4519754Z tests/integration/test_phase2_run.py:148: in __init__
+check	UNKNOWN STEP	2026-12-23T18:41:16.4520637Z     self.factors_out = self.run("factors", "build", "--from", "2023-09-01", "--to", "2024")
+check	UNKNOWN STEP	2026-12-23T18:41:16.4521254Z                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+check	UNKNOWN STEP	2026-12-23T18:41:16.4521760Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+check	UNKNOWN STEP	2026-12-23T18:41:16.4522340Z 
+check	UNKNOWN STEP	2026-12-23T18:41:16.4522551Z self = <test_phase2_run.World object at 0x7f0d863a5790>
+check	UNKNOWN STEP	2026-12-23T18:41:16.4522965Z args = ('factors', 'build', '--from', '2023-09-01', '--to', '2024')
+check	UNKNOWN STEP	2026-12-23T18:41:16.4523230Z 
+check	UNKNOWN STEP	2026-12-23T18:41:16.4523350Z     def run(self, *args: str) -> str:
+check	UNKNOWN STEP	2026-12-23T18:41:16.4523885Z         result = CliRunner().invoke(
+check	UNKNOWN STEP	2026-12-23T18:41:16.4524266Z             app, ["--config-dir", str(self.config_dir), *args], env=self.env
+check	UNKNOWN STEP	2026-12-23T18:41:16.4524631Z         )
+check	UNKNOWN STEP	2026-12-23T18:41:16.4524869Z >       assert result.exit_code == 0, result.output
+check	UNKNOWN STEP	2026-12-23T18:41:16.4525346Z E       AssertionError: Configuration error: Invalid configuration (profile 'dev'):
+check	UNKNOWN STEP	2026-12-23T18:41:16.4526150Z E           <root>: Value error, portfolio.optimizer.etf_sectors.XLB: unknown sector 'Materials'; known: Information Technology, Financials, Health Care
+check	UNKNOWN STEP	2026-12-23T18:41:16.4526769Z E         
+check	UNKNOWN STEP	2026-12-23T18:41:16.4526970Z E       assert 1 == 0
+check	UNKNOWN STEP	2026-12-23T18:41:16.4527234Z E        +  where 1 = <Result SystemExit(1)>.exit_code
+check	UNKNOWN STEP	2026-12-23T18:41:16.4527453Z 
+check	UNKNOWN STEP	2026-12-23T18:41:16.4527607Z tests/integration/test_phase2_run.py:156: AssertionError
+check	UNKNOWN STEP	2026-12-23T18:41:16.4528062Z _____ ERROR at setup of test_factors_build_filled_the_cache_point_in_time ______
+check	UNKNOWN STEP	2026-12-23T18:41:16.4528627Z [gw1] linux -- Python 3.12.16 /home/runner/work/atlas-capital/atlas-capital/.venv/bin/python
+check	UNKNOWN STEP	2026-12-23T18:41:16.4528979Z 
+check	UNKNOWN STEP	2026-12-23T18:41:16.4529849Z tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/tmp/pytest-of-runner/pytest-2/popen-gw1'), _trace=<pluggy._tracing.TagTrac...f733bf0>, _basetemp=PosixPath('/tmp/pytest-of-runner/pytest-2/popen-gw1'), _retention_count=3, _retention_policy='all')
+check	UNKNOWN STEP	2026-12-23T18:41:16.4530797Z 
+check	UNKNOWN STEP	2026-12-23T18:41:16.4530911Z     @pytest.fixture(scope="module")
+check	UNKNOWN STEP	2026-12-23T18:41:16.4531263Z     def world(tmp_path_factory: pytest.TempPathFactory) -> World:
+check	UNKNOWN STEP	2026-12-23T18:41:16.4531664Z >       return World(tmp_path_factory.mktemp("phase2"))
+check	UNKNOWN STEP	2026-12-23T18:41:16.4531986Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+check	UNKNOWN STEP	2026-12-23T18:41:16.4532382Z 
+check	UNKNOWN STEP	2026-12-23T18:41:16.4532502Z tests/integration/test_phase2_run.py:165: 
+check	UNKNOWN STEP	2026-12-23T18:41:16.4532838Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+check	UNKNOWN STEP	2026-12-23T18:41:16.4533229Z tests/integration/test_phase2_run.py:148: in __init__
+check	UNKNOWN STEP	2026-12-23T18:41:16.4533672Z     self.factors_out = self.run("factors", "build", "--from", "2023-09-01", "--to", "2024")
+check	UNKNOWN STEP	2026-12-23T18:41:16.4534125Z                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+check	UNKNOWN STEP	2026-12-23T18:41:16.4534490Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+check	UNKNOWN STEP	2026-12-23T18:41:16.4534732Z 
+check	UNKNOWN STEP	2026-12-23T18:41:16.4534869Z self = <test_phase2_run.World object at 0x7f0d863a5790>
+check	UNKNOWN STEP	2026-12-23T18:41:16.4535237Z args = ('factors', 'build', '--from', '2023-09-01', '--to', '2024')
+check	UNKNOWN STEP	2026-12-23T18:41:16.4535485Z 
+check	UNKNOWN STEP	2026-12-23T18:41:16.4535589Z     def run(self, *args: str) -> str:
+check	UNKNOWN STEP	2026-12-23T18:41:16.4535865Z         result = CliRunner().invoke(
+check	UNKNOWN STEP	2026-12-23T18:41:16.4536217Z             app, ["--config-dir", str(self.config_dir), *args], env=self.env
+check	UNKNOWN STEP	2026-12-23T18:41:16.4536562Z         )
+check	UNKNOWN STEP	2026-12-23T18:41:16.4536789Z >       assert result.exit_code == 0, result.output
+check	UNKNOWN STEP	2026-12-23T18:41:16.4537219Z E       AssertionError: Configuration error: Invalid configuration (profile 'dev'):
+check	UNKNOWN STEP	2026-12-23T18:41:16.4537973Z E           <root>: Value error, portfolio.optimizer.etf_sectors.XLB: unknown sector 'Materials'; known: Information Technology, Financials, Health Care
+check	UNKNOWN STEP	2026-12-23T18:41:16.4538569Z E         
+check	UNKNOWN STEP	2026-12-23T18:41:16.4538761Z E       assert 1 == 0
+check	UNKNOWN STEP	2026-12-23T18:41:16.4539020Z E        +  where 1 = <Result SystemExit(1)>.exit_code
+check	UNKNOWN STEP	2026-12-23T18:41:16.4539384Z 
+check	UNKNOWN STEP	2026-12-23T18:41:16.4539550Z tests/integration/test_phase2_run.py:156: AssertionError
+check	UNKNOWN STEP	2026-12-23T18:41:16.4540000Z _____ ERROR at setup of test_risk_model_build_stored_returns_and_snapshots _____
+check	UNKNOWN STEP	2026-12-23T18:41:16.4540555Z [gw1] linux -- Python 3.12.16 /home/runner/work/atlas-capital/atlas-capital/.venv/bin/python
+check	UNKNOWN STEP	2026-12-23T18:41:16.4540903Z 
+check	UNKNOWN STEP	2026-12-23T18:41:16.4541890Z tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/tmp/pytest-of-runner/pytest-2/popen-gw1'), _trace=<pluggy._tracing.TagTrac...f733bf0>, _basetemp=PosixPath('/tmp/pytest-of-runner/pytest-2/popen-gw1'), _retention_count=3, _retention_policy='all')
+check	UNKNOWN STEP	2026-12-23T18:41:16.4543020Z 
+check	UNKNOWN STEP	2026-12-23T18:41:16.4543130Z     @pytest.fixture(scope="module")
+check	UNKNOWN STEP	2026-12-23T18:41:16.4543486Z     def world(tmp_path_factory: pytest.TempPathFactory) -> World:
+check	UNKNOWN STEP	2026-12-23T18:41:16.4543886Z >       return World(tmp_path_factory.mktemp("phase2"))
+check	UNKNOWN STEP	2026-12-23T18:41:16.4544234Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+check	UNKNOWN STEP	2026-12-23T18:41:16.4544435Z 
+check	UNKNOWN STEP	2026-12-23T18:41:16.4544551Z tests/integration/test_phase2_run.py:165: 
+check	UNKNOWN STEP	2026-12-23T18:41:16.4544895Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+check	UNKNOWN STEP	2026-12-23T18:41:16.4545286Z tests/integration/test_phase2_run.py:148: in __init__
+check	UNKNOWN STEP	2026-12-23T18:41:16.4545743Z     self.factors_out = self.run("factors", "build", "--from", "2023-09-01", "--to", "2024")
+check	UNKNOWN STEP	2026-12-23T18:41:16.4546205Z                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+check	UNKNOWN STEP	2026-12-23T18:41:16.4546586Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+check	UNKNOWN STEP	2026-12-23T18:41:16.4546826Z 
+check	UNKNOWN STEP	2026-12-23T18:41:16.4546965Z self = <test_phase2_run.World object at 0x7f0d863a5790>
+check	UNKNOWN STEP	2026-12-23T18:41:16.4547338Z args = ('factors', 'build', '--from', '2023-09-01', '--to', '2024')
+check	UNKNOWN STEP	2026-12-23T18:41:16.4547590Z 
+check	UNKNOWN STEP	2026-12-23T18:41:16.4547692Z     def run(self, *args: str) -> str:
+check	UNKNOWN STEP	2026-12-23T18:41:16.4547973Z         result = CliRunner().invoke(
+check	UNKNOWN STEP	2026-12-23T18:41:16.4548326Z             app, ["--config-dir", str(self.config_dir), *args], env=self.env
+check	UNKNOWN STEP	2026-12-23T18:41:16.4548671Z         )
+check	UNKNOWN STEP	2026-12-23T18:41:16.4548899Z >       assert result.exit_code == 0, result.output
+check	UNKNOWN STEP	2026-12-23T18:41:16.4561137Z E       AssertionError: Configuration error: Invalid configuration (profile 'dev'):
+check	UNKNOWN STEP	2026-12-23T18:41:16.4562566Z E           <root>: Value error, portfolio.optimizer.etf_sectors.XLB: unknown sector 'Materials'; known: Information Technology, Financials, Health Care
+check	UNKNOWN STEP	2026-12-23T18:41:16.4563222Z E         
+check	UNKNOWN STEP	2026-12-23T18:41:16.4563441Z E       assert 1 == 0
+check	UNKNOWN STEP	2026-12-23T18:41:16.4563726Z E        +  where 1 = <Result SystemExit(1)>.exit_code
+check	UNKNOWN STEP	2026-12-23T18:41:16.4563945Z 
+check	UNKNOWN STEP	2026-12-23T18:41:16.4564112Z tests/integration/test_phase2_run.py:156: AssertionError
+check	UNKNOWN STEP	2026-12-23T18:41:16.4564573Z ________ ERROR at setup of test_stored_model_is_point_in_time_and_valid ________
+check	UNKNOWN STEP	2026-12-23T18:41:16.4565129Z [gw1] linux -- Python 3.12.16 /home/runner/work/atlas-capital/atlas-capital/.venv/bin/python
+check	UNKNOWN STEP	2026-12-23T18:41:16.4565485Z 
+check	UNKNOWN STEP	2026-12-23T18:41:16.4566332Z tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/tmp/pytest-of-runner/pytest-2/popen-gw1'), _trace=<pluggy._tracing.TagTrac...f733bf0>, _basetemp=PosixPath('/tmp/pytest-of-runner/pytest-2/popen-gw1'), _retention_count=3, _retention_policy='all')
+check	UNKNOWN STEP	2026-12-23T18:41:16.4567261Z 
+check	UNKNOWN STEP	2026-12-23T18:41:16.4567375Z     @pytest.fixture(scope="module")
+check	UNKNOWN STEP	2026-12-23T18:41:16.4567727Z     def world(tmp_path_factory: pytest.TempPathFactory) -> World:
+check	UNKNOWN STEP	2026-12-23T18:41:16.4568130Z >       return World(tmp_path_factory.mktemp("phase2"))
+check	UNKNOWN STEP	2026-12-23T18:41:16.4568463Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+check	UNKNOWN STEP	2026-12-23T18:41:16.4568660Z 
+check	UNKNOWN STEP	2026-12-23T18:41:16.4568779Z tests/integration/test_phase2_run.py:165: 
+check	UNKNOWN STEP	2026-12-23T18:41:16.4569121Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+check	UNKNOWN STEP	2026-12-23T18:41:16.4569502Z tests/integration/test_phase2_run.py:148: in __init__
+check	UNKNOWN STEP	2026-12-23T18:41:16.4570160Z     self.factors_out = self.run("factors", "build", "--from", "2023-09-01", "--to", "2024")
+check	UNKNOWN STEP	2026-12-23T18:41:16.4570629Z                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+check	UNKNOWN STEP	2026-12-23T18:41:16.4571008Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+check	UNKNOWN STEP	2026-12-23T18:41:16.4571243Z 
+check	UNKNOWN STEP	2026-12-23T18:41:16.4571389Z self = <test_phase2_run.World object at 0x7f0d863a5790>
+check	UNKNOWN STEP	2026-12-23T18:41:16.4571784Z args = ('factors', 'build', '--from', '2023-09-01', '--to', '2024')
+check	UNKNOWN STEP	2026-12-23T18:41:16.4572038Z 
+check	UNKNOWN STEP	2026-12-23T18:41:16.4572514Z     def run(self, *args: str) -> str:
+check	UNKNOWN STEP	2026-12-23T18:41:16.4572833Z         result = CliRunner().invoke(
+check	UNKNOWN STEP	2026-12-23T18:41:16.4573188Z             app, ["--config-dir", str(self.config_dir), *args], env=self.env
+check	UNKNOWN STEP	2026-12-23T18:41:16.4573539Z         )
+check	UNKNOWN STEP	2026-12-23T18:41:16.4573780Z >       assert result.exit_code == 0, result.output
+check	UNKNOWN STEP	2026-12-23T18:41:16.4574211Z E       AssertionError: Configuration error: Invalid configuration (profile 'dev'):
+check	UNKNOWN STEP	2026-12-23T18:41:16.4574977Z E           <root>: Value error, portfolio.optimizer.etf_sectors.XLB: unknown sector 'Materials'; known: Information Technology, Financials, Health Care
+check	UNKNOWN STEP	2026-12-23T18:41:16.4575586Z E         
+check	UNKNOWN STEP	2026-12-23T18:41:16.4575785Z E       assert 1 == 0
+check	UNKNOWN STEP	2026-12-23T18:41:16.4576043Z E        +  where 1 = <Result SystemExit(1)>.exit_code
+check	UNKNOWN STEP	2026-12-23T18:41:16.4576257Z 
+check	UNKNOWN STEP	2026-12-23T18:41:16.4576411Z tests/integration/test_phase2_run.py:156: AssertionError
+check	UNKNOWN STEP	2026-12-23T18:41:16.4576845Z ____________ ERROR at setup of test_alpha_frame_meets_the_contract _____________
+check	UNKNOWN STEP	2026-12-23T18:41:16.4577397Z [gw1] linux -- Python 3.12.16 /home/runner/work/atlas-capital/atlas-capital/.venv/bin/python
+check	UNKNOWN STEP	2026-12-23T18:41:16.4577739Z 
+check	UNKNOWN STEP	2026-12-23T18:41:16.4578581Z tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/tmp/pytest-of-runner/pytest-2/popen-gw1'), _trace=<pluggy._tracing.TagTrac...f733bf0>, _basetemp=PosixPath('/tmp/pytest-of-runner/pytest-2/popen-gw1'), _retention_count=3, _retention_policy='all')
+check	UNKNOWN STEP	2026-12-23T18:41:16.4579510Z 
+check	UNKNOWN STEP	2026-12-23T18:41:16.4579616Z     @pytest.fixture(scope="module")
+check	UNKNOWN STEP	2026-12-23T18:41:16.4579965Z     def world(tmp_path_factory: pytest.TempPathFactory) -> World:
+check	UNKNOWN STEP	2026-12-23T18:41:16.4580361Z >       return World(tmp_path_factory.mktemp("phase2"))
+check	UNKNOWN STEP	2026-12-23T18:41:16.4580682Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+check	UNKNOWN STEP	2026-12-23T18:41:16.4580874Z 
+check	UNKNOWN STEP	2026-12-23T18:41:16.4580996Z tests/integration/test_phase2_run.py:165: 
+check	UNKNOWN STEP	2026-12-23T18:41:16.4581336Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+check	UNKNOWN STEP	2026-12-23T18:41:16.4581724Z tests/integration/test_phase2_run.py:148: in __init__
+check	UNKNOWN STEP	2026-12-23T18:41:16.5465697Z     self.factors_out = self.run("factors", "build", "--from", "2023-09-01", "--to", "2024")
+check	UNKNOWN STEP	2026-12-23T18:41:16.5466591Z                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+check	UNKNOWN STEP	2026-12-23T18:41:16.5467332Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+check	UNKNOWN STEP	2026-12-23T18:41:16.5467807Z 
+check	UNKNOWN STEP	2026-12-23T18:41:16.5468097Z self = <test_phase2_run.World object at 0x7f0d863a5790>
+check	UNKNOWN STEP	2026-12-23T18:41:16.5468931Z args = ('factors', 'build', '--from', '2023-09-01', '--to', '2024')
+check	UNKNOWN STEP	2026-12-23T18:41:16.5469472Z 
+check	UNKNOWN STEP	2026-12-23T18:41:16.5469621Z     def run(self, *args: str) -> str:
+check	UNKNOWN STEP	2026-12-23T18:41:16.5469998Z         result = CliRunner().invoke(
+check	UNKNOWN STEP	2026-12-23T18:41:16.5470460Z             app, ["--config-dir", str(self.config_dir), *args], env=self.env
+check	UNKNOWN STEP	2026-12-23T18:41:16.5470923Z         )
+check	UNKNOWN STEP	2026-12-23T18:41:16.5471232Z >       assert result.exit_code == 0, result.output
+check	UNKNOWN STEP	2026-12-23T18:41:16.5471829Z E       AssertionError: Configuration error: Invalid configuration (profile 'dev'):
+check	UNKNOWN STEP	2026-12-23T18:41:16.5473117Z E           <root>: Value error, portfolio.optimizer.etf_sectors.XLB: unknown sector 'Materials'; known: Information Technology, Financials, Health Care
+check	UNKNOWN STEP	2026-12-23T18:41:16.5473955Z E         
+check	UNKNOWN STEP	2026-12-23T18:41:16.5474210Z E       assert 1 == 0
+check	UNKNOWN STEP	2026-12-23T18:41:16.5474765Z E        +  where 1 = <Result SystemExit(1)>.exit_code
+check	UNKNOWN STEP	2026-12-23T18:41:16.5475052Z 
+check	UNKNOWN STEP	2026-12-23T18:41:16.5475250Z tests/integration/test_phase2_run.py:156: AssertionError
+check	UNKNOWN STEP	2026-12-23T18:41:16.5475864Z _ ERROR at setup of test_book_risk_agrees_between_the_model_and_the_metrics_library _
+check	UNKNOWN STEP	2026-12-23T18:41:16.5476631Z [gw1] linux -- Python 3.12.16 /home/runner/work/atlas-capital/atlas-capital/.venv/bin/python
+check	UNKNOWN STEP	2026-12-23T18:41:16.5477088Z 
+check	UNKNOWN STEP	2026-12-23T18:41:16.5478353Z tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/tmp/pytest-of-runner/pytest-2/popen-gw1'), _trace=<pluggy._tracing.TagTrac...f733bf0>, _basetemp=PosixPath('/tmp/pytest-of-runner/pytest-2/popen-gw1'), _retention_count=3, _retention_policy='all')
+check	UNKNOWN STEP	2026-12-23T18:41:16.5479637Z 
+check	UNKNOWN STEP	2026-12-23T18:41:16.5479778Z     @pytest.fixture(scope="module")
+check	UNKNOWN STEP	2026-12-23T18:41:16.5480234Z     def world(tmp_path_factory: pytest.TempPathFactory) -> World:
+check	UNKNOWN STEP	2026-12-23T18:41:16.5480754Z >       return World(tmp_path_factory.mktemp("phase2"))
+check	UNKNOWN STEP	2026-12-23T18:41:16.5481183Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+check	UNKNOWN STEP	2026-12-23T18:41:16.5481439Z 
+check	UNKNOWN STEP	2026-12-23T18:41:16.5481597Z tests/integration/test_phase2_run.py:165: 
+check	UNKNOWN STEP	2026-12-23T18:41:16.5482050Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+check	UNKNOWN STEP	2026-12-23T18:41:16.5482776Z tests/integration/test_phase2_run.py:148: in __init__
+check	UNKNOWN STEP	2026-12-23T18:41:16.5483372Z     self.factors_out = self.run("factors", "build", "--from", "2023-09-01", "--to", "2024")
+check	UNKNOWN STEP	2026-12-23T18:41:16.5483976Z                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+check	UNKNOWN STEP	2026-12-23T18:41:16.5484360Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+check	UNKNOWN STEP	2026-12-23T18:41:16.5484607Z 
+check	UNKNOWN STEP	2026-12-23T18:41:16.5484771Z self = <test_phase2_run.World object at 0x7f0d863a5790>
+check	UNKNOWN STEP	2026-12-23T18:41:16.5485148Z args = ('factors', 'build', '--from', '2023-09-01', '--to', '2024')
+check	UNKNOWN STEP	2026-12-23T18:41:16.5485393Z 
+check	UNKNOWN STEP	2026-12-23T18:41:16.5485506Z     def run(self, *args: str) -> str:
+check	UNKNOWN STEP	2026-12-23T18:41:16.5485804Z         result = CliRunner().invoke(
+check	UNKNOWN STEP	2026-12-23T18:41:16.5486161Z             app, ["--config-dir", str(self.config_dir), *args], env=self.env
+check	UNKNOWN STEP	2026-12-23T18:41:16.5486512Z         )
+check	UNKNOWN STEP	2026-12-23T18:41:16.5486747Z >       assert result.exit_code == 0, result.output
+check	UNKNOWN STEP	2026-12-23T18:41:16.5487185Z E       AssertionError: Configuration error: Invalid configuration (profile 'dev'):
+check	UNKNOWN STEP	2026-12-23T18:41:16.5487950Z E           <root>: Value error, portfolio.optimizer.etf_sectors.XLB: unknown sector 'Materials'; known: Information Technology, Financials, Health Care
+check	UNKNOWN STEP	2026-12-23T18:41:16.5488576Z E         
+check	UNKNOWN STEP	2026-12-23T18:41:16.5488775Z E       assert 1 == 0
+check	UNKNOWN STEP	2026-12-23T18:41:16.5489042Z E        +  where 1 = <Result SystemExit(1)>.exit_code
+check	UNKNOWN STEP	2026-12-23T18:41:16.5489254Z 
+check	UNKNOWN STEP	2026-12-23T18:41:16.5489416Z tests/integration/test_phase2_run.py:156: AssertionError
+check	UNKNOWN STEP	2026-12-23T18:41:16.5489861Z ___ ERROR at setup of test_signal_tearsheet_is_scored_by_the_metrics_library ___
+check	UNKNOWN STEP	2026-12-23T18:41:16.5490414Z [gw1] linux -- Python 3.12.16 /home/runner/work/atlas-capital/atlas-capital/.venv/bin/python
+check	UNKNOWN STEP	2026-12-23T18:41:16.5490759Z 
+check	UNKNOWN STEP	2026-12-23T18:41:16.5491606Z tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/tmp/pytest-of-runner/pytest-2/popen-gw1'), _trace=<pluggy._tracing.TagTrac...f733bf0>, _basetemp=PosixPath('/tmp/pytest-of-runner/pytest-2/popen-gw1'), _retention_count=3, _retention_policy='all')
+check	UNKNOWN STEP	2026-12-23T18:41:16.5492747Z 
+check	UNKNOWN STEP	2026-12-23T18:41:16.5492867Z     @pytest.fixture(scope="module")
+check	UNKNOWN STEP	2026-12-23T18:41:16.5493230Z     def world(tmp_path_factory: pytest.TempPathFactory) -> World:
+check	UNKNOWN STEP	2026-12-23T18:41:16.5493636Z >       return World(tmp_path_factory.mktemp("phase2"))
+check	UNKNOWN STEP	2026-12-23T18:41:16.5493962Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+check	UNKNOWN STEP	2026-12-23T18:41:16.5494153Z 
+check	UNKNOWN STEP	2026-12-23T18:41:16.5494269Z tests/integration/test_phase2_run.py:165: 
+check	UNKNOWN STEP	2026-12-23T18:41:16.5494621Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+check	UNKNOWN STEP	2026-12-23T18:41:16.5495164Z tests/integration/test_phase2_run.py:148: in __init__
+check	UNKNOWN STEP	2026-12-23T18:41:16.5495633Z     self.factors_out = self.run("factors", "build", "--from", "2023-09-01", "--to", "2024")
+check	UNKNOWN STEP	2026-12-23T18:41:16.5496104Z                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+check	UNKNOWN STEP	2026-12-23T18:41:16.5496489Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+check	UNKNOWN STEP	2026-12-23T18:41:16.5496735Z 
+check	UNKNOWN STEP	2026-12-23T18:41:16.5496881Z self = <test_phase2_run.World object at 0x7f0d863a5790>
+check	UNKNOWN STEP	2026-12-23T18:41:16.5497260Z args = ('factors', 'build', '--from', '2023-09-01', '--to', '2024')
+check	UNKNOWN STEP	2026-12-23T18:41:16.5497704Z 
+check	UNKNOWN STEP	2026-12-23T18:41:16.5497818Z     def run(self, *args: str) -> str:
+check	UNKNOWN STEP	2026-12-23T18:41:16.5498098Z         result = CliRunner().invoke(
+check	UNKNOWN STEP	2026-12-23T18:41:16.5498453Z             app, ["--config-dir", str(self.config_dir), *args], env=self.env
+check	UNKNOWN STEP	2026-12-23T18:41:16.5498798Z         )
+check	UNKNOWN STEP	2026-12-23T18:41:16.5499027Z >       assert result.exit_code == 0, result.output
+check	UNKNOWN STEP	2026-12-23T18:41:16.5499466Z E       AssertionError: Configuration error: Invalid configuration (profile 'dev'):
+check	UNKNOWN STEP	2026-12-23T18:41:16.5500227Z E           <root>: Value error, portfolio.optimizer.etf_sectors.XLB: unknown sector 'Materials'; known: Information Technology, Financials, Health Care
+check	UNKNOWN STEP	2026-12-23T18:41:16.5500832Z E         
+check	UNKNOWN STEP	2026-12-23T18:41:16.5501027Z E       assert 1 == 0
+check	UNKNOWN STEP	2026-12-23T18:41:16.5501281Z E        +  where 1 = <Result SystemExit(1)>.exit_code
+check	UNKNOWN STEP	2026-12-23T18:41:16.5501496Z 
+check	UNKNOWN STEP	2026-12-23T18:41:16.5501653Z tests/integration/test_phase2_run.py:156: AssertionError
+check	UNKNOWN STEP	2026-12-23T18:41:16.5502041Z =========================== short test summary info ============================
+check	UNKNOWN STEP	2026-12-23T18:41:16.5502903Z SKIPPED [1] tests/integration/test_regime_real_lake.py:59: ATLAS__DATA__LAKE_PATH does not point at a populated lake
+check	UNKNOWN STEP	2026-12-23T18:41:16.5503660Z SKIPPED [1] tests/integration/test_regime_real_lake.py:65: ATLAS__DATA__LAKE_PATH does not point at a populated lake
+check	UNKNOWN STEP	2026-12-23T18:41:16.5504393Z SKIPPED [1] tests/integration/test_regime_real_lake.py:75: ATLAS__DATA__LAKE_PATH does not point at a populated lake
+check	UNKNOWN STEP	2026-12-23T18:41:16.5505124Z SKIPPED [1] tests/integration/test_regime_real_lake.py:82: ATLAS__DATA__LAKE_PATH does not point at a populated lake
+check	UNKNOWN STEP	2026-12-23T18:41:16.5505857Z SKIPPED [1] tests/integration/test_regime_real_lake.py:110: ATLAS__DATA__LAKE_PATH does not point at a populated lake
+check	UNKNOWN STEP	2026-12-23T18:41:16.5506595Z SKIPPED [1] tests/integration/test_regime_real_lake.py:123: ATLAS__DATA__LAKE_PATH does not point at a populated lake
+check	UNKNOWN STEP	2026-12-23T18:41:16.5507347Z SKIPPED [1] tests/integration/test_risk_model_real_lake.py:86: ATLAS__DATA__LAKE_PATH does not point at a populated lake
+check	UNKNOWN STEP	2026-12-23T18:41:16.5508097Z SKIPPED [1] tests/integration/test_risk_model_real_lake.py:96: ATLAS__DATA__LAKE_PATH does not point at a populated lake
+check	UNKNOWN STEP	2026-12-23T18:41:16.5508854Z SKIPPED [1] tests/integration/test_risk_model_real_lake.py:116: ATLAS__DATA__LAKE_PATH does not point at a populated lake
+check	UNKNOWN STEP	2026-12-23T18:41:16.5509612Z SKIPPED [1] tests/integration/test_risk_model_real_lake.py:129: ATLAS__DATA__LAKE_PATH does not point at a populated lake
+check	UNKNOWN STEP	2026-12-23T18:41:16.5510388Z SKIPPED [1] tests/integration/test_risk_model_real_lake.py:153: set ATLAS_RISK_MODEL_FULL=1 for the 2018-2024 calibration
+check	UNKNOWN STEP	2026-12-23T18:41:16.5511139Z SKIPPED [1] tests/integration/test_metrics_real_lake.py:61: ATLAS__DATA__LAKE_PATH does not point at a populated lake
+check	UNKNOWN STEP	2026-12-23T18:41:16.5511879Z SKIPPED [1] tests/integration/test_metrics_real_lake.py:76: ATLAS__DATA__LAKE_PATH does not point at a populated lake
+check	UNKNOWN STEP	2026-12-23T18:41:16.5512745Z SKIPPED [1] tests/integration/test_metrics_real_lake.py:91: ATLAS__DATA__LAKE_PATH does not point at a populated lake
+check	UNKNOWN STEP	2026-12-23T18:41:16.5513486Z SKIPPED [1] tests/integration/test_metrics_real_lake.py:119: ATLAS__DATA__LAKE_PATH does not point at a populated lake
+check	UNKNOWN STEP	2026-12-23T18:41:16.5514601Z ERROR tests/integration/test_phase2_run.py::test_features_feed_every_member - AssertionError: Configuration error: Invalid configuration (profile 'dev'):
+check	UNKNOWN STEP	2026-12-23T18:41:16.5515789Z     <root>: Value error, portfolio.optimizer.etf_sectors.XLB: unknown sector 'Materials'; known: Information Technology, Financials, Health Care
+check	UNKNOWN STEP	2026-12-23T18:41:16.5516396Z   
+check	UNKNOWN STEP	2026-12-23T18:41:16.5516591Z assert 1 == 0
+check	UNKNOWN STEP	2026-12-23T18:41:16.5516827Z  +  where 1 = <Result SystemExit(1)>.exit_code
+check	UNKNOWN STEP	2026-12-23T18:41:16.5517571Z ERROR tests/integration/test_phase2_run.py::test_factors_build_filled_the_cache_point_in_time - AssertionError: Configuration error: Invalid configuration (profile 'dev'):
+check	UNKNOWN STEP	2026-12-23T18:41:16.5518725Z     <root>: Value error, portfolio.optimizer.etf_sectors.XLB: unknown sector 'Materials'; known: Information Technology, Financials, Health Care
+check	UNKNOWN STEP	2026-12-23T18:41:16.5519323Z   
+check	UNKNOWN STEP	2026-12-23T18:41:16.5519506Z assert 1 == 0
+check	UNKNOWN STEP	2026-12-23T18:41:16.5519734Z  +  where 1 = <Result SystemExit(1)>.exit_code
+check	UNKNOWN STEP	2026-12-23T18:41:16.5520466Z ERROR tests/integration/test_phase2_run.py::test_risk_model_build_stored_returns_and_snapshots - AssertionError: Configuration error: Invalid configuration (profile 'dev'):
+check	UNKNOWN STEP	2026-12-23T18:41:16.5521519Z     <root>: Value error, portfolio.optimizer.etf_sectors.XLB: unknown sector 'Materials'; known: Information Technology, Financials, Health Care
+check	UNKNOWN STEP	2026-12-23T18:41:16.5522294Z   
+check	UNKNOWN STEP	2026-12-23T18:41:16.5522486Z assert 1 == 0
+check	UNKNOWN STEP	2026-12-23T18:41:16.5522713Z  +  where 1 = <Result SystemExit(1)>.exit_code
+check	UNKNOWN STEP	2026-12-23T18:41:16.5523440Z ERROR tests/integration/test_phase2_run.py::test_stored_model_is_point_in_time_and_valid - AssertionError: Configuration error: Invalid configuration (profile 'dev'):
+check	UNKNOWN STEP	2026-12-23T18:41:16.5524464Z     <root>: Value error, portfolio.optimizer.etf_sectors.XLB: unknown sector 'Materials'; known: Information Technology, Financials, Health Care
+check	UNKNOWN STEP	2026-12-23T18:41:16.5525053Z   
+check	UNKNOWN STEP	2026-12-23T18:41:16.5525239Z assert 1 == 0
+check	UNKNOWN STEP	2026-12-23T18:41:16.5525462Z  +  where 1 = <Result SystemExit(1)>.exit_code
+check	UNKNOWN STEP	2026-12-23T18:41:16.5526141Z ERROR tests/integration/test_phase2_run.py::test_alpha_frame_meets_the_contract - AssertionError: Configuration error: Invalid configuration (profile 'dev'):
+check	UNKNOWN STEP	2026-12-23T18:41:16.5527129Z     <root>: Value error, portfolio.optimizer.etf_sectors.XLB: unknown sector 'Materials'; known: Information Technology, Financials, Health Care
+check	UNKNOWN STEP	2026-12-23T18:41:16.5527714Z   
+check	UNKNOWN STEP	2026-12-23T18:41:16.5527893Z assert 1 == 0
+check	UNKNOWN STEP	2026-12-23T18:41:16.6631133Z  +  where 1 = <Result SystemExit(1)>.exit_code
+check	UNKNOWN STEP	2026-12-23T18:41:16.6632775Z ERROR tests/integration/test_phase2_run.py::test_book_risk_agrees_between_the_model_and_the_metrics_library - AssertionError: Configuration error: Invalid configuration (profile 'dev'):
+check	UNKNOWN STEP	2026-12-23T18:41:16.6634799Z     <root>: Value error, portfolio.optimizer.etf_sectors.XLB: unknown sector 'Materials'; known: Information Technology, Financials, Health Care
+check	UNKNOWN STEP	2026-12-23T18:41:16.6635940Z   
+check	UNKNOWN STEP	2026-12-23T18:41:16.6636280Z assert 1 == 0
+check	UNKNOWN STEP	2026-12-23T18:41:16.6636702Z  +  where 1 = <Result SystemExit(1)>.exit_code
+check	UNKNOWN STEP	2026-12-23T18:41:16.6638068Z ERROR tests/integration/test_phase2_run.py::test_signal_tearsheet_is_scored_by_the_metrics_library - AssertionError: Configuration error: Invalid configuration (profile 'dev'):
+check	UNKNOWN STEP	2026-12-23T18:41:16.6639409Z     <root>: Value error, portfolio.optimizer.etf_sectors.XLB: unknown sector 'Materials'; known: Information Technology, Financials, Health Care
+check	UNKNOWN STEP	2026-12-23T18:41:16.6640140Z   
+check	UNKNOWN STEP	2026-12-23T18:41:16.6640366Z assert 1 == 0
+check	UNKNOWN STEP	2026-12-23T18:41:16.6640642Z  +  where 1 = <Result SystemExit(1)>.exit_code
+check	UNKNOWN STEP	2026-12-23T18:41:16.6641052Z 46 passed, 15 skipped, 7 errors in 311.51s (0:05:11)
+check	UNKNOWN STEP	2026-12-23T18:41:16.9121548Z See https://nanobind.readthedocs.io/en/latest/refleaks.htmlmake: *** [Makefile:16: test-integration] Error 1
+check	UNKNOWN STEP	2026-12-23T18:41:16.9139132Z ##[error]Process completed with exit code 2.
+check	UNKNOWN STEP	2026-12-23T18:41:16.9844500Z Post job cleanup.
+check	UNKNOWN STEP	2026-12-23T18:41:17.0723084Z [command]/usr/bin/git version
+check	UNKNOWN STEP	2026-12-23T18:41:17.0770629Z git version 2.56.1
+check	UNKNOWN STEP	2026-12-23T18:41:17.0810967Z Temporarily overriding HOME='/home/runner/work/_temp/62aebcf9-9668-4c56-99c0-0eec08e2523f' before making global git config changes
+check	UNKNOWN STEP	2026-12-23T18:41:17.0812983Z Adding repository directory to the temporary git global config as a safe directory
+check	UNKNOWN STEP	2026-12-23T18:41:17.0816192Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/atlas-capital/atlas-capital
+check	UNKNOWN STEP	2026-12-23T18:41:17.0851392Z Removing SSH command configuration
+check	UNKNOWN STEP	2026-12-23T18:41:17.0858740Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+check	UNKNOWN STEP	2026-12-23T18:41:17.0897977Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+check	UNKNOWN STEP	2026-12-23T18:41:17.1304013Z Removing HTTP extra header
+check	UNKNOWN STEP	2026-12-23T18:41:17.1305026Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+check	UNKNOWN STEP	2026-12-23T18:41:17.1342905Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+check	UNKNOWN STEP	2026-12-23T18:41:17.1651202Z Removing includeIf entries pointing to credentials config files
+check	UNKNOWN STEP	2026-12-23T18:41:17.1658850Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+check	UNKNOWN STEP	2026-12-23T18:41:17.1693505Z includeif.gitdir:/home/runner/work/atlas-capital/atlas-capital/.git.path
+check	UNKNOWN STEP	2026-12-23T18:41:17.1694465Z includeif.gitdir:/home/runner/work/atlas-capital/atlas-capital/.git/worktrees/*.path
+check	UNKNOWN STEP	2026-12-23T18:41:17.1695168Z includeif.gitdir:/github/workspace/.git.path
+check	UNKNOWN STEP	2026-12-23T18:41:17.1695796Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+check	UNKNOWN STEP	2026-12-23T18:41:17.1705291Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/atlas-capital/atlas-capital/.git.path
+check	UNKNOWN STEP	2026-12-23T18:41:17.1743368Z /home/runner/work/_temp/git-credentials-fd3624e7-e89e-4813-8a68-3af81f533752.config
+check	UNKNOWN STEP	2026-12-23T18:41:17.1746746Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/atlas-capital/atlas-capital/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-fd3624e7\-e89e\-4813\-8a68\-3af81f533752\.config
+check	UNKNOWN STEP	2026-12-23T18:41:17.1789226Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/atlas-capital/atlas-capital/.git/worktrees/*.path
+check	UNKNOWN STEP	2026-12-23T18:41:17.1831227Z /home/runner/work/_temp/git-credentials-fd3624e7-e89e-4813-8a68-3af81f533752.config
+check	UNKNOWN STEP	2026-12-23T18:41:17.1840889Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/atlas-capital/atlas-capital/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-fd3624e7\-e89e\-4813\-8a68\-3af81f533752\.config
+check	UNKNOWN STEP	2026-12-23T18:41:17.1876676Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+check	UNKNOWN STEP	2026-12-23T18:41:17.1905217Z /github/runner_temp/git-credentials-fd3624e7-e89e-4813-8a68-3af81f533752.config
+check	UNKNOWN STEP	2026-12-23T18:41:17.1912652Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-fd3624e7\-e89e\-4813\-8a68\-3af81f533752\.config
+check	UNKNOWN STEP	2026-12-23T18:41:17.1949165Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+check	UNKNOWN STEP	2026-12-23T18:41:17.1975414Z /github/runner_temp/git-credentials-fd3624e7-e89e-4813-8a68-3af81f533752.config
+check	UNKNOWN STEP	2026-12-23T18:41:17.1981965Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-fd3624e7\-e89e\-4813\-8a68\-3af81f533752\.config
+check	UNKNOWN STEP	2026-12-23T18:41:17.2017786Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+check	UNKNOWN STEP	2026-12-23T18:41:17.2324984Z Removing credentials config '/home/runner/work/_temp/git-credentials-fd3624e7-e89e-4813-8a68-3af81f533752.config'
+check	UNKNOWN STEP	2026-12-23T18:41:17.2500318Z Cleaning up orphan processes

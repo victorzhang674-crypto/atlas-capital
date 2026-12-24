@@ -2876,7 +2876,8 @@ class OptimizerConfig(_Frozen):
     (0-252; 0 = same day): an older target-weight proposal is not traded on.
     `dust_alert_share` ((0, 1]): alert when dust removes more than this share of a pod's
     gross. `etf_sectors`: the sector of each sector ETF, for the sector net cap; every value
-    is a sector of `quant.risk_model.factor_model.sectors`.
+    is a sector of `quant.risk_model.factor_model.sectors`. A map in fund.yaml is the whole
+    map: an ETF it does not list counts in no sector cap.
     """
 
     solvers: Annotated[tuple[Literal["CLARABEL", "SCS", "OSQP"], ...], Field(min_length=1)] = (
@@ -3160,7 +3161,20 @@ def _env_layers(dotenv_path: Path) -> list[dict[str, Any]]:
     )
     env = _run_source(EnvSettingsSource(AtlasConfig, **options), "environment")
     # The .env source also returns unprefixed keys (e.g. fred_api_key); keep config sections.
-    return [{k: v for k, v in dotenv.items() if k in _SECTIONS}, env]
+    layers = [{k: v for k, v in dotenv.items() if k in _SECTIONS}, env]
+    for layer in layers:
+        _upper_etf_tickers(layer)
+    return layers
+
+
+def _upper_etf_tickers(layer: dict[str, Any]) -> None:
+    """Env var names are read lower-cased, so `..ETF_SECTORS__XLK` arrives as `xlk` and would
+    merge beside the YAML `XLK` instead of replacing it: put the tickers back in upper case."""
+    portfolio = layer.get("portfolio")
+    optimizer = portfolio.get("optimizer") if isinstance(portfolio, dict) else None
+    etfs = optimizer.get("etf_sectors") if isinstance(optimizer, dict) else None
+    if isinstance(optimizer, dict) and isinstance(etfs, dict):
+        optimizer["etf_sectors"] = {normalize_symbol(str(k)): v for k, v in etfs.items()}
 
 
 def _run_source(source: PydanticBaseSettingsSource, origin: object) -> dict[str, Any]:
@@ -3213,9 +3227,11 @@ def _yaml_layers(config_dir: Path, profile: str) -> list[dict[str, Any]]:
 def _default_layer(config_dir: Path) -> dict[str, Any]:
     """The code defaults as a merge layer.
 
-    Pod files and universe.yaml define whole collections: when any `pods/*.yaml` exists
-    the default pods are dropped (deleting a file removes that pod), and a non-empty
-    universe.yaml replaces the default universes. Later layers still merge into entries.
+    Pod files, universe.yaml and `portfolio.optimizer.etf_sectors` define whole collections:
+    when any `pods/*.yaml` exists the default pods are dropped (deleting a file removes that
+    pod), a non-empty universe.yaml replaces the default universes, and an `etf_sectors` set
+    in fund.yaml replaces the default map (deleting a line removes that ETF). Later layers
+    still merge into entries.
     """
     defaults = AtlasConfig().model_dump(exclude={"secrets"})
     pods_dir = config_dir / "pods"
@@ -3223,6 +3239,10 @@ def _default_layer(config_dir: Path) -> dict[str, Any]:
         del defaults["pods"]
     if _read_yaml(config_dir / "universe.yaml"):
         del defaults["data"]["universes"]
+    portfolio = _read_yaml(config_dir / "fund.yaml").get("portfolio")
+    optimizer = portfolio.get("optimizer") if isinstance(portfolio, Mapping) else None
+    if isinstance(optimizer, Mapping) and "etf_sectors" in optimizer:
+        del defaults["portfolio"]["optimizer"]["etf_sectors"]
     return defaults
 
 
@@ -3243,8 +3263,9 @@ def load_config(
 
     Layers, lowest first: code defaults < fund.yaml < limits.yaml < universe.yaml <
     pods/*.yaml < profiles/<profile>.yaml < `.env` < `ATLAS__*` env vars < `overrides`.
-    Mappings merge key by key and lists are replaced, except that the pod files and
-    universe.yaml define whole collections (see `_default_layer`); `.yml` files are rejected.
+    Mappings merge key by key and lists are replaced, except that the pod files, universe.yaml
+    and fund.yaml's `etf_sectors` define whole collections (see `_default_layer`); `.yml` files
+    are rejected.
     `config_dir` defaults to `./config`; `.env` is read from its parent directory. Secrets
     come only from env vars or `.env`. Raises `ConfigError` naming the file, variable or
     dotted key at fault (never a value).

@@ -182,6 +182,8 @@ Alert channels are Stage 62's. Here an alert is an entry in `report.alerts` plus
 
 XLB Materials, XLC Communication Services, XLE Energy, XLF Financials, XLI Industrials, XLK Information Technology, XLP Consumer Staples, XLRE Real Estate, XLU Utilities, XLV Health Care, XLY Consumer Discretionary.
 
+**`etf_sectors` is a whole collection (part 5),** like the pods and the universes: when `fund.yaml` sets it, the code default is dropped, so the file's map is the map and deleting a line removes that ETF. Without this no config could narrow `factor_model.sectors` (CI on `c225900`: 7 errors in `test_phase2_run.py`). The YAML comment says what a deletion costs: that ETF no longer counts in any sector cap. The unknown-sector check stays strict.
+
 ### R15 Public interface
 ```python
 # constraints.py  (imports nothing from optimizer.py)

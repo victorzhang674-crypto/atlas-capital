@@ -205,3 +205,13 @@ Append entries in order. Record failures and dead ends as honestly as successes.
 | TS-7b market() turns NaN into True | `a_nan_shortable_flag_means_not_shortable` |
 | TS-8 oracle accepts NaN weights | `the_oracle_refuses_a_non_finite_weight` |
 | T5-1e relaxed equal to limit refused | `a_relaxed_value_equal_to_the_true_limit_is_accepted` |
+
+## 2026-12-23 — CI failure on `c225900`: `etf_sectors` (executor, session `local_8107eee4-e692-4f19-9c33-6816b87761fb`, `claude-sonnet-5-6`, medium)
+- Failure: CI run 51401576019, `make test-integration`: 46 passed, 15 skipped, 7 errors, all in `tests/integration/test_phase2_run.py` (`portfolio.optimizer.etf_sectors.XLB: unknown sector 'Materials'`). The same locally on `73567f5`. Logs: `artifacts/integration/`. The CI log needs admin rights, so it was read with `gh run view --log-failed` in the Terminal panel.
+- Root cause (Task 2): the fixture narrows `factor_model.sectors` to 3. `_default_layer` put all 11 default ETFs in the data and mappings merge key by key, so no config (not even `etf_sectors: {}`) could remove one, and the unknown-sector validator then refused the load.
+- Why it got through: Tasks 2–4 ran unit tests only, so the integration suite never ran before the push. **From now on every step that touches `src/atlas/core` or `config/` runs `make test-integration` before its commit is pushed.**
+- Question to the orchestrator: A (`fund.yaml`'s map replaces the default) or B (remap the fixture's ETFs, no code change)? Answer: **A**, with its test list, docs, fixture `{}`, this record and the `plan.md` R14 amendment (committed unchanged).
+- Second defect, found by the required env test and fixed in scope: `ATLAS__..__ETF_SECTORS__XLK` (env or `.env`) arrives as `xlk`, merged beside `XLK` and failed with "lists XLK twice", with the shipped config too. `_env_layers` now upper-cases the tickers of that one map (`_upper_etf_tickers`).
+- Tests (`test_optimizer_config.py`): partial map, `{}`, no key, three `null` forms, profile merge, env and `.env` overrides, narrowed sectors inside and outside. Red: 6 failed before the loader change (the `null` cases already passed); the 3 env tests fail with `_upper_etf_tickers` disabled in a scratch copy. Green: `tests/unit/core`, `tests/unit/portfolio`, dependency floors 2459 passed; `mypy src/atlas`, `ruff check .`, `ruff format --check .` exit 0; `make test-integration` 53 passed, 15 skipped, exit 0 (`artifacts/integration/local-after-fix.txt`).
+- Files: `src/atlas/core/config.py`, `config/fund.yaml` (comment), the two test files, `plan.md`, `PROGRESS.md` (Decisions log).
+- Not run here: `make check` and the full suite (they run on the merged result), CI (nothing pushed yet).

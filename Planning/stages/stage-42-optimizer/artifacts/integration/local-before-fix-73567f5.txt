@@ -1,0 +1,279 @@
+make: error: couldn't create cache file '/var/folders/nq/jp4rmp292j1cz4987gnljwx40000gn/T/xcrun_db-acC3K4Oh' (errno=Operation not permitted)
+make: error: couldn't create cache file '/var/folders/nq/jp4rmp292j1cz4987gnljwx40000gn/T/xcrun_db-qbQ0nWsc' (errno=Operation not permitted)
+uv run pytest -m integration -q -n auto --dist loadfile
+bringing up nodes...
+bringing up nodes...
+
+sssssssss.ssssss..........EEEEEEE...................................     [100%]nanobind: leaked 27 instances!
+nanobind: leaked 6 types!
+ - leaked type "_duckdb._sqltypes.DuckDBPyType"
+ - leaked type "FunctionNullHandling"
+ - leaked type "PythonExceptionHandling"
+ - leaked type "PythonUDFType"
+ - leaked type "_duckdb.DuckDBPyConnection"
+ - leaked type "ExplainType"
+nanobind: leaked 84 functions!
+ - leaked function "_result_as_arrow"
+ - leaked function "query_appender"
+ - leaked function "_own_sources"
+ - leaked function "sqltype"
+ - leaked function "interrupt"
+ - leaked function ""
+ - leaked function "create_function"
+ - leaked function "complete"
+ - leaked function "row_type"
+ - leaked function "cursor"
+ - ... skipped remainder
+nanobind: this is likely caused by a reference counting issue in the binding code.
+See https://nanobind.readthedocs.io/en/latest/refleaks.html
+==================================== ERRORS ====================================
+______________ ERROR at setup of test_features_feed_every_member _______________
+[gw1] darwin -- Python 3.12.13 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/priceless-meninsky-922c93/.venv/bin/python
+
+tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/tmp/claude-501/pytest-of-zzjsmacbookair/pytest-26/popen-gw1'), _tr...h('/private/tmp/claude-501/pytest-of-zzjsmacbookair/pytest-26/popen-gw1'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def world(tmp_path_factory: pytest.TempPathFactory) -> World:
+>       return World(tmp_path_factory.mktemp("phase2"))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_phase2_run.py:165: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/integration/test_phase2_run.py:148: in __init__
+    self.factors_out = self.run("factors", "build", "--from", "2023-09-01", "--to", "2024")
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <test_phase2_run.World object at 0x126aa72c0>
+args = ('factors', 'build', '--from', '2023-09-01', '--to', '2024')
+
+    def run(self, *args: str) -> str:
+        result = CliRunner().invoke(
+            app, ["--config-dir", str(self.config_dir), *args], env=self.env
+        )
+>       assert result.exit_code == 0, result.output
+E       AssertionError: Configuration error: Invalid configuration (profile 'dev'):
+E           <root>: Value error, portfolio.optimizer.etf_sectors.XLB: unknown sector 'Materials'; known: Information Technology, Financials, Health Care
+E         
+E       assert 1 == 0
+E        +  where 1 = <Result SystemExit(1)>.exit_code
+
+tests/integration/test_phase2_run.py:156: AssertionError
+_____ ERROR at setup of test_factors_build_filled_the_cache_point_in_time ______
+[gw1] darwin -- Python 3.12.13 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/priceless-meninsky-922c93/.venv/bin/python
+
+tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/tmp/claude-501/pytest-of-zzjsmacbookair/pytest-26/popen-gw1'), _tr...h('/private/tmp/claude-501/pytest-of-zzjsmacbookair/pytest-26/popen-gw1'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def world(tmp_path_factory: pytest.TempPathFactory) -> World:
+>       return World(tmp_path_factory.mktemp("phase2"))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_phase2_run.py:165: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/integration/test_phase2_run.py:148: in __init__
+    self.factors_out = self.run("factors", "build", "--from", "2023-09-01", "--to", "2024")
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <test_phase2_run.World object at 0x126aa72c0>
+args = ('factors', 'build', '--from', '2023-09-01', '--to', '2024')
+
+    def run(self, *args: str) -> str:
+        result = CliRunner().invoke(
+            app, ["--config-dir", str(self.config_dir), *args], env=self.env
+        )
+>       assert result.exit_code == 0, result.output
+E       AssertionError: Configuration error: Invalid configuration (profile 'dev'):
+E           <root>: Value error, portfolio.optimizer.etf_sectors.XLB: unknown sector 'Materials'; known: Information Technology, Financials, Health Care
+E         
+E       assert 1 == 0
+E        +  where 1 = <Result SystemExit(1)>.exit_code
+
+tests/integration/test_phase2_run.py:156: AssertionError
+_____ ERROR at setup of test_risk_model_build_stored_returns_and_snapshots _____
+[gw1] darwin -- Python 3.12.13 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/priceless-meninsky-922c93/.venv/bin/python
+
+tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/tmp/claude-501/pytest-of-zzjsmacbookair/pytest-26/popen-gw1'), _tr...h('/private/tmp/claude-501/pytest-of-zzjsmacbookair/pytest-26/popen-gw1'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def world(tmp_path_factory: pytest.TempPathFactory) -> World:
+>       return World(tmp_path_factory.mktemp("phase2"))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_phase2_run.py:165: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/integration/test_phase2_run.py:148: in __init__
+    self.factors_out = self.run("factors", "build", "--from", "2023-09-01", "--to", "2024")
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <test_phase2_run.World object at 0x126aa72c0>
+args = ('factors', 'build', '--from', '2023-09-01', '--to', '2024')
+
+    def run(self, *args: str) -> str:
+        result = CliRunner().invoke(
+            app, ["--config-dir", str(self.config_dir), *args], env=self.env
+        )
+>       assert result.exit_code == 0, result.output
+E       AssertionError: Configuration error: Invalid configuration (profile 'dev'):
+E           <root>: Value error, portfolio.optimizer.etf_sectors.XLB: unknown sector 'Materials'; known: Information Technology, Financials, Health Care
+E         
+E       assert 1 == 0
+E        +  where 1 = <Result SystemExit(1)>.exit_code
+
+tests/integration/test_phase2_run.py:156: AssertionError
+________ ERROR at setup of test_stored_model_is_point_in_time_and_valid ________
+[gw1] darwin -- Python 3.12.13 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/priceless-meninsky-922c93/.venv/bin/python
+
+tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/tmp/claude-501/pytest-of-zzjsmacbookair/pytest-26/popen-gw1'), _tr...h('/private/tmp/claude-501/pytest-of-zzjsmacbookair/pytest-26/popen-gw1'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def world(tmp_path_factory: pytest.TempPathFactory) -> World:
+>       return World(tmp_path_factory.mktemp("phase2"))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_phase2_run.py:165: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/integration/test_phase2_run.py:148: in __init__
+    self.factors_out = self.run("factors", "build", "--from", "2023-09-01", "--to", "2024")
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <test_phase2_run.World object at 0x126aa72c0>
+args = ('factors', 'build', '--from', '2023-09-01', '--to', '2024')
+
+    def run(self, *args: str) -> str:
+        result = CliRunner().invoke(
+            app, ["--config-dir", str(self.config_dir), *args], env=self.env
+        )
+>       assert result.exit_code == 0, result.output
+E       AssertionError: Configuration error: Invalid configuration (profile 'dev'):
+E           <root>: Value error, portfolio.optimizer.etf_sectors.XLB: unknown sector 'Materials'; known: Information Technology, Financials, Health Care
+E         
+E       assert 1 == 0
+E        +  where 1 = <Result SystemExit(1)>.exit_code
+
+tests/integration/test_phase2_run.py:156: AssertionError
+____________ ERROR at setup of test_alpha_frame_meets_the_contract _____________
+[gw1] darwin -- Python 3.12.13 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/priceless-meninsky-922c93/.venv/bin/python
+
+tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/tmp/claude-501/pytest-of-zzjsmacbookair/pytest-26/popen-gw1'), _tr...h('/private/tmp/claude-501/pytest-of-zzjsmacbookair/pytest-26/popen-gw1'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def world(tmp_path_factory: pytest.TempPathFactory) -> World:
+>       return World(tmp_path_factory.mktemp("phase2"))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_phase2_run.py:165: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/integration/test_phase2_run.py:148: in __init__
+    self.factors_out = self.run("factors", "build", "--from", "2023-09-01", "--to", "2024")
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <test_phase2_run.World object at 0x126aa72c0>
+args = ('factors', 'build', '--from', '2023-09-01', '--to', '2024')
+
+    def run(self, *args: str) -> str:
+        result = CliRunner().invoke(
+            app, ["--config-dir", str(self.config_dir), *args], env=self.env
+        )
+>       assert result.exit_code == 0, result.output
+E       AssertionError: Configuration error: Invalid configuration (profile 'dev'):
+E           <root>: Value error, portfolio.optimizer.etf_sectors.XLB: unknown sector 'Materials'; known: Information Technology, Financials, Health Care
+E         
+E       assert 1 == 0
+E        +  where 1 = <Result SystemExit(1)>.exit_code
+
+tests/integration/test_phase2_run.py:156: AssertionError
+_ ERROR at setup of test_book_risk_agrees_between_the_model_and_the_metrics_library _
+[gw1] darwin -- Python 3.12.13 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/priceless-meninsky-922c93/.venv/bin/python
+
+tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/tmp/claude-501/pytest-of-zzjsmacbookair/pytest-26/popen-gw1'), _tr...h('/private/tmp/claude-501/pytest-of-zzjsmacbookair/pytest-26/popen-gw1'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def world(tmp_path_factory: pytest.TempPathFactory) -> World:
+>       return World(tmp_path_factory.mktemp("phase2"))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_phase2_run.py:165: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/integration/test_phase2_run.py:148: in __init__
+    self.factors_out = self.run("factors", "build", "--from", "2023-09-01", "--to", "2024")
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <test_phase2_run.World object at 0x126aa72c0>
+args = ('factors', 'build', '--from', '2023-09-01', '--to', '2024')
+
+    def run(self, *args: str) -> str:
+        result = CliRunner().invoke(
+            app, ["--config-dir", str(self.config_dir), *args], env=self.env
+        )
+>       assert result.exit_code == 0, result.output
+E       AssertionError: Configuration error: Invalid configuration (profile 'dev'):
+E           <root>: Value error, portfolio.optimizer.etf_sectors.XLB: unknown sector 'Materials'; known: Information Technology, Financials, Health Care
+E         
+E       assert 1 == 0
+E        +  where 1 = <Result SystemExit(1)>.exit_code
+
+tests/integration/test_phase2_run.py:156: AssertionError
+___ ERROR at setup of test_signal_tearsheet_is_scored_by_the_metrics_library ___
+[gw1] darwin -- Python 3.12.13 /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/priceless-meninsky-922c93/.venv/bin/python
+
+tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/private/tmp/claude-501/pytest-of-zzjsmacbookair/pytest-26/popen-gw1'), _tr...h('/private/tmp/claude-501/pytest-of-zzjsmacbookair/pytest-26/popen-gw1'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def world(tmp_path_factory: pytest.TempPathFactory) -> World:
+>       return World(tmp_path_factory.mktemp("phase2"))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_phase2_run.py:165: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/integration/test_phase2_run.py:148: in __init__
+    self.factors_out = self.run("factors", "build", "--from", "2023-09-01", "--to", "2024")
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <test_phase2_run.World object at 0x126aa72c0>
+args = ('factors', 'build', '--from', '2023-09-01', '--to', '2024')
+
+    def run(self, *args: str) -> str:
+        result = CliRunner().invoke(
+            app, ["--config-dir", str(self.config_dir), *args], env=self.env
+        )
+>       assert result.exit_code == 0, result.output
+E       AssertionError: Configuration error: Invalid configuration (profile 'dev'):
+E           <root>: Value error, portfolio.optimizer.etf_sectors.XLB: unknown sector 'Materials'; known: Information Technology, Financials, Health Care
+E         
+E       assert 1 == 0
+E        +  where 1 = <Result SystemExit(1)>.exit_code
+
+tests/integration/test_phase2_run.py:156: AssertionError
+=========================== short test summary info ============================
+SKIPPED [1] tests/integration/test_metrics_real_lake.py:61: ATLAS__DATA__LAKE_PATH does not point at a populated lake
+SKIPPED [1] tests/integration/test_metrics_real_lake.py:76: ATLAS__DATA__LAKE_PATH does not point at a populated lake
+SKIPPED [1] tests/integration/test_risk_model_real_lake.py:86: ATLAS__DATA__LAKE_PATH does not point at a populated lake
+SKIPPED [1] tests/integration/test_risk_model_real_lake.py:96: ATLAS__DATA__LAKE_PATH does not point at a populated lake
+SKIPPED [1] tests/integration/test_regime_real_lake.py:59: ATLAS__DATA__LAKE_PATH does not point at a populated lake
+SKIPPED [1] tests/integration/test_regime_real_lake.py:65: ATLAS__DATA__LAKE_PATH does not point at a populated lake
+SKIPPED [1] tests/integration/test_regime_real_lake.py:75: ATLAS__DATA__LAKE_PATH does not point at a populated lake
+SKIPPED [1] tests/integration/test_regime_real_lake.py:82: ATLAS__DATA__LAKE_PATH does not point at a populated lake
+SKIPPED [1] tests/integration/test_regime_real_lake.py:110: ATLAS__DATA__LAKE_PATH does not point at a populated lake
+SKIPPED [1] tests/integration/test_metrics_real_lake.py:91: ATLAS__DATA__LAKE_PATH does not point at a populated lake
+SKIPPED [1] tests/integration/test_metrics_real_lake.py:119: ATLAS__DATA__LAKE_PATH does not point at a populated lake
+SKIPPED [1] tests/integration/test_risk_model_real_lake.py:116: ATLAS__DATA__LAKE_PATH does not point at a populated lake
+SKIPPED [1] tests/integration/test_risk_model_real_lake.py:129: ATLAS__DATA__LAKE_PATH does not point at a populated lake
+SKIPPED [1] tests/integration/test_risk_model_real_lake.py:153: set ATLAS_RISK_MODEL_FULL=1 for the 2018-2024 calibration
+SKIPPED [1] tests/integration/test_regime_real_lake.py:123: ATLAS__DATA__LAKE_PATH does not point at a populated lake
+ERROR tests/integration/test_phase2_run.py::test_features_feed_every_member
+ERROR tests/integration/test_phase2_run.py::test_factors_build_filled_the_cache_point_in_time
+ERROR tests/integration/test_phase2_run.py::test_risk_model_build_stored_returns_and_snapshots
+ERROR tests/integration/test_phase2_run.py::test_stored_model_is_point_in_time_and_valid
+ERROR tests/integration/test_phase2_run.py::test_alpha_frame_meets_the_contract
+ERROR tests/integration/test_phase2_run.py::test_book_risk_agrees_between_the_model_and_the_metrics_library
+ERROR tests/integration/test_phase2_run.py::test_signal_tearsheet_is_scored_by_the_metrics_library
+46 passed, 15 skipped, 7 errors in 129.29s (0:02:09)
+make: *** [test-integration] Error 1
+make=2

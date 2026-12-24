@@ -424,6 +424,7 @@ Update this file at the start and end of **every** stage (see `02-stage-protocol
 | 2026-12-23 | 42 | **Dust** is dropped and re-solved at both levels; a failed re-solve keeps the last good book (R7, R9). It can remove one leg of a pair: reported and alerted, not solved here. | [Stage 42 plan v2](stages/stage-42-optimizer/plan.md) |
 | 2026-12-23 | 42 | **The risk-model bias is not corrected in this stage.** The model under-predicts risk by 6–10% on average (bias 1.856 in 2020). ±0.5% is in-model accuracy. The report shows the model's date and age. Raised with the owner on 2026-12-23; proposal: a checkpoint after Stage 43 and before Stage 56. The owner's decision is pending. | [Stage 42 plan v2](stages/stage-42-optimizer/plan.md) |
 | 2026-12-23 | 42 | **Collision:** the brief's "Clarabel/OSQP" against a cone-constrained problem; resolved as in row 2. | [Stage 42 plan v2](stages/stage-42-optimizer/plan.md) |
+| 2026-12-23 | 42 | **`portfolio.optimizer.etf_sectors` is a whole collection,** like the pods and the universes: a map in `fund.yaml` replaces the code default, so deleting a line removes that ETF (it then counts in no sector cap). Why: the default map was merged key by key, so no config could narrow `factor_model.sectors` (CI on `c225900`: 7 errors in `test_phase2_run.py`). The unknown-sector check stays strict. Rejected: option B, remapping the 11 SPDRs onto the fixture's 3 sectors (invented labels, and the trap stays). | [Stage 42 plan v2](stages/stage-42-optimizer/plan.md) R14 |
 
 ## Backlog (out-of-scope ideas captured during stages)
 
