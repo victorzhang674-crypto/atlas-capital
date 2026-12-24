@@ -1557,3 +1557,38 @@ def test_h_one_nan_in_the_solution_is_enough(monkeypatch: pytest.MonkeyPatch) ->
     model, mu = closed_world()
     break_solvers(monkeypatch, {"CLARABEL": fault})
     assert solve(model, build(model), mu).attempts == ("CLARABEL:non_finite", "SCS:optimal")
+
+
+# Gaps the fault proof found
+
+
+def test_h_a_missing_dual_does_not_hide_the_status_of_a_solve_that_did_not_end(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def fault(problem: cp.Problem, run: Callable[[cp.Problem, str], str], solver: str) -> str:
+        run(problem, solver)
+        problem.constraints[-1].dual_variables[0].save_value(None)
+        return "optimal_inaccurate"
+
+    model, mu = closed_world()
+    break_solvers(monkeypatch, {"CLARABEL": fault})
+    sol = solve(model, build(model), mu)
+    assert sol.attempts == ("CLARABEL:optimal_inaccurate", "SCS:optimal")
+
+
+def test_j_a_name_at_its_adv_cap_is_held_there_by_the_conic_solve() -> None:
+    model, mu = closed_world()
+    big = int(np.argmax(np.abs(mu)))
+    adv = dict.fromkeys(model.symbols, 1e12)
+    adv[model.symbols[big]] = 5e5
+    cs = build(model, cap=0.9, max_gross=0.9, mk=market(model.symbols, adv=adv))
+    assert cs.adv_cap is not None and cs.adv_cap[big] < 0.03
+    sol = solve(model, cs, mu, tie_break=1e-6)
+    assert sol.solver == "CLARABEL" and sol.attempts == ("CLARABEL:optimal",)
+    assert abs(weights_of(sol)[big]) == pytest.approx(cs.adv_cap[big] - M, abs=1e-8)
+
+
+def test_j_the_weights_are_indexed_by_symbol() -> None:
+    model, mu = closed_world()
+    sol = solve(model, build(model), mu)
+    assert sol.weights is not None and sol.weights.index.name == "symbol"
