@@ -1,0 +1,147 @@
+"""Re-inject the surviving faults of the Task 6 review, and faults for Task 6d items 1-6, each
+into a throwaway copy, and record which test kills each. Run from the repository root."""
+
+import os
+import re
+import shutil
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from queue import Queue
+
+ROOT = Path.cwd()
+WORK = Path(os.environ["TMPDIR"]) / "fault" / "copies"
+OPT, CON = "src/atlas/portfolio/optimizer.py", "src/atlas/portfolio/constraints.py"
+TESTS = [f"tests/unit/portfolio/test_{n}.py" for n in ("optimizer", "constraints", "optimizer_config")]
+REPORT = ROOT / "Planning/stages/stage-42-optimizer/artifacts/step-reviews/task-6/tests-REPORT.md"
+
+# Code that changed since the review: the same fault written against today's text.
+REWRITTEN = {
+    "R02": [("except _SOLVER_ERRORS as error:", "except Exception as error:")],
+    "Q08": [("form.vol(x) <= cap_used):", "form.vol(x) <= free.vol_cap):")],
+    "Q25": [("status, x = at(0.0, _OSQP_PROBE_MAX_ITER)", "status, x = at(1e-6, _OSQP_PROBE_MAX_ITER)")],
+}
+
+# Task 6d items 1-6 and the clip box.
+NEW = [
+    ("I2a", "no_dual: a missing dual accepted", "value is None or not math.isfinite(value)", "value is not None and not math.isfinite(value)"),
+    ("I2b", "no_dual: a non-finite dual accepted", "value is None or not math.isfinite(value)", "value is None"),
+    ("I2c", "dual judged whatever the status", "free.vol_cap is not None and status == cp.OPTIMAL and candidate", "free.vol_cap is not None and candidate"),
+    ("I3a", "SolverError not caught", "(cp.error.SolverError, ValueError,", "(ValueError,"),
+    ("I3b", "ValueError not caught", "cp.error.SolverError, ValueError,", "cp.error.SolverError,"),
+    ("I3c", "ArithmeticError not caught", "ValueError, ArithmeticError,", "ValueError,"),
+    ("I3d", "OSQPException not caught", "ArithmeticError, osqp.OSQPException)", "ArithmeticError)"),
+    ("I3e", "every Exception caught", "except _SOLVER_ERRORS as error:", "except Exception as error:"),
+    ("I4a", "exception text not collected", "errors.append(str(error))", "pass"),
+    ("I4b", "error not logged", "error=result.error,", "error=None,"),
+    ("I4c", "breach detail empty", '{"limit": b.limit, "value": b.value, "threshold": b.threshold} for b in breaches', "b for b in ()"),
+    ("I4d", "value and threshold swapped", '"value": b.value, "threshold": b.threshold', '"value": b.threshold, "threshold": b.value'),
+    ("I4e", "conic error dropped", "error = errors[-1] if errors else None", "error = None"),
+    ("I4f", "OSQP error dropped", "value, errors[-1] if errors else None)", "value, None)"),
+    ("I5", "empty solver list allowed", 'raise ValueError("at least one solver is needed")', "pass"),
+    ("I6a", "snapped book keeps -0.0", "return snapped + 0.0, ()", "return snapped, ()"),
+    ("I6b", "clipped book keeps -0.0", "(clipped + 0.0, ())", "(clipped, ())"),
+    ("I1a", "no probe bound", "at(0.0, _OSQP_PROBE_MAX_ITER)", "at(0.0)"),
+    ("I1b", "slack stop always (also after a solved probe)", "if failed_probe and vol < floor and", "if vol < floor and"),
+    ("I1c", "slack stop takes any book below the floor", "if failed_probe and vol < floor and value * (cap_used**2 - vol**2) <= _SLACK_GAP:", "if failed_probe and vol < floor:"),
+    ("I1d", "slack stop never", "if failed_probe and vol < floor and", "if False and"),
+    ("I1e", "certificate without the squares", "value * (cap_used**2 - vol**2) <= _SLACK_GAP", "value * (cap_used - vol) <= _SLACK_GAP"),
+    ("I1f", "certificate with a sum", "cap_used**2 - vol**2", "cap_used**2 + vol**2"),
+    ("I1g", "slack book reports its lambda", "return done(status, x, 0.0)\n            if vol > cap_used", "return done(status, x, value)\n            if vol > cap_used"),
+    ("CLIP", "clip box widened by 1 in solve_mvo", "_clean(candidate, free.lower, free.upper, free.w0, check)", "_clean(candidate, free.lower - 1, free.upper + 1, free.w0, check)"),
+]
+
+
+def review_faults():
+    text = REPORT.read_text()
+    text = text[text.index("## Surviving hand-written faults") : text.index("## Killed hand-written faults")]
+    for block in re.split(r"^### ", text, flags=re.M)[1:]:
+        title = block.splitlines()[0]
+        ident, _, name = title.partition(" ")
+        body = block[block.index("```\n") + 4 : block.rindex("\n```")]
+        old, new = re.split(r"^\+ ", body, maxsplit=1, flags=re.M)
+        old = old[2:].rstrip("\n")
+        yield ident, name, old, new.rstrip("\n")
+
+
+def faults():
+    for ident, name, old, new in review_faults():
+        if ident == "G24":  # the review's own no-op
+            continue
+        for old2, new2 in REWRITTEN.get(ident, [(old, new)]):
+            yield ident, name, old2, new2
+    yield from NEW
+
+
+def target(old):
+    for path in (OPT, CON):
+        if old in (ROOT / path).read_text():
+            return path
+    return None
+
+
+def one(fault, pool):
+    ident, name, old, new = fault
+    path = target(old)
+    if path is None:
+        return ident, name, "NO MATCH", ""
+    copy = pool.get()
+    try:
+        original = (ROOT / path).read_text()
+        (copy / path).write_text(original.replace(old, new, 1))
+        env = os.environ | {"PYTHONPATH": str(copy / "src")}
+        run = subprocess.run(
+            [sys.executable, "-m", "pytest", "-x", "-q", "-p", "no:cacheprovider", *TESTS],
+            cwd=copy, env=env, capture_output=True, text=True, timeout=600,
+        )
+        (copy / path).write_text(original)
+        if run.returncode == 0:
+            return ident, name, "SURVIVES", ""
+        first = re.search(r"^(?:FAILED|ERROR) (\S+)", run.stdout, flags=re.M)
+        if run.returncode != 1 or first is None:
+            return ident, name, f"BROKEN rc={run.returncode}", run.stdout[-300:]
+        return ident, name, "killed", first.group(1).split("::", 1)[-1]
+    finally:
+        pool.put(copy)
+
+
+def main():
+    pool = Queue()
+    for i in range(4):
+        copy = WORK / str(i)
+        shutil.rmtree(copy, ignore_errors=True)
+        copy.mkdir(parents=True)
+        for name in ("src", "tests", "config"):
+            shutil.copytree(ROOT / name, copy / name, ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copy(ROOT / "pyproject.toml", copy)
+        pool.put(copy)
+    # control: the copy is what gets imported, and it is green unmodified
+    probe = subprocess.run(
+        [sys.executable, "-c", "import atlas.portfolio.optimizer as m; print(m.__file__)"],
+        cwd=WORK / "0", env=os.environ | {"PYTHONPATH": str(WORK / "0" / "src")},
+        capture_output=True, text=True,
+    ).stdout.strip()
+    assert probe.startswith(str((WORK / "0").resolve())) or probe.startswith(str(WORK / "0")), probe
+    control = subprocess.run(
+        [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", *TESTS],
+        cwd=WORK / "0", env=os.environ | {"PYTHONPATH": str(WORK / "0" / "src")},
+        capture_output=True, text=True,
+    )
+    print("control:", control.stdout.strip().splitlines()[-1], file=sys.stderr)
+    assert control.returncode == 0
+    everything = list(faults())
+    with ThreadPoolExecutor(4) as executor:
+        results = list(executor.map(lambda f: one(f, pool), everything))
+    print(f"control (unmodified copy): {control.stdout.strip().splitlines()[-1]}")
+    print(f"copy imported from: {probe}")
+    totals = {}
+    for r in results:
+        totals[r[2]] = totals.get(r[2], 0) + 1
+    print(f"faults: {len(results)}; " + ", ".join(f"{k}: {v}" for k, v in sorted(totals.items())))
+    print("\n| Fault | What | Result | First test that failed |\n|---|---|---|---|")
+    for ident, name, result, test in results:
+        print(f"| {ident} | {name} | {result} | {test} |")
+
+
+main()

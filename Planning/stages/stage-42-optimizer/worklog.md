@@ -296,3 +296,24 @@ Append entries in order. Record failures and dead ends as honestly as successes.
 - **The first answer to question 1 was corrected** by the orchestrator: in the traced case halving already gives 0.0039, above the certified step of 0.00325. New answer: measure A (the step only) and B (certificate `2λσ(cap_used − σ)` with its own step); keep the one that recovers more, A on a tie, else the planned rule; no solved case may become unsolved.
 - Measured on the 57 cases against the planned rule (5 failures): A recovers 2 and makes 1 solved case unsolved (4 failures); B recovers 3 and makes 2 solved cases unsolved (4 failures). Both break the last condition, so **neither is kept: the planned rule stands** (a). The certified λ step of `8275849` and its test are removed. The "regression" and "Fixtures"/"Trade-off" notes above otherwise hold; the planned rule has no regression.
 - **Counts now:** 5 failures of 57, all fail-safe (`sweep-before.txt` is the current behaviour; `sweep-after.txt` is A, `sweep-variant-b.txt` is B). The fixture rule and the fail-safe test are unchanged.
+
+## 2026-12-24 — Task 6d items 2–7, the review's cases and the fault proof (executor, part 9, session `local_4ba31b37-8d44-476e-995c-93055964986c`, `claude-sonnet-5-6`, medium)
+Start: tree clean at `64e1b5e`; `tests/unit/portfolio` 1407 passed. Every commit below ran `tests/unit/portfolio`, `mypy src/atlas`, `ruff check .`, `ruff format --check .` first, all green.
+
+| Item | Commit | Red → green |
+|---|---|---|
+| 2 `no_dual` | `830e6ab` | 3 new tests failed (`'CLARABEL' == 'SCS'`); then 1411 passed. One existing fake (`test_a_solved_book_is_cleaned`) returned `optimal` without solving, so it had no dual: it now runs the solve first; its assertions are unchanged |
+| 3 exceptions by name | `829f239` | `ValueError`, `ArithmeticError`, `ZeroDivisionError`, `OSQPException` failed; `DCPError` and `TypeError` tests passed before and after; 1418 passed. `osqp` added to mypy `ignore_missing_imports` |
+| 4 `error`, `breach_detail` | `504ed43` | 4 failed (`KeyError: 'error'`); 1422 passed |
+| 5 empty solver list | `c2ea2bf` | 1 failed; 1423 passed |
+| 6 no −0.0 | `d2e1af0` | 1 failed (`signbit`); 1424 passed |
+| 7 docstrings (also: `max_iter` is OSQP only) | `019f94c` | 1424 passed |
+| Review cases T1–T9, T11, T12, T5 (`oracle_for` sees the pod's sides, `max_weight`, shrink-only, box, market; one negative per kind), clip box | `ea8f3c5` | all passed on the current code; 1467 passed. One of my own negative cases first failed on its data (the box needs a bound for every name) |
+| Gaps the fault proof found (X04, I2c, G26) | `0d6cf89` | the ADV test first breached the oracle's loose net and sector limits at gross 4: its mandate gross is now 0.9; 1470 passed |
+
+- Not adopted from `test_extra.py`: `x14` (identical to the `DCPError` case of item 3) and `x24` (name caps in a solve: Task 7's T10; the one conic ADV test above covers the fault X04 it named).
+- Item 1's orchestrator check, recorded as asked: Item 1 checked by the part 9 orchestrator by reading the code, not by re-running it: the weak-duality bound and the status handling are right; 5 of 57 slack-cap cases still return no book, accepted as fail-safe because OSQP is tried only after Clarabel and SCS.
+
+**Fault proof** (`artifacts/task-6d/fault-proof.md`, script `fault-proof.py.txt`): 88 faults in throwaway copies under `$TMPDIR`; 78 killed, 10 survive, each equivalent, a free choice, or (G17) Task 7's. First run at `ea8f3c5`: 74 killed; it showed three real gaps (X04, I2c, G26), now tested (`0d6cf89`), and two faults (Q08, Q25) whose code item 1 had changed, rewritten against today's text.
+
+**OSQP alone** (`artifacts/task-6d/osqp-measure.md`; 60 and 120 names, seeds 1–6; for Tasks 8 and 13): vol binding, 12 of 12 `optimal`, 0.15–0.35 s (Clarabel 0.01–0.02 s), objective gap to Clarabel at most 1.1e-4 (7.6e-4 relative); gross binding with the vol cap slack, 7 of 12 `optimal` (gap within 7e-9), 5 `user_limit` (fail safe) after 1.4–3.8 s. One machine, one run each: timings are indicative.

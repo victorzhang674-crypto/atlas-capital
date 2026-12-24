@@ -1,0 +1,4 @@
+1470 passed, 6 warnings in 14.25s
+Success: no issues found in 243 source files
+All checks passed!
+735 files already formatted

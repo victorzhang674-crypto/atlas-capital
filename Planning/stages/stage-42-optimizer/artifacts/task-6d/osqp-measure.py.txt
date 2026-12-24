@@ -1,0 +1,45 @@
+"""OSQP alone against Clarabel on large pods (60 and 120 names), for Tasks 8 and 13.
+Run from the repository root. Costs, borrow and the production tie-break as in the tests.
+`vol binds`: cap 5%, gross 1.0, name cap 5%; `vol slack`: cap 10% (gross binds)."""
+
+import logging
+import sys
+import time
+import warnings
+from pathlib import Path
+
+sys.path.insert(0, str(Path.cwd() / "tests/unit/portfolio"))
+import structlog  # noqa: E402
+from test_optimizer import CAP, build, large_pod, production_terms, series  # noqa: E402
+
+from atlas.core.config import PodMandate  # noqa: E402
+from atlas.portfolio.constraints import active_constraints  # noqa: E402
+from atlas.portfolio.optimizer import solve_mvo  # noqa: E402
+
+warnings.filterwarnings("ignore")
+structlog.configure(wrapper_class=structlog.make_filtering_bound_logger(logging.CRITICAL))
+
+print("| n | case | seed | Clarabel s | OSQP status | OSQP s | gap (Clarabel - OSQP objective) | relative gap |")
+print("|---|---|---|---|---|---|---|---|")
+for n in (60, 120):
+    for case, cap in (("vol binds", CAP), ("vol slack", 0.1)):
+        for seed in range(1, 7):
+            model, mu = large_pod(n, seed, seed + 1)
+            cs = build(model, cap=cap, mandate=PodMandate(max_gross=1.0, max_weight=0.05))
+            kw = production_terms(cs)
+            means = series(cs, mu)
+            start = time.perf_counter()
+            best = solve_mvo(means, cs, **kw)
+            first = time.perf_counter() - start
+            start = time.perf_counter()
+            sol = solve_mvo(means, cs, solvers=("OSQP",), **kw)
+            second = time.perf_counter() - start
+            assert best.outcome == "solved"
+            active = active_constraints(best.weights, cs)
+            status = sol.attempts[0].split(":")[1]
+            gap = rel = "-"
+            if sol.objective is not None:
+                diff = best.objective - sol.objective
+                gap, rel = f"{diff:.2e}", f"{diff / abs(best.objective):.2e}"
+            label = f"{case} (vol {'active' if 'vol' in active else 'slack'})"
+            print(f"| {n} | {label} | {seed} | {first:.2f} | {status} | {second:.2f} | {gap} | {rel} |")
