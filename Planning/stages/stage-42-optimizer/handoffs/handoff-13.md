@@ -26,3 +26,6 @@
 
 ## Not yet verified
 Full suite, `make check` and integration locally (CI covers `make check` and integration on `27b1e0b`). Nothing of Tasks 7 or 8 exists.
+
+## Addendum — compaction (Rule 7.7)
+This chat was compacted (367,159 tokens) before the hand-off was finished. Checked afterwards against git and CI: branch level with `origin`, tree clean at `9d142a6`, which changes only records after `27b1e0b`; run 51552299458 on `27b1e0b` success; `tests/unit/portfolio` 1472 passed as recorded in `artifacts/task-6d/end-of-p1-checks.txt`. CI on `9d142a6` (run 51557204487) was still running; the push of this addendum supersedes it, so check the run on the branch head. The guard's snapshot names branch `main`; the worktree's branch is `claude/priceless-meninsky-922c93`.

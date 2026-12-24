@@ -327,3 +327,5 @@ Start: tree clean at `64e1b5e`; `tests/unit/portfolio` 1407 passed. Every commit
 - Fault proof re-run (`artifacts/task-6d/fault-proof.md`): 88 faults, 74 killed, 14 survive (K03, Q03, Q14, Q25 were only killed by the removed assertions; reasons there). Item 1's faults against (i)/(ii): all killed except I1b, which (i)/(ii) cannot see (both force a failed probe) and `test_i_the_slack_stop_is_only_for_a_failed_probe` kills.
 
 CI on `27b1e0bbd` (full SHA `27b1e0b2bbd48426e4def4062d27de8fe1f6c75a`): run 51552299458, **success**. The part 9 orchestrator accepted Task 6d on the diff and the fault table and asked for P2 (Tasks 7, 8); this chat is past the 60% context mark, so it hands off before starting them (`handoffs/handoff-13.md`, Rule 9.6). `handoffs/handoff-12.md` (the orchestrator's) is committed unchanged with these records.
+
+(executor, `claude-sonnet-5-6` medium) The chat was compacted after hand-off 13 was begun; state re-checked against git and CI (addendum in `handoffs/handoff-13.md`). The continuation is the orchestrator's to start (Rule 9.6).
