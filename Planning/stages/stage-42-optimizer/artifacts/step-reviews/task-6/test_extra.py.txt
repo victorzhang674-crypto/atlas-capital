@@ -1,0 +1,173 @@
+"""Candidate tests written by the reviewer to show that the surviving faults are killable (they
+pass on the unmodified base). Not for the repository as they stand."""
+import dataclasses, inspect, math
+import cvxpy as cp, numpy as np, osqp, pandas as pd, pytest
+from structlog.testing import capture_logs
+from opt_world import config_with, diagonal_model, loose_limits, market, risk_model
+from test_optimizer import (ALL_SOLVERS, CAP, M, both_bind, boxed, break_solvers, build, clean, closed_world, cov_of, cap_closed_form, no_solve, overwrites_with, reports, series, solve, solves_then_reports, weights_of)
+from atlas.core.config import OptimizerConfig, PodMandate
+from atlas.portfolio import optimizer
+from atlas.portfolio.constraints import active_constraints, build_constraint_set, restrict
+from atlas.portfolio.optimizer import solve_mvo
+
+def test_x01_mu_and_costs_are_read_by_symbol():
+    model, mu = closed_world(); cs = build(model, w0={"S001": 0.01})
+    m, c = series(cs, mu), series(cs, np.linspace(0.001, 0.009, 9))
+    want = solve_mvo(m, cs, costs=c)
+    got = solve_mvo(m.iloc[::-1], cs, costs=c.sample(frac=1, random_state=3))
+    assert np.array_equal(weights_of(want), weights_of(got))
+
+def test_x02_extra_names_in_mu_are_ignored():
+    model, mu = closed_world(); cs = build(model)
+    m = pd.concat([pd.Series({"AAA": 9.0}), series(cs, mu)])
+    assert np.array_equal(weights_of(solve_mvo(series(cs, mu), cs)), weights_of(solve_mvo(m, cs)))
+
+@pytest.mark.parametrize("solver", ALL_SOLVERS)
+def test_x03_pinned_solve_is_the_solve_of_the_remaining_names(solver):
+    model, mu = closed_world(); held = {"S000": 0.04, "S003": -0.02}
+    cs = build(model, w0=held); costs = series(cs, np.linspace(0.001, 0.009, 9)); pins = frozenset({"S000", "S004"})
+    rest = [s for s in cs.symbols if s not in pins]
+    alone = build(model, symbols=rest, w0={"S003": -0.02})
+    a = solve(model, cs, mu, costs=costs, pinned=pins, solvers=(solver,)); b = solve_mvo(series(cs, mu)[rest], alone, costs=costs[rest], solvers=(solver,))
+    np.testing.assert_allclose(a.weights[rest].to_numpy(), b.weights.to_numpy(), rtol=0, atol=1e-9)
+
+@pytest.mark.parametrize("solver", ALL_SOLVERS)
+def test_x04_costs_and_borrow_closed_form_on_a_diagonal_model(solver):
+    """mu_i - 2 lam v w_i - c_i sign(w_i - w0_i) + b [w_i < 0] = 0, name by name."""
+    v, lam, b = 252e-4, 5.0, 0.004
+    model = diagonal_model([1e-4] * 6)
+    w0 = [0.0, 0.0, -0.05, -0.15, 0.20, 0.03]
+    mu = [0.05, -0.03, -0.04, -0.02, 0.01, 0.06]
+    c = [0.002, 0.003, 0.004, 0.005, 0.006, 0.001]
+    #      buy     short    short more       cover part of a short    sell part of a long   buy more
+    want = [(0.05 - 0.002), (-0.03 + 0.003 + b), (-0.04 + 0.004 + b), (-0.02 - 0.005 + b), (0.01 + 0.006), (0.06 - 0.001)]
+    want = np.array(want) / (2 * lam * v)
+    trade = np.sign(want - np.array(w0)); assert trade.tolist() == [1, -1, -1, 1, -1, 1], want
+    cs = build(model, cap=None, w0=dict(zip(model.symbols, w0)))
+    sol = solve(model, cs, [*mu, 0.0], costs=series(cs, [*c, 0.0]), borrow=b, risk_aversion=lam, solvers=(solver,))
+    np.testing.assert_allclose(weights_of(sol)[:6], want, rtol=0, atol=2e-5 if solver == "OSQP" else 1e-6)
+
+def test_x05_shrink_only_shorts_come_back_exactly():
+    model = diagonal_model([1e-4] * 4); held = {"S000": -0.0123, "S001": -0.0217}
+    cs = build(model, w0=held, shrink_only=frozenset(held))
+    w = weights_of(solve_mvo(series(cs, [-0.08, 0.08, 0.01, 0.03, 0.0]), cs))
+    assert w[0] == -0.0123 and w[1] == 0.0
+
+def test_x06_clean_mirror_and_order():
+    book, _ = clean([-5e-8, -0.02 + 5e-8, 4e-8, -5e-8], lower=[-1, -0.02, -1, -1], upper=[0, 1, 1, -1e-8], reference=[0, -0.02, 5e-8, 0])
+    assert book.tolist() == [0.0, -0.02, 5e-8, -5e-8]
+
+def test_x07_zero_is_a_known_point_when_the_book_breaches(monkeypatch):
+    model, mu = closed_world(); cs = build(model, w0={"S000": 0.9})  # far over the vol cap
+    break_solvers(monkeypatch, {"CLARABEL": reports("infeasible")})
+    assert solve(model, cs, mu).attempts == ("CLARABEL:infeasible", "SCS:optimal")
+
+def test_x08_a_book_over_the_vol_cap_is_not_a_known_point(monkeypatch):
+    model, mu = closed_world(); cs = boxed(model, {"S000": 0.01}, w0={"S000": 0.9})
+    break_solvers(monkeypatch, {"CLARABEL": reports("infeasible")})
+    assert solve(model, cs, mu).attempts == ("CLARABEL:infeasible",)
+
+@pytest.mark.parametrize("status", ["infeasible_inaccurate", "unbounded"])
+def test_x09_only_infeasible_is_an_answer(monkeypatch, status):
+    model, mu = closed_world(); cs = boxed(model, {"S000": 0.5}, max_gross=0.4)
+    break_solvers(monkeypatch, {"CLARABEL": reports(status)})
+    sol = solve(model, cs, mu)
+    assert sol.attempts == (f"CLARABEL:{status}", "SCS:infeasible") and sol.outcome == "infeasible"
+
+def test_x10_a_false_infeasible_then_failures_is_solver_failed(monkeypatch):
+    model, mu = closed_world()
+    break_solvers(monkeypatch, {"CLARABEL": reports("infeasible"), "SCS": reports("solver_error"), "OSQP": reports("infeasible")})
+    sol = solve(model, build(model), mu)
+    assert sol.outcome == "solver_failed" and sol.attempts == ("CLARABEL:infeasible", "SCS:solver_error", "OSQP:infeasible")
+
+def test_x11_one_nan_is_enough(monkeypatch):
+    def fault(problem, run, solver):
+        run(problem, solver); (w,) = problem.variables(); x = np.array(w.value); x[2] = math.nan; w.save_value(x); return "optimal"
+    model, mu = closed_world(); break_solvers(monkeypatch, {"CLARABEL": fault})
+    assert solve(model, build(model), mu).attempts == ("CLARABEL:non_finite", "SCS:optimal")
+
+def scaled_to(factor):
+    def fault(problem, run, solver):
+        run(problem, solver); (w,) = problem.variables(); w.save_value(np.array(w.value) * factor); return "optimal"
+    return fault
+
+def test_x12_a_book_a_hair_over_the_vol_cap_is_refused_and_named(monkeypatch):
+    model, mu = closed_world(); break_solvers(monkeypatch, {"CLARABEL": scaled_to(1 + 2e-6)})
+    with capture_logs() as logs: sol = solve(model, build(model), mu)
+    assert sol.attempts == ("CLARABEL:post_check_failed", "SCS:optimal")
+    assert logs[0]["breaches"] == ["vol"]
+
+def test_x13_a_single_name_breach_is_refused(monkeypatch):
+    model, mu = closed_world(); cs = build(model, cap=0.9, mandate=PodMandate(max_gross=4, max_weight=0.05))
+    break_solvers(monkeypatch, {"CLARABEL": scaled_to(1 + 4e-5)})
+    assert solve(model, cs, mu, tie_break=1e-6).attempts[0] == "CLARABEL:post_check_failed"
+
+def test_x14_other_exceptions_propagate(monkeypatch):
+    def raises(*a, **k): raise cp.error.DCPError("bug")
+    monkeypatch.setattr(cp.Problem, "solve", raises)
+    with pytest.raises(cp.error.DCPError): optimizer._run_solver(cp.Problem(cp.Minimize(0)), "SCS")
+
+def test_x15_the_status_is_passed_on(monkeypatch):
+    model, mu = closed_world()
+    monkeypatch.setitem(optimizer._SETTINGS, "SCS", {**optimizer._SCS_SETTINGS, "max_iters": 60})
+    sol = solve_mvo(series(build(model), mu), build(model), solvers=("SCS",))
+    assert sol.outcome == "solver_failed" and sol.attempts == ("SCS:optimal_inaccurate",)
+
+def test_x16_osqp_has_no_time_limit(monkeypatch):
+    seen = []; original = osqp.OSQP.setup
+    monkeypatch.setattr(osqp.OSQP, "setup", lambda self, *a, **k: (seen.append(self), original(self, *a, **k))[1])
+    model, mu = closed_world(); solve(model, build(model), mu, solvers=("OSQP",))
+    assert seen and all(s.settings.time_limit >= 1e9 for s in seen)
+
+def test_x17_the_defaults_are_the_configs():
+    p = inspect.signature(solve_mvo).parameters
+    assert p["solvers"].default == OptimizerConfig().solvers and p["vol_tolerance"].default == OptimizerConfig().vol_tolerance
+
+def test_x18_restrict_keeps_long_and_short_caps_apart():
+    model, _ = closed_world()
+    fund = build_constraint_set(model.symbols, model, market(model.symbols), w0=pd.Series(dtype="float64"), config=config_with(loose_limits(max_single_long=0.05, max_single_short=0.03)), vol_cap=CAP)
+    got = restrict(fund, frozenset({"S000"}))
+    assert set(got.single_long) == {0.05} and set(got.single_short) == {0.03}
+
+@pytest.mark.parametrize("kw", [{"borrow": math.inf}, {"tie_break": math.inf}, {"vol_tolerance": 1.0}, {"cap": 1e-10}, {"one_cost": True}])
+def test_x19_more_bad_inputs(monkeypatch, kw):
+    model, mu = closed_world(); kw = dict(kw); cs = build(model, cap=kw.pop("cap", CAP)); no_solve(monkeypatch)
+    if kw.pop("one_cost", False): kw["costs"] = series(cs, [0.001] * 8 + [-0.001])
+    with pytest.raises(ValueError): solve_mvo(series(cs, mu), cs, **kw)
+
+def test_x20_all_pinned_penalty_form_reports_its_lambda():
+    model, mu = closed_world(); cs = build(model, cap=None)
+    assert solve(model, cs, mu, risk_aversion=5.0, pinned=frozenset(model.symbols)).risk_aversion == 5.0
+
+def test_x21_the_solution_is_frozen():
+    model, mu = closed_world(); sol = solve(model, build(model), mu)
+    with pytest.raises(dataclasses.FrozenInstanceError): sol.vol = 0.0
+
+@pytest.mark.parametrize(("gap", "zero"), [(5e-6, False), (2e-5, True)])
+def test_x22_lambda_is_zero_only_below_the_binding_tolerance(monkeypatch, gap, zero):
+    model, mu = closed_world(); break_solvers(monkeypatch, {"CLARABEL": scaled_to(1 - gap)})
+    assert (solve(model, build(model), mu).risk_aversion == 0.0) is zero
+
+def test_x23_active_sets_of_f_and_g():
+    model, mu = closed_world()
+    cs = build(model, mandate=PodMandate(max_gross=4, short_allowed=False))
+    assert active_constraints(solve(model, cs, mu).weights, cs) == ("vol",)
+    d = diagonal_model([1e-4] * 3); cs = build(d)
+    assert active_constraints(solve(d, cs, [0.05, -0.002, -0.01, 0.0], borrow=0.003).weights, cs) == ("vol",)
+    s = dataclasses.replace(model, f=4 * model.f, d=4 * model.d); cs = build(s)
+    assert active_constraints(solve(s, cs, mu).weights, cs) == ("vol",)
+
+@pytest.mark.parametrize("solver", ALL_SOLVERS)
+def test_x24_name_caps_bind_in_a_solve(solver):
+    model, mu = closed_world(); adv = dict.fromkeys(model.symbols, 1e12); 
+    big = int(np.argmax(np.abs(mu))); adv[model.symbols[big]] = 5e5
+    cfg = config_with(loose_limits(max_single_long=0.05, max_single_short=0.03))
+    cs = build_constraint_set(model.symbols, model, market(model.symbols, adv=adv), w0=pd.Series(dtype="float64"), config=cfg, vol_cap=0.9, mandate=PodMandate(max_gross=4))
+    sol = solve_mvo(series(cs, mu), cs, solvers=(solver,), tie_break=1e-6); w = weights_of(sol)
+    caps = np.where(mu > 0, 0.05, 0.03); caps[big] = min(caps[big], cs.adv_cap[big]); assert cs.adv_cap[big] < 0.03
+    np.testing.assert_allclose(w, np.sign(mu) * (caps - M), rtol=0, atol=1e-6)
+
+def test_x25_known_point_tolerance(monkeypatch):
+    model, mu = closed_world(); cs = boxed(model, {"S000": 0.01}, cap=0.9, max_gross=0.5, w0={"S000": 0.5 - M + 5e-8})
+    break_solvers(monkeypatch, {"CLARABEL": reports("infeasible")})
+    assert solve(model, cs, mu).outcome == "infeasible"

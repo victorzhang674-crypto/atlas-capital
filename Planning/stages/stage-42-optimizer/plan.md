@@ -337,7 +337,7 @@ The reviewers found no wrong number and no breached limit, but 51 of 91 injected
 5. **The chain knows nothing about MVO.** For each solver it is given a function that builds and solves that solver's form and returns a status and a candidate; an `accept` function (clip, snap, post-check) that returns the book or the breaches; the known points; and the labels for the log. It returns outcome, book, solver and attempts. Task 8 reuses it for the tracking error, Task 10 for phase 1 (other variables, no OSQP). `_run_solver` stays the only place that calls `problem.solve`.
 6. **Infeasible.** A known point (0, then `w0`, over the free names) counts when it meets every constraint **of the problem that was solved**, margins included (`constraint.value(1e-9)` at that point). Then `infeasible` is a solver failure and the chain goes on. Otherwise the first `infeasible` is the answer. `infeasible_inaccurate`, `unbounded` and `user_limit` are failures.
 7. **Order of the clean-up:** clip to the exact box, snap to 0, snap to the reference where the reference lies inside the box. If the snapped book fails the post-check, try the clipped one; if that fails too, the solver has failed.
-8. **OSQP (last in the chain).** First λ = 0 (with the tie-break): if σ ≤ `cap_used`, that is the answer and `λ_eff = 0`. Otherwise bracket λ by doubling and bisect on log λ until σ is in `[(1 − vol_tolerance)·cap, cap_used]`. A module constant bounds the number of solves; reaching it is a failure. One problem with a λ parameter inside the call is fine; nothing is kept between calls.
+8. **OSQP (last in the chain); replaced by Task 6d, item 1 (part 7).** First λ = 0 (with the tie-break): if σ ≤ `cap_used`, that is the answer and `λ_eff = 0`. Otherwise bracket λ by doubling and bisect on log λ until σ is in `[(1 − vol_tolerance)·cap, cap_used]`. A module constant bounds the number of solves; reaching it is a failure. One problem with a λ parameter inside the call is fine; nothing is kept between calls.
 9. **No setting may depend on the clock or on the number of cores** (Stage 56 needs bit-identical reruns). Clarabel `max_threads = 1` (its default 0 means all cores). OSQP's adaptive rho updates by iteration count, never by time: pin its interval if the default is time-based. No time limits.
 10. **Check that every setting is honoured, not ignored,** as `eps` is by SCS: OSQP 1.1 calls its option `polishing`, not `polish`, and cvxpy may or may not translate it. One test per solver asserts what the solver really receives, or shows the effect.
 11. **Every solved book is also judged by the `Oracle`** (limits set to the pod's), not only by `check_constraints`.
@@ -363,6 +363,40 @@ All with `loose_limits()` unless stated; each closed-form test also asserts that
 ---
 
 ## Part P2 — constraint families, two levels, vol targeting
+
+### Task 6d — the review of Task 6: decisions and fixes (part 7)
+
+Review: workflow `wf_188fa266-391` (three reviewers, then one agent that tried to refute every finding; none missing). Results: `artifacts/step-reviews/task-6/`. The maths of `solve_mvo` held: 150 random pod problems with pins matched an independent model within 8.7e-10 in objective, with no breach. Decision 13 stands. Decisions per finding:
+
+**Code, each test-first (red, then green):**
+1. **OSQP (M1 = C1, major; replaces decision 8).** At 60 names and more OSQP usually hits its iteration limit at λ = 0, so today the last solver works only for small pods (it fails safe). New rule:
+   - Probe λ = 0 with its own iteration bound, a module constant of 20,000. `optimal` with σ ≤ `cap_used`: the answer, `λ_eff = 0`, as now. `optimal` with σ above it: bracket and bisect, as now.
+   - Probe ends `user_limit` or `optimal_inaccurate`: go on to the bracket from λ = 1. Any other status ends the attempt, as now.
+   - After such a failed probe only, also accept a book with σ below the floor when `λ·(cap_used² − σ²) ≤ _SLACK_GAP` (2e-5 a year), with `λ_eff = 0`. By weak duality that number bounds how far the book's objective is from the optimum. The bracket fix alone solved 10 of 30 slack-cap cases; with this stop it was 30 of 30.
+   - Tests, OSQP alone, with costs, borrow and the production tie-break: 60 and 120 names with the vol cap binding, and with gross binding and the vol cap slack. Compare the objective with Clarabel's: within what `vol_tolerance` allows when vol binds, within `_SLACK_GAP` when it does not.
+   - Trade-off for `worklog.md` (Rule 8.5): the third solver may return a book up to 0.2 bp of NAV a year below the optimum, instead of no book.
+2. **Dual (C2).** In the cap form a vol dual that is `None` or not finite is a failed attempt (status `no_dual`), so the next solver is tried.
+3. **Exceptions (C3).** `_run_solver` catches `cp.error.SolverError`, `ValueError`, `ArithmeticError` and OSQP's own exception type, by name, and returns `solver_error`. Never `except Exception`: a `DCPError` or a `TypeError` must still raise.
+4. **Log (C4).** `optimizer.solver_failed` gains `error` (the exception's text) and `breach_detail` (limit, value and threshold of each breach). `breaches` stays the list of names.
+5. **Empty solver list (C7).** `_solve_chain` raises `ValueError`.
+6. **−0.0 (C8).** `_clean` returns `x + 0.0`.
+7. **Docstrings only:** `λ_eff` is not reliable at vol caps of about 1e-3 and below (M5); a `vol_tolerance` near 1e-7 always ends in `bisection_limit` on OSQP, which fails safe.
+
+**Tests only (the code is right; injected faults survive):** adopt the cases of `artifacts/step-reviews/task-6/test_extra.py`, in the style of the existing files. Order: T1, T2, then T3–T9, T11, T12.
+- T1 (`x01`–`x03`): pins with distinct `mu` and costs against a set built on the remaining names; `mu` and costs in shuffled order with an extra name.
+- T2 (`x04`): one diagonal closed form for the three solvers, with a buy, a short, short more, cover, sell part, buy more.
+- T3 (`x12`, `x13`), T4 (`x07`–`x10`, `x25`), T6 (`x23`), T7 (`x05`, `x06`), T8 (`x18`: 5% long, 3% short), T9 (`x14`–`x17`), T11 (`x20`–`x22`), T12 (`x11`, `x19`, plus an unknown pinned name).
+- T5: `oracle_for` gets the pod's sides, `max_weight`, `shrink_only`, boxes and the real market, with one negative test per kind.
+- One more: a clip box widened by 1 in `solve_mvo` must fail a test.
+- Proof: in a throwaway copy under `$TMPDIR`, re-inject the surviving faults these cases name and show that each is now killed.
+
+**Carried to later tasks:**
+- Task 7: the `single_long`, `single_short` and `adv` binding tests also run for SCS alone and OSQP alone (T10).
+- Task 8: bind pod and level with structlog's `bound_contextvars` (C5 is no defect); in OSQP's level-2 form, when `s` meets everything except vol, scale `s` to `t_eff` and skip the QP (C6); pin `_TIE_BREAK` with a test; one solver falling back is not an owner alert (M4).
+- Task 10: when no conic solver is configured, the kept book's alert says so (C7).
+- Task 12: Clarabel ended `optimal_inaccurate` in 0 of 1,710 solves on the test-world models and 7 of 600 on another generator, all solved by SCS (M4). Judge the 1% rule with that in mind.
+
+**Done:** both test files green, lint, format and mypy clean, records written, then the end of P1: push and CI.
 
 ### Task 7 — Every family binds (brief task 2; R10; T:M9, N8, C10, C17)
 - [ ] One test parametrised over `(family, constructor)` with ids: `gross`, `net_min`, `net_max`, `beta_min`, `beta_max`, `single_long`, `single_short`, `sector` (both signs), `style` (both signs), `adv` (both signs, part 5), `adv_unusable`, `not_shortable`, `unknown_shortable`, `turnover`, `vol`. For each:
