@@ -417,11 +417,6 @@ def solve_mvo(
             if low is None:
                 assert high is not None
                 value = high / 2.0
-                if failed_probe:
-                    # every book so far is below the floor. Halving can go up to twice below the
-                    # lambda the slack stop needs, where OSQP fails. sigma does not fall as lambda
-                    # falls, so this smaller step ends at a certified book, the band or a bind.
-                    value = max(value, 0.99 * _SLACK_GAP / (cap_used**2 - vol**2))
             elif high is None:
                 value = low * 2.0
             else:

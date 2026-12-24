@@ -3,7 +3,6 @@ solver chain under it (plan R2-R5). Every solved book is judged by the independe
 its reported objective and vol are recomputed here on the dense annual covariance."""
 
 import dataclasses
-import itertools
 import math
 from collections.abc import Callable, Mapping, Sequence
 from typing import Any
@@ -758,33 +757,6 @@ def test_i_osqp_returns_no_book_when_the_slack_stop_is_out_of_its_reach() -> Non
     assert sol.attempts == ("OSQP:user_limit",)
     (entry,) = [e for e in logs if e["event"] == "optimizer.solver_failed"]
     assert (entry["solver"], entry["status"]) == ("OSQP", "user_limit")
-
-
-def test_i_after_a_failed_probe_lambda_does_not_step_past_the_certificate(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """Halving `lambda` can go up to twice below what the slack stop needs, where OSQP fails.
-    No step is below `0.99 _SLACK_GAP / (cap^2 - sigma^2)` of the book before it."""
-    model, mu = large_pod(120, 1, 2)
-    cs = build(model, cap=0.1, mandate=PodMandate(max_gross=1.0, max_weight=0.05))
-    original = optimizer._run_solver
-    solves: list[tuple[float, float]] = []
-
-    def spy(problem: cp.Problem, solver: str, **settings: Any) -> str:
-        status = original(problem, solver, **settings)
-        (lam,), (w,) = problem.parameters(), problem.variables()
-        solves.append((float(lam.value), cs.form.vol(w.value)))
-        return status
-
-    monkeypatch.setattr(optimizer, "_run_solver", spy)
-    sol = solve_mvo(series(cs, mu), cs, solvers=("OSQP",), **production_terms(cs))
-    assert sol.outcome == "solved"
-    used, floor = 0.1 * (1.0 - M), (1.0 - 0.005) * 0.1
-    after_probe = solves[1:]
-    assert len(after_probe) > 2
-    for (before, vol), (lam, _) in itertools.pairwise(after_probe):
-        assert lam < before and vol < floor  # this case only steps down
-        assert lam >= 0.99 * 2e-5 / (used**2 - vol**2) * (1.0 - 1e-9)
 
 
 def test_i_the_osqp_probe_has_its_own_iteration_bound(monkeypatch: pytest.MonkeyPatch) -> None:

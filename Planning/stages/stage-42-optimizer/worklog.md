@@ -291,3 +291,8 @@ Append entries in order. Record failures and dead ends as honestly as successes.
 - **Trade-off (Rule 8.5):** the third solver may return a book up to 0.2 bp of NAV a year below the optimum instead of no book.
 - Fault injection for item 1: **not done yet**.
 - A `[context-guard]` message (about 323,000 tokens, 60%) came here; hand-off in `handoffs/handoff-11.md`.
+
+## 2026-12-24 — Task 6d item 1: the orchestrator's final decision (same executor)
+- **The first answer to question 1 was corrected** by the orchestrator: in the traced case halving already gives 0.0039, above the certified step of 0.00325. New answer: measure A (the step only) and B (certificate `2λσ(cap_used − σ)` with its own step); keep the one that recovers more, A on a tie, else the planned rule; no solved case may become unsolved.
+- Measured on the 57 cases against the planned rule (5 failures): A recovers 2 and makes 1 solved case unsolved (4 failures); B recovers 3 and makes 2 solved cases unsolved (4 failures). Both break the last condition, so **neither is kept: the planned rule stands** (a). The certified λ step of `8275849` and its test are removed. The "regression" and "Fixtures"/"Trade-off" notes above otherwise hold; the planned rule has no regression.
+- **Counts now:** 5 failures of 57, all fail-safe (`sweep-before.txt` is the current behaviour; `sweep-after.txt` is A, `sweep-variant-b.txt` is B). The fixture rule and the fail-safe test are unchanged.
