@@ -588,6 +588,14 @@ def test_h_the_log_has_no_error_text_when_nothing_was_raised_and_details_each_br
     ]
 
 
+def test_h_a_chain_without_solvers_raises() -> None:
+    def never(*args: Any) -> Any:
+        pytest.fail("there is no solver to try")
+
+    with pytest.raises(ValueError, match="solver"):
+        optimizer._solve_chain((), never, never, (), labels={"problem": "mvo"})
+
+
 def boxed(model: RiskModel, lows: Mapping[str, float], **kw: Any) -> ConstraintSet:
     lower = pd.Series(-1.0, index=list(model.symbols))
     upper = pd.Series(1.0, index=list(model.symbols))

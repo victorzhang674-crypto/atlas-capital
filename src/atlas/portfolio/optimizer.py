@@ -192,7 +192,10 @@ def _solve_chain(
     or the breaches. Anything but an `optimal`, finite candidate that passes is logged as
     `optimizer.solver_failed` with `labels` and the next solver is tried. An `infeasible` is a
     failure when one of `known_points` meets the problem, else it is the answer at once.
+    No solver at all raises `ValueError`.
     """
+    if not solvers:
+        raise ValueError("at least one solver is needed")
     attempts: list[str] = []
     for solver in solvers:
         result = attempt(solver)
