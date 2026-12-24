@@ -884,6 +884,82 @@ def test_i_osqp_solves_a_large_pod_with_the_vol_cap_binding(n: int) -> None:
     assert best.objective - allowed - 1e-7 <= sol.objective <= best.objective + 1e-7
 
 
+def small_slack_pod() -> tuple[RiskModel, np.ndarray, ConstraintSet]:
+    """8 stocks and SPY whose gross cap of 0.3 binds and whose vol cap of 10% is slack. It is
+    small enough that OSQP converges at every `lambda` of the bracket with a wide margin."""
+    model, mu = large_pod(9, 3, 4)
+    return model, mu, build(model, cap=0.1, mandate=PodMandate(max_gross=0.3, max_weight=0.1))
+
+
+def forced_limit_at(
+    monkeypatch: pytest.MonkeyPatch, forced: set[int], form: Any
+) -> list[tuple[float, float | None, dict[str, Any]]]:
+    """OSQP's real solves, with `user_limit` returned (unsolved) at the calls numbered in
+    `forced` (the probe is 1). Returns `(lambda, vol, settings)` per call; vol None if forced."""
+    calls: list[tuple[float, float | None, dict[str, Any]]] = []
+    original = optimizer._run_solver
+
+    def fake(problem: cp.Problem, solver: str, **settings: Any) -> str:
+        lam = float(problem.parameters()[0].value)
+        if len(calls) + 1 in forced:
+            calls.append((lam, None, settings))
+            return "user_limit"
+        status = original(problem, solver, **settings)
+        (w,) = problem.variables()
+        calls.append((lam, form.vol(w.value), settings))
+        return status
+
+    monkeypatch.setattr(optimizer, "_run_solver", fake)
+    return calls
+
+
+def test_i_after_a_failed_probe_the_slack_stop_takes_the_first_certified_book(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    model, mu, cs = small_slack_pod()
+    kw = production_terms(cs)
+    best = solve(model, cs, mu, **kw)
+    active = active_constraints(best.weights, cs)
+    assert "gross" in active and "vol" not in active
+    iterations: list[int] = []
+    original = osqp.OSQP.solve
+
+    def spy(self: Any, *args: Any, **kwargs: Any) -> Any:
+        result = original(self, *args, **kwargs)
+        iterations.append(result.info.iter)
+        return result
+
+    monkeypatch.setattr(osqp.OSQP, "solve", spy)
+    calls = forced_limit_at(monkeypatch, {1}, cs.form)
+    sol = solve(model, cs, mu, solvers=("OSQP",), **kw)
+
+    assert sol.solver == "OSQP" and sol.attempts == ("OSQP:optimal",)
+    assert sol.risk_aversion == 0.0
+    assert best.objective is not None and sol.objective is not None
+    assert best.objective - 2e-5 - 1e-7 <= sol.objective <= best.objective + 1e-7
+    assert calls[0][2]["max_iter"] == 20_000  # the probe's own bound
+    # it stops at the first lambda whose book is certified: lambda (cap^2 - sigma^2) <= 2e-5
+    used = 0.1 * (1.0 - M)
+    gaps = [lam * (used**2 - vol**2) for lam, vol, _ in calls[1:] if vol is not None]
+    assert len(gaps) == len(calls) - 1 > 1
+    assert all(gap > 2e-5 for gap in gaps[:-1]) and gaps[-1] <= 2e-5
+    assert max(iterations) < 20_000  # a tenth of the limit: the platform cannot flip it
+
+
+def test_i_osqp_returns_no_book_when_it_stops_converging_before_the_certificate(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    model, mu, cs = small_slack_pod()
+    calls = forced_limit_at(monkeypatch, {1, 3}, cs.form)
+    with capture_logs() as logs:
+        sol = solve(model, cs, mu, solvers=("OSQP",), **production_terms(cs))
+    assert sol.outcome == "solver_failed" and sol.weights is None
+    assert sol.attempts == ("OSQP:user_limit",)
+    assert len(calls) == 3
+    (entry,) = [e for e in logs if e["event"] == "optimizer.solver_failed"]
+    assert (entry["solver"], entry["status"]) == ("OSQP", "user_limit")
+
+
 def slack_pod(n: int, seed: int) -> tuple[RiskModel, np.ndarray, ConstraintSet]:
     """A large pod (model seed `seed`, mu seed `seed + 1`) whose gross cap binds and whose vol
     cap of 10% is slack."""
@@ -891,34 +967,29 @@ def slack_pod(n: int, seed: int) -> tuple[RiskModel, np.ndarray, ConstraintSet]:
     return model, mu, build(model, cap=0.1, mandate=PodMandate(max_gross=1.0, max_weight=0.05))
 
 
-@pytest.mark.parametrize(("n", "seed"), [(60, 2), (120, 1)])
-def test_i_osqp_solves_a_large_pod_with_gross_binding_and_the_vol_cap_slack(
+@pytest.mark.parametrize(("n", "seed"), [(60, 1), (60, 2), (120, 1)])
+def test_i_osqp_on_a_large_slack_pod_gives_a_certified_book_or_fails_safe(
     n: int, seed: int
 ) -> None:
-    """Rule for the fixtures: `seed` is the first of 1, 2, ... whose `slack_pod` OSQP alone
-    solves. It does not solve every such pod (see the next test)."""
+    """Whether OSQP converges on a hard slack pod depends on the platform, so either outcome
+    is right; nothing else is."""
     model, mu, cs = slack_pod(n, seed)
     kw = production_terms(cs)
     best = solve(model, cs, mu, **kw)
     active = active_constraints(best.weights, cs)
     assert "gross" in active and "vol" not in active
-    sol = solve(model, cs, mu, solvers=("OSQP",), **kw)
-    assert sol.solver == "OSQP" and sol.attempts == ("OSQP:optimal",)
-    assert sol.risk_aversion == 0.0
-    assert best.objective is not None and sol.objective is not None
-    assert best.objective - 2e-5 - 1e-7 <= sol.objective <= best.objective + 1e-7
-
-
-def test_i_osqp_returns_no_book_when_the_slack_stop_is_out_of_its_reach() -> None:
-    """Fails safe: seed 1 at 60 names. OSQP stops converging at a `lambda` above the one the
-    slack stop needs."""
-    model, mu, cs = slack_pod(60, 1)
     with capture_logs() as logs:
-        sol = solve(model, cs, mu, solvers=("OSQP",), **production_terms(cs))
-    assert sol.outcome == "solver_failed" and sol.weights is None
-    assert sol.attempts == ("OSQP:user_limit",)
-    (entry,) = [e for e in logs if e["event"] == "optimizer.solver_failed"]
-    assert (entry["solver"], entry["status"]) == ("OSQP", "user_limit")
+        sol = solve(model, cs, mu, solvers=("OSQP",), **kw)  # post-checks any book
+    failures = [e for e in logs if e["event"] == "optimizer.solver_failed"]
+    if sol.outcome == "solved":
+        assert sol.attempts == ("OSQP:optimal",) and failures == []
+        assert sol.risk_aversion == 0.0
+        assert best.objective is not None and sol.objective is not None
+        assert best.objective - 2e-5 - 1e-7 <= sol.objective <= best.objective + 1e-7
+    else:
+        assert sol.outcome == "solver_failed" and sol.weights is None
+        assert sol.attempts == ("OSQP:user_limit",)
+        assert [(e["solver"], e["status"]) for e in failures] == [("OSQP", "user_limit")]
 
 
 def test_i_the_osqp_probe_has_its_own_iteration_bound(monkeypatch: pytest.MonkeyPatch) -> None:

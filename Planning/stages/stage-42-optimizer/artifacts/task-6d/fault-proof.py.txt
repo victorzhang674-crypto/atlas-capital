@@ -16,6 +16,9 @@ OPT, CON = "src/atlas/portfolio/optimizer.py", "src/atlas/portfolio/constraints.
 TESTS = [f"tests/unit/portfolio/test_{n}.py" for n in ("optimizer", "constraints", "optimizer_config")]
 REPORT = ROOT / "Planning/stages/stage-42-optimizer/artifacts/step-reviews/task-6/tests-REPORT.md"
 
+# Optional: `FAULTS=I1` runs only those faults; `ONLY="expr"` only the tests matching it.
+ONLY = ["-k", os.environ["ONLY"]] if os.environ.get("ONLY") else []
+
 # Code that changed since the review: the same fault written against today's text.
 REWRITTEN = {
     "R02": [("except _SOLVER_ERRORS as error:", "except Exception as error:")],
@@ -92,7 +95,7 @@ def one(fault, pool):
         (copy / path).write_text(original.replace(old, new, 1))
         env = os.environ | {"PYTHONPATH": str(copy / "src")}
         run = subprocess.run(
-            [sys.executable, "-m", "pytest", "-x", "-q", "-p", "no:cacheprovider", *TESTS],
+            [sys.executable, "-m", "pytest", "-x", "-q", "-p", "no:cacheprovider", *ONLY, *TESTS],
             cwd=copy, env=env, capture_output=True, text=True, timeout=600,
         )
         (copy / path).write_text(original)
@@ -124,13 +127,13 @@ def main():
     ).stdout.strip()
     assert probe.startswith(str((WORK / "0").resolve())) or probe.startswith(str(WORK / "0")), probe
     control = subprocess.run(
-        [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", *TESTS],
+        [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", *ONLY, *TESTS],
         cwd=WORK / "0", env=os.environ | {"PYTHONPATH": str(WORK / "0" / "src")},
         capture_output=True, text=True,
     )
     print("control:", control.stdout.strip().splitlines()[-1], file=sys.stderr)
     assert control.returncode == 0
-    everything = list(faults())
+    everything = [f for f in faults() if f[0].startswith(os.environ.get("FAULTS", ""))]
     with ThreadPoolExecutor(4) as executor:
         results = list(executor.map(lambda f: one(f, pool), everything))
     print(f"control (unmodified copy): {control.stdout.strip().splitlines()[-1]}")
