@@ -3,6 +3,8 @@
 > **v2 — complete, approved for execution by the orchestrator** (2026-12-23, part 4, `local_154b734e-d720-4063-b6cd-9458de8fb785`). It replaces v1 (`git show 7f65dcc:Planning/stages/stage-42-optimizer/plan.md`), which must not be executed: its review found 4 blockers, 34 major and 50 minor problems, all answered in "Review of v1 → decisions" below.
 >
 > **Amended 2026-12-23 (part 5, `local_fe2535e4-9ed2-44e9-884b-d352efb4bbc7`)** after the reviews of Tasks 2–5: Task 5b is new; R4.3, R10, R15 and Tasks 6, 7, 8, 13 and 14 carry small additions marked "(part 5)". No reading, limit or acceptance test was loosened.
+>
+> **Amended 2026-12-24 (part 6, `local_4c48c9b7-166e-480e-9977-3d1dd8cd9ea4`):** 12 decisions for Task 6 and one more test in Task 7, marked "(part 6)". No reading, limit, tolerance or acceptance test was loosened.
 
 - **Brief:** [brief.md](brief.md). **Status:** `IN PROGRESS`. **Kick-off (owner):** "please plan, execute and audit stage 42" (2026-12-17); no review pause (Rule 9.5.2).
 - **Roles (Rule 9):** orchestrator Opus 5.6 `xhigh` (plans, decides); executors Sonnet 5.6 `medium`, one at a time, one per part (P1–P6); auditor Sonnet 5.6 `high`.
@@ -327,6 +329,20 @@ The reviewers found no wrong number and no breached limit, but 51 of 91 injected
 ### Task 6 — `solve_mvo` and the closed forms (brief task 1; R2–R5; T:M2, T:M3, T:m3, N2, N6, N10–N12, N19, C14, C16, S:M5, S:M9, S:m6)
 **Structure (part 5).** `restrict` in `constraints.py` first (R15), test-first: it equals the set built on the remaining names, with the offset increased. Then **one** solver chain, which takes the problem, its solver-specific form and its post-check, and which Tasks 8 and 10 reuse for the tracking-error and phase-1 problems: do not write a second chain later. A solution that is not finite is a failed solver, tested by name (a NaN passes every `>`). A true infeasibility (no known point passes) is returned as such, apart from "every solver failed".
 
+**Decisions for Task 6 (part 6, `local_4c48c9b7-166e-480e-9977-3d1dd8cd9ea4`).** They settle what R4, R5 and R15 leave open. No reading, limit or tolerance changes.
+1. **Which sets the tests use.** The cvxpy forms of beta, sector, style and turnover come with Task 7, so a fund-level set raises `NotImplementedError` until then. `solve_mvo` gets no `drop` argument to avoid that. Tests (a)–(l) use **pod-level** sets (`mandate=PodMandate(max_gross=4)`, or tighter where gross must bind). The turnover part of (j) is tested here through `restrict` and `check_constraints` on a fund-level set; Task 7 adds the solve.
+2. **`restrict`** refuses a pinned name that is not in the set, or whose exact box does not contain 0 (`ValueError`). It equals the set built on the remaining names field by field, `turnover_offset` apart.
+3. **`MVOSolution`** (frozen): `outcome` (`solved`, `infeasible`, `solver_failed`), `weights` (a Series over **all** names of `cs`, pinned ones exactly `0.0`; `None` unless solved), `vol` (annual, of the returned weights), `risk_aversion` (`λ_eff`, or the given one in the penalty form), `objective`, `solver`, `attempts` (one entry per try, solver and status). `objective` comes from one numpy function over all names, pinned ones included, evaluated at the returned weights; it is never the solver's own value. The tests compute it independently.
+4. **No division by zero.** `solve_mvo` needs `vol_cap > _ZERO_TOL` or a finite `risk_aversion > 0`, else `ValueError`. When every name is pinned there is no solve: the zero book if it passes the post-check (`solver = None`), else `infeasible`.
+5. **The chain knows nothing about MVO.** For each solver it is given a function that builds and solves that solver's form and returns a status and a candidate; an `accept` function (clip, snap, post-check) that returns the book or the breaches; the known points; and the labels for the log. It returns outcome, book, solver and attempts. Task 8 reuses it for the tracking error, Task 10 for phase 1 (other variables, no OSQP). `_run_solver` stays the only place that calls `problem.solve`.
+6. **Infeasible.** A known point (0, then `w0`, over the free names) counts when it meets every constraint **of the problem that was solved**, margins included (`constraint.value(1e-9)` at that point). Then `infeasible` is a solver failure and the chain goes on. Otherwise the first `infeasible` is the answer. `infeasible_inaccurate`, `unbounded` and `user_limit` are failures.
+7. **Order of the clean-up:** clip to the exact box, snap to 0, snap to the reference where the reference lies inside the box. If the snapped book fails the post-check, try the clipped one; if that fails too, the solver has failed.
+8. **OSQP (last in the chain).** First λ = 0 (with the tie-break): if σ ≤ `cap_used`, that is the answer and `λ_eff = 0`. Otherwise bracket λ by doubling and bisect on log λ until σ is in `[(1 − vol_tolerance)·cap, cap_used]`. A module constant bounds the number of solves; reaching it is a failure. One problem with a λ parameter inside the call is fine; nothing is kept between calls.
+9. **No setting may depend on the clock or on the number of cores** (Stage 56 needs bit-identical reruns). Clarabel `max_threads = 1` (its default 0 means all cores). OSQP's adaptive rho updates by iteration count, never by time: pin its interval if the default is time-based. No time limits.
+10. **Check that every setting is honoured, not ignored,** as `eps` is by SCS: OSQP 1.1 calls its option `polishing`, not `polish`, and cvxpy may or may not translate it. One test per solver asserts what the solver really receives, or shows the effect.
+11. **Every solved book is also judged by the `Oracle`** (limits set to the pod's), not only by `check_constraints`.
+12. **Report with the results:** every Clarabel result at 1e-10 that is not `optimal`, with its status and test. Do not loosen a tolerance; if a closed form misses its tolerance, ask.
+
 All with `loose_limits()` unless stated; each closed-form test also asserts that the active set is exactly what it should be.
 - [ ] (a) **Penalty form,** no costs, no borrow: `w = Σ⁻¹μ/(2λ)` at λ = 5, to 1e-6 relative.
 - [ ] (b) **Cap form:** `w = σ′·Σ⁻¹μ/√(μᵀΣ⁻¹μ)` with `σ′ = cap·(1 − 1e-6)`, to 1e-6; `λ_eff = √(μᵀΣ⁻¹μ)/(2σ′)` to 1e-5; a test pins the scalar cone form and `dual/(2·cap_used)`.
@@ -354,6 +370,7 @@ All with `loose_limits()` unless stated; each closed-form test also asserts that
   - `active_constraints` names it (not for shortability and the shrink-only box, which must hold exactly);
   - the oracle finds no other breach.
   - (part 5) the `gross`, `vol` and `turnover` books hold longs **and** shorts, so that gross differs from net.
+- [ ] (part 6) `solve_mvo` on a fund-level set with a pinned held name: its closing trade uses up part of `max_turnover`, `turnover` binds, and the oracle finds no breach. Dropping a soft family drops nothing else (fault #51 of Task 5b, still alive).
 - [ ] (part 5) `soft_expressions` (R15) is the only definition of turnover and the styles on the cvxpy side, and it equals the numpy side on random books to 1e-12.
 - [ ] Only momentum needs cutting while value is at its cap: both hold, and each style has its own entry.
 - [ ] A sector SPDR and the stocks of its sector share one cap; SPY is in no sector.
