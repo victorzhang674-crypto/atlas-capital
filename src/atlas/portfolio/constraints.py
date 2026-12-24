@@ -18,7 +18,7 @@ across 0, and are checked at their true values.
 
 import math
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 
 import cvxpy as cp
@@ -249,6 +249,50 @@ def build_constraint_set(
         turnover_cap=limits.max_turnover if fund else None,
         turnover_offset=turnover_offset,
         vol_cap=vol_cap,
+    )
+
+
+def restrict(cs: ConstraintSet, pinned: frozenset[str]) -> ConstraintSet:
+    """`cs` without the `pinned` names, which are held at 0: their closing trades,
+    `sum |w0|` (NAV fractions), are added to `turnover_offset`. Every other limit is as in
+    `cs`, so the result equals the set built on the remaining names.
+
+    A pinned name that is not in `cs`, or whose exact box does not contain 0, raises
+    `ValueError`."""
+    unknown = sorted(pinned - set(cs.symbols))
+    if unknown:
+        raise ValueError(f"pinned names not in the set: {unknown[:10]}")
+    out = np.array([s in pinned for s in cs.symbols], dtype=bool)
+    barred = out & ((cs.lower > 0.0) | (cs.upper < 0.0))
+    if barred.any():
+        names = [s for s, bad in zip(cs.symbols, barred, strict=True) if bad]
+        raise ValueError(f"the exact box of {names[:10]} excludes 0: they cannot be pinned")
+    keep = ~out
+
+    def cut(array: np.ndarray) -> np.ndarray:
+        return _read_only(array[keep])
+
+    def cut_if_set(array: np.ndarray | None) -> np.ndarray | None:
+        return None if array is None else cut(array)
+
+    return replace(
+        cs,
+        symbols=tuple(s for s, k in zip(cs.symbols, keep, strict=True) if k),
+        form=FactorForm(x=cut(cs.form.x), g=cs.form.g, specific_vol=cut(cs.form.specific_vol)),
+        w0=cut(cs.w0),
+        lower=cut(cs.lower),
+        upper=cut(cs.upper),
+        box_lower=cut(cs.box_lower),
+        box_upper=cut(cs.box_upper),
+        not_shortable=cut(cs.not_shortable),
+        adv_unusable=cut(cs.adv_unusable),
+        single_long=cut_if_set(cs.single_long),
+        single_short=cut_if_set(cs.single_short),
+        adv_cap=cut_if_set(cs.adv_cap),
+        betas=cut_if_set(cs.betas),
+        sectors=tuple(s for s, k in zip(cs.sectors, keep, strict=True) if k),
+        style_x=cut(cs.style_x),
+        turnover_offset=cs.turnover_offset + math.fsum(np.abs(cs.w0[out])),
     )
 
 

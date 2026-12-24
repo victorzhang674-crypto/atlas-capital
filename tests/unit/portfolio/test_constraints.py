@@ -2,6 +2,7 @@
 families (`atlas.portfolio.constraints`; plan R4, R10, R15), against the independent oracle."""
 
 import ast
+import dataclasses
 import inspect
 import math
 from collections.abc import Mapping
@@ -35,6 +36,7 @@ from atlas.portfolio.constraints import (
     build_constraint_set,
     check_constraints,
     cvxpy_constraints,
+    restrict,
 )
 from atlas.quant.risk_model.factor_model import MARKET, RiskModel
 
@@ -995,3 +997,129 @@ def test_a_name_with_a_negative_beta_counts_with_its_sign() -> None:
         assert set(got) == set(expected)
         family = "beta_min" if book["S002"] > 0 else "beta_max"
         assert got[(family, "")] == pytest.approx(expected[(family, "")], rel=1e-12)
+
+
+# restrict: the set without its pinned names (R4.3, R15; Task 6)
+
+
+def assert_same_set(a: ConstraintSet, b: ConstraintSet) -> None:
+    """Every field of the two sets is equal; arrays and the factor form's arrays by value and
+    read-only."""
+    for field in dataclasses.fields(ConstraintSet):
+        x, y = getattr(a, field.name), getattr(b, field.name)
+        if field.name == "form":
+            pairs = [(x.x, y.x), (x.g, y.g), (x.specific_vol, y.specific_vol)]
+        elif isinstance(x, np.ndarray):
+            pairs = [(x, y)]
+        else:
+            assert x == y, field.name
+            continue
+        for got, want in pairs:
+            assert np.array_equal(got, want), field.name
+            assert not got.flags.writeable, field.name
+
+
+RESTRICT_W0 = {"S000": 0.04, "S001": -0.03, "S002": 0.02, "XLK": 0.01}
+
+
+def restrict_case(level: str) -> tuple[RiskModel, Any, dict[str, Any]]:
+    """A set with every per-name difference: an unusable ADV, unshortable names, a shrink-only
+    name and a netting box."""
+    model = small_model()
+    adv: dict[str, float] = dict.fromkeys(model.symbols, 1e12)
+    adv["S002"] = math.nan
+    adv["S003"] = 2e6
+    mk = market(model.symbols, adv=adv, shortable={"S000": True, "S001": True, "S003": False})
+    kw: dict[str, Any] = {"vol_cap": 0.1, "shrink_only": frozenset({"S001"})}
+    if level == "pod":
+        kw["mandate"] = PodMandate(max_gross=2.0, max_weight=0.05)
+    return model, mk, kw
+
+
+@pytest.mark.parametrize("level", ["fund", "pod"])
+@pytest.mark.parametrize(
+    "pinned",
+    [frozenset({"S001"}), frozenset({"S000", "S003", "XLK"}), frozenset({"S002", "SPY"})],
+)
+def test_restrict_equals_the_set_built_on_the_remaining_names(
+    level: str, pinned: frozenset[str]
+) -> None:
+    model, mk, kw = restrict_case(level)
+    full = build(model, mk=mk, w0=RESTRICT_W0, turnover_offset=0.005, **kw)
+    closing = sum(abs(RESTRICT_W0.get(s, 0.0)) for s in pinned)
+    rest = [s for s in model.symbols if s not in pinned]
+    want = build(
+        model,
+        rest,
+        mk=mk,
+        w0={s: v for s, v in RESTRICT_W0.items() if s not in pinned},
+        turnover_offset=0.005,
+        **kw,
+    )
+    got = restrict(full, pinned)
+    assert got.turnover_offset == pytest.approx(0.005 + closing, abs=1e-15)
+    assert_same_set(dataclasses.replace(got, turnover_offset=0.005), want)
+
+
+def test_restrict_leaves_the_set_it_was_given_alone() -> None:
+    model, mk, kw = restrict_case("fund")
+    full = build(model, mk=mk, w0=RESTRICT_W0, **kw)
+    restrict(full, frozenset({"S000"}))
+    assert "S000" in full.symbols
+    assert full.turnover_offset == 0.0
+    assert len(full.w0) == len(full.symbols)
+
+
+def test_restrict_of_nothing_changes_nothing() -> None:
+    model, mk, kw = restrict_case("fund")
+    full = build(model, mk=mk, w0=RESTRICT_W0, **kw)
+    assert_same_set(restrict(full, frozenset()), full)
+
+
+def test_restrict_twice_adds_both_closing_trades() -> None:
+    model, mk, kw = restrict_case("fund")
+    full = build(model, mk=mk, w0=RESTRICT_W0, **kw)
+    once = restrict(full, frozenset({"S000"}))
+    twice = restrict(once, frozenset({"S001"}))
+    assert twice.turnover_offset == pytest.approx(0.07, abs=1e-15)
+    assert_same_set(twice, restrict(full, frozenset({"S000", "S001"})))
+
+
+def test_a_pinned_held_name_uses_up_turnover() -> None:
+    """Task 6 (j): the closing trade of a pinned name still counts against `max_turnover`."""
+    model = small_model()
+    limits = loose_limits(max_turnover=0.05)
+    full = build(model, limits=limits, w0={"S000": 0.04, "S001": 0.02})
+    rest = restrict(full, frozenset({"S000"}))
+    book = pd.Series({"S001": 0.035}, dtype="float64")
+    breaches = check_constraints(book, rest)
+    assert [b.limit for b in breaches] == ["turnover"]
+    assert breaches[0].value == pytest.approx(0.04 + 0.015, abs=1e-15)
+    assert breaches[0].threshold == 0.05
+    assert check_constraints(pd.Series({"S001": 0.029}), rest) == ()
+
+
+def test_restrict_refuses_a_name_outside_the_set() -> None:
+    full = build(small_model())
+    with pytest.raises(ValueError, match="not in the set"):
+        restrict(full, frozenset({"S000", "ZZZ"}))
+
+
+@pytest.mark.parametrize(("low", "high"), [(0.01, 0.05), (-0.05, -0.01)])
+def test_restrict_refuses_a_name_whose_exact_box_excludes_zero(low: float, high: float) -> None:
+    model = small_model()
+    lower = pd.Series(-1.0, index=list(model.symbols))
+    upper = pd.Series(1.0, index=list(model.symbols))
+    lower["S000"], upper["S000"] = low, high
+    full = build(model, box=(lower, upper))
+    with pytest.raises(ValueError, match="excludes 0"):
+        restrict(full, frozenset({"S000"}))
+
+
+@pytest.mark.parametrize(("low", "high"), [(0.0, 0.05), (-0.05, 0.0)])
+def test_restrict_accepts_a_box_that_ends_at_zero(low: float, high: float) -> None:
+    model = small_model()
+    lower = pd.Series(-1.0, index=list(model.symbols))
+    upper = pd.Series(1.0, index=list(model.symbols))
+    lower["S000"], upper["S000"] = low, high
+    assert "S000" not in restrict(build(model, box=(lower, upper)), frozenset({"S000"})).symbols
