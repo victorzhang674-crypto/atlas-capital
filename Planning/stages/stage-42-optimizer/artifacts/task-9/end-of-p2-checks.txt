@@ -1,0 +1,12 @@
+End of P2 on 26b05e455ea9e7532459c576507c9ef98d31bd2f, this Mac
+$ uv run pytest -q -n 4 --dist loadfile
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+10159 passed, 6 warnings in 531.55s (0:08:51)
+exit=0
+$ uv run mypy src/atlas
+Success: no issues found in 243 source files
+$ uv run ruff check .
+All checks passed!
+$ uv run ruff format --check .
+735 files already formatted
