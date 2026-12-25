@@ -1,0 +1,365 @@
+[
+[
+"F01",
+"a weight at the minimum counts as dust",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"0.0 < abs(v) < floor",
+"0.0 < abs(v) <= floor"
+]
+]
+],
+[
+"F02",
+"only long names are dust",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"0.0 < abs(v) < floor",
+"0.0 < v < floor"
+]
+]
+],
+[
+"F03",
+"no dust pass at level 1",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"small = _dust(book, config.limits.min_position) - pinned",
+"small = frozenset()"
+]
+]
+],
+[
+"F04",
+"level 1 does not re-solve, it only zeroes",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"        again = solve(pinned | small)\n        attempts += again.attempts\n",
+"        again = solution\n        again = replace(again, weights=again.weights.where(~again.weights.index.isin(small), 0.0))\n"
+]
+]
+],
+[
+"F05",
+"a failed level-1 re-solve is not reported",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"dust_alerts.append(\n                \"dust kept: the solve",
+"str(\n                \"dust kept: the solve"
+]
+]
+],
+[
+"F06",
+"level-1 re-solve attempts not reported",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"        attempts += again.attempts\n        if again.weights is None:",
+"        if again.weights is None:"
+]
+]
+],
+[
+"F07",
+"level-1 lost gross not counted",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"dust_lost += math.fsum(abs(book[s]) for s in small)",
+"dust_lost += 0.0"
+]
+]
+],
+[
+"F08",
+"level-1 dust names not remembered",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"        dust=pinned,\n        dust_lost=dust_lost,",
+"        dust_lost=dust_lost,"
+]
+]
+],
+[
+"F09",
+"a second level-1 pass forgets the earlier pins",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"        pinned |= small\n        solution = again",
+"        pinned = small\n        solution = again"
+]
+]
+],
+[
+"F10",
+"no pre-solve drop at level 2",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"boxed = s.where(~s.index.isin(dust), 0.0)",
+"boxed = s"
+]
+]
+],
+[
+"F11",
+"the pre-solve dust is not listed",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"        dropped: frozenset[str] = dust,\n",
+"        dropped: frozenset[str] = frozenset(),\n"
+]
+]
+],
+[
+"F13",
+"no dust loop at level 2",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"small = _dust(dict(zip(cs.symbols, book.tolist(), strict=True)), floor) - pinned",
+"small = frozenset()"
+]
+]
+],
+[
+"F14",
+"the loop's names are not listed",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"pinned, dust = pinned | small, dust | small",
+"pinned = pinned | small"
+]
+]
+],
+[
+"F15",
+"a failed netting re-solve is not reported",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"dust_alerts.append(\n                \"dust kept: the fund solve",
+"str(\n                \"dust kept: the fund solve"
+]
+]
+],
+[
+"F16",
+"netting re-solve attempts not reported",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"        attempts += again.attempts\n        if again.book is None:",
+"        if again.book is None:"
+]
+]
+],
+[
+"F17",
+"a failed netting re-solve keeps the book",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"        if again.book is None:\n",
+"        if again.book is None:\n            return _Netted(None, failure=_ALL_FAILED)\n"
+]
+]
+],
+[
+"F18",
+"the netting alerts are dropped",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"    alerts += netted.dust_alerts\n",
+"\n"
+]
+]
+],
+[
+"F19",
+"the re-solve ignores the relaxed limits",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"again = nearest(_enforced(relaxations), pinned | small)",
+"again = nearest({}, pinned | small)"
+]
+]
+],
+[
+"F20",
+"the OSQP shortcut ignores the pinned dust",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"target = boxed.where(~boxed.index.isin(out), 0.0)",
+"target = boxed"
+]
+]
+],
+[
+"F21",
+"dust_gross ignores level 2",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"lost = level.dust_lost + math.fsum(",
+"lost = level.dust_lost + 0 * math.fsum("
+]
+]
+],
+[
+"F22",
+"dust_gross counts the whole level-1 weight, not what the pod gave up",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"abs(book.get(s, 0.0)) - abs(share.get(s, 0.0)) for s in netted.dust",
+"abs(book.get(s, 0.0)) for s in netted.dust"
+]
+]
+],
+[
+"F23",
+"the alert share is of the gross after dust",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"before = level.dust_lost + math.fsum(abs(v) for v in book.values())",
+"before = math.fsum(abs(v) for v in book.values()) - dust_gross[name]"
+]
+]
+],
+[
+"F24",
+"no dust alert",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"alerts.append(text)\n                _log.warning(\"optimizer.alert\", message=text)",
+"_log.warning(\"optimizer.alert\", message=text)"
+]
+]
+],
+[
+"F25",
+"the dust alert ignores the share",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"> config.portfolio.optimizer.dust_alert_share * before:",
+"> 0.0:"
+]
+]
+],
+[
+"F26",
+"level-1 dust not in the report's list",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"dropped |= level.dust\n",
+"dropped |= set()\n"
+]
+]
+],
+[
+"F27",
+"level-2 dust not in the report's list",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"        dropped |= netted.dust\n",
+"\n"
+]
+]
+],
+[
+"F28",
+"a name still in the book is listed as dust",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"        dropped -= set(fund)\n",
+"\n"
+]
+]
+],
+[
+"F29",
+"dust_kept not reported",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"dust_kept = tuple(sorted(_dust(fund, floor)))",
+"dust_kept = ()"
+]
+]
+],
+[
+"F30",
+"a kept book reports dust",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"    dust_kept: tuple[str, ...] = ()\n    if not kept:",
+"    dust_kept: tuple[str, ...] = ()\n    if True:"
+]
+]
+],
+[
+"F31",
+"an unknown short that is dust is listed as covered",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"if what is None or (what == \"covered\" and flag == \"unknown\" and symbol in dust):",
+"if what is None:"
+]
+]
+],
+[
+"F32",
+"the report drops dust",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"        dust=tuple(sorted(dropped)),\n",
+""
+]
+]
+],
+[
+"F33",
+"the report drops dust_gross",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"        dust_gross=dust_gross,\n",
+"        dust_gross={p: 0.0 for p in levels},\n"
+]
+]
+],
+[
+"F34",
+"no dust word in the level-1 alerts",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"alerts=(*side_alerts, *dust_alerts),",
+"alerts=tuple(side_alerts),"
+]
+]
+]
+]

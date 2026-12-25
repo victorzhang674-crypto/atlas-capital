@@ -5014,3 +5014,386 @@ def test_t10_the_vol_cap_holds_in_phase_1() -> None:
     check_relaxed(
         out, model, limits, market(model.symbols), {"S000": 0.2}, {"turnover": 0.2 - 0.05005}
     )
+
+
+# Task 11: dust (R7, R9)
+
+FLOOR = 0.0025
+
+
+def dusty(**limits: Any) -> Any:
+    """Loose limits with the shipped minimum position."""
+    return cfg(min_position=FLOOR, **limits)
+
+
+def small_names(weights: Mapping[str, float]) -> list[str]:
+    return sorted(s for s, v in weights.items() if 0 < abs(v) < FLOOR)
+
+
+def test_t11_a_view_pods_small_names_go_and_it_still_sits_at_its_vol_cap() -> None:
+    model = diagonal_model([1e-4] * 10)
+    mu = {f"S{i:03d}": 0.4 if i < 5 else 0.006 for i in range(10)}
+    pod = view_pod("v", mu, budget=1.0)
+    off = run([pod], model, config=cfg(target_vol_annual=0.05))
+    assert small_names(off.report.pod_books["v"]) == [f"S{i:03d}" for i in range(5, 10)]
+    out = run([pod], model, config=dusty(target_vol_annual=0.05))
+    book = out.report.pod_books["v"]
+    assert set(book) == {f"S{i:03d}" for i in range(5)}
+    assert vol_of(model, book) == pytest.approx(0.05, rel=1e-5)
+    assert dict(out.target.weights) == pytest.approx(book, abs=1e-5)
+    assert out.report.dust == tuple(f"S{i:03d}" for i in range(5, 10))
+    assert out.report.dust_kept == () and out.report.closed == {}
+    assert out.report.dust_gross["v"] == pytest.approx(
+        sum(off.report.pod_books["v"][s] for s in small_names(off.report.pod_books["v"])),
+        rel=1e-2,
+    )
+    assert [s for s in out.report.alerts if "dust" in s] == []
+
+
+def test_t11_a_held_name_trimmed_below_the_minimum_is_sold_out() -> None:
+    model = two_stock_world()
+    out = run([held_pod("h", {"S000": 0.002, "S001": 0.05})], model, config=dusty())
+    assert dict(out.target.weights) == {"S001": 0.05}
+    assert out.report.dust == ("S000",) and out.report.closed == {}
+    assert out.report.dust_gross == {"h": pytest.approx(0.002)}
+    assert out.report.turnover == pytest.approx(0.002)
+    assert out.report.status == OptimizerStatus.OPTIMAL
+    assert out.report.alerts == ("pod h: no usable request today: the pod only holds",)
+
+
+def test_t11_a_small_netted_name_is_dropped_without_a_solve(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    model = two_stock_world()
+    no_solve(monkeypatch)
+    out = run([weight_pod("a", {"S000": 0.05, "S001": 0.002})], model, config=dusty())
+    assert dict(out.target.weights) == {"S000": 0.05}
+    assert out.report.solver is None and out.report.dust == ("S001",)
+    assert out.report.pod_books["a"] == {"S000": 0.05, "S001": 0.002}  # not re-solved
+    assert out.report.dust_gross["a"] == pytest.approx(0.002)
+    assert out.report.closed == {}
+
+
+def test_t11_a_weight_pods_dust_name_it_holds_is_dust_and_not_closed() -> None:
+    model = two_stock_world()
+    book = {"S001": 0.002}
+    out = run([weight_pod("a", {"S000": 0.05, "S001": 0.002}, book=book)], model, config=dusty())
+    assert dict(out.target.weights) == {"S000": 0.05}
+    assert out.report.dust == ("S001",) and out.report.closed == {}
+    assert out.report.turnover == pytest.approx(0.052)
+
+
+def test_t11_netting_creates_dust_that_is_dropped_and_listed() -> None:
+    model = two_stock_world()
+    pods = [
+        weight_pod("a", {"S000": 0.004, "S001": 0.05}),
+        weight_pod("b", {"S000": -0.002}),
+    ]
+    out = run(pods, model, config=dusty())
+    assert dict(out.target.weights) == {"S001": 0.05}
+    assert out.report.dust == ("S000",)
+    # the long pod gives up the net of 0.002; the crossed 0.002 stays on each side
+    assert out.report.pod_targets["a"]["S000"] == pytest.approx(0.002)
+    assert out.report.pod_targets["b"] == {"S000": -0.002}
+    assert out.report.dust_gross == {"a": pytest.approx(0.002), "b": 0.0}
+    assert alerts_with(out, "pod b:", "dust") == []
+    assert alerts_with(out, "pod a:", "dust took") == []  # 0.002 of 0.054 is under a quarter
+
+
+def netting_dust() -> tuple[RiskModel, list[Any], Any]:
+    """Two pods that together break the fund vol cap; the cut takes `S002` below the floor."""
+    model = two_stock_world()
+    pods = [
+        weight_pod("a", {"S000": 0.1, "S002": 0.003}, budget=0.5),
+        weight_pod("b", {"S000": 0.1}, budget=0.5),
+    ]
+    cap = 0.7 * vol_of(model, {"S000": 0.2})
+    return model, pods, dusty(target_vol_annual=cap)
+
+
+def test_t11_dust_the_netting_solve_leaves_is_pinned_and_solved_again(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    model, pods, config = netting_dust()
+    off = run(pods, model, config=cfg(target_vol_annual=config.limits.target_vol_annual))
+    assert 0 < off.target.weights["S002"] < FLOOR  # the netting solve creates the dust
+    seen = spy_solver(monkeypatch)
+    out = run(pods, model, config=config)
+    assert "S002" not in out.target.weights and small_names(out.target.weights) == []
+    assert out.report.dust == ("S002",) and out.report.dust_kept == ()
+    assert len(seen) == 2 and out.report.status == OptimizerStatus.OPTIMAL
+    assert out.report.solver_attempts.count("fund:CLARABEL:optimal") == 2
+    assert out.report.dust_gross["a"] > 0 and out.report.dust_gross["b"] == 0.0
+
+
+def test_t11_a_netting_re_solve_that_fails_keeps_the_book_and_the_name(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    model, pods, config = netting_dust()
+    config = with_solvers(config, "CLARABEL", "SCS")  # OSQP would scale without a solve
+    off = run(pods, model, config=cfg(target_vol_annual=config.limits.target_vol_annual))
+    original = optimizer._run_solver
+    calls: list[str] = []
+
+    def fake(problem: cp.Problem, solver: str, **settings: Any) -> str:
+        calls.append(solver)
+        return original(problem, solver, **settings) if len(calls) == 1 else "solver_error"
+
+    monkeypatch.setattr(optimizer, "_run_solver", fake)
+    out = run(pods, model, config=config)
+    assert out.report.status == OptimizerStatus.OPTIMAL
+    assert dict(out.target.weights) == dict(off.target.weights)
+    assert out.report.dust_kept == ("S002",) and out.report.dust == ()
+    assert alerts_with(out, "dust kept", "fund", "S002")
+
+
+def test_t11_a_level_1_re_solve_that_fails_keeps_the_pod_book(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    model = diagonal_model([1e-4] * 10)
+    mu = {f"S{i:03d}": 0.4 if i < 5 else 0.006 for i in range(10)}
+    original = optimizer._run_solver
+
+    def fake(problem: cp.Problem, solver: str, **settings: Any) -> str:
+        level = structlog.contextvars.get_contextvars()["optimizer_level"]
+        first = not calls
+        if level == 1:
+            calls.append(solver)
+        return original(problem, solver, **settings) if level != 1 or first else "solver_error"
+
+    calls: list[str] = []
+    monkeypatch.setattr(optimizer, "_run_solver", fake)
+    out = run([view_pod("v", mu, budget=1.0)], model, config=dusty(target_vol_annual=0.05))
+    book = out.report.pod_books["v"]
+    assert small_names(book) == [f"S{i:03d}" for i in range(5, 10)]  # the last accepted book
+    assert out.report.pod_status["v"] == PodStatus.OPTIMIZED
+    assert alerts_with(out, "pod v:", "dust kept", "S005")
+    # the fund drops them before its own solve
+    assert small_names(out.target.weights) == [] and out.report.dust_kept == ()
+    assert out.report.dust == tuple(f"S{i:03d}" for i in range(5, 10))
+
+
+def sleeve_world() -> RiskModel:
+    return diagonal_model([1e-4] * 12)
+
+
+def test_t11_a_pairs_sleeve_scaled_down_loses_every_leg() -> None:
+    model = sleeve_world()
+    legs = {"S000": 0.004, "S001": -0.004, "S002": 0.004, "S003": -0.004}
+    cap = 0.6 * vol_of(model, legs)
+    out = run([weight_pod("pairs", legs, budget=1.0)], model, config=dusty(target_vol_annual=cap))
+    assert out.report.pod_status["pairs"] == PodStatus.WEIGHTS_SCALED
+    assert dict(out.target.weights) == {} and out.report.solver is None
+    assert out.report.dust == tuple(sorted(legs))
+    gross = sum(map(abs, out.report.pod_books["pairs"].values()))
+    assert gross == pytest.approx(0.6 * 0.016, rel=1e-6)
+    assert out.report.dust_gross["pairs"] == pytest.approx(gross, rel=1e-12)
+    assert alerts_with(out, "pod pairs:", "dust took")
+
+
+def test_t11_an_event_sleeve_scaled_less_loses_nothing() -> None:
+    model = sleeve_world()
+    names = {f"S{i:03d}": 0.005 for i in range(10)}
+    cap = 0.9 * vol_of(model, names)
+    out = run([weight_pod("events", names, budget=1.0)], model, config=dusty(target_vol_annual=cap))
+    assert out.report.pod_status["events"] == PodStatus.WEIGHTS_SCALED
+    assert dict(out.target.weights) == pytest.approx(dict.fromkeys(names, 0.0045), rel=1e-5)
+    assert out.report.dust == () and out.report.dust_gross == {"events": 0.0}
+    assert alerts_with(out, "dust") == []
+
+
+@pytest.mark.parametrize(("share", "alerted"), [(0.19, True), (0.21, False)])
+def test_t11_the_dust_alert_is_above_its_share_of_the_pods_gross(
+    share: float, alerted: bool
+) -> None:
+    model = two_stock_world()
+    optimizer_config = dusty().portfolio.optimizer.model_copy(update={"dust_alert_share": share})
+    portfolio = dusty().portfolio.model_copy(update={"optimizer": optimizer_config})
+    config = dusty().model_copy(update={"portfolio": portfolio})
+    out = run([weight_pod("a", {"S000": 0.008, "S001": 0.002})], model, config=config)
+    assert bool(alerts_with(out, "pod a:", "dust took")) == alerted
+
+
+def test_t11_a_name_another_pod_keeps_is_not_listed_as_dust() -> None:
+    model = two_stock_world()
+    pods = [weight_pod("a", {"S000": 0.002}), weight_pod("b", {"S000": 0.04})]
+    out = run(pods, model, config=dusty())
+    assert dict(out.target.weights) == {"S000": pytest.approx(0.042)}
+    assert out.report.dust == () and out.report.dust_gross == {"a": 0.0, "b": 0.0}
+
+
+def test_t11_a_short_of_unknown_shortability_that_is_dust_is_not_listed_as_covered() -> None:
+    model = two_stock_world()
+    pod = weight_pod("a", {"S000": 0.05, "S001": -0.002}, book={"S001": -0.002})
+    out = run([pod], model, mk=unknowns("S001"), config=dusty())
+    assert dict(out.target.weights) == {"S000": 0.05}
+    assert out.report.dust == ("S001",) and out.report.closed == {}
+    assert alerts_with(out, "covered") == []
+
+
+def test_t11_a_request_that_is_dust_every_day_reads_the_same_every_day() -> None:
+    model = two_stock_world()
+    first = run([weight_pod("a", {"S000": 0.05, "S001": 0.002})], model, config=dusty())
+    book = dict(first.target.weights)
+    seen = []
+    request = dict(first.report.pod_books["a"])
+    for _ in range(3):
+        out = run([standing_pod("a", request, book=book)], model, config=dusty())
+        seen.append(
+            (
+                dict(out.target.weights),
+                out.report.dust,
+                dict(out.report.dust_gross),
+                dict(out.report.closed),
+                out.report.turnover,
+                out.report.pod_books["a"],
+            )
+        )
+        request = dict(out.report.pod_books["a"])
+    assert seen[0] == seen[1] == seen[2]
+    assert seen[0][:5] == (book, ("S001",), {"a": pytest.approx(0.002)}, {}, 0.0)
+    assert seen[0][5] == {"S000": 0.05, "S001": 0.002}  # the request still asks for it
+
+
+def test_t11_a_kept_book_reports_no_dust() -> None:
+    model = two_stock_world()
+    mk = market(model.symbols, shortable=False)
+    pods = [
+        weight_pod("a", {"S000": 0.002}, book={"S000": 0.03, "S002": 0.001}),
+        weight_pod("b", {"S001": 0.05}),
+    ]
+    out = run(pods, model, mk=mk, config=dusty(net_max=-0.05))
+    assert out.report.status == OptimizerStatus.KEPT_BOOK
+    assert out.report.dust == () and out.report.dust_kept == ()
+    assert out.report.dust_gross == {"a": 0.0, "b": 0.0}
+    assert alerts_with(out, "dust") == []
+
+
+def test_t11_every_pass_pins_a_new_name_so_the_loop_ends(monkeypatch: pytest.MonkeyPatch) -> None:
+    model = two_stock_world()
+    seen = spy_solver(monkeypatch)
+    for seed in range(8):
+        seen.clear()
+        pod = view_pod("v", mu_of(seed, STOCKS12), budget=1.0)
+        out = run([pod], model, config=dusty(target_vol_annual=0.01))
+        assert small_names(out.target.weights) == []
+        assert len(seen) <= 2 * (len(STOCKS12) + 1)
+
+
+@pytest.mark.parametrize("floor", [FLOOR, 0.0])
+def test_t11_no_target_weight_is_below_the_minimum(floor: float) -> None:
+    with_dust = 0
+    for seed in range(20):
+        model = risk_model(12, seed=seed)
+        rng = np.random.default_rng(seed)
+        sizes = rng.uniform(-0.01, 0.01, 12)
+        pods = [
+            view_pod("v", mu_of(seed, STOCKS12), budget=0.5),
+            weight_pod("w", dict(zip(STOCKS12, sizes.tolist(), strict=True)), budget=0.5),
+        ]
+        out = run(pods, model, config=cfg(min_position=floor, target_vol_annual=0.02))
+        assert out.report.status == OptimizerStatus.OPTIMAL
+        assert out.report.dust_kept == ()
+        smallest = min((abs(v) for v in out.target.weights.values()), default=1.0)
+        assert smallest >= max(floor, 1e-9), seed
+        with_dust += out.report.dust != ()
+    assert (with_dust >= 10) == (floor > 0), with_dust
+
+
+def vol_accuracy_pod() -> tuple[RiskModel, Any]:
+    """5 strong names and 40 weak ones whose weights sit just under 0.25% at a 1% vol."""
+    model = diagonal_model([1e-4] * 45)
+    mu = {f"S{i:03d}": 0.4 if i < 5 else 0.0304 for i in range(45)}
+    return model, view_pod("v", mu, budget=1.0)
+
+
+def test_t11_vol_accuracy_holds_because_dust_is_solved_again() -> None:
+    model, pod = vol_accuracy_pod()
+    off = run([pod], model, config=cfg(target_vol_annual=0.01))
+    book = off.report.pod_books["v"]
+    dropped = small_names(book)
+    assert len(dropped) == 40
+    # the counterfactual: drop them after level 1 without another solve
+    after = {s: v for s, v in book.items() if s not in dropped}
+    assert abs(vol_of(model, after) / 0.01 - 1.0) > 0.005
+    out = run([pod], model, config=dusty(target_vol_annual=0.01))
+    assert out.report.dust == tuple(dropped)
+    assert abs(vol_of(model, out.target.weights) / 0.01 - 1.0) <= 0.005
+
+
+def test_t11_dropping_dust_that_breaks_the_turnover_cap_is_a_relaxation() -> None:
+    model = two_stock_world()
+    book = {"S000": 0.002, "S001": 0.05}
+    pod = weight_pod("a", book, book=book)
+    out = run([pod], model, config=dusty(max_turnover=0.001))
+    assert out.report.status == OptimizerStatus.RELAXED
+    assert relaxed_of(out) == {"turnover": approx_from(0.002)}
+    assert dict(out.target.weights) == {"S001": pytest.approx(0.05)}
+    assert out.report.dust == ("S000",)
+
+
+def test_t11_a_weight_exactly_at_the_minimum_stays() -> None:
+    model = two_stock_world()
+    out = run([weight_pod("a", {"S000": 0.05, "S001": FLOOR})], model, config=dusty())
+    assert out.target.weights["S001"] == FLOOR and out.report.dust == ()
+
+
+def test_t11_each_level_1_solve_is_listed_and_every_pass_keeps_the_earlier_pins() -> None:
+    """Seed 4 needs two passes: the names that go in the second are small only after the first."""
+    model = two_stock_world()
+    pod = view_pod("v", mu_of(4, STOCKS12), budget=1.0)
+    out = run([pod], model, config=dusty(target_vol_annual=0.01))
+    assert [a for a in out.report.solver_attempts if a.startswith("v:")] == [
+        "v:CLARABEL:optimal"
+    ] * 3
+    assert small_names(out.report.pod_books["v"]) == []
+    assert alerts_with(out, "dust kept") == [] and out.report.dust_kept == ()
+    # two names go in the first pass; dropping them leaves two more below the minimum
+    assert out.report.dust == ("S000", "S001", "S005", "S009")
+    assert set(out.report.dust).isdisjoint(out.report.pod_books["v"])
+
+
+def test_t11_level_1_dust_another_pod_holds_is_not_listed() -> None:
+    model = diagonal_model([1e-4] * 10)
+    mu = {f"S{i:03d}": 0.4 if i < 5 else 0.006 for i in range(10)}
+    pods = [view_pod("v", mu, budget=0.99), weight_pod("w", {"S005": 0.04}, budget=0.01)]
+    out = run(pods, model, config=dusty(target_vol_annual=0.05))
+    assert out.target.weights["S005"] > FLOOR
+    assert out.report.dust == ("S006", "S007", "S008", "S009")
+    assert out.report.dust_gross["v"] > 0
+
+
+def test_t11_a_dust_re_solve_keeps_the_relaxed_limits(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The first netting answer after phase 1 is replaced by a book that meets the relaxed
+    limits and holds 0.2% of `S006`: the re-solve must still run at those limits."""
+    model = styled_model()
+    weights = {**long_book(6, 0.1), "S006": 0.0033}
+    limits = loose_limits(net_min=0.3, max_style_exposure_sigma=0.1, min_position=FLOOR)
+    answer = {**long_book(5, 0.05), "S005": 0.048001, "S006": 0.002}
+    original = optimizer._run_solver
+    mains: list[str] = []
+
+    def fake(problem: cp.Problem, solver: str, **settings: Any) -> str:
+        status = original(problem, solver, **settings)
+        if not phase1_solve(problem):
+            mains.append(solver)
+            if len(mains) == 2:  # the first was infeasible
+                (w,) = problem.variables()
+                w.save_value(np.array([answer.get(s, 0.0) for s in STOCKS12[:7]]))
+        return status
+
+    monkeypatch.setattr(optimizer, "_run_solver", fake)
+    out = run([weight_pod("a", weights, budget=1.0)], model, config=config_with(limits))
+    assert out.report.status == OptimizerStatus.RELAXED
+    assert len(mains) == 3
+    assert out.report.dust == ("S006",) and out.report.dust_kept == ()
+    assert set(relaxed_of(out)) == {"style:momentum"}
+    assert alerts_with(out, "dust kept") == []
+
+
+def test_t11_osqp_scales_the_book_without_the_dust() -> None:
+    model, pods, config = netting_dust()
+    out = run(pods, model, config=with_solvers(config, "OSQP"))
+    assert out.report.dust == ("S002",)
+    cap = config.limits.target_vol_annual
+    assert vol_of(model, out.target.weights) == pytest.approx(cap * (1 - M), rel=1e-9)

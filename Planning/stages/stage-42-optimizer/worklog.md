@@ -453,3 +453,37 @@ before the four fault-proof tests; `mypy`, `ruff check`, `ruff format --check` c
   relaxed limit leaves only the margin as room. It fails safe.
 - (k) `docs/optimizer.md` does not exist yet: its task must say that with `relaxation_order: []` a
   close-out above the turnover cap is `KEPT_BOOK`.
+
+### 2026-12-24 — Task 11, dust (executor, part 10)
+
+**Role and chat:** the same executor as Task 10.
+
+**Red:** 15 failed, 5 passed (the five state what already held). **Green:** see the checks below.
+
+**Built.**
+- Level 1 (view and held pods): free names with `0 < |w| < min_position` are pinned to 0 and the pod
+  is solved again until none is left. A re-solve that fails keeps the last accepted book and
+  alerts. Weight and standing pods are not re-solved.
+- Level 2: names with `0 < |s| < min_position` leave the netting box before any solve; names the
+  netting solve leaves below the minimum are pinned and solved again, at the same relaxed limits.
+  A failed re-solve keeps the book: the names are in `dust_kept`, with an alert.
+- Report: `dust` (dropped at either level and absent from the fund book), `dust_kept` (every weight
+  of the final book below the minimum), `dust_gross` (level-1 weights dropped plus what a pod gives
+  up on a level-2 dust name) and an alert above `dust_alert_share` of the pod's gross before dust.
+  A `KEPT_BOOK` reports none of the three.
+- A short of **unknown** shortability that is dust is listed as dust, not as `not_shortable`.
+
+**Tests:** section "Task 11" of `test_optimizer.py`. No existing test changed.
+
+**Fault proof** (`artifacts/task-11/`): 33 faults, all killed after tests were added.
+
+**Readings.**
+- "No weight in any target" is read as the fund's target book. `pod_targets` are shares of it and can
+  be below the minimum (a crossed or pro-rata share cannot be rounded without breaking the sum).
+- A dust re-solve keeps the relaxations of the first solve; phase 1 is not run again.
+- A dropped held name is a trade: it can by itself make `turnover` relaxed (tested).
+- **A standing request that asks for a dust name every day** reads the same every day: the name stays
+  in `pod_books` (the request), is absent from the target, is listed in `dust` (never in `closed`),
+  counts in the pod's `dust_gross`, alerts above the share, and costs no turnover after the first
+  day.
+- A held pod no longer comes back exactly when it holds a position below 0.25%: it is sold out.
