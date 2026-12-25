@@ -6,6 +6,7 @@ import dataclasses
 import inspect
 import itertools
 import math
+import time
 from collections.abc import Callable, Mapping, Sequence
 from datetime import date, timedelta
 from typing import Any
@@ -31,12 +32,14 @@ from opt_world import (
     held_pod,
     loose_limits,
     market,
+    pods500,
     regime,
     risk_model,
     sector_labels,
     standing_pod,
     view_pod,
     weight_pod,
+    world500,
 )
 from scipy.optimize import linprog
 from structlog.testing import capture_logs
@@ -5714,3 +5717,102 @@ def test_random_problems_are_mostly_solved() -> None:
             non_empty += bool(out.target.weights)
     assert solved >= 0.6 * 60, solved
     assert non_empty >= 0.8 * solved, (non_empty, solved)
+
+
+# Task 13: 500 names (brief task 6)
+
+BUDGET_SECONDS = 3.0
+"""The brief's wall-clock budget for 500 names."""
+
+
+def run500(seed: int, *, solvers: Sequence[str] = (), **limits: Any) -> OptimizerResult:
+    """`optimize` on `world500` and `pods500` under the shipped config, `limits` replaced."""
+    model, mk, _ = world500(seed)
+    pods, _current = pods500(seed)
+    config = shipped(**limits)
+    if solvers:
+        config = with_solvers(config, *solvers)
+    return run(pods, model, mk=mk, config=config)
+
+
+def timed500(seed: int, **limits: Any) -> tuple[OptimizerResult, float]:
+    """One warm-up call on other data, then the timed `optimize` alone."""
+    run500(seed + 1, **limits)
+    model, mk, _ = world500(seed)
+    pods, _current = pods500(seed)
+    config = shipped(**limits)
+    start = time.perf_counter()
+    out = run(pods, model, mk=mk, config=config)
+    return out, time.perf_counter() - start
+
+
+def test_t13_the_pods_ask_for_all_500_stocks_and_hold_a_book_of_gross_about_one_and_a_half() -> (
+    None
+):
+    pods, current = pods500(1)
+    asked = {s for pod in pods for s in (pod.mu or pod.weights or {})}
+    assert asked == {f"S{i:03d}" for i in range(500)}
+    assert [len(pod.mu or pod.weights or {}) for pod in pods] == [300, 100, 12, 120, 40]
+    assert 1.3 < math.fsum(map(abs, current.values())) < 1.6
+    assert small_names(dict(pods[3].weights or {}))  # some legs of the pairs are dust
+
+
+@pytest.mark.timing
+def test_optimize_500_names_under_3s(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls = spy_solver(monkeypatch)
+    run500(2)
+    warm_up = len(calls)
+    model, mk, _ = world500(1)
+    pods, _current = pods500(1)
+    start = time.perf_counter()
+    out = run(pods, model, mk=mk, config=shipped())
+    elapsed = time.perf_counter() - start
+    assert out.report.status == OptimizerStatus.OPTIMAL
+    assert out.report.dust != ()
+    view_pods = sum(pod.mu is not None for pod in pods)
+    assert len(calls) - warm_up > view_pods + 1  # dust was solved again
+    assert elapsed < BUDGET_SECONDS, f"optimize took {elapsed:.2f}s"
+
+
+@pytest.mark.timing
+def test_optimize_500_names_turnover_infeasible_under_3s() -> None:
+    out, elapsed = timed500(1, max_turnover=0.05)
+    assert out.report.status == OptimizerStatus.RELAXED
+    assert set(relaxed_of(out)) == {"turnover"}
+    assert elapsed < BUDGET_SECONDS, f"optimize took {elapsed:.2f}s"
+
+
+def every_family_500(seed: int) -> tuple[ConstraintSet, pd.Series]:
+    """A fund-level set of the 500 stocks with every family of R10, and views for it."""
+    model, mk, _ = world500(seed)
+    names = [f"S{i:03d}" for i in range(500)]
+    empty = pd.Series(dtype="float64")
+    cs = build_constraint_set(names, model, mk, w0=empty, config=shipped(), vol_cap=0.1)
+    mu = pd.Series(np.random.default_rng(seed).normal(0.01, 0.08, 500), index=names)
+    return cs, mu
+
+
+@pytest.mark.timing
+def test_solve_mvo_500_names_with_every_family_under_3s() -> None:
+    warm, warm_mu = every_family_500(2)
+    solve_mvo(warm_mu, warm)
+    cs, mu = every_family_500(1)
+    limits = (cs.gross, cs.net_max, cs.beta_max, cs.sector_cap, cs.style_cap, cs.turnover_cap)
+    assert all(limit is not None for limit in limits) and cs.adv_cap is not None
+    start = time.perf_counter()
+    sol = solve_mvo(mu, cs)
+    elapsed = time.perf_counter() - start
+    assert sol.outcome == "solved" and sol.weights is not None
+    assert len(sol.weights) == 500
+    assert check_constraints(sol.weights, cs) == ()
+    assert elapsed < BUDGET_SECONDS, f"solve_mvo took {elapsed:.2f}s"
+
+
+def test_t13_scs_alone_solves_the_500_names() -> None:
+    out = run500(1, solvers=("SCS",))
+    assert out.report.status == OptimizerStatus.OPTIMAL
+    assert out.report.solver == "SCS"
+    cs, mu = every_family_500(1)
+    sol = solve_mvo(mu, cs, solvers=("SCS",))
+    assert sol.outcome == "solved" and sol.weights is not None
+    assert check_constraints(sol.weights, cs) == ()

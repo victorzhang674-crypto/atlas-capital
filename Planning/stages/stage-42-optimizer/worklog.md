@@ -557,3 +557,41 @@ minimum is `M` (1e-6). With the room widened (the same problems), 7 of 10 solve 
 **Also seen:** the dust re-solve of a relaxed book (acceptance worlds) is infeasible in 48 of 955
 tries, because it keeps the first relaxations (a minimal turnover leaves no room to sell a held
 dust name). The book is kept, with `dust_kept` and the alert, as R9 says.
+
+### 2026-12-25 — Task 13, performance (executor, part 10)
+
+**World** (`opt_world.world500` and `pods500`): 500 stocks, SPY, 11 SPDRs, 20 factors; view pods of
+300, 100 and 12 names, a weight pod of 120 names in 60 pairs (legs 0.1%–0.6%), a weight pod of 40.
+Together they ask for all 500 stocks; the current book has gross 1.445.
+
+**Tests:** three `timing` tests (the full `optimize`, the turnover-infeasible book, `solve_mvo` on a
+fund set of 500 names with every family) and two plain ones (the world's shape, SCS alone). The
+budget tests passed on their first run; `artifacts/task-13/fault-proof.md` shows they can fail
+(6 of 6 faults killed). `test_toolchain.TIMING_TESTS` now holds a tuple of names per file, because
+one file has three; it is the only existing test changed.
+
+**Times** on this Mac (10 cores, arm64), while the orchestrator's review also loaded it (load average
+6–12), `artifacts/task-13/timings.txt`:
+
+| Case | Time | Result |
+|---|---|---|
+| `optimize`, first call of a fresh process | 0.31 s (0.74 s under heavier load) | `OPTIMAL`, 10 solves, 63 dust names |
+| `optimize`, warm | 0.24 s | same |
+| `optimize`, turnover cap 0.05 | 0.32 s | `RELAXED` (turnover 0.707), 13 solves |
+| `optimize`, SCS alone | 0.32 s | `OPTIMAL` |
+| `optimize`, OSQP alone (both levels) | 5.4 s (7.5 s under load) | `OPTIMAL`, 82 solves |
+| `solve_mvo`, 500 variables, Clarabel | 0.08 s | solved |
+| `solve_mvo`, 500 variables, SCS | 0.08 s | solved, post-check passed |
+| `solve_mvo`, 500 variables, OSQP | 3.5 s (4.8 s under load) | solved, 8 solves |
+| `build_constraint_set`, 500 names | 0.012 s | |
+
+Level 2 of this world has 290 free variables (276 after its dust passes), hence the separate solve
+with 500.
+
+**OSQP's cost when it fails** (part 5 item; `artifacts/task-13/osqp-failing-solve.txt`). A solve that
+does not converge at 500 variables: 20,000 iterations (the probe's cap) 1.4 s; 30,000 2.1 s; 200,000
+(`max_iter`, used by the bisection and by level 2) 14.1 s, 19.3 s in an earlier run under load. So one
+failing solve **can** cost more than 3 s; about 30,000 iterations would keep it under. No such solve
+occurred on `world500` (the only non-converging ones were the 20,000 probes), and OSQP is reached
+only when Clarabel and SCS both fail. The plan says to ask: the cap is unchanged until the
+orchestrator decides.

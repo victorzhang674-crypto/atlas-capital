@@ -220,12 +220,53 @@ def held_pod(
 
 def world500(seed: int) -> "tuple[RiskModel, MarketInputs, dict[str, str]]":
     """500 stocks, SPY and the 11 sector SPDRs under 20 factors (market, 11 sectors, 8 styles),
-    with their market inputs and the stocks' sectors. A first, thin version: Task 13 sets its
-    full shape (pods, books, liquidity)."""
+    with their market inputs (an ADV that binds nothing) and the stocks' sectors. `pods500`
+    gives its pods."""
     model = risk_model(
         500, seed=seed, sectors=ALL_SECTORS, styles=STYLE_NAMES, etfs=("SPY", *SPDRS)
     )
     return model, market(model.symbols, adv=1e9), sector_labels(500, ALL_SECTORS)
+
+
+def pods500(seed: int) -> "tuple[list[PodInput], dict[str, float]]":
+    """Task 13's pods over `world500`'s 500 stocks, and the fund's book (their sum, gross about
+    1.5): view pods of 300, 100 and 12 names, a weight pod of 120 names in pairs (some legs
+    below 0.25%) and a weight pod of 40. Some names are shared; together they ask for every
+    stock."""
+    rng = np.random.default_rng(seed)
+    names = stock_names(500)
+
+    def book(universe: Sequence[str], held: int, gross: float) -> dict[str, float]:
+        chosen = [str(s) for s in rng.choice(universe, size=held, replace=False)]
+        sizes = rng.uniform(0.5, 1.5, held) * np.where(rng.random(held) < 0.6, 1.0, -1.0)
+        sizes *= gross / np.abs(sizes).sum()
+        return dict(zip(chosen, sizes.tolist(), strict=True))
+
+    def views(universe: Sequence[str]) -> dict[str, float]:
+        return dict(zip(universe, rng.normal(0.01, 0.08, len(universe)).tolist(), strict=True))
+
+    pairs = names[340:460]
+    legs = rng.uniform(0.001, 0.006, 60)
+    paired = {s: float(legs[i // 2]) * (1.0 if i % 2 == 0 else -1.0) for i, s in enumerate(pairs)}
+    last = names[460:]
+    mandate = PodMandate(max_gross=2.0, max_names=500)
+    common: dict[str, Any] = {"mandate": mandate}
+    pods = [
+        view_pod(
+            "v300", views(names[:300]), budget=0.3, book=book(names[:300], 90, 0.45), **common
+        ),
+        view_pod(
+            "v100", views(names[250:350]), budget=0.2, book=book(names[250:350], 40, 0.25), **common
+        ),
+        view_pod(
+            "v12", views(names[350:362]), budget=0.1, book=book(names[350:362], 8, 0.1), **common
+        ),
+        weight_pod("pairs", paired, budget=0.25, book=dict(paired), **common),
+        weight_pod("w40", book(last, 40, 0.3), budget=0.15, book=book(last, 40, 0.25), **common),
+    ]
+    held = {s for pod in pods for s in pod.book}
+    current = {s: math.fsum(pod.book.get(s, 0.0) for pod in pods) for s in sorted(held)}
+    return pods, current
 
 
 class Oracle:

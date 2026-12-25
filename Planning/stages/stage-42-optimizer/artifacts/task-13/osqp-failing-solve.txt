@@ -1,0 +1,4 @@
+11:18  1 user, load averages: 5.63 7.77 12.44
+cap 20000: user_limit after 20000 iterations in 1.42 s
+cap 30000: user_limit after 30000 iterations in 2.14 s
+cap 200000: user_limit after 200000 iterations in 14.14 s

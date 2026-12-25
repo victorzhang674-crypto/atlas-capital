@@ -74,12 +74,21 @@ def _make_recipe(repo_root: Path, target: str) -> list[str]:
 
 TIMING_TESTS = {
     "tests/unit/core/storage/test_storage_upsert.py": (
-        "test_upsert_one_million_rows_under_five_seconds"
+        "test_upsert_one_million_rows_under_five_seconds",
     ),
-    "tests/unit/quant/risk_model/test_factor_risk_model.py": "test_build_time_500_names_under_2s",
-    "tests/unit/quant/features/test_feature_performance.py": "test_all_features_500x2000_under_20s",
+    "tests/unit/portfolio/test_optimizer.py": (
+        "test_optimize_500_names_under_3s",
+        "test_optimize_500_names_turnover_infeasible_under_3s",
+        "test_solve_mvo_500_names_with_every_family_under_3s",
+    ),
+    "tests/unit/quant/risk_model/test_factor_risk_model.py": (
+        "test_build_time_500_names_under_2s",
+    ),
+    "tests/unit/quant/features/test_feature_performance.py": (
+        "test_all_features_500x2000_under_20s",
+    ),
 }
-"""The wall-clock budgets of the briefs (Stages 06, 19, 15)."""
+"""The wall-clock budgets of the briefs (Stages 06, 19, 15, 42)."""
 
 
 def test_timing_tests_run_alone_after_the_parallel_part(
@@ -96,9 +105,10 @@ def test_timing_tests_run_alone_after_the_parallel_part(
     assert second.startswith("uv run pytest ") and "-m timing" in second, second
     assert "-n " not in second, second
     assert f"-m '{default}'" in pytest_ini["addopts"]  # the gate keeps them
-    for path, name in TIMING_TESTS.items():
+    for path, names in TIMING_TESTS.items():
         text = (repo_root / path).read_text()
-        assert f"@pytest.mark.timing\ndef {name}(" in text, name
+        for name in names:
+            assert f"@pytest.mark.timing\ndef {name}(" in text, name
 
 
 def test_make_test_runs_in_parallel_one_file_per_worker(

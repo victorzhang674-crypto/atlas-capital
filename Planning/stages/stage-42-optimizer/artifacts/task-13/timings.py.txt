@@ -1,0 +1,62 @@
+import collections, logging, sys, time, warnings
+sys.path[:0] = ["tests/unit/portfolio"]
+warnings.filterwarnings("ignore")
+import numpy as np, pandas as pd, structlog
+import opt_world as ow
+from bl_world import AS_OF
+from atlas.core.config import AtlasConfig
+from atlas.portfolio import optimizer
+from atlas.portfolio.constraints import build_constraint_set, check_constraints
+structlog.configure(wrapper_class=structlog.make_filtering_bound_logger(logging.CRITICAL))
+
+run_solver = optimizer._run_solver
+calls = []
+def spy(problem, solver, **kw):
+    t = time.perf_counter(); status = run_solver(problem, solver, **kw)
+    stats = problem.solver_stats
+    calls.append((solver, status, round(time.perf_counter() - t, 3), problem.size_metrics.num_scalar_variables,
+                  None if status == "solver_error" else stats.num_iters))
+    return status
+optimizer._run_solver = spy
+
+def go(seed, label, *, solvers=None, **limits):
+    model, mk, _ = ow.world500(seed)
+    pods, current = ow.pods500(seed)
+    base = AtlasConfig()
+    config = base.model_copy(update={"limits": base.limits.model_copy(update=limits)})
+    if solvers:
+        opt = config.portfolio.optimizer.model_copy(update={"solvers": solvers})
+        config = config.model_copy(update={"portfolio": config.portfolio.model_copy(update={"optimizer": opt})})
+    calls.clear()
+    t = time.perf_counter()
+    out = optimizer.optimize(pods, model, mk, as_of=AS_OF, regime=ow.regime(), config=config)
+    el = time.perf_counter() - t
+    r = out.report
+    asked = {s for p in pods for s in (p.mu or p.weights or {})}
+    print(f"{label}: {el:.3f}s {r.status.value} gross={r.gross:.3f} turnover={r.turnover:.3f} vol={r.ex_ante_vol} asked={len(asked)} "
+          f"current gross={sum(map(abs,current.values())):.3f} dust={len(r.dust)} dust_kept={len(r.dust_kept)} relax={[(x.constraint, round(x.relaxed_to,3)) for x in r.relaxations]}")
+    print("   solver calls:", len(calls), calls)
+    if r.status.value == "KEPT_BOOK": print(r.alerts[-1][:200])
+    return out
+
+go(1, "cold")
+go(2, "warm other data")
+go(1, "warm 1"); go(1, "warm 1 again"); go(3, "seed 3")
+go(1, "turnover-infeasible", max_turnover=0.05)
+
+go(1, "SCS alone", solvers=("SCS",))
+go(1, "OSQP alone", solvers=("OSQP",))
+
+model, mk, _ = ow.world500(1)
+names = ow.stock_names(500)
+config = AtlasConfig()
+for _ in range(2):
+    t = time.perf_counter()
+    cs = build_constraint_set(names, model, mk, w0=pd.Series(dtype=float), config=config, vol_cap=0.1)
+    print("build_constraint_set, fund level, 500 names: %.4f s" % (time.perf_counter() - t))
+mu = pd.Series(np.random.default_rng(1).normal(0.01, 0.08, 500), index=list(names))
+for solvers in (config.portfolio.optimizer.solvers, ("SCS",), ("OSQP",)):
+    calls.clear(); t = time.perf_counter()
+    sol = optimizer.solve_mvo(mu, cs, solvers=solvers)
+    print("solve_mvo 500", solvers, "%.3f s" % (time.perf_counter() - t), sol.outcome, sol.solver,
+          "breaches", check_constraints(sol.weights, cs), "calls", len(calls), calls[:3])

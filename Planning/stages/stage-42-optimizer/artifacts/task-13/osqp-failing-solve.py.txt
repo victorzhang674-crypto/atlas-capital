@@ -1,0 +1,30 @@
+"""The cost of one OSQP solve that does not converge, 500 variables (the lambda = 0 probe)."""
+import logging, sys, time, warnings
+sys.path[:0] = ["tests/unit/portfolio"]
+warnings.filterwarnings("ignore")
+import numpy as np, pandas as pd, structlog
+import opt_world as ow
+from atlas.core.config import AtlasConfig
+from atlas.portfolio import optimizer
+from atlas.portfolio.constraints import build_constraint_set
+structlog.configure(wrapper_class=structlog.make_filtering_bound_logger(logging.CRITICAL))
+run_solver = optimizer._run_solver
+model, mk, _ = ow.world500(1)
+names = ow.stock_names(500)
+cs = build_constraint_set(names, model, mk, w0=pd.Series(dtype=float), config=AtlasConfig(), vol_cap=0.1)
+mu = pd.Series(np.random.default_rng(1).normal(0.01, 0.08, 500), index=list(names))
+
+class Stop(Exception):
+    pass
+
+for cap in (20_000, 30_000, 200_000):
+    def spy(problem, solver, *, max_iter=None, errors=None):
+        t = time.perf_counter()
+        status = run_solver(problem, solver, max_iter=cap, errors=errors)
+        print(f"cap {cap}: {status} after {problem.solver_stats.num_iters} iterations in {time.perf_counter() - t:.2f} s")
+        raise Stop
+    optimizer._run_solver = spy
+    try:
+        optimizer.solve_mvo(mu, cs, solvers=("OSQP",))
+    except Stop:
+        pass

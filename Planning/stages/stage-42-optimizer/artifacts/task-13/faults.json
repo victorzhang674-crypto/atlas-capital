@@ -1,0 +1,68 @@
+[
+[
+"F01",
+"optimize takes 3.1 s",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"    config = config if config is not None else load_config()\n    calendar",
+"    config = config if config is not None else load_config()\n    __import__('time').sleep(3.1)\n    calendar"
+]
+]
+],
+[
+"F02",
+"solve_mvo takes 3.1 s",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"    _validate(cs, risk_aversion, borrow, tie_break, solvers, vol_tolerance)\n",
+"    _validate(cs, risk_aversion, borrow, tie_break, solvers, vol_tolerance)\n    __import__('time').sleep(3.1)\n"
+]
+]
+],
+[
+"F03",
+"no dust anywhere",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"    return frozenset(s for s, v in weights.items() if 0.0 < abs(v) < floor)",
+"    return frozenset()"
+]
+]
+],
+[
+"F04",
+"a world that asks for fewer than 500 names",
+[
+[
+"tests/unit/portfolio/opt_world.py",
+"    last = names[460:]",
+"    last = names[300:340]"
+]
+]
+],
+[
+"F05",
+"a turnover-infeasible book is not relaxed",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"if result.outcome == \"infeasible\" and order and conic:",
+"if False:"
+]
+]
+],
+[
+"F06",
+"SCS gets a useless iteration cap",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"\"max_iters\": 100_000}",
+"\"max_iters\": 5}"
+]
+]
+]
+]
