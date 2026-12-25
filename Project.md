@@ -93,7 +93,7 @@ Planning/stages/stage-NN-<slug>/
 ├── worklog.md        dated, in-order record of what was done, what failed, how it was fixed
 ├── verification.md   real command output + evidence for every acceptance criterion (Rule 1.5)
 ├── artifacts/        raw logs, test/coverage output, reports, screenshots, other non-code outputs
-└── handoffs/         hand-off files written when a chat's context runs low (Rule 7); created only when needed
+└── handoffs/         hand-off files written when a chat's context is full (Rule 7); created only when needed
 ```
 
 1. **Create the folder's files at the start of the stage** by copying `Planning/stages/_template/` (only after the Rule 4 gate check passes). `brief.md` is already there.
@@ -204,19 +204,17 @@ The owner never runs git commands or inspects git state by hand. The AI does eve
 
 ---
 
-## Rule 7 — Hand off to a new chat instead of compacting
+## Rule 7 — One chat until it is full; hand off only at 1 million tokens
 
-When a chat's context is close to full, the AI does **not** let the conversation be compacted (summarised) and carry on in the same chat. Instead it writes a **hand-off file** and starts a **new chat** that continues the work from that file. The new chat is a continuation of the original one.
+A chat keeps working until its context is really full: **1 million tokens**. Only then does the AI write a **hand-off file** and start a **new chat** that continues the work from that file. Below that there is no hand-off because of context size, and a chat that was compacted anyway simply carries on (7.7). (Owner's instruction, 2026-12-24: "only when the context is reaching 1 million, it can have a new chat".)
 
-0. **The context guard makes this mechanical.** The AI cannot see how full its own context is, and the app compacts a long chat on its own. The Stage 31 chat, for example, was compacted at 538,794 tokens with no warning, and no hand-off happened. So the hooks in `.claude/settings.json` run `tools/context_guard.py`:
-   - after every tool call and every owner message, it reads the real context size from the chat transcript;
-   - at 60% of the compaction point it tells the AI to **plan the hand-off**;
-   - at 75% it tells the AI to **HAND OFF NOW**, and repeats this every 5 tool calls until the continuation chat has been started;
-   - just before a compaction it saves a snapshot in `.context-guard/` (gitignored);
-   - right after a compaction it tells the AI that 7.7 applies.
+0. **The context guard says when.** The AI cannot see how full its own context is, so the hooks in `.claude/settings.json` run `tools/context_guard.py`, which reads the real size from the chat transcript:
+   - below 930,000 tokens it says nothing;
+   - from 930,000 tokens it says **HAND OFF NOW**, and repeats it every 5 tool calls until the continuation chat has been started. The app compacts a 1-million chat at about 967,000, so this leaves about 37,000 tokens for the hand-off itself;
+   - after a compaction it tells the AI to check the true state and carry on in the same chat (7.7).
 
-   A context-guard message is an instruction under this rule and is obeyed at once. Settings: `ATLAS_CONTEXT_*` environment variables, documented in the script.
-1. **When to hand off.** As soon as the context guard says so, or earlier at a safe boundary (see 2) when other signs show the context is close to full: a very long session with many large outputs, or a large remaining workload that clearly will not fit. Hand off early rather than late: a hand-off written before compaction is accurate; one written after it is not.
+   The same settings file stops the app from compacting early: `autoCompactWindow: 1000000` (the app's own default for these models compacts at about 367,000) and `idleCompaction: false` (the app otherwise compacts any chat above 200,000 that is left alone for about an hour). A context-guard message is obeyed at once. Guard settings: `ATLAS_CONTEXT_*` environment variables, documented in the script.
+1. **When to hand off.** Only when the context guard says HAND OFF NOW, or when the owner asks for a new chat. Never earlier because the chat is long, has large outputs, was compacted, or has much work left.
 2. **Reach a safe boundary first.**
    - Finish or cleanly back out of the current step, so the code is in a consistent state. Never hand off in the middle of an edit or of a running check whose result is unknown.
    - Run the tests covering what changed, and note the result.
@@ -261,7 +259,7 @@ When a chat's context is close to full, the AI does **not** let the conversation
    - the worktree shows work that no committed hand-off explains, such as new untracked or modified files or a log still being written.
 
    In that case it edits nothing, sends one message to the session that started it, tells the owner, and waits for the owner's word before going on. Otherwise it follows Rule 0, reads the hand-off file, then confirms the stated state is true: the branch, `git status` and `git log` match, and the tests named as green are still green. Any mismatch is investigated and recorded first. It never relies on the old chat's results for a `DONE` claim: verification is re-run in the chat that claims `DONE` (Rule 1.2).
-7. **If compaction happens anyway,** the AI treats the summary as unreliable. It rebuilds the true state from the files and git (`plan.md`, `worklog.md`, `git log`, `git status`), plus the context guard's pre-compaction snapshot and the full pre-compaction transcript the guard names. It then writes the hand-off file from those and continues in a new chat as above.
+7. **If the chat is compacted anyway, it carries on.** A compaction is never a reason to hand off or to start a new chat. The summary can be wrong, so the AI first checks the true state in the files and git (`plan.md`, `worklog.md`, `git log`, `git status`), and looks in the full transcript or the guard's snapshot in `.context-guard/` if something is missing. Then it continues the task in the same chat.
 
 ---
 
@@ -384,7 +382,7 @@ Every role chat obeys its own context guard. A continuation keeps the role, the 
 
   The orchestrator then starts the continuation with the same model and effort, under Rule 7.4 (exactly one continuation per hand-off). Role chats usually cannot start sessions themselves, because their turns are started by the orchestrator's messages rather than by the owner.
 - **The orchestrator** that must hand off:
-  - starts no new workflow once the context guard says to plan the hand-off, and hands off with none running: it lets a running one finish, or stops it on HAND OFF NOW. The hand-off file gives the run id and results path of any workflow that was stopped or whose findings are not yet decided;
+  - on HAND OFF NOW starts no new workflow, and stops one that is still running, so that it hands off with none running. The hand-off file gives the run id and results path of any workflow that was stopped or whose findings are not yet decided;
   - writes its hand-off file, listing every role session's id and state, and has an executor commit it;
   - starts its continuation itself under Rule 7.4, leaving `model` and `effort` out so that it inherits Opus 5.6 at `xhigh` (the continuation is in ultracode mode by 9.8);
   - messages every live role session with the new orchestrator's id, so that their questions go to the right chat;
@@ -422,7 +420,7 @@ The orchestrator always works in ultracode mode: it runs a multi-agent workflow 
 - [ ] Executed tasks in order, verifying each one, and logged each in `worklog.md`; executors asked the orchestrator instead of guessing, and the questions and answers are in `worklog.md`
 - [ ] The auditor audited the whole stage (plan matches output, code runs, nothing missing), re-ran the verification itself, and its Audit block in `verification.md` says `PASS`
 - [ ] Chose quality over convenience in every task; recorded meaningful trade-offs and out-of-scope improvements (Rule 8)
-- [ ] If context ran low: committed at a safe boundary, wrote the hand-off file, started the new chat myself, and stopped here (Rule 7)
+- [ ] Kept working in this chat until the context guard said HAND OFF NOW (about 1 million tokens), also after a compaction (Rule 7); at that point: committed at a safe boundary, wrote the hand-off file, started the new chat myself, and stopped here
 - [ ] Checked collisions against the overall plan; logged any in the Decisions log
 - [ ] Ran every command myself (Rule 6); any owner-run command has a stated exception and is labelled
 - [ ] Ran the full verification in this chat; output read and saved to `artifacts/`; all criteria evidenced
