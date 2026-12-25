@@ -204,6 +204,11 @@ def weight_pod(pod: str, weights: Mapping[str, float], **kw: Any) -> "PodInput":
     return _pod(pod, "WEIGHTS", weights=dict(weights), **kw)
 
 
+def standing_pod(pod: str, weights: Mapping[str, float], **kw: Any) -> "PodInput":
+    """A pod that was not due: `weights` is its standing request (NAV fractions)."""
+    return _pod(pod, "STANDING", weights=dict(weights), **kw)
+
+
 def held_pod(
     pod: str, book: Mapping[str, float], *, status: str = "HELD_NO_PROPOSAL", **kw: Any
 ) -> "PodInput":

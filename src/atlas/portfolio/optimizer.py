@@ -65,7 +65,6 @@ from atlas.portfolio.constraints import (
 from atlas.portfolio.vol_target import (
     _BUDGET_TOL,
     benchmark_betas,
-    effective_target,
     ex_ante_vol,
     pod_vol_budgets,
     target_vol,
@@ -522,6 +521,7 @@ _INPUT_STATUSES = frozenset(
     {
         PodStatus.OPTIMIZED,
         PodStatus.WEIGHTS,
+        PodStatus.STANDING,
         PodStatus.FLAT,
         PodStatus.HELD_NO_PROPOSAL,
         PodStatus.HELD_MIXED_PROPOSAL,
@@ -546,10 +546,12 @@ class PodInput:
     """What the optimiser is told about one pod (plan R6 decides it).
 
     `status`: what the pod wants. `OPTIMIZED` (a view pod: `mu`, annual, and `horizon_days` per
-    name), `WEIGHTS` (`weights`, NAV fractions), `FLAT`, `ZERO_BUDGET` or one of the `HELD_*`
-    ones. `budget` is the pod's share of the fund's variance in [0, 1]; `book` its current
-    weights (NAV fractions). `shrink_only` names may only move toward 0; in a view pod a held
-    name with no `mu` is shrink-only too, and in a held pod every name is. `closed` maps a
+    name), `WEIGHTS` (`weights`, NAV fractions), `STANDING` (not due today: `weights` is its
+    last level-1 book in today's weights, its date `proposal_as_of`), `FLAT`, `ZERO_BUDGET` or
+    one of the `HELD_*` ones. `budget` is the pod's share of the fund's variance in [0, 1];
+    `book` its current weights (NAV fractions). `shrink_only` names may only move toward 0, in
+    weight and standing pods too; in a view pod a held name with no `mu` is shrink-only, and in
+    a held pod every name is. `closed` maps a
     name to the reason it goes to 0. `alerts` are reported under the pod's name. `book_as_of`
     and `proposal_as_of` (None = no proposal) date the inputs.
     """
@@ -651,8 +653,8 @@ def _check_inputs(
             raise LookAheadError(f"pod {p.pod!r} is dated {max(dated)}, after {as_of}")
         if p.status not in _INPUT_STATUSES:
             raise ValueError(f"pod {p.pod!r}: {p.status} is not an input status")
-        if p.status == PodStatus.WEIGHTS and p.weights is None:
-            raise ValueError(f"pod {p.pod!r}: a weight pod needs weights")
+        if p.status in (PodStatus.WEIGHTS, PodStatus.STANDING) and p.weights is None:
+            raise ValueError(f"pod {p.pod!r}: {p.status} needs weights")
         if p.status == PodStatus.OPTIMIZED and p.mu is None:
             raise ValueError(f"pod {p.pod!r}: a view pod needs mu")
         _finite_values(p.book, f"the book of pod {p.pod!r}")
@@ -732,6 +734,42 @@ def _unmodelled_note(pod: PodInput, known: set[str]) -> list[str]:
     return [f"no risk estimate for {', '.join(lost)}"] if lost else []
 
 
+def _scale_into_caps(
+    weights: Mapping[str, float], vol: float, vol_budget: float, max_gross: float
+) -> tuple[float, tuple[str, ...]]:
+    """The factor `c <= 1` that takes `weights` (NAV fractions, annual `vol`) inside the pod's
+    vol budget and gross cap, and which of `gross`, `vol` the scaled book sits on."""
+    gross = math.fsum(abs(v) for v in weights.values())
+    scale = min(
+        1.0,
+        vol_budget / vol if vol > 0 else 1.0,
+        max_gross / gross if gross > 0 else 1.0,
+    )
+    caps = (("gross", gross, max_gross), ("vol", vol, vol_budget))
+    return scale, tuple(n for n, value, cap in caps if abs(value * scale - cap) <= _BIND_TOL)
+
+
+def _clip_request(
+    wanted: Mapping[str, float], held: Mapping[str, float], mandate: PodMandate
+) -> tuple[dict[str, float], dict[str, str], list[str]]:
+    """A standing request inside the mandate (`max_weight` and the sides), with the held names
+    that forced to 0 (`mandate_side`) and the alerts that name them."""
+    out: dict[str, float] = {}
+    closed: dict[str, str] = {}
+    alerts: list[str] = []
+    for symbol, weight in wanted.items():
+        if (weight > 0 and not mandate.long_allowed) or (weight < 0 and not mandate.short_allowed):
+            alerts.append(
+                f"the mandate bars a {'long' if weight > 0 else 'short'} position in {symbol}"
+            )
+            if held.get(symbol, 0.0) != 0.0:
+                closed[symbol] = "mandate_side"
+            continue
+        cap = mandate.max_weight
+        out[symbol] = weight if cap is None else max(-cap, min(cap, weight))
+    return out, closed, alerts
+
+
 def _level1(
     pod: PodInput,
     model: RiskModel,
@@ -747,6 +785,8 @@ def _level1(
     closed |= {s: "unmodelled" for s in sorted(holding - known)}
     held = {s: float(v) for s, v in pod.book.items() if v != 0.0 and s in known}
     notes = _unmodelled_note(pod, known)
+    if pod.status == PodStatus.HELD_NO_PROPOSAL and holding and not pod.alerts:
+        notes = [*notes, "no proposal and no standing request: the pod only holds"]
 
     def result(status: PodStatus, book: Mapping[str, float], **kw: Any) -> _Level1:
         clean = _nonzero(book)
@@ -761,23 +801,34 @@ def _level1(
     if pod.status == PodStatus.FLAT:
         closed |= {s: "not_proposed" for s in held if s not in closed}
         return result(PodStatus.FLAT, {})
-    if pod.status == PodStatus.WEIGHTS:
+    if pod.status in (PodStatus.WEIGHTS, PodStatus.STANDING):
         assert pod.weights is not None  # checked
+        standing = pod.status == PodStatus.STANDING
         wanted = _nonzero({s: v for s, v in pod.weights.items() if s in known and s not in closed})
-        gross = math.fsum(abs(v) for v in wanted.values())
+        side_alerts: list[str] = []
+        if standing:
+            wanted, forced, side_alerts = _clip_request(wanted, held, pod.mandate)
+            closed |= forced
+            left_out = sorted(s for s in held if s not in closed and s not in pod.weights)
+            side_alerts += [
+                f"the standing request does not cover the held name {s}: it is closed"
+                for s in left_out
+            ]
+        else:
+            left_out = [s for s in held if s not in closed and s not in wanted]
+        closed |= dict.fromkeys(left_out, "not_proposed")
+        for symbol in pod.shrink_only & set(wanted):
+            now = held.get(symbol, 0.0)
+            wanted[symbol] = max(min(0.0, now), min(max(0.0, now), wanted[symbol]))
+        wanted = _nonzero(wanted)
         vol = _pod_book_vol(model, wanted, config)
-        scale = min(
-            1.0,
-            vol_budget / vol if vol > 0 else 1.0,
-            pod.mandate.max_gross / gross if gross > 0 else 1.0,
-        )
-        closed |= {s: "not_proposed" for s in held if s not in closed and s not in wanted}
-        caps = (("gross", gross, pod.mandate.max_gross), ("vol", vol, vol_budget))
-        binding = tuple(n for n, value, cap in caps if abs(value * scale - cap) <= _BIND_TOL)
-        if scale >= 1.0:
-            return result(PodStatus.WEIGHTS, wanted, binding=binding)
-        scaled = {s: v * scale for s, v in wanted.items()}
-        return result(PodStatus.WEIGHTS_SCALED, scaled, binding=binding)
+        scale, binding = _scale_into_caps(wanted, vol, vol_budget, pod.mandate.max_gross)
+        book = wanted if scale >= 1.0 else {s: v * scale for s, v in wanted.items()}
+        if not standing:
+            status = PodStatus.WEIGHTS if scale >= 1.0 else PodStatus.WEIGHTS_SCALED
+        else:
+            status = PodStatus.STANDING
+        return result(status, book, binding=binding, alerts=tuple(side_alerts))
 
     views = {} if pod.status in _HELD else dict(pod.mu or {})
     names = sorted((set(views) & known | set(held)) - set(closed))
@@ -820,13 +871,15 @@ def _level1(
         vol_tolerance=opt.vol_tolerance,
     )
     if solution.weights is None:
-        kept = {s: v for s, v in pod.book.items() if s in known}
-        closed = {s: r for s, r in closed.items() if r == "unmodelled"}
+        kept = {s: v for s, v in held.items() if s not in closed}
+        vol = _pod_book_vol(model, kept, config)
+        scale, _ = _scale_into_caps(kept, vol, vol_budget, pod.mandate.max_gross)
+        note = "every solver failed; the pod keeps its book"
+        if scale < 1.0:
+            kept = {s: v * scale for s, v in kept.items()}
+            note += f", scaled by {scale:.4g} into its caps"
         return result(
-            PodStatus.KEPT_SOLVER_FAILED,
-            kept,
-            attempts=solution.attempts,
-            alerts=("every solver failed; the pod keeps its book",),
+            PodStatus.KEPT_SOLVER_FAILED, kept, attempts=solution.attempts, alerts=(note,)
         )
     active = active_constraints(solution.weights, cs)
     book = _as_dict(solution.weights)
@@ -864,7 +917,7 @@ def _net(
     model: RiskModel,
     market: MarketInputs,
     *,
-    t_eff: float,
+    vol_cap: float,
     config: AtlasConfig,
 ) -> _Netted:
     """The fund book closest to the pod sum `total` under the fund limits, never adding to it
@@ -882,7 +935,7 @@ def _net(
         market,
         w0=pd.Series(inside, dtype="float64"),
         config=config,
-        vol_cap=t_eff,
+        vol_cap=vol_cap,
         box=(s.clip(upper=0.0), s.clip(lower=0.0)),
         turnover_offset=offset,
     )
@@ -920,7 +973,7 @@ def _net(
     sigma_s = cs.form.vol(values)
     form = free.form
     pinned_factor = (form.g @ cs.form.x[~keep].T) @ dropped
-    cap_used = t_eff * (1.0 - _MARGIN)
+    cap_used = vol_cap * (1.0 - _MARGIN)
 
     def tracking(w: cp.Variable) -> cp.Expression:
         """The squared tracking error to `s` as a share of its variance (less a constant)."""
@@ -1082,9 +1135,11 @@ def optimize(
 ) -> OptimizerResult:
     """The target book of the fund on `as_of`, from each pod's `PodInput` (module docstring).
 
-    Level 1 sizes each pod alone: `sigma_p = sqrt(budget) * t`, with `t` the regime's vol target.
-    Level 2 nets the pod books and projects the sum onto every fund limit, at the vol target
-    `t_eff` the pods' books earn. Weights are NAV fractions, volatilities annual.
+    Level 1 sizes each pod alone: `sigma_p = sqrt(budget) * t`, with `t` the regime's vol target;
+    a pod that was not due (`STANDING`) asks for its request, scaled into its caps.
+    Level 2 nets the pod books and projects the sum onto every fund limit, `t` among them.
+    Weights are NAV fractions, volatilities annual. `pod_books` are what each pod asked for,
+    also when the fund keeps its book; `pod_targets` are its share of the fund's.
 
     Bad or look-ahead inputs raise (`ValueError`, `DataError`, `LookAheadError`) before any
     solve. A fund problem with no solution, or one every solver fails, gives `KEPT_BOOK`: the
@@ -1110,12 +1165,10 @@ def optimize(
     current_books = {p.pod: _nonzero(p.book) for p in ordered}
     current = _sum_books(list(current_books.values()))
     total = _sum_books(list(books.values()))
-    t_eff = effective_target({p: lv.vol for p, lv in levels.items()}, budgets)
     if any(books.values()):
         with structlog.contextvars.bound_contextvars(optimizer_level=2):
-            netted = _net(total, current, model, market, t_eff=t_eff, config=config)
+            netted = _net(total, current, model, market, vol_cap=fund_target, config=config)
     else:
-        t_eff = 0.0
         netted = _Netted({})
 
     alerts = [f"pod {p.pod}: {text}" for p in ordered for text in p.alerts]
@@ -1145,7 +1198,6 @@ def optimize(
         message = _kept_alert(netted.failure, levels, vol, fund_target, unmodelled)
         alerts.append(message)
         _log.error("optimizer.kept_book", message=message)
-        books = current_books
         targets = current_books
     else:
         targets = _attribute(books, total, fund)
@@ -1174,7 +1226,6 @@ def optimize(
         ex_ante_vol=vol,
         beta=beta,
         as_of=as_of,
-        target_vol=t_eff,
         fund_target_vol=fund_target,
         risk_scalar=regime.risk_scalar,
         gross=math.fsum(abs(v) for v in fund.values()),

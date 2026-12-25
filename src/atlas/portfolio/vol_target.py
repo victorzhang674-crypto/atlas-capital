@@ -11,8 +11,9 @@ specific variances and `G'G = P F`:
 * **Fund target:** `t = limits.target_vol_annual x regime.risk_scalar`.
 * **Budgets:** a pod's budget `b` is a share of the fund's **variance**: `sigma_p = sqrt(b) t`,
   so uncorrelated pods at budget add up to exactly `t`.
-* **Effective target:** `t_eff = sqrt(sum_p min(sigma(w_p), sigma_p)^2)`: a budget a pod does
-  not use is not handed to another pod, and hedging pods leave the fund below `t`.
+* **Fund cap:** the fund book is held to `t` itself. A budget a pod does not use is handed to
+  nobody (its own cap stops it, and netting never adds), and hedging pods leave the fund
+  below `t`.
 """
 
 import math
@@ -148,21 +149,3 @@ def pod_vol_budgets(budgets: Mapping[str, float], fund_target: float) -> dict[st
     if total > 1.0 + _BUDGET_TOL:
         raise ValueError(f"the pods' risk budgets sum to {total}, more than 1")
     return {pod: math.sqrt(budget) * fund_target for pod, budget in budgets.items()}
-
-
-def effective_target(pod_vols: Mapping[str, float], pod_budgets: Mapping[str, float]) -> float:
-    """The annual vol the fund book is held to: `sqrt(sum_p min(vol_p, budget_p)^2)` over the
-    pods of `pod_vols`, each a finite non-negative annual fraction with a vol budget in
-    `pod_budgets` (else `ValueError`). No pods give 0."""
-    squares: list[float] = []
-    for pod, vol in pod_vols.items():
-        budget = pod_budgets.get(pod)
-        if budget is None:
-            raise ValueError(f"pod {pod!r} has a vol but no vol budget")
-        if not all(math.isfinite(v) and v >= 0 for v in (vol, budget)):
-            raise ValueError(
-                f"pod {pod!r}: vol and vol budget must be finite and not negative, "
-                f"got {vol} and {budget}"
-            )
-        squares.append(min(vol, budget) ** 2)
-    return math.sqrt(math.fsum(squares))

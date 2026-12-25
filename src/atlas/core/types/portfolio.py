@@ -211,12 +211,14 @@ class OptimizerStatus(StrEnum):
 
 class PodStatus(StrEnum):
     """What the optimiser did with one pod's proposal (Stage 42): sized from its views, took
-    its weights (as given or scaled down), went flat, held its book (and why), closed it for a
-    zero budget, or kept it because every solver failed."""
+    its weights (as given or scaled down), let its standing request stand (not due), went flat,
+    held its book (and why), closed it for a zero budget, or kept it because every solver
+    failed."""
 
     OPTIMIZED = "OPTIMIZED"
     WEIGHTS = "WEIGHTS"
     WEIGHTS_SCALED = "WEIGHTS_SCALED"
+    STANDING = "STANDING"
     FLAT = "FLAT"
     HELD_NO_PROPOSAL = "HELD_NO_PROPOSAL"
     HELD_MIXED_PROPOSAL = "HELD_MIXED_PROPOSAL"
@@ -250,8 +252,8 @@ class OptimizerReport(AtlasModel):
 
     Fund: `binding_constraints` (the limits at their bound), `ex_ante_vol` and `beta` of the
     final book (None only for a KEPT_BOOK holding a name the risk model does not know),
-    `relaxations`, `target_vol` (the vol the book was held to), `fund_target_vol` (the target
-    before the pods' shares), `risk_scalar` (the regime's multiplier), `gross`, `net`,
+    `relaxations`, `fund_target_vol` (the annual vol the fund book was held to), `risk_scalar`
+    (the regime's multiplier), `gross`, `net`,
     `turnover` (Sum|w - w0|), `solver` (None when no solve was needed), `solver_attempts`,
     and the risk model's date and age in trading sessions.
 
@@ -259,8 +261,9 @@ class OptimizerReport(AtlasModel):
     pod's share of the fund book), `pod_vols`, `pod_vol_budgets`, `pod_risk_aversion`
     (lambda, per unit of variance) and `dust_gross` (gross lost to dust).
 
-    For a `KEPT_BOOK` report, `pod_status` and the vol targets describe what was asked, not the
-    kept book; `pod_vols` belongs to `pod_books`, not to `pod_targets`.
+    For a `KEPT_BOOK` report, `pod_status`, `pod_books`, `pod_vols` and the vol targets describe
+    what was asked, not the kept book (`pod_targets`); `pod_vols` belongs to `pod_books`, never
+    to `pod_targets`.
 
     `closed`: {reason: names closed}, per pod: the names a pod held that it closes; the fund may
     still hold a listed name through another pod. `dust`: names dropped as dust and absent from
@@ -274,7 +277,6 @@ class OptimizerReport(AtlasModel):
     beta: Real | None
     relaxations: tuple[Relaxation, ...] = ()
     as_of: date
-    target_vol: _NonNegative
     fund_target_vol: Annotated[Real, Field(gt=0)]
     risk_scalar: Annotated[Real, Field(gt=0, le=1)]
     gross: _NonNegative
@@ -307,10 +309,6 @@ class OptimizerReport(AtlasModel):
             raise ValueError("a KEPT_BOOK report needs at least one alert")
         if not kept and (self.ex_ante_vol is None or self.beta is None):
             raise ValueError("only a KEPT_BOOK report may lack ex_ante_vol or beta")
-        if self.target_vol > self.fund_target_vol * (1 + _SUM_TOLERANCE):
-            raise ValueError(
-                f"target_vol ({self.target_vol}) exceeds fund_target_vol ({self.fund_target_vol})"
-            )
         return self
 
 

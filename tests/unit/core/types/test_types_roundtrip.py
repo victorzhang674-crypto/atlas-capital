@@ -392,7 +392,6 @@ SAMPLES: list[AtlasModel] = [
         beta=0.11,
         relaxations=(Relaxation(constraint="turnover", limit=1.0, relaxed_to=1.3),),
         as_of=D,
-        target_vol=0.09,
         fund_target_vol=0.10,
         risk_scalar=0.9,
         gross=1.5,

@@ -26,7 +26,6 @@ def report(**over: Any) -> OptimizerReport:
         "beta": 0.1,
         "relaxations": (),
         "as_of": D,
-        "target_vol": 0.09,
         "fund_target_vol": 0.10,
         "risk_scalar": 1.0,
         "gross": 1.5,
@@ -58,6 +57,7 @@ def test_enum_values_are_upper_case_and_complete() -> None:
         "OPTIMIZED",
         "WEIGHTS",
         "WEIGHTS_SCALED",
+        "STANDING",
         "FLAT",
         "HELD_NO_PROPOSAL",
         "HELD_MIXED_PROPOSAL",
@@ -92,15 +92,11 @@ def test_a_kept_book_needs_an_alert() -> None:
         report(status=OptimizerStatus.KEPT_BOOK)
 
 
-def test_the_target_vol_never_exceeds_the_fund_target() -> None:
-    report(target_vol=0.10, fund_target_vol=0.10)
-    report(target_vol=0.10 * (1 + 5e-10), fund_target_vol=0.10)
-    with pytest.raises(ValidationError, match=r"target_vol .* exceeds fund_target_vol"):
-        report(target_vol=0.10 * (1 + 2e-9), fund_target_vol=0.10)
-
-
-def test_a_zero_target_vol_is_allowed() -> None:
-    assert report(target_vol=0.0).target_vol == 0.0
+def test_the_report_has_no_target_vol_field() -> None:
+    """Part 10, S1: the fund is held to `fund_target_vol`."""
+    assert "target_vol" not in OptimizerReport.model_fields
+    with pytest.raises(ValidationError):
+        report(target_vol=0.09)
 
 
 @pytest.mark.parametrize("field", ["ex_ante_vol", "beta"])
@@ -119,7 +115,6 @@ def test_only_a_kept_book_may_lack_vol_or_beta(field: str) -> None:
     "bad",
     [
         {"ex_ante_vol": -0.01},
-        {"target_vol": -0.01},
         {"fund_target_vol": 0.0},
         {"risk_scalar": 0.0},
         {"risk_scalar": 1.01},
@@ -171,7 +166,6 @@ def test_the_maps_and_lists_default_to_empty_and_frozen() -> None:
         ex_ante_vol=0.0,
         beta=0.0,
         as_of=D,
-        target_vol=0.0,
         fund_target_vol=0.1,
         risk_scalar=1.0,
         gross=0.0,

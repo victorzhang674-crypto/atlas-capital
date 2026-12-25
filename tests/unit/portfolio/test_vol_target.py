@@ -4,7 +4,6 @@ takes from the risk model (`atlas.portfolio.vol_target`; plan R1, R8)."""
 import math
 from dataclasses import FrozenInstanceError
 from datetime import date, timedelta
-from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -16,7 +15,6 @@ from atlas.core.errors import DataError, LookAheadError
 from atlas.portfolio.vol_target import (
     FactorForm,
     benchmark_betas,
-    effective_target,
     ex_ante_vol,
     factor_form,
     pod_vol_budgets,
@@ -240,28 +238,3 @@ def test_bad_budgets_are_refused(budgets: dict[str, float]) -> None:
 def test_a_bad_fund_target_is_refused(target: float) -> None:
     with pytest.raises(ValueError, match="fund_target"):
         pod_vol_budgets({"a": 0.5}, target)
-
-
-def test_the_effective_target_adds_the_pods_variances() -> None:
-    budgets = {"a": 0.06, "b": 0.08}
-    assert effective_target({"a": 0.06, "b": 0.05}, budgets) == pytest.approx(0.0781025, abs=1e-7)
-    assert effective_target({"a": 0.09, "b": 0.05}, budgets) == pytest.approx(
-        math.sqrt(0.06**2 + 0.05**2), rel=1e-12
-    )
-    assert effective_target({}, {}) == 0.0
-    assert effective_target({}, budgets) == 0.0
-
-
-@pytest.mark.parametrize(
-    ("vols", "budgets"),
-    [
-        ({"a": 0.05}, {}),
-        ({"a": -0.05}, {"a": 0.06}),
-        ({"a": float("nan")}, {"a": 0.06}),
-        ({"a": 0.05}, {"a": float("nan")}),
-        ({"a": 0.05}, {"a": -0.06}),
-    ],
-)
-def test_bad_pod_vols_are_refused(vols: dict[str, Any], budgets: dict[str, Any]) -> None:
-    with pytest.raises(ValueError, match="pod"):
-        effective_target(vols, budgets)
