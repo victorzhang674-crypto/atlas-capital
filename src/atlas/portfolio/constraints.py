@@ -220,11 +220,14 @@ def build_constraint_set(
     if mandate is not None and mandate.max_weight is not None:
         single_long = min(single_long, mandate.max_weight)
         single_short = min(single_short, mandate.max_weight)
-    betas = (
-        _read_only(benchmark_betas(model, names, config.fund.benchmark).to_numpy(dtype="float64"))
-        if fund
-        else None
-    )
+    betas = None
+    if fund:  # a set with no names (every book closed) needs no benchmark
+        found = (
+            benchmark_betas(model, names, config.fund.benchmark).to_numpy(dtype="float64")
+            if names
+            else np.zeros(0)
+        )
+        betas = _read_only(found)
     form = factor_form(model, names, periods=config.quant.features.sessions_per_year)
     styles = tuple(f for f in model.factors if f in STYLE_NAMES)
     columns = [model.factors.index(f) for f in styles]

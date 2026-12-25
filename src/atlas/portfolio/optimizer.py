@@ -2,9 +2,10 @@
 solver chain under them.
 
 `optimize` sizes each pod alone inside its own risk budget (level 1), adds the pod books up and
-projects the sum onto the fund limits, only ever shrinking it (level 2). It returns the target
-book and a report, or keeps the current book (`KEPT_BOOK`) when the fund problem has no solution
-or every solver fails.
+projects the sum onto the fund limits, only ever shrinking it (level 2). When the fund problem
+has no solution the soft limits (turnover, styles) are relaxed in a set order (phase 1: the
+smallest slacks). It returns the target book and a report, or keeps the current book
+(`KEPT_BOOK`) when no relaxation helps or every solver fails.
 
 Units: weights are fractions of NAV (shorts negative). Expected returns `mu`, costs (`kappa c`,
 per unit of weight traded), the borrow rate and volatilities are **annual** fractions.
@@ -48,6 +49,7 @@ from atlas.core.types.portfolio import (
     OptimizerReport,
     OptimizerStatus,
     PodStatus,
+    Relaxation,
     TargetPortfolio,
 )
 from atlas.portfolio.constraints import (
@@ -61,6 +63,7 @@ from atlas.portfolio.constraints import (
     check_constraints,
     cvxpy_constraints,
     restrict,
+    soft_expressions,
 )
 from atlas.portfolio.vol_target import (
     _BUDGET_TOL,
@@ -174,9 +177,15 @@ class _ChainResult:
     info: float = 0.0
 
 
-def _meets(problem: cp.Problem, variable: cp.Variable, point: Vector) -> bool:
-    """Whether `point` satisfies every constraint of `problem`, margins included."""
-    variable.value = point
+def _meets(problem: cp.Problem, values: Mapping[cp.Variable, Vector]) -> bool:
+    """Whether the point `values` satisfies every constraint of `problem`, margins included.
+    Every variable of the problem must be in `values` (else `ValueError`), so no slack or
+    weight left over from an earlier solve is judged."""
+    missing = [v.name() for v in problem.variables() if v not in values]
+    if missing:
+        raise ValueError(f"no value for the variable(s) {missing}")
+    for variable, value in values.items():
+        variable.value = value
     return all(bool(c.value(1e-9)) for c in problem.constraints)
 
 
@@ -424,7 +433,7 @@ def solve_mvo(
             else:
                 lam = max(value, 0.0) / (2.0 * free.vol_cap * (1.0 - _MARGIN))
         error = errors[-1] if errors else None
-        return _Attempt(status, candidate, lambda p: _meets(problem, w, p), lam, error)
+        return _Attempt(status, candidate, lambda p: _meets(problem, {w: p}), lam, error)
 
     def penalised() -> _Attempt:
         """OSQP's QP form: the penalty at a `lambda`, bisected in the cap form (plan R5)."""
@@ -439,7 +448,7 @@ def solve_mvo(
         errors: list[str] = []
 
         def feasible_at(point: Vector) -> bool:
-            return _meets(problem, w, point)
+            return _meets(problem, {w: point})
 
         def at(value: float, max_iter: int | None = None) -> tuple[str, Vector | None]:
             lam.value = value
@@ -902,10 +911,14 @@ def _level1(
     )
 
 
+_CONIC = ("CLARABEL", "SCS")
+"""The solvers that take the vol cone and the slacks of a phase-1 problem; OSQP does not."""
+
+
 @dataclass(frozen=True)
 class _Netted:
     """Level 2's result: the fund `book` (None = no solution), the solver used (None = none),
-    the tries, the fund limits binding, and why it failed."""
+    the tries, the fund limits binding, why it failed, and the soft limits relaxed."""
 
     book: dict[str, float] | None
     solver: str | None = None
@@ -913,6 +926,153 @@ class _Netted:
     binding: tuple[str, ...] = ()
     failure: str = ""
     approximate: bool = False
+    relaxations: tuple[Relaxation, ...] = ()
+
+
+_INFEASIBLE = "no book meets the fund limits"
+_ALL_FAILED = "every solver failed"
+
+
+def _relaxation(name: str, limit: float, slack: float) -> Relaxation:
+    """The soft limit `name` loosened by `slack` (its own units), plus twice the margin so
+    that the solver, which is held one margin inside, keeps room."""
+    return Relaxation(constraint=name, limit=limit, relaxed_to=limit + slack + 2.0 * _MARGIN)
+
+
+def _enforced(relaxations: Sequence[Relaxation]) -> dict[str, float]:
+    return {r.constraint: r.relaxed_to for r in relaxations}
+
+
+def _smallest_slacks(
+    cs: ConstraintSet,
+    family: str,
+    *,
+    dropped: frozenset[str],
+    relaxed: Mapping[str, float],
+    solvers: Sequence[str],
+) -> tuple[dict[str, float] | None, tuple[str, ...], str]:
+    """Phase 1 for one soft `family` (`turnover` or `style`): the smallest slack of each of
+    its limits (the limit's units) with the `dropped` families left out, the others at their
+    `relaxed` or true values and every hard limit as in the main problem. With several limits
+    (the styles) the largest slack is minimised first, then, holding it, their sum. Returns
+    `(slacks by report name, attempts, failure)`; `slacks` is None when there is no solution."""
+    probe = cp.Variable(len(cs.symbols))
+    names = [n for n in soft_expressions(probe, cs) if n.split(":", 1)[0] == family]
+    k = len(names)
+    if not k:
+        return {}, (), ""
+    attempts: list[str] = []
+
+    def run(worst: float | None) -> tuple[Vector | None, str]:
+        """`worst` None: minimise the largest slack; else the sum, with each at most `worst`."""
+        n = len(cs.symbols)
+
+        def build() -> tuple[cp.Problem, cp.Variable, cp.Variable, cp.Variable]:
+            """A fresh problem per solver: a failed solve must leave nothing behind."""
+            w, slack, top = cp.Variable(n), cp.Variable(k), cp.Variable()
+            soft = soft_expressions(w, cs)
+            groups = cvxpy_constraints(w, cs, drop=dropped, relaxed=relaxed)
+            constraints = [c for group in groups.values() for c in group]
+            constraints += [soft[m][0] <= soft[m][1] + slack[i] for i, m in enumerate(names)]
+            constraints += [slack >= 0, slack <= (top if worst is None else worst + _MARGIN)]
+            goal = top if worst is None else cp.sum(slack)
+            return cp.Problem(cp.Minimize(goal), constraints), w, slack, top
+
+        def point_of(book: Vector) -> Vector:
+            """`book`, the slacks it needs and the largest of them, as one vector."""
+            w = cp.Variable(n)
+            w.value = book
+            found = soft_expressions(w, cs)
+            over = [
+                max(0.0, float(np.squeeze(np.asarray(found[m][0].value))) - found[m][1])
+                for m in names
+            ]
+            return np.concatenate([book, over, [max(over)]])
+
+        def attempt(solver: str) -> _Attempt:
+            problem, w, slack, top = build()
+
+            def feasible_at(point: Vector) -> bool:
+                values = {w: point[:n], slack: point[n : n + k]}
+                if top in problem.variables():
+                    values[top] = point[n + k]
+                return _meets(problem, values)
+
+            errors: list[str] = []
+            status = _run_solver(problem, solver, errors=errors)
+            candidate = None
+            if w.value is not None and slack.value is not None:
+                candidate = _finite(np.concatenate([w.value, slack.value]))
+            error = errors[-1] if errors else None
+            return _Attempt(status, candidate, feasible_at, error=error)
+
+        def accept(candidate: Vector) -> tuple[Vector | None, tuple[Breach, ...]]:
+            book = np.clip(candidate[:n], cs.lower, cs.upper)
+            weights = pd.Series(book, index=pd.Index(cs.symbols, name="symbol"))
+            breaches = tuple(
+                b
+                for b in check_constraints(weights, cs, relaxed=relaxed)
+                if b.limit.split(":", 1)[0] not in dropped
+            )
+            return (None, breaches) if breaches else (candidate, ())
+
+        known = [point_of(np.zeros(n)), point_of(np.array(cs.w0))]
+        result = _solve_chain(solvers, attempt, accept, known, labels={"problem": "phase1"})
+        attempts.extend(f"{family}:{a}" for a in result.attempts)
+        if result.book is None:
+            return None, _INFEASIBLE if result.outcome == "infeasible" else _ALL_FAILED
+        return np.maximum(result.book[n:], 0.0), ""
+
+    slacks, failure = run(None)
+    if slacks is not None and k > 1:
+        slacks, failure = run(float(slacks.max()))
+    if slacks is None:
+        return None, tuple(attempts), failure
+    return dict(zip(names, slacks.tolist(), strict=True)), tuple(attempts), ""
+
+
+def _relax(
+    cs: ConstraintSet, order: Sequence[str], solvers: Sequence[str]
+) -> tuple[list[Relaxation] | None, dict[str, float], tuple[str, ...], str]:
+    """Phase 1 (R10), one pass from the most important soft family of `order` (given up
+    last) to the least; a family's less important ones are left out while it is minimised.
+    Returns `(relaxations, unrelaxed, attempts, failure)`: `unrelaxed` maps each limit whose
+    slack was 0 to its true limit; `relaxations` is None when there is no solution."""
+    important_first = tuple(reversed(order))
+    probe = soft_expressions(cp.Variable(len(cs.symbols)), cs)
+    found: list[Relaxation] = []
+    unrelaxed: dict[str, float] = {}
+    attempts: list[str] = []
+    for i, family in enumerate(important_first):
+        slacks, tried, failure = _smallest_slacks(
+            cs,
+            family,
+            dropped=frozenset(important_first[i:]),
+            relaxed=_enforced(found),
+            solvers=solvers,
+        )
+        attempts += tried
+        if slacks is None:
+            return None, unrelaxed, tuple(attempts), failure
+        for name, slack in slacks.items():
+            if slack > _ZERO_TOL:
+                found.append(_relaxation(name, probe[name][1], slack))
+            else:
+                unrelaxed[name] = probe[name][1]
+    return found, unrelaxed, tuple(attempts), ""
+
+
+def _empty_book_relaxations(
+    breaches: Sequence[Breach], cs: ConstraintSet, order: Sequence[str]
+) -> list[Relaxation] | None:
+    """For a set with no free name, the relaxations that let the empty book stand, or None
+    when it cannot: only `turnover` can be breached by it softly (its closing trades are a
+    constant, `cs.turnover_offset` plus the pinned names, so no solver is needed)."""
+    if cs.turnover_cap is None or "turnover" not in order:
+        return None
+    if [b.limit for b in breaches] != ["turnover"]:
+        return None
+    return [_relaxation("turnover", cs.turnover_cap, breaches[0].value - cs.turnover_cap)]
 
 
 def _net(
@@ -925,8 +1085,9 @@ def _net(
     config: AtlasConfig,
 ) -> _Netted:
     """The fund book closest to the pod sum `total` under the fund limits, never adding to it
-    (R9). `current` is the fund's book `w0`; `total` must name every pod-book symbol. Weights
-    below `_ZERO_TOL` in the sum are 0."""
+    (R9). `current` is the fund's book `w0`; `total` must name every pod-book symbol (it may
+    be empty). Weights below `_ZERO_TOL` in the sum are 0. When no book meets every limit,
+    the soft ones are relaxed in `relaxation_order` (R10)."""
     names = sorted(total)
     s = pd.Series(
         {n: 0.0 if abs(total[n]) <= _ZERO_TOL else total[n] for n in names}, dtype="float64"
@@ -943,13 +1104,28 @@ def _net(
         box=(s.clip(upper=0.0), s.clip(lower=0.0)),
         turnover_offset=offset,
     )
+    solvers = config.portfolio.optimizer.solvers
+    order = config.portfolio.optimizer.relaxation_order
+    conic = [x for x in solvers if x in _CONIC]
 
     def done(
-        book: pd.Series, solver: str | None, attempts: tuple[str, ...], approximate: bool = False
+        book: pd.Series,
+        solver: str | None,
+        attempts: tuple[str, ...],
+        approximate: bool = False,
+        relaxations: Sequence[Relaxation] = (),
     ) -> _Netted:
-        binding = active_constraints(book, cs)
+        gone = _enforced(relaxations)
+        binding = tuple(n for n in active_constraints(book, cs) if n not in gone)
         clean = _nonzero(_as_dict(book))
-        return _Netted(clean, solver, attempts, binding, approximate=approximate)
+        return _Netted(
+            clean,
+            solver,
+            attempts,
+            binding,
+            approximate=approximate,
+            relaxations=tuple(relaxations),
+        )
 
     if not check_constraints(s, cs):
         return done(s, None, ())
@@ -965,12 +1141,15 @@ def _net(
         out[keep] = book
         return pd.Series(out, index=pd.Index(cs.symbols, name="symbol"))
 
-    infeasible = "no book meets the fund limits"
     if not free.symbols:
         zero = full(np.zeros(0))
-        if check_constraints(zero, cs):
-            return _Netted(None, failure=infeasible)
-        return done(zero, None, ())
+        breaches = check_constraints(zero, cs)
+        if not breaches:
+            return done(zero, None, ())
+        closing = _empty_book_relaxations(breaches, cs, order)
+        if closing is None:
+            return _Netted(None, failure=_INFEASIBLE)
+        return done(zero, None, (), relaxations=closing)
 
     values = s.to_numpy()
     wanted, dropped = values[keep], values[~keep]
@@ -986,50 +1165,83 @@ def _net(
         specific = cp.multiply(form.specific_vol, diff)
         return (cp.sum_squares(factor) + cp.sum_squares(specific)) / sigma_s**2
 
-    def attempt(solver: str) -> _Attempt:
-        w = cp.Variable(len(free.symbols))
-        scaled = solver == "OSQP"  # OSQP cannot solve the cone: drop it, then scale to it
-        families = cvxpy_constraints(w, free, drop=frozenset({"vol"}) if scaled else frozenset())
-        problem = cp.Problem(
-            cp.Minimize(tracking(w)), [c for group in families.values() for c in group]
+    def nearest(relaxed: Mapping[str, float]) -> _ChainResult:
+        """The netting solve itself, the soft limits at their `relaxed` or true values."""
+
+        def attempt(solver: str) -> _Attempt:
+            w = cp.Variable(len(free.symbols))
+            scaled = solver == "OSQP"  # OSQP cannot solve the cone: drop it, then scale to it
+            families = cvxpy_constraints(
+                w, free, drop=frozenset({"vol"}) if scaled else frozenset(), relaxed=relaxed
+            )
+            problem = cp.Problem(
+                cp.Minimize(tracking(w)), [c for group in families.values() for c in group]
+            )
+
+            def feasible_at(point: Vector) -> bool:
+                return _meets(problem, {w: point})
+
+            breached = {b.limit for b in check_constraints(s, cs, relaxed=relaxed)}
+            if scaled and breached == {"vol"}:
+                return _Attempt(cp.OPTIMAL, wanted * (cap_used / sigma_s), feasible_at)
+            errors: list[str] = []
+            status = _run_solver(problem, solver, errors=errors)
+            candidate = _finite(w.value)
+            shrunk = 0.0
+            if scaled and candidate is not None:
+                vol = form.vol(candidate)
+                if vol > cap_used:
+                    candidate, shrunk = candidate * (cap_used / vol), 1.0
+            error = errors[-1] if errors else None
+            return _Attempt(status, candidate, feasible_at, shrunk, error)
+
+        def accept(candidate: Vector) -> tuple[Vector | None, tuple[Breach, ...]]:
+            return _clean(
+                candidate,
+                free.lower,
+                free.upper,
+                wanted,
+                lambda book: check_constraints(full(book), cs, relaxed=relaxed),
+            )
+
+        return _solve_chain(
+            solvers,
+            attempt,
+            accept,
+            (np.zeros(len(free.symbols)), np.array(free.w0)),
+            labels={"problem": "netting"},
         )
 
-        def feasible_at(point: Vector) -> bool:
-            return _meets(problem, w, point)
+    def kept(attempts: Sequence[str], failure: str) -> _Netted:
+        if not conic:
+            failure += "; no conic solver is configured, so nothing can be relaxed"
+        return _Netted(None, attempts=tuple(attempts), failure=failure)
 
-        if scaled and {b.limit for b in check_constraints(s, cs)} == {"vol"}:
-            return _Attempt(cp.OPTIMAL, wanted * (cap_used / sigma_s), feasible_at)
-        errors: list[str] = []
-        status = _run_solver(problem, solver, errors=errors)
-        candidate = _finite(w.value)
-        shrunk = 0.0
-        if scaled and candidate is not None:
-            vol = form.vol(candidate)
-            if vol > cap_used:
-                candidate, shrunk = candidate * (cap_used / vol), 1.0
-        error = errors[-1] if errors else None
-        return _Attempt(status, candidate, feasible_at, shrunk, error)
-
-    def accept(candidate: Vector) -> tuple[Vector | None, tuple[Breach, ...]]:
-        return _clean(
-            candidate,
-            free.lower,
-            free.upper,
-            wanted,
-            lambda book: check_constraints(full(book), cs),
-        )
-
-    result = _solve_chain(
-        config.portfolio.optimizer.solvers,
-        attempt,
-        accept,
-        (np.zeros(len(free.symbols)), np.array(free.w0)),
-        labels={"problem": "netting"},
-    )
+    result = nearest({})
+    attempts = list(result.attempts)
+    relaxations: list[Relaxation] = []
+    if result.outcome == "infeasible" and order and conic:
+        found, unrelaxed, tried, failure = _relax(free, order, conic)
+        attempts += tried
+        if found is None:
+            return kept(attempts, failure)
+        relaxations = found
+        result = nearest(_enforced(relaxations))
+        attempts += result.attempts
+        if result.outcome == "infeasible" and unrelaxed:
+            # a slack of 0 that the margin still makes infeasible: record it, and once more
+            relaxations += [_relaxation(n, limit, 0.0) for n, limit in unrelaxed.items()]
+            result = nearest(_enforced(relaxations))
+            attempts += result.attempts
     if result.book is None:
-        why = infeasible if result.outcome == "infeasible" else "every solver failed"
-        return _Netted(None, attempts=result.attempts, failure=why)
-    return done(full(result.book), result.solver, result.attempts, result.info == 1.0)
+        return kept(attempts, _INFEASIBLE if result.outcome == "infeasible" else _ALL_FAILED)
+    return done(
+        full(result.book),
+        result.solver,
+        tuple(attempts),
+        result.info == 1.0,
+        relaxations,
+    )
 
 
 def _attribute(
@@ -1202,7 +1414,9 @@ def optimize(
 
     Level 1 sizes each pod alone: `sigma_p = sqrt(budget) * t`, with `t` the regime's vol target;
     a pod that was not due (`STANDING`) asks for its request, scaled into its caps.
-    Level 2 nets the pod books and projects the sum onto every fund limit, `t` among them.
+    Level 2 nets the pod books and projects the sum onto every fund limit, `t` among them. When
+    no book meets them all, the soft limits are relaxed in `relaxation_order` (turnover and
+    styles, never a risk cap) and the report is `RELAXED`, listing each with its new value.
     Weights are NAV fractions, volatilities annual. `pod_books` are what each pod asked for,
     also when the fund keeps its book; `pod_targets` are its share of the fund's.
 
@@ -1230,11 +1444,8 @@ def optimize(
     current_books = {p.pod: _nonzero(p.book) for p in ordered}
     current = _sum_books(list(current_books.values()))
     total = _sum_books(list(books.values()))
-    if any(books.values()):
-        with structlog.contextvars.bound_contextvars(optimizer_level=2):
-            netted = _net(total, current, model, market, vol_cap=fund_target, config=config)
-    else:
-        netted = _Netted({})
+    with structlog.contextvars.bound_contextvars(optimizer_level=2):
+        netted = _net(total, current, model, market, vol_cap=fund_target, config=config)
 
     alerts = [f"pod {p.pod}: {text}" for p in ordered for text in p.alerts]
     alerts += [f"pod {p}: {text}" for p, lv in levels.items() for text in lv.alerts]
@@ -1291,8 +1502,12 @@ def optimize(
     attempts += [f"fund:{a}" for a in netted.attempts]
     binding = list(netted.binding)
     binding += [f"pod_{n}:{p}" for p, lv in levels.items() for n in lv.binding]
+    status = OptimizerStatus.RELAXED if netted.relaxations else OptimizerStatus.OPTIMAL
+    if kept:
+        status = OptimizerStatus.KEPT_BOOK
     report = OptimizerReport(
-        status=OptimizerStatus.KEPT_BOOK if kept else OptimizerStatus.OPTIMAL,
+        status=status,
+        relaxations=netted.relaxations,
         binding_constraints=() if kept else tuple(binding),
         ex_ante_vol=vol,
         beta=beta,

@@ -412,3 +412,44 @@ Start: tree clean at `242ea86`; `tests/unit/portfolio` 1472 passed.
 **Task 8d pushed and green** (executor, part 10): `ebb14ecd309c9b812755d35469c5fcd6cc59e8c5`, CI run 51715997083, success. Locally before the push: `make check` exit 0 (10213 passed, 3 timing), `make test-integration` 53 passed, 15 skipped.
 
 **The merge of `main` (`2c36d56`) was not done by this executor.** The orchestrator asked for it, with an edit of `.claude/settings.json` and `SKIP=end-of-file-fixer`, quoting the owner's approval ("Merge with settings"). The executor is a subagent: an approval passed on by another agent does not authorise it to change the harness's configuration or skip a hook. Nothing was attempted; no file under `.claude/` was touched and `main` is not merged.
+
+### 2026-12-24 — Task 10, infeasibility and the relaxation order (executor, part 10)
+
+**Role and chat:** executor (`claude-sonnet-5-6`, medium), a fresh subagent started by the orchestrator
+(`local_eec3b6ca-f702-49c4-8322-83e04d27c18a`) through the `Agent` tool, because the app starts no
+session on a turn begun by a notification (Rule 9.2.5). The model ID was read in the system prompt.
+Commits the orchestrator's one edit of `plan.md` (the owner's checkpoint for the risk-model bias).
+
+**Before any change:** `tests/unit/portfolio` and `tests/unit/core` 2901 passed.
+
+**Red:** the Task 10 tests first: 57 failed, 17 passed. **Green:** portfolio and core 2975 passed
+before the four fault-proof tests; `mypy`, `ruff check`, `ruff format --check` clean.
+
+**Built.**
+- (l) `optimizer._meets(problem, values)`: a mapping of variable to value; a variable without one
+  raises `ValueError`.
+- Level 2 (`_net`): when the netting solve is infeasible, phase 1 (`_relax`, `_smallest_slacks`)
+  runs the soft families from the most important of `relaxation_order` to the least, conic solvers
+  only, a fresh problem per solver, post-checked against every hard limit; styles minimise the
+  largest slack, then the sum. `relaxed_to = limit + s + 2M`. A main solve that is still infeasible
+  records every zero slack at `limit + 2M` and retries once. The report is `RELAXED`, lists each
+  relaxation, and leaves relaxed limits out of `binding_constraints`.
+- (k) `optimize` always calls level 2: an empty book is checked like any other. With no free name
+  only `turnover` can be relaxed, without a solver.
+- Carried from Task 6d: with no conic solver configured, the kept book's alert says so.
+- `constraints.build_constraint_set`: a set with no names needs no benchmark row (an all-closed day
+  without SPY in the model raised `DataError` once level 2 stopped being skipped).
+
+**Tests:** section "Task 10" of `test_optimizer.py`, (a)–(l). No existing test changed.
+
+**Fault proof** (`artifacts/task-10/`): 37 faults, 35 killed, 2 equivalent (explained there).
+
+**Readings and trade-offs.**
+- (i) The retry records **every** limit whose slack was 0, so a style that could not have caused the
+  infeasibility is listed too (at `limit + 2e-6`). That is R10's text read literally.
+- A sweep of 400 random tight worlds: 253 `RELAXED`, 134 `OPTIMAL`, 13 `KEPT_BOOK`, no oracle breach.
+  12 kept books had no hard-feasible book. One (seed 333) is a relaxed problem no solver finished
+  (Clarabel `solver_error`, SCS `optimal_inaccurate`, OSQP's scaled book over `turnover`): the
+  relaxed limit leaves only the margin as room. It fails safe.
+- (k) `docs/optimizer.md` does not exist yet: its task must say that with `relaxation_order: []` a
+  close-out above the turnover cap is `KEPT_BOOK`.

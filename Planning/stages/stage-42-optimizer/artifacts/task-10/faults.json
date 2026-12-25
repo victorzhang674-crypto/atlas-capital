@@ -1,0 +1,409 @@
+[
+[
+"F01",
+"phase 1 takes the order as given (most given-up first)",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"important_first = tuple(reversed(order))",
+"important_first = tuple(order)"
+]
+]
+],
+[
+"F02",
+"a family is not dropped while its own slack is minimised",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"dropped=frozenset(important_first[i:]),",
+"dropped=frozenset(important_first[i + 1:]),"
+]
+]
+],
+[
+"F03",
+"earlier families are not held at their relaxed limits",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"            relaxed=_enforced(found),\n",
+"            relaxed={},\n"
+]
+]
+],
+[
+"F04",
+"relaxed_to without the margins",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"relaxed_to=limit + slack + 2.0 * _MARGIN",
+"relaxed_to=limit + slack"
+]
+]
+],
+[
+"F05",
+"a slack of solver noise is recorded",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"if slack > _ZERO_TOL:",
+"if slack > 0.0:"
+]
+]
+],
+[
+"F06",
+"a small slack is not recorded",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"if slack > _ZERO_TOL:",
+"if slack > 1e-3:"
+]
+]
+],
+[
+"F07",
+"no minimisation of the sum of slacks",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"if slacks is not None and k > 1:",
+"if slacks is not None and k > 99:"
+]
+]
+],
+[
+"F08",
+"the largest slack is not held in the second stage",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"else worst + _MARGIN",
+"else worst + 1.0"
+]
+]
+],
+[
+"F09",
+"the first stage minimises the sum, not the largest",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"goal = top if worst is None else cp.sum(slack)",
+"goal = cp.sum(slack)"
+]
+]
+],
+[
+"F10",
+"phase 1 is not post-checked",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"return (None, breaches) if breaches else (candidate, ())",
+"return (candidate, ())"
+]
+]
+],
+[
+"F11",
+"OSQP is offered a phase-1 problem",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"_relax(free, order, conic)",
+"_relax(free, order, solvers)"
+]
+]
+],
+[
+"F12",
+"relaxation also after a solver failure",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"if result.outcome == \"infeasible\" and order and conic:",
+"if result.outcome != \"solved\" and order and conic:"
+]
+]
+],
+[
+"F13",
+"no retry",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"if result.outcome == \"infeasible\" and unrelaxed:",
+"if result.outcome == \"never\" and unrelaxed:"
+]
+]
+],
+[
+"F14",
+"the retry records nothing new",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"relaxations += [_relaxation(n, limit, 0.0) for n, limit in unrelaxed.items()]",
+"relaxations += []"
+]
+]
+],
+[
+"F15",
+"phase-1 attempts are not reported",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"        attempts += tried\n        if found is None:",
+"        if found is None:"
+]
+]
+],
+[
+"F16",
+"no word of the missing conic solver",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"failure += \"; no conic solver is configured, so nothing can be relaxed\"",
+"pass"
+]
+]
+],
+[
+"F17",
+"the conic text is always added",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"if not conic:\n",
+"if True:\n"
+]
+]
+],
+[
+"F18",
+"an empty book over the turnover cap is OPTIMAL",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"return done(zero, None, (), relaxations=closing)",
+"return done(zero, None, ())"
+]
+]
+],
+[
+"F19",
+"the empty book is relaxed although turnover is not in the order",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"if cs.turnover_cap is None or \"turnover\" not in order:",
+"if cs.turnover_cap is None:"
+]
+]
+],
+[
+"F20",
+"the empty book is relaxed although a hard band is breached",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"if [b.limit for b in breaches] != [\"turnover\"]:",
+"if \"turnover\" not in [b.limit for b in breaches]:"
+]
+]
+],
+[
+"F21",
+"the empty book records the cap, not what it trades",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"breaches[0].value - cs.turnover_cap)]",
+"0.0)]"
+]
+]
+],
+[
+"F22",
+"a relaxed book is reported OPTIMAL",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"OptimizerStatus.RELAXED if netted.relaxations else OptimizerStatus.OPTIMAL",
+"OptimizerStatus.OPTIMAL"
+]
+]
+],
+[
+"F23",
+"the report drops the relaxations",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"        relaxations=netted.relaxations,\n",
+""
+]
+]
+],
+[
+"F24",
+"a relaxed limit is also listed as binding",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"for n in active_constraints(book, cs) if n not in gone)",
+"for n in active_constraints(book, cs))"
+]
+]
+],
+[
+"F25",
+"empty books skip level 2 again",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"        netted = _net(total, current, model, market, vol_cap=fund_target, config=config)",
+"        netted = _net(total, current, model, market, vol_cap=fund_target, config=config) if any(books.values()) else _Netted({})"
+]
+]
+],
+[
+"F26",
+"an empty set needs a benchmark",
+[
+[
+"src/atlas/portfolio/constraints.py",
+"            if names\n            else np.zeros(0)",
+"            if True\n            else np.zeros(0)"
+]
+]
+],
+[
+"F27",
+"_meets accepts a missing variable",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"    if missing:\n        raise ValueError",
+"    if False:\n        raise ValueError"
+]
+]
+],
+[
+"F28",
+"_meets sets no value",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"        variable.value = value\n",
+"        pass\n"
+]
+]
+],
+[
+"F29",
+"the netting post-check ignores relaxed limits",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"lambda book: check_constraints(full(book), cs, relaxed=relaxed),",
+"lambda book: check_constraints(full(book), cs),"
+]
+]
+],
+[
+"F30",
+"the OSQP shortcut ignores relaxed limits",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"breached = {b.limit for b in check_constraints(s, cs, relaxed=relaxed)}",
+"breached = {b.limit for b in check_constraints(s, cs)}"
+]
+]
+],
+[
+"F31",
+"phase 1 has no known points",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"result = _solve_chain(solvers, attempt, accept, known,",
+"result = _solve_chain(solvers, attempt, accept, [],"
+]
+]
+],
+[
+"F32",
+"slacks may be negative",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"constraints += [slack >= 0, slack <=",
+"constraints += [slack <="
+]
+]
+],
+[
+"F33",
+"phase 1 logs as the netting problem",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"labels={\"problem\": \"phase1\"}",
+"labels={\"problem\": \"netting\"}"
+]
+]
+],
+[
+"F34",
+"phase-1 failure text swapped",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"return None, _INFEASIBLE if result.outcome == \"infeasible\" else _ALL_FAILED",
+"return None, _ALL_FAILED if result.outcome == \"infeasible\" else _INFEASIBLE"
+]
+]
+],
+[
+"F35",
+"main failure text swapped",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"return kept(attempts, _INFEASIBLE if result.outcome == \"infeasible\" else _ALL_FAILED)",
+"return kept(attempts, _ALL_FAILED if result.outcome == \"infeasible\" else _INFEASIBLE)"
+]
+]
+],
+[
+"F36",
+"the main solve keeps the true limits",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"result = nearest(_enforced(relaxations))\n        attempts += result.attempts\n        if",
+"result = nearest({})\n        attempts += result.attempts\n        if"
+]
+]
+],
+[
+"F37",
+"phase 1 drops the vol cap",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"dropped=frozenset(important_first[i:]),",
+"dropped=frozenset(important_first[i:]) | {\"vol\"},"
+]
+]
+]
+]

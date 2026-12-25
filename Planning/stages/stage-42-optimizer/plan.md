@@ -237,7 +237,7 @@ def market_inputs(view, symbols, *, nav, as_of) -> MarketInputs
 - The caller keeps `w0 = Σ` pod books. Reconciling it with the ledger is Stage 52's.
 
 ### R16 Out of scope
-Kelly, cost hurdle, stops, hedges (43); RESIZE, VaR/CVaR, stress (44–46); CIO budgets (49); order caps (50); impact (51); audit events (55); alert channels (62); the risk-model bias (owner's decision pending).
+Kelly, cost hurdle, stops, hedges (43); RESIZE, VaR/CVaR, stress (44–46); CIO budgets (49); order caps (50); impact (51); audit events (55); alert channels (62); the risk-model bias (owner, 2026-12-24: a checkpoint after Stage 43 is `DONE` and before Stage 44 starts).
 
 ### R17 Deviations from the brief (list them in the hand-off note)
 - **Objective and solvers:** borrow on shorts only, the brief's `‖w‖₁·borrow` read with a rate of 0 on longs (R3). λ through the cone's dual (R2). A tie-break term is added (R2). SCS is added, and OSQP comes last, on a QP form that at level 2 is an approximation with an alert (R5; Task 8b, M4).
@@ -624,7 +624,7 @@ Hypothesis draws a seed and structural choices; numpy builds the arrays, valid b
 - [ ] Merge `main` into the branch if it has moved.
 - [ ] Run, in this chat, on the final commit: `uv run pytest tests/unit/portfolio/test_optimizer.py -q`, `uv run pytest -q`, `make check`, `make test-integration`. Raw output in `artifacts/`; read the exit lines.
 - [ ] `verification.md`: the evidence block; each acceptance criterion **and each brief task and in-scope bullet** with a test name or file; the in-model statement of R8. Leave the Audit block to the auditor.
-- [ ] `PROGRESS.md`: the hand-off note (what was built, the R17 deviations, the evidence summary, and **for later stages** (with the hand-off obligations at the end of Task 8c): 43 hedges enter as fixed holdings and Kelly applies per pod with `pod_mu`; 43 and 44 re-apply the attribution rule after they change the book; 44 uses `ConstraintSet` for RESIZE; 45 de-grosses through `LimitsConfig`; 49 sets the budgets; 52 reconciles `w0`; 62 routes the alerts). Update the Backlog items this stage closes or moves. The stage stays `IN PROGRESS`.
+- [ ] `PROGRESS.md`: the hand-off note (what was built, the R17 deviations, the evidence summary, and **for later stages** (with the hand-off obligations at the end of Tasks 8c and 8d; tell Stage 43 that the risk-model checkpoint follows it, before Stage 44): 43 hedges enter as fixed holdings and Kelly applies per pod with `pod_mu`; 43 and 44 re-apply the attribution rule after they change the book; 44 uses `ConstraintSet` for RESIZE; 45 de-grosses through `LimitsConfig`; 49 sets the budgets; 52 reconciles `w0`; 62 routes the alerts). Update the Backlog items this stage closes or moves. The stage stays `IN PROGRESS`.
 - [ ] Commit, push, CI, report.
 
 ### After Task 17
@@ -644,11 +644,11 @@ Hypothesis draws a seed and structural choices; numpy builds the arrays, valid b
 8. **Beta and sectors:** beta to SPY from the risk model; the 11 sector SPDRs count in their sector, other ETFs in none; unknown means not shortable; unusable ADV means shrink-only (R10).
 9. **New limits:** `max_turnover` 1.00 per call and `min_position` 0.0025. `max_turnover`, `cost_aversion` 2.0, `held_horizon_sessions` 21 and `dust_alert_share` 0.25 are judgements, not tuned (R14).
 10. **Dust** is dropped and re-solved at both levels; a failed re-solve keeps the last good book (R7, R9). It can remove one leg of a pair: reported and alerted, not solved here.
-11. **The risk-model bias is not corrected in this stage.** The model under-predicts risk by 6–10% on average (bias 1.856 in 2020). ±0.5% is in-model accuracy. The report shows the model's date and age. Raised with the owner on 2026-12-23; proposal: a checkpoint after Stage 43 and before Stage 56. The owner's decision is pending.
+11. **The risk-model bias is not corrected in this stage.** The model under-predicts risk by 6–10% on average (bias 1.856 in 2020). ±0.5% is in-model accuracy. The report shows the model's date and age. Raised with the owner on 2026-12-23; proposal: a checkpoint after Stage 43 and before Stage 56. Decided on 2026-12-24 ("Schedule the fix"): once Stage 43 is `DONE`, before Stage 44 starts.
 12. **Collision:** the brief's "Clarabel/OSQP" against a cone-constrained problem; resolved as in row 2.
 
 ## Backlog rows (Task 0b)
-- **Risk-model bias / volatility-regime adjustment** → a checkpoint after Stage 43 and before Stage 56 (owner's decision pending). Impact: medium to high in stressed years. Merge the older items that point it at Stage 42.
+- **Risk-model bias / volatility-regime adjustment** → a checkpoint once Stage 43 is `DONE`, before Stage 44 starts (owner, 2026-12-24). Impact: medium to high in stressed years. Merge the older items that point it at Stage 42.
 - **Market impact in the objective** → 51.
 - **Calibration of `max_turnover`, `cost_aversion` and `held_horizon_sessions`** by walk-forward → 54. Impact: medium.
 - **Pair structure in `PodProposal`,** so that dust and caps drop both legs together → 43 or a checkpoint. Impact: medium at low risk scalars.
