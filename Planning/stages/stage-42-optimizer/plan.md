@@ -95,6 +95,7 @@ Each pod is sized on its **own pod-alone posterior** (`expected_returns` with th
 - An exit is per pod: pod A's exit of X leaves pod B's X alone.
 - **`STANDING` (part 10, Task 8c): not due today, its last request stands.** The *request* is the pod's last level-1 book in today's weights, passed in `weights`; never its netted target, or the pod is cut again on every call. In this order: drop `closed` and unmodelled names; clip to the mandate (`max_weight`, side flags); clip each `shrink_only` name into `[min(0,w0), max(0,w0)]` (this clip holds for `WEIGHTS` pods too); multiply by `c = min(1, σ_p/σ, max_gross/gross)`, no solver, never up. A held name the request does not cover is closed as `not_proposed`, with an alert that names it. Turnover is measured from the current book.
 - The caller passes a request only for a pod it knows was **not due**. A pod that was due and silent gets none: a missing input never leads to buying.
+- **After a day without a usable word (part 10, B1):** when the pod was silent, sent a faulty proposal, or had a name clipped as shrink-only, what it held that day is its request from then on. It loses what the netting cut on that day (4–21% of its gross per missed day in simulation, once), and it does not buy back without a new proposal. The alternative, remembering the older request, would buy on the strength of a proposal the pod failed to renew. A pod whose solvers failed has a valid proposal: the caller sends that proposal again the next day.
 
 ### R7 Level 1
 - **View and held pods:** R2 over the pod's free names, with `w0` = the pod's book, subject to per-name bounds, `Σ|w| ≤ mandate.max_gross` and `σ(w) ≤ σ_p`. Bounds are the intersection of the fund single-name caps, `mandate.max_weight`, the side flags, the ADV cap, shortability and any shrink-only box. 0 is always feasible.
@@ -239,7 +240,13 @@ def market_inputs(view, symbols, *, nav, as_of) -> MarketInputs
 Kelly, cost hurdle, stops, hedges (43); RESIZE, VaR/CVaR, stress (44–46); CIO budgets (49); order caps (50); impact (51); audit events (55); alert channels (62); the risk-model bias (owner's decision pending).
 
 ### R17 Deviations from the brief (list them in the hand-off note)
-Borrow on shorts only (R3): the brief's `‖w‖₁·borrow`, read with a borrow rate of 0 on longs. OSQP last, on a QP form (R5). λ through the cone's dual (R2). No others.
+- **Objective and solvers:** borrow on shorts only, the brief's `‖w‖₁·borrow` read with a rate of 0 on longs (R3). λ through the cone's dual (R2). A tie-break term is added (R2). SCS is added, and OSQP comes last, on a QP form that at level 2 is an approximation with an alert (R5; Task 8b, M4).
+- **Vol target:** the brief says "scale to `target_vol × risk_scalar`". The fund is capped at `t` and never scaled up to it; a shortfall is reported (R8).
+- **Level 1:** the brief optimises every pod. Weight pods are only scaled down (R7), and so is a pod that is not due and asks for its last level-1 book (`STANDING`, part 10, R6).
+- **Dust:** a position below 0.25% can survive, listed in `dust_kept` with an alert, when the re-solve without it fails (R9).
+- **Shortability:** `is_shortable = False` bars every short, as in the brief. Where it is **unknown**, a held short may stay but not grow (part 10, R10).
+
+Checked against the brief in part 10. An executor that finds another adds it here through the orchestrator, and the auditor compares this list with the brief and the code.
 
 ### R18 Items hand-off 3 left open, settled (part 4)
 1. **Scaled Σ and realised vol (S:M10).** Task 6 tests that a model with Σ × c² gives weights × 1/c, which shows that a bias-corrected model can be injected later without touching this stage. The smoke run reports each book's realised vol over the next 21 sessions next to the ex-ante figure: in-sample, report only, never used to choose a value.
@@ -485,6 +492,23 @@ Two facts from the review. `σ(w) ≤ t_eff` cut two quiet correlated books on e
 
 **Hand-off obligations** (into the stage's hand-off note at Task 17): 43, quiet pods have no `mu`, and a cut made after the optimiser that will not apply itself again tomorrow (Kelly, hurdle, later 47–49) must lower the request by the same ratio, or it is bought back; Stage 44's RESIZE must **not** be fed back, or the fading returns; 45, stops go into `closed` once; 50 and 52, unfilled orders, marks and renamed symbols; 49 and 55, only the caller knows who was due; 56, keep the last report with its proposal dates.
 
+### Task 8d — the review of Tasks 8b, 8c and 9: decisions and fixes (part 10)
+Workflow `wf_45f3aa30-021`: two reviewers and a verifier on `31372a5`; 18 findings confirmed, 1 refuted (P-11). No wrong book: 300 random worlds, no breach by the oracle. Full text: `artifacts/task-8d/review.json` (copied by the executor). Where a finding and this list differ, this list wins.
+
+**Code**, test first:
+- [ ] **B2 (P-4, P-5): shortability notes come from what the pods ask,** not from the fund's net book. One alert per pod and cause that lists the names, and says covered, not opened, or kept because unknown. `not_shortable` goes into `closed` when a pod held the short, its level-1 book is still short and its `pod_targets` weight is 0. No alert for a pod that covers by itself. The word match behind `noted` goes. Pods of every status count when the flag is unknown.
+- [ ] **B3 (P-12):** after the shrink-only clip, a held name that ends at 0 is `not_proposed`, for `WEIGHTS` and `STANDING`, also in the `KEPT_BOOK` alert.
+- [ ] **B4 (P-6):** the silent-pod alert is raised whenever the pod holds something and its budget is above `_BUDGET_TOL`, whatever the builder says. Text: "no usable request today: the pod only holds". The test that pinned the hiding changes.
+- [ ] **B5:** `proposal_as_of` None raises `ValueError` before any solve for `OPTIMIZED`, `WEIGHTS`, `STANDING` and `FLAT`.
+- [ ] **B6:** a shrink-only held short has `mu = −borrow`, so the borrow fee never argues for covering it (held pods and view pods alike). Test at a half spread of 1 bp: the held book comes back unchanged.
+- [ ] **B7:** a failed pod scaled into its caps lists `pod_vol:<pod>` or `pod_gross:<pod>`.
+- [ ] **`vol_shortfall`** names the fund limits that bind, or says that none does.
+- [ ] **B1:** docstring of `OptimizerReport.pod_books`: for `HELD_*` and `KEPT_SOLVER_FAILED` it is what the pod holds, not a request.
+
+**Tests** (each kills the faults named in the finding): P-1 (the fund cap at scalars 1, 0.5 and 0.25 with two pods, budgets that sum to 0.6, the shortfall and the `KEPT_BOOK` alert at a lower scalar), P-3, P-7, P-8, P-9, P-10, P-13, and the three survivors the verifier added: P55 (pods' vols between `(1 − tolerance)·t` and `t`), P14, P05.
+
+**Records:** Decisions-log row for B1. Hand-off obligation for 55: after `KEPT_SOLVER_FAILED`, send the same proposal again.
+
 ### Task 9 — Vol targeting accuracy (brief task 4; R8; T:m9, N5)
 - [ ] One pod with budget 1, 50 names, scalar 1, 0.5 and 0.25: `|σ/t − 1| ≤ 0.005` for t = 10%, 5% and 2.5%; also assert ≤ 1e-5, which is what the method should give.
 - [ ] Two pods with equal budgets. Same views: level 2 scales to `t`, `vol` binds. Uncorrelated: `σ(s) = t` within 1e-5. Opposite: `σ < t`, and a `vol_shortfall` alert carries both numbers.
@@ -509,6 +533,7 @@ Two facts from the review. `σ(w) ≤ t_eff` cut two quiet correlated books on e
 - [ ] (g) **Hard-infeasible:** `net_max` = −0.05 and every name unshortable. `KEPT_BOOK`; the target equals `w0` exactly; `pod_targets =` the current books, `pod_books` the level-1 ones; an alert; the error log `optimizer.kept_book`; pending exits named in the alert and not applied.
 - [ ] (h) (a) with `relaxation_order: []`, and with `[style]`, gives `KEPT_BOOK`.
 - [ ] (i) Every solver failing, in phase 1 or in the main solve, gives `KEPT_BOOK`. OSQP is never called for a phase-1 problem.
+- [ ] (l) (part 10; `step-reviews/task-6/chain-REPORT.md` §5) **`_meets` with slacks.** A phase-1 problem has the weights and the slacks as variables, and `_meets` sets one variable only, so a point would be judged with unset or left-over slacks. It takes a mapping of variable to value, and every variable of the problem must be in it (else `ValueError`). Tests: a feasible point with its own slacks is accepted; the same point with a slack too small is refused; left-over slacks of an earlier solve change nothing; a missing variable raises.
 - [ ] (j) No infeasible problem raises. Hard limits hold at their true values in every `RELAXED` book, by the oracle.
 - [ ] (k) **Closing everything (part 10; M1, S5; amends R9's "All books empty: no solve, `OPTIMAL`").** The empty book is checked like any other. It passes: `OPTIMAL`, no solve, no `vol` in `binding_constraints`. Only turnover is breached: `RELAXED`, `turnover` recorded at `Σ|w0| + 2M`, no solver call (the slack is a constant). A hard band without 0 (`net_min > 0`, `net_max < 0`): `KEPT_BOOK`. The same three results when every name is pinned (`if not free.symbols` in `_net`), when two pods offset exactly, and for `FLAT`, `ZERO_BUDGET` and `WEIGHTS {}`. A 1 bp leftover gives the same status as none. With `relaxation_order: []` a close-out above the cap is `KEPT_BOOK`; `docs/optimizer.md` says so.
 
@@ -537,7 +562,8 @@ Hypothesis draws a seed and structural choices; numpy builds the arrays, valid b
 - [ ] Settings: `derandomize=True, deadline=None, max_examples=150`, `too_slow` suppressed. If it takes more than about 60 s, or Clarabel falls back in more than 1% of the solves, ask.
 
 ### Task 13 — Performance (brief task 6; T:m6, N11)
-- [ ] `world500`: 500 stocks, SPY, 11 SPDRs, 20 factors; view pods of 200, 60 and 12 names, a weight pod of 120 names in pairs (some legs below 0.25%), a weight pod of 40; overlapping names; a book of gross about 1.5.
+- [ ] `world500`: 500 stocks, SPY, 11 SPDRs, 20 factors; view pods of 300, 100 and 12 names, a weight pod of 120 names in pairs (some legs below 0.25%), a weight pod of 40; some names overlap, and **together the pods ask for all 500 stocks (assert it)**; a book of gross about 1.5. (Part 10: the pods were 200, 60 and 12, which with the weight pods is 432 names at most, so the brief's "500 names" was never solved.)
+- [ ] (part 10) **One solve with 500 variables:** `solve_mvo` on a fund-level set of the 500 stocks with every family of R10, < 3.0 s, also marked `timing` and listed. Needed because dust leaves level 2 of `world500` with fewer variables; record how many it has.
 - [ ] `test_optimize_500_names_under_3s` (`@pytest.mark.timing`, a module-level `def`, listed in `test_toolchain.py::TIMING_TESTS`): one warm-up call on **different** data, then one full `optimize` < 3.0 s. It checks that `report.dust` is not empty and that the `_run_solver` spy counted more calls than view pods + 1.
 - [ ] The same budget for a turnover-infeasible book: `RELAXED` and < 3.0 s.
 - [ ] SCS alone on `world500`: post-check passed. Record its time; if it is above 3 s or not `optimal`, ask.
@@ -554,7 +580,7 @@ Hypothesis draws a seed and structural choices; numpy builds the arrays, valid b
 ### Task 14 — Builders, API, docs (R6, R11, R15; T:m2, S:M1–M3, S:m3, S:m5, S:m9, C2, C4, C7–C9, C11, C18)
 - [ ] `pod_posteriors` equals `expected_returns` called with that pod's proposal alone; weight pods and pods without a proposal have none.
 - [ ] `pod_inputs`: **one test per row of both R6 tables**, each asserting status, reason, box and alert. Every drop reason is tested with and without another placed view. Ages: `max_weight_proposal_age_sessions` 0 accepts the same day and holds the day before; a proposal or book dated tomorrow raises `LookAheadError`. Budgets come from the config or the override.
-- [ ] The shared ADV-coverage helper in `quant/metrics/liquidity.py`; `liquidity_from_view` keeps its results (its tests stay unchanged). `market_inputs` with a fake `DataView`: coverage just below and at the minimum; ADV 0; a blocked symbol; `DataError` on shortability means not shortable; reindexed to `symbols`; (part 5) `shortable` holds real booleans, because a text such as "N" would read as shortable.
+- [ ] The shared ADV-coverage helper in `quant/metrics/liquidity.py`; `liquidity_from_view` keeps its results (its tests stay unchanged). `market_inputs` with a fake `DataView`: coverage just below and at the minimum; ADV 0; a blocked symbol; (part 10, P-2) a `DataError` on shortability means **unknown**, so a held short stays and does not grow (test it through `market_inputs` and `optimize`); reindexed to `symbols`; (part 5) `shortable` holds real booleans for the known names, because a text such as "N" would read as shortable, and NaN for the unknown ones, never False.
 - [ ] `atlas.portfolio` exports: `STAGE_42_OPTIMIZER`, `STAGE_42_CONSTRAINTS`, `STAGE_42_VOL_TARGET` in `test_public_api`. Every public callable has a docstring with units; each module docstring has `**Units.**` and `**The maths**`.
 - [ ] **`standing_request` and `pod_inputs(standing=…)` (part 10).** `W = report.pod_books[pod]` of the last run, whatever its status. A name with a non-zero `pod_targets` weight that the pod no longer holds leaves the request (stopped, rejected or never filled); a name the netting cut to 0 stays. `marks` = price now / price then × NAV then / NAV now, both prices read today from one split-adjusted series; a name without a mark keeps its weight and goes into `shrink_only` with an alert. Tests: one per new R6 row; 10 sessions stand and 11 give `HELD_NO_PROPOSAL`; `proposed_on` tomorrow raises; an expired horizon closes the name as `expired`; removed, cut-to-0 and partly filled names; a 1:10 reverse split leaves the request unchanged; a missing mark never grows a name.
 - [ ] **`docs/optimizer.md`:** (part 10: also the standing request, and that the turnover cap delays a build and does not limit it) the objective and λ, the two levels, budgets and the fund cap `t`, the R6 tables, families and relaxation, what `KEPT_BOOK` does, the alerts, the config keys, and the limits: ±0.5% is **in-model** accuracy; the model has under-predicted risk by 6–10% on average (bias 1.856 in 2020); snapshots are month-end; the turnover cap is per call; dust can break pairs; a hedge view gets no weight when gross binds first. `test_optimizer_docs.py` pins the headings and the in-model sentence.
@@ -598,12 +624,12 @@ Hypothesis draws a seed and structural choices; numpy builds the arrays, valid b
 - [ ] Merge `main` into the branch if it has moved.
 - [ ] Run, in this chat, on the final commit: `uv run pytest tests/unit/portfolio/test_optimizer.py -q`, `uv run pytest -q`, `make check`, `make test-integration`. Raw output in `artifacts/`; read the exit lines.
 - [ ] `verification.md`: the evidence block; each acceptance criterion **and each brief task and in-scope bullet** with a test name or file; the in-model statement of R8. Leave the Audit block to the auditor.
-- [ ] `PROGRESS.md`: the hand-off note (what was built, the R17 deviations, the evidence summary, and **for later stages:** 43 hedges enter as fixed holdings and Kelly applies per pod with `pod_mu`; 43 and 44 re-apply the attribution rule after they change the book; 44 uses `ConstraintSet` for RESIZE; 45 de-grosses through `LimitsConfig`; 49 sets the budgets; 52 reconciles `w0`; 62 routes the alerts). Update the Backlog items this stage closes or moves. The stage stays `IN PROGRESS`.
+- [ ] `PROGRESS.md`: the hand-off note (what was built, the R17 deviations, the evidence summary, and **for later stages** (with the hand-off obligations at the end of Task 8c): 43 hedges enter as fixed holdings and Kelly applies per pod with `pod_mu`; 43 and 44 re-apply the attribution rule after they change the book; 44 uses `ConstraintSet` for RESIZE; 45 de-grosses through `LimitsConfig`; 49 sets the budgets; 52 reconciles `w0`; 62 routes the alerts). Update the Backlog items this stage closes or moves. The stage stays `IN PROGRESS`.
 - [ ] Commit, push, CI, report.
 
 ### After Task 17
 1. The orchestrator starts the auditor (`claude-sonnet-5-6`, `high`). `FAIL`: fixes test-first by an executor, then a re-audit.
-2. `PASS`: the orchestrator decides `DONE`. An executor ticks the box, commits `stage-42: Portfolio optimizer (cvxpy)`, merges into `main`, re-runs `uv run pytest -q` and `make check` on the merged result, pushes both, checks CI and records the hashes (Rule 6A).
+2. `PASS`: the orchestrator decides `DONE`. An executor changes the Result line of `verification.md` from `NOT YET VERIFIED` to `ALL CRITERIA VERIFIED` (Stage 43's gate check looks for these words, Rule 4.4; only when every box above it is ticked with evidence), ticks the box, commits `stage-42: Portfolio optimizer (cvxpy)`, merges into `main`, re-runs `uv run pytest -q` and `make check` on the merged result, pushes both, checks CI and records the hashes (Rule 6A).
 
 ---
 

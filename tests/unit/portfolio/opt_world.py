@@ -151,7 +151,7 @@ def market(
 ) -> "MarketInputs":
     """`MarketInputs` at `AS_OF`: a number or bool applies to every name; a mapping only to the
     names it lists (so a name can be missing). A NaN shortable flag is kept as NaN: it means
-    not shortable."""
+    unknown."""
     from atlas.portfolio.constraints import MarketInputs
 
     adv_map = adv if isinstance(adv, Mapping) else dict.fromkeys(symbols, adv)
@@ -212,8 +212,9 @@ def standing_pod(pod: str, weights: Mapping[str, float], **kw: Any) -> "PodInput
 def held_pod(
     pod: str, book: Mapping[str, float], *, status: str = "HELD_NO_PROPOSAL", **kw: Any
 ) -> "PodInput":
-    """A pod that holds its `book`."""
-    return _pod(pod, status, book=dict(book), proposal_as_of=None, **kw)
+    """A pod that holds its `book`. A `FLAT` pod comes from a proposal, so it is dated."""
+    kw.setdefault("proposal_as_of", AS_OF if status == "FLAT" else None)
+    return _pod(pod, status, book=dict(book), **kw)
 
 
 def world500(seed: int) -> "tuple[RiskModel, MarketInputs, dict[str, str]]":

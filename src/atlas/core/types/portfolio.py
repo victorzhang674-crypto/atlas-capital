@@ -261,6 +261,9 @@ class OptimizerReport(AtlasModel):
     pod's share of the fund book), `pod_vols`, `pod_vol_budgets`, `pod_risk_aversion`
     (lambda, per unit of variance) and `dust_gross` (gross lost to dust).
 
+    `pod_books` is what a pod asked for, except where it asked for nothing: for the `HELD_*`
+    statuses and `KEPT_SOLVER_FAILED` it is what the pod holds, not a request.
+
     For a `KEPT_BOOK` report, `pod_status`, `pod_books`, `pod_vols` and the vol targets describe
     what was asked, not the kept book (`pod_targets`); `pod_vols` belongs to `pod_books`, never
     to `pod_targets`.

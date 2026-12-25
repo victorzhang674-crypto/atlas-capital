@@ -854,7 +854,7 @@ def test_shortability_does_not_lower_a_positive_box_floor() -> None:
     assert bounds_of(cs, "S000") == (0.01, 0.03)
 
 
-def test_a_nan_shortable_flag_means_not_shortable() -> None:
+def test_a_nan_shortable_flag_means_unknown() -> None:
     model = small_model()
     short: dict[str, bool | float] = dict.fromkeys(model.symbols, True)
     short["S000"] = math.nan

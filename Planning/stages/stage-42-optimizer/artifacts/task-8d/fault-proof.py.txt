@@ -1,0 +1,66 @@
+"""Task 8d fault proof: each fault of the reviewers (and of this task's code) injected into a
+throwaway copy under $TMPDIR; run from the repository root. Reads faults.json next to itself."""
+import json, os, re, shutil, subprocess, sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from queue import Queue
+ROOT = Path.cwd()
+WORK = Path(os.environ["TMPDIR"]) / "fp8d" / "copies"
+TESTS = [f"tests/unit/portfolio/test_{n}.py" for n in ("optimizer", "constraints")]
+F = json.loads(Path(sys.argv[1]).read_text())
+want = sys.argv[2:]
+
+def one(fault, pool):
+    ident, name, edits = fault
+    for path, old, _ in edits:
+        if old not in (ROOT / path).read_text():
+            return ident, name, "NO MATCH", ""
+    copy = pool.get()
+    try:
+        originals = {path: (ROOT / path).read_text() for path, _, _ in edits}
+        changed = dict(originals)
+        for path, old, new in edits:
+            changed[path] = changed[path].replace(old, new, 1)
+        for path, text in changed.items():
+            (copy / path).write_text(text)
+        env = os.environ | {"PYTHONPATH": str(copy / "src"), "PYTHONDONTWRITEBYTECODE": "1"}
+        run = subprocess.run([sys.executable, "-m", "pytest", "-x", "-q", "-p", "no:cacheprovider", *TESTS],
+                             cwd=copy, env=env, capture_output=True, text=True, timeout=600)
+        for path, text in originals.items():
+            (copy / path).write_text(text)
+        if run.returncode == 0:
+            return ident, name, "SURVIVES", ""
+        first = re.search(r"^(?:FAILED|ERROR) (\S+)", run.stdout, flags=re.M)
+        if run.returncode != 1 or first is None:
+            return ident, name, f"BROKEN rc={run.returncode}", ""
+        return ident, name, "killed", first.group(1).split("::", 1)[-1]
+    finally:
+        pool.put(copy)
+
+pool = Queue()
+for i in range(4):
+    copy = WORK / str(i)
+    shutil.rmtree(copy, ignore_errors=True)
+    copy.mkdir(parents=True)
+    for n in ("src", "tests", "config"):
+        shutil.copytree(ROOT / n, copy / n, ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copy(ROOT / "pyproject.toml", copy)
+    pool.put(copy)
+env0 = os.environ | {"PYTHONPATH": str(WORK / "0" / "src"), "PYTHONDONTWRITEBYTECODE": "1"}
+probe = subprocess.run([sys.executable, "-c", "import atlas.portfolio.optimizer as m; print(m.__file__)"],
+                       cwd=WORK / "0", env=env0, capture_output=True, text=True).stdout.strip()
+assert "fp8d/copies/0" in probe, probe
+control = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", *TESTS],
+                         cwd=WORK / "0", env=env0, capture_output=True, text=True)
+assert control.returncode == 0, control.stdout[-500:]
+todo = [f for f in F if not want or f[0] in want]
+with ThreadPoolExecutor(4) as ex:
+    results = list(ex.map(lambda f: one(f, pool), todo))
+print(f"control (unmodified copy): {control.stdout.strip().splitlines()[-1]}")
+totals = {}
+for r in results:
+    totals[r[2]] = totals.get(r[2], 0) + 1
+print(f"faults: {len(results)}; " + ", ".join(f"{k}: {v}" for k, v in sorted(totals.items())))
+print("\n| Fault | What | Result | First test that failed |\n|---|---|---|---|")
+for r in results:
+    print("| " + " | ".join(r) + " |")

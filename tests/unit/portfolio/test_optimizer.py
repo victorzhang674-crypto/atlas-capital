@@ -3768,6 +3768,9 @@ def test_shrink_only_and_closed_names_of_a_request(
     )
     out = run([pod], model)
     assert out.report.pod_books["h"] == expected
+    if held != 0.0 and not expected:
+        reason = "exit" if "closed" in kw else "not_proposed"
+        assert out.report.closed == {reason: ("S000",)}
 
 
 def test_a_silent_pod_buys_nothing_when_room_is_freed_and_says_so() -> None:
@@ -3776,15 +3779,18 @@ def test_a_silent_pod_buys_nothing_when_room_is_freed_and_says_so() -> None:
     pods = [held_pod("h", held), weight_pod("t", {}, book=trading)]
     out = run(pods, model, config=cfg(net_max=0.30))
     assert out.report.pod_targets["h"] == held
-    assert any(a.startswith("pod h:") and "no proposal" in a for a in out.report.alerts)
+    assert any(a.startswith("pod h:") and "no usable request" in a for a in out.report.alerts)
     empty = run([held_pod("e", {})], model)
     assert empty.report.alerts == ()
 
 
-def test_an_alert_of_the_builder_replaces_the_default_one() -> None:
+def test_an_alert_of_the_builder_does_not_hide_that_the_pod_only_holds() -> None:
     model = two_stock_world()
     pod = held_pod("h", {"S000": 0.02}, alerts=("the standing request is too old",))
-    assert run([pod], model).report.alerts == ("pod h: the standing request is too old",)
+    assert run([pod], model).report.alerts == (
+        "pod h: the standing request is too old",
+        "pod h: no usable request today: the pod only holds",
+    )
 
 
 @pytest.mark.parametrize("scalar", [1.0, 0.25])
@@ -3871,6 +3877,7 @@ def test_a_failed_pods_book_is_scaled_into_its_caps_and_its_closings_applied(
     out = run([failed, healthy], model, config=cfg(target_vol_annual=t))
     assert out.report.pod_status["f"] == PodStatus.KEPT_SOLVER_FAILED
     assert out.report.closed == {"exit": ("S002",)}
+    assert ("pod_vol:f" in out.report.binding_constraints) is over
     scale = min(1.0, 0.5 * t / vol)
     assert (scale < 1) is over
     assert out.report.pod_books["f"] == pytest.approx(
@@ -3889,6 +3896,7 @@ def test_a_failed_pod_is_scaled_to_its_gross_cap(monkeypatch: pytest.MonkeyPatch
     pod = view_pod("f", {"S000": 0.1}, book=book, mandate=PodMandate(max_gross=0.2))
     out = run([pod], model)
     assert out.report.pod_books["f"] == pytest.approx({"S000": 0.15, "S001": -0.05}, rel=1e-12)
+    assert "pod_gross:f" in out.report.binding_constraints
     (mine,) = [a for a in out.report.alerts if a.startswith("pod f:")]
     assert "0.5" in mine
 
@@ -3999,3 +4007,493 @@ def test_t9_a_kept_book_raises_no_shortfall() -> None:
     out = run(pods, model, mk=mk, config=cfg(net_max=-0.05, target_vol_annual=0.10))
     assert out.report.status == OptimizerStatus.KEPT_BOOK
     assert shortfalls(out) == []
+
+
+# Task 8d: the review of Tasks 8b, 8c and 9
+
+
+def alerts_with(out: OptimizerResult, *words: str) -> list[str]:
+    return [a for a in out.report.alerts if all(word in a for word in words)]
+
+
+def bars(*names: str) -> Any:
+    model = two_stock_world()
+    flags = {**dict.fromkeys(model.symbols, True), **dict.fromkeys(names, False)}
+    return market(model.symbols, shortable=flags)
+
+
+def unknowns(*names: str) -> Any:
+    model = two_stock_world()
+    return market(model.symbols, shortable={s: True for s in model.symbols if s not in names})
+
+
+def test_b2_a_pod_that_covers_by_itself_gets_no_shortability_note() -> None:
+    model = two_stock_world()
+    exits = held_pod("h", {"S000": 0.03, "S001": -0.02}, closed={"S001": "exit"})
+    left_out = weight_pod("h", {"S000": 0.03}, book={"S001": -0.02})
+    flat = held_pod("h", {"S001": -0.02}, status="FLAT")
+    for flags in (bars("S001"), unknowns("S001")):
+        for pod, closed in (
+            (exits, {"exit": ("S001",)}),
+            (left_out, {"not_proposed": ("S001",)}),
+            (flat, {"not_proposed": ("S001",)}),
+        ):
+            out = run([pod], model, mk=flags)
+            assert out.report.closed == closed
+            assert alerts_with(out, "shortab") == []
+
+
+def test_b2_a_positive_view_on_a_held_short_covers_by_itself() -> None:
+    model = two_stock_world()
+    pod = view_pod("v", {"S001": 0.5}, book={"S001": -0.03})
+    out = run([pod], model, mk=bars("S001"))
+    assert alerts_with(out, "shortable") == []
+
+
+def test_b2_a_forced_cover_is_recorded_when_the_fund_nets_to_nothing() -> None:
+    model = two_stock_world()
+    pods = [
+        standing_pod("a", {"S000": 0.01, "S001": -0.02}, book={"S001": -0.02}),
+        held_pod("b", {"S001": 0.02}, closed={"S001": "exit"}),
+    ]
+    for flags in (bars("S001"), unknowns("S001")):
+        out = run(pods, model, mk=flags)
+        assert out.report.pod_targets["a"].get("S001", 0.0) == 0.0
+        assert out.report.closed["not_shortable"] == ("S001",)
+        (mine,) = alerts_with(out, "pod a:", "S001")
+        assert "covered" in mine
+
+
+def test_b2_a_held_pods_unknown_short_that_netting_covers_is_recorded() -> None:
+    model = two_stock_world()
+    pods = [
+        held_pod("a", {"S000": 0.01, "S001": -0.02}),
+        held_pod("b", {"S001": 0.02}, closed={"S001": "exit"}),
+    ]
+    out = run(pods, model, mk=unknowns("S001"))
+    assert out.report.closed["not_shortable"] == ("S001",)
+    (mine,) = alerts_with(out, "pod a:", "S001")
+    assert "covered" in mine and "unknown" in mine
+
+
+def test_b2_one_pods_view_does_not_hide_another_pods_covered_short() -> None:
+    model = two_stock_world()
+    pods = [
+        view_pod("a", {"S001": -0.3, "S002": 0.1}),
+        weight_pod("b", {"S000": 0.02, "S001": -0.02}, book={"S001": -0.02}),
+    ]
+    out = run(pods, model, mk=bars("S001"))
+    assert alerts_with(out, "pod a:", "no short is opened", "S001")
+    assert alerts_with(out, "pod b:", "covered", "S001")
+
+
+def test_b2_a_mandate_alert_does_not_hide_a_shortability_alert() -> None:
+    model = two_stock_world()
+    pods = [
+        standing_pod(
+            "h", {"S001": -0.01, "S002": 0.01}, book={"S002": 0.01},
+            mandate=PodMandate(max_gross=4, short_allowed=False),
+        ),
+        weight_pod("w", {"S000": 0.03, "S001": -0.02}),
+    ]  # fmt: skip
+    for flags in (bars("S001"), unknowns("S001")):
+        out = run(pods, model, mk=flags)
+        assert alerts_with(out, "pod h:", "mandate", "S001")
+        assert alerts_with(out, "pod w:", "S001", "short")
+
+
+def test_b2_one_alert_per_pod_and_cause_lists_the_names() -> None:
+    model = two_stock_world()
+    book = {"S001": -0.02, "S002": -0.02, "S003": -0.01}
+    out = run([held_pod("h", book)], model, mk=bars("S001", "S002"))
+    (covered,) = alerts_with(out, "not shortable")
+    assert covered == "pod h: not shortable, the held short is covered: S001, S002"
+
+
+@pytest.mark.parametrize("flags", [bars, unknowns], ids=["barred", "unknown"])
+def test_b2_a_held_pod_says_a_short_once(flags: Callable[..., Any]) -> None:
+    model = two_stock_world()
+    pod = held_pod("h", {"S001": -0.02}, status="HELD_STALE_WEIGHTS")
+    assert len(alerts_with(run([pod], model, mk=flags("S001")), "S001")) == 1
+
+
+def test_b2_a_long_sold_by_one_pod_is_no_forced_cover() -> None:
+    model = two_stock_world()
+    pods = [
+        held_pod("a", {"S001": 0.02}, status="FLAT"),
+        weight_pod("b", {"S001": -0.02}),
+    ]
+    assert run(pods, model, mk=bars("S001")).report.closed == {"not_proposed": ("S001",)}
+    turned = weight_pod("a", {"S001": 0.02}, book={"S001": -0.02})
+    out = run([turned], model, mk=bars("S001"))
+    assert out.report.closed == {} and out.target.weights == {"S001": 0.02}
+
+
+@pytest.mark.parametrize("status", ["WEIGHTS", "STANDING"])
+@pytest.mark.parametrize("asked", [0.0, -0.02], ids=["zero", "other_side"])
+def test_b3_a_held_name_that_ends_at_zero_is_not_proposed(status: str, asked: float) -> None:
+    model = two_stock_world()
+    pod = dataclasses.replace(
+        standing_pod(
+            "h", {"S000": asked, "S001": 0.02}, book={"S000": 0.02},
+            shrink_only=frozenset({"S000"}),
+        ),
+        status=PodStatus(status),
+    )  # fmt: skip
+    out = run([pod], model)
+    assert out.report.closed == {"not_proposed": ("S000",)}
+    kept = run([pod], model, mk=market(model.symbols, shortable=False), config=cfg(net_max=-0.05))
+    assert kept.report.status == OptimizerStatus.KEPT_BOOK
+    assert "pod h: not_proposed S000" in kept.report.alerts[-1]
+
+
+@pytest.mark.parametrize("budget", [0.0, 1e-10])
+def test_b4_a_silent_pod_with_no_budget_does_not_say_it_holds(budget: float) -> None:
+    model = two_stock_world()
+    out = run([held_pod("h", {"S000": 0.03}, budget=budget)], model)
+    assert out.report.closed == {"zero_budget": ("S000",)}
+    assert out.report.alerts == ()
+
+
+@pytest.mark.parametrize("status", ["OPTIMIZED", "WEIGHTS", "STANDING", "FLAT"])
+def test_b5_a_request_without_a_date_raises_before_any_solve(
+    status: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    model = two_stock_world()
+    no_solve(monkeypatch)
+    pod = dataclasses.replace(
+        view_pod("a", {"S000": 0.1}), status=PodStatus(status), weights={}, proposal_as_of=None
+    )
+    with pytest.raises(ValueError, match="proposal_as_of"):
+        run([pod], model)
+
+
+@pytest.mark.parametrize("status", ["HELD_NO_PROPOSAL", "view"])
+def test_b6_the_borrow_fee_never_argues_for_covering_a_shrink_only_short(status: str) -> None:
+    model = two_stock_world()
+    base = shipped()
+    costs = base.backtest.costs.model_copy(update={"half_spread_bps": 1.0})
+    config = base.model_copy(update={"backtest": base.backtest.model_copy(update={"costs": costs})})
+    book = {f"S{i:03d}": (0.03 if i < 6 else -0.029) for i in range(12)}
+    if status == "view":
+        pod = view_pod("v", {"S000": 0.0}, book=book, shrink_only=frozenset(book) - {"S000"})
+    else:
+        pod = held_pod("v", book)
+    out = run([pod], model, config=config)
+    shorts = {s: v for s, v in book.items() if v < 0}
+    assert {s: v for s, v in out.report.pod_books["v"].items() if v < 0} == shorts
+
+
+def test_b7_the_two_pod_shortfall_names_the_fund_limits_or_says_none() -> None:
+    model = two_stock_world()
+    mu = mu_of(1, STOCKS12)
+    pods = [view_pod("a", mu), view_pod("b", {s: -v for s, v in mu.items() if s != "S000"})]
+    (alert,) = shortfalls(run(pods, model, config=cfg(target_vol_annual=0.10)))
+    assert alert.endswith("; no fund limit binds")
+    (cut,) = shortfalls(run(pods, model, config=cfg(target_vol_annual=0.10, max_gross=0.02)))
+    assert "; fund limits binding: gross" in cut
+
+
+# Tests only: P-1, the fund cap at lower scalars
+
+
+@pytest.mark.parametrize("scalar", [1.0, 0.5, 0.25])
+@pytest.mark.parametrize("share", [0.5, 0.3], ids=["budgets_1", "budgets_0.6"])
+def test_p1_the_fund_is_held_to_the_scaled_target(scalar: float, share: float) -> None:
+    model = two_stock_world()
+    mu = mu_of(1, STOCKS12)
+    pods = [view_pod("a", mu, budget=share), view_pod("b", mu, budget=share)]
+    out = run(pods, model, scalar=scalar, config=cfg(target_vol_annual=0.10))
+    pods_alone = math.sqrt(share) * 0.10 * scalar * 2
+    expected = min(0.10 * scalar, pods_alone)
+    assert vol_of(model, out.target.weights) == pytest.approx(expected, rel=1e-5)
+    assert ("vol" in out.report.binding_constraints) is (pods_alone > 0.10 * scalar)
+
+
+def test_p1_the_shortfall_and_the_kept_alert_use_the_scaled_target() -> None:
+    model = two_stock_world()
+    mu = mu_of(1, STOCKS12)
+    pods = [view_pod("a", mu), view_pod("b", {s: -v for s, v in mu.items() if s != "S000"})]
+    (alert,) = shortfalls(run(pods, model, scalar=0.5, config=cfg(target_vol_annual=0.10)))
+    assert "the target 0.0500" in alert
+    vol = vol_of(model, {"S000": 0.3})
+    out = run(
+        [held_pod("a", {"S000": 0.3})], model, scalar=0.25,
+        mk=market(model.symbols, shortable=False),
+        config=cfg(net_max=-0.05, target_vol_annual=2 * vol),
+    )  # fmt: skip
+    assert f"is above the fund target {0.5 * vol:.4f}" in out.report.alerts[-1]
+
+
+# P-3: the mandate clip and the order of the steps
+
+
+def test_p3_the_mandate_clips_shorts_bars_longs_and_comes_before_the_scale() -> None:
+    model = two_stock_world()
+    short = standing_pod("h", {"S000": -0.1}, mandate=PodMandate(max_gross=4, max_weight=0.04))
+    assert run([short], model).report.pod_books["h"] == {"S000": -0.04}
+    no_long = standing_pod(
+        "h", {"S000": 0.1, "S001": -0.03}, mandate=PodMandate(max_gross=4, long_allowed=False)
+    )
+    assert run([no_long], model).report.pod_books["h"] == {"S001": -0.03}
+    both = standing_pod(
+        "h", {"S000": 0.5, "S001": 0.1}, mandate=PodMandate(max_gross=0.2, max_weight=0.1)
+    )
+    assert run([both], model).report.pod_books["h"] == pytest.approx(
+        {"S000": 0.1, "S001": 0.1}, rel=1e-12
+    )
+
+
+# P-7 to P-13
+
+
+def test_p7_a_kept_day_reports_the_level_1_vols_and_no_false_warning() -> None:
+    model = two_stock_world()
+    mk = market(model.symbols, shortable=False)
+    pods = [
+        held_pod("f", {"S000": 0.03}, status="FLAT"),
+        weight_pod("g", {"S001": 0.01}, book={"S001": 0.02}),
+    ]
+    config = cfg(net_max=-0.05)
+    out = run(pods, model, mk=mk, config=config)
+    assert out.report.status == OptimizerStatus.KEPT_BOOK
+    assert out.report.pod_vols == pytest.approx(
+        {"f": 0.0, "g": vol_of(model, {"S001": 0.01})}, abs=1e-12
+    )
+    assert "above" not in out.report.alerts[-1]
+    lost = run([held_pod("a", {"S000": 0.01, "ZZZ": 0.01})], model, mk=mk, config=config)
+    assert "unmodelled ZZZ" in lost.report.alerts[-1]
+
+
+@pytest.mark.parametrize(
+    ("mu", "mandate", "unknown", "word"),
+    [
+        ({"S000": -0.2, "S001": 0.1}, PodMandate(max_gross=4), True, "unknown"),
+        (
+            {"S000": 0.2, "S001": -0.1},
+            PodMandate(max_gross=4, long_allowed=False),
+            False,
+            "mandate",
+        ),
+        (
+            {"S000": -0.2, "S001": 0.1},
+            PodMandate(max_gross=4, short_allowed=False),
+            False,
+            "mandate",
+        ),
+    ],
+    ids=["unknown_wanted_short", "barred_wanted_long", "barred_wanted_short"],
+)
+def test_p8_a_view_that_wants_a_barred_or_unknown_side_is_alerted(
+    mu: dict[str, float], mandate: PodMandate, unknown: bool, word: str
+) -> None:
+    model = two_stock_world()
+    mk = unknowns("S000") if unknown else None
+    out = run([view_pod("v", mu, mandate=mandate)], model, mk=mk)
+    assert alerts_with(out, "pod v:", "S000", word)
+
+
+def test_p8_a_closing_keeps_its_own_reason() -> None:
+    model = two_stock_world()
+    sold_long = view_pod("v", {"S001": -0.5}, book={"S001": 0.03})
+    out = run([sold_long], model, mk=bars("S001"))
+    assert "S001" not in out.report.pod_books["v"] and out.report.closed == {}
+    covered = view_pod(
+        "v", {"S001": 0.5}, book={"S001": -0.03},
+        mandate=PodMandate(max_gross=4, long_allowed=False),
+    )  # fmt: skip
+    out = run([covered], model)
+    assert "S001" not in out.report.pod_books["v"] and out.report.closed == {}
+
+
+def test_p9_level_2_holds_a_name_with_unusable_adv_to_shrinking() -> None:
+    model = two_stock_world()
+    adv = {**dict.fromkeys(model.symbols, 1e12), "S000": math.nan}
+    pod = weight_pod("w", {"S000": 0.05, "S001": -0.01}, book={"S000": 0.01})
+    out = run([pod], model, mk=market(model.symbols, adv=adv))
+    assert out.target.weights["S000"] == pytest.approx(0.01, abs=1e-6)
+
+
+def test_p10_a_fallback_at_level_1_is_no_alert(monkeypatch: pytest.MonkeyPatch) -> None:
+    model = two_stock_world()
+    original = optimizer._run_solver
+
+    def fake(problem: cp.Problem, solver: str, **settings: Any) -> str:
+        return "solver_error" if solver == "CLARABEL" else original(problem, solver, **settings)
+
+    monkeypatch.setattr(optimizer, "_run_solver", fake)
+    out = run([view_pod("a", mu_of(1, STOCKS12))], model, config=cfg(target_vol_annual=0.1))
+    assert out.report.solver_attempts[:1] == ("a:CLARABEL:solver_error",)
+    assert out.report.pod_status["a"] == PodStatus.OPTIMIZED and out.report.alerts == ()
+
+
+def test_p13_shortfall_is_logged_and_its_tolerance_is_the_configs() -> None:
+    model = two_stock_world()
+    with capture_logs() as logs:
+        out = run(
+            [weight_pod("a", {"S000": 0.5}), weight_pod("b", {"S000": -0.45})],
+            model, config=cfg(target_vol_annual=0.1),
+        )  # fmt: skip
+    assert shortfalls(out)
+    assert any("vol_shortfall" in r["message"] for r in logs if r["event"] == "optimizer.alert")
+    mu = mu_of(1, STOCKS12)
+    base = cfg(target_vol_annual=0.1)
+    loose_tol = base.portfolio.optimizer.model_copy(update={"vol_tolerance": 0.97})
+    portfolio = base.portfolio.model_copy(update={"optimizer": loose_tol})
+    pods = [view_pod("a", mu), view_pod("b", {s: -v for s, v in mu.items() if s != "S000"})]
+    assert shortfalls(run(pods, model, config=base))
+    assert not shortfalls(run(pods, model, config=base.model_copy(update={"portfolio": portfolio})))
+
+
+def test_p13_a_failed_pod_with_nothing_still_says_so(monkeypatch: pytest.MonkeyPatch) -> None:
+    model = two_stock_world()
+    monkeypatch.setattr(optimizer, "_run_solver", lambda p, s, **k: "solver_error")
+    out = run([view_pod("a", mu_of(1, STOCKS12))], model)
+    assert alerts_with(out, "pod a", "every solver failed")
+
+
+def test_p13_any_scaling_of_osqps_book_is_called_an_approximation() -> None:
+    model = two_stock_world()
+    half = {"S000": 0.1, "S001": -0.06, "S002": 0.08}
+    plain = run(
+        [weight_pod("a", half), weight_pod("b", half)], model,
+        config=with_solvers(cfg(net_max=0.2), "OSQP"),
+    )  # fmt: skip
+    assert not alerts_with(plain, "approximation")
+    t = 0.998 * vol_of(model, plain.target.weights)  # a cut of 0.2%
+    out = run(
+        [weight_pod("a", half), weight_pod("b", half)], model,
+        config=with_solvers(cfg(net_max=0.2, target_vol_annual=t), "OSQP"),
+    )  # fmt: skip
+    assert out.report.solver == "OSQP" and alerts_with(out, "approximation")
+
+
+def test_p13_an_exit_of_a_zero_budget_pod_stays_an_exit() -> None:
+    model = two_stock_world()
+    pod = held_pod("a", {"S000": 0.01, "S001": 0.01}, budget=0.0, closed={"S000": "exit"})
+    assert run([pod], model).report.closed == {"exit": ("S000",), "zero_budget": ("S001",)}
+
+
+def test_p13_every_uncovered_held_name_is_alerted() -> None:
+    model = two_stock_world()
+    book = {"S000": 0.03, "S001": 0.02, "S002": 0.02}
+    out = run([standing_pod("h", {"S000": 0.03}, book=book)], model)
+    assert alerts_with(out, "S001") and alerts_with(out, "S002")
+
+
+def test_p13_a_missing_benchmark_is_not_an_error_with_nothing_held() -> None:
+    model = two_stock_world()
+    nospy = dataclasses.replace(model, symbols=(*model.symbols[:-1], "QQQ"), etfs=("QQQ",))
+    assert run([held_pod("h", {})], nospy).report.status == OptimizerStatus.OPTIMAL
+
+
+@pytest.mark.parametrize("kind", ["weight", "held"])
+def test_p05_a_missing_benchmark_raises_before_any_solve(
+    kind: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    model = two_stock_world()
+    nospy = dataclasses.replace(model, symbols=(*model.symbols[:-1], "QQQ"), etfs=("QQQ",))
+    no_solve(monkeypatch)
+    pod = weight_pod("w", {"S000": 0.01}) if kind == "weight" else held_pod("h", {"S000": 0.01})
+    with pytest.raises(DataError):
+        run([pod], nospy)
+
+
+def test_p13_unmodelled_names_give_held_and_wanted_and_a_pod_just_under_its_cap() -> None:
+    model = two_stock_world()
+    out = run([weight_pod("w", {"ZZZ": 0.02}, book={"ZZZ": 0.01})], model)
+    assert alerts_with(out, "ZZZ (held 0.01, wanted 0.02)")
+    near = weight_pod("w", {"S000": 0.1995}, mandate=PodMandate(max_gross=0.2))
+    assert "pod_gross:w" not in run([near], model).report.binding_constraints
+
+
+def test_p13_untouched_targets_are_the_books_exactly() -> None:
+    rng = np.random.default_rng(0)
+    for _ in range(300):
+        a, b, c = rng.uniform(0.01, 0.1, 3).tolist()
+        books = {"a": {"X": a}, "b": {"X": b}, "c": {"X": -c}}
+        total = {"X": math.fsum([a, b, -c])}
+        assert optimizer._attribute(books, total, total) == books
+
+
+def test_p03_an_unknown_short_cuts_the_netting_box_and_does_not_replace_it() -> None:
+    model = two_stock_world()
+    s = {"S000": 0.10, "S001": -0.02, "S002": 0.08}
+    cov = 252 * (model.x @ model.f @ model.x.T + np.diag(model.d))
+    spy = model.symbols.index("SPY")
+    beta = sum(cov[model.symbols.index(n), spy] / cov[spy, spy] * v for n, v in s.items())
+    pod = weight_pod("a", s, budget=1.0, book={"S001": -0.05})
+    out = run([pod], model, mk=unknowns("S001"), config=cfg(beta_max=0.3 * float(beta)))
+    assert out.report.status == OptimizerStatus.OPTIMAL and out.report.solver == "CLARABEL"
+    assert out.target.weights["S001"] == -0.02
+
+
+def test_p13_a_name_asked_at_zero_is_not_proposed() -> None:
+    model = two_stock_world()
+    out = run([weight_pod("w", {"S000": 0.0, "S002": 0.01}, book={"S000": 0.03})], model)
+    assert out.report.closed == {"not_proposed": ("S000",)}
+
+
+def test_p55_a_shortfall_is_judged_against_the_target_not_the_pods_sum() -> None:
+    """The pods' own vols add up to 0.996 t and the fund's vol is 0.993 t."""
+    model = pair_model()
+    pods = [
+        weight_pod("a", {"S000": 0.0996 / 0.2}, budget=0.995),
+        weight_pod("b", {"S001": -0.000336 / 0.2}, budget=0.005),
+    ]
+    out = run(pods, model, config=cfg(target_vol_annual=0.10))
+    pods_sum = math.sqrt(sum(v**2 for v in out.report.pod_vols.values()))
+    vol = vol_of(model, out.target.weights)
+    assert 0.0995 < pods_sum < 0.10 and 0.995 * pods_sum < vol < 0.0995
+    assert shortfalls(out)
+
+
+def test_p14_a_closed_name_raises_no_shortability_alert_for_its_view() -> None:
+    model = two_stock_world()
+    pod = view_pod("v", {"S000": -0.2, "S001": 0.1}, book={"S000": 0.02}, closed={"S000": "exit"})
+    assert alerts_with(run([pod], model, mk=bars("S000")), "shortable") == []
+
+
+def test_p25_a_silent_pod_that_holds_only_an_unmodelled_name_says_so() -> None:
+    model = two_stock_world()
+    out = run([held_pod("h", {"ZZZ": 0.01})], model)
+    assert alerts_with(out, "pod h:", "no usable request")
+
+
+def test_b2_a_short_flipped_into_a_long_hedge_is_no_closing() -> None:
+    model = pair_model()
+    pod = view_pod("v", {"S000": -0.3, "S001": 0.0}, book={"S001": -0.02})
+    flags = market(model.symbols, shortable={"S000": True, "S001": False})
+    out = run([pod], model, mk=flags, config=cfg(target_vol_annual=0.04))
+    assert out.target.weights["S001"] > 0.01  # bought to hedge the short in S000
+    assert "not_shortable" not in out.report.closed
+
+
+def test_b2_a_short_crossed_inside_the_fund_needs_no_note() -> None:
+    model = two_stock_world()
+    pods = [
+        weight_pod("a", {"S001": -0.01}, book={"S001": -0.01}),
+        weight_pod("b", {"S001": 0.03}, book={"S001": 0.03}),
+    ]
+    out = run(pods, model, mk=bars("S001"))
+    assert out.report.pod_targets["a"] == {"S001": -0.01}
+    assert alerts_with(out, "shortable") == [] and out.report.closed == {}
+
+
+def test_b2_a_stale_view_on_a_shrink_only_name_does_not_cover_by_itself() -> None:
+    model = two_stock_world()
+    pod = view_pod(
+        "v", {"S001": 0.5, "S000": 0.1}, book={"S001": -0.03}, shrink_only=frozenset({"S001"})
+    )
+    out = run([pod], model, mk=bars("S001"))
+    assert out.report.closed == {"not_shortable": ("S001",)}
+    assert alerts_with(out, "pod v:", "covered", "S001")
+
+
+def test_p14_a_closed_name_raises_no_mandate_alert_for_its_view() -> None:
+    model = two_stock_world()
+    pod = view_pod(
+        "v", {"S000": -0.2, "S001": 0.1}, book={"S000": 0.02}, closed={"S000": "exit"},
+        mandate=PodMandate(max_gross=4, short_allowed=False),
+    )  # fmt: skip
+    assert alerts_with(run([pod], model), "mandate") == []

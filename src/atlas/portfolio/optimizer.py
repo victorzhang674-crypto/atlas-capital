@@ -28,7 +28,7 @@ optimum.
 
 import math
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
 from typing import Any, Literal
 
@@ -648,6 +648,9 @@ def _check_inputs(
         for symbol in [*symbols, *p.horizon_days]:
             if normalize_symbol(symbol) != symbol:
                 raise ValueError(f"pod {p.pod!r}: {symbol!r} is not in canonical form")
+        requests = (PodStatus.OPTIMIZED, PodStatus.WEIGHTS, PodStatus.STANDING, PodStatus.FLAT)
+        if p.status in requests and p.proposal_as_of is None:
+            raise ValueError(f"pod {p.pod!r}: {p.status} needs proposal_as_of")
         dated = [p.book_as_of] + ([] if p.proposal_as_of is None else [p.proposal_as_of])
         if max(dated) > as_of:
             raise LookAheadError(f"pod {p.pod!r} is dated {max(dated)}, after {as_of}")
@@ -683,37 +686,25 @@ def _shortability(market: MarketInputs, symbol: str) -> Literal["yes", "no", "un
     return "yes" if flag else "no"
 
 
-def _side_notes(
+def _mandate_notes(
     held: Mapping[str, float],
     wanted: Mapping[str, float],
     book: Mapping[str, float],
-    market: MarketInputs,
     mandate: PodMandate,
 ) -> tuple[dict[str, str], list[str]]:
-    """What shortability and the mandate's sides did to one view or held pod (R6, R10): the
-    held names they forced to 0 (name to `not_shortable` or `mandate_side`) and the alerts.
-    `held` is the pod's book; `wanted` the sign of each view; `book` its level-1 result."""
+    """What the mandate's sides did to one view or held pod (R6): the held names they forced to
+    0 (name to `mandate_side`) and the alerts. `held` is the pod's book; `wanted` the sign of
+    each view; `book` its level-1 result."""
     closed: dict[str, str] = {}
     alerts: list[str] = []
     for symbol in sorted(set(held) | set(wanted)):
         now, want = held.get(symbol, 0.0), wanted.get(symbol, 0.0)
-        gone = now != 0.0 and book.get(symbol, 0.0) == 0.0
-        if now < 0 or want < 0:
-            flag = _shortability(market, symbol)
-            if flag == "unknown":
-                alerts.append(
-                    f"the shortability of {symbol} is unknown: no new and no larger short"
-                )
-            elif flag == "no":
-                what = "the held short is covered" if now < 0 else "no short is opened"
-                alerts.append(f"{symbol} is not shortable: {what}")
-                if now < 0 and gone:
-                    closed[symbol] = "not_shortable"
         barred_long = not mandate.long_allowed and (now > 0 or want > 0)
         barred_short = not mandate.short_allowed and (now < 0 or want < 0)
         if barred_long or barred_short:
             side = "long" if barred_long else "short"
             alerts.append(f"the mandate bars a {side} position in {symbol}")
+            gone = book.get(symbol, 0.0) == 0.0
             if gone and (now > 0 if barred_long else now < 0):
                 closed[symbol] = "mandate_side"
     return closed, alerts
@@ -785,8 +776,8 @@ def _level1(
     closed |= {s: "unmodelled" for s in sorted(holding - known)}
     held = {s: float(v) for s, v in pod.book.items() if v != 0.0 and s in known}
     notes = _unmodelled_note(pod, known)
-    if pod.status == PodStatus.HELD_NO_PROPOSAL and holding and not pod.alerts:
-        notes = [*notes, "no proposal and no standing request: the pod only holds"]
+    if pod.status == PodStatus.HELD_NO_PROPOSAL and holding and pod.budget > _BUDGET_TOL:
+        notes = [*notes, "no usable request today: the pod only holds"]
 
     def result(status: PodStatus, book: Mapping[str, float], **kw: Any) -> _Level1:
         clean = _nonzero(book)
@@ -821,6 +812,7 @@ def _level1(
             now = held.get(symbol, 0.0)
             wanted[symbol] = max(min(0.0, now), min(max(0.0, now), wanted[symbol]))
         wanted = _nonzero(wanted)
+        closed |= {s: "not_proposed" for s in held if s not in closed and s not in wanted}
         vol = _pod_book_vol(model, wanted, config)
         scale, binding = _scale_into_caps(wanted, vol, vol_budget, pod.mandate.max_gross)
         book = wanted if scale >= 1.0 else {s: v * scale for s, v in wanted.items()}
@@ -857,7 +849,15 @@ def _level1(
         else opt.held_horizon_sessions
         for s in names
     }
-    mu = pd.Series({s: 0.0 if s in shrink_only else views[s] for s in names}, dtype="float64")
+    borrow = opt.borrow_aversion * costs.borrow_gc_annual
+    # A shrink-only short earns `-borrow`: its borrow fee never argues for covering it.
+    mu = pd.Series(
+        {
+            s: (-borrow if held.get(s, 0.0) < 0 else 0.0) if s in shrink_only else views[s]
+            for s in names
+        },
+        dtype="float64",
+    )
     kappa_c = pd.Series(
         {s: opt.cost_aversion * periods / horizon[s] * one_way for s in names}, dtype="float64"
     )
@@ -865,7 +865,7 @@ def _level1(
         mu,
         cs,
         costs=kappa_c,
-        borrow=opt.borrow_aversion * costs.borrow_gc_annual,
+        borrow=borrow,
         tie_break=_TIE_BREAK,
         solvers=opt.solvers,
         vol_tolerance=opt.vol_tolerance,
@@ -873,20 +873,24 @@ def _level1(
     if solution.weights is None:
         kept = {s: v for s, v in held.items() if s not in closed}
         vol = _pod_book_vol(model, kept, config)
-        scale, _ = _scale_into_caps(kept, vol, vol_budget, pod.mandate.max_gross)
+        scale, binding = _scale_into_caps(kept, vol, vol_budget, pod.mandate.max_gross)
         note = "every solver failed; the pod keeps its book"
         if scale < 1.0:
             kept = {s: v * scale for s, v in kept.items()}
             note += f", scaled by {scale:.4g} into its caps"
         return result(
-            PodStatus.KEPT_SOLVER_FAILED, kept, attempts=solution.attempts, alerts=(note,)
+            PodStatus.KEPT_SOLVER_FAILED,
+            kept,
+            attempts=solution.attempts,
+            binding=binding,
+            alerts=(note,),
         )
     active = active_constraints(solution.weights, cs)
     book = _as_dict(solution.weights)
     wanted_sides = {s: v for s, v in views.items() if s not in shrink_only and s not in closed}
     wanted_sides = {s: v for s, v in wanted_sides.items() if s in known}
     held_free = {s: v for s, v in held.items() if s not in closed}
-    forced, side_alerts = _side_notes(held_free, wanted_sides, book, market, pod.mandate)
+    forced, side_alerts = _mandate_notes(held_free, wanted_sides, book, pod.mandate)
     closed |= forced
     return result(
         status,
@@ -1057,49 +1061,96 @@ def _sum_books(books: Sequence[Mapping[str, float]]) -> dict[str, float]:
     return {s: math.fsum(book.get(s, 0.0) for book in books) for s in names}
 
 
-def _fund_short_notes(
-    total: Mapping[str, float],
-    current: Mapping[str, float],
-    fund: Mapping[str, float],
+_SHORT_NOTES = {
+    ("no", "covered"): "not shortable, the held short is covered",
+    ("no", "not_opened"): "not shortable, no short is opened",
+    ("unknown", "covered"): "shortability unknown, the held short is covered",
+    ("unknown", "not_opened"): "shortability unknown, no short is opened",
+    ("unknown", "kept"): "shortability unknown, the held short is kept but not grown",
+}
+"""The text of one pod's shortability alert, by (flag, what happened)."""
+
+
+def _short_note(
+    *, flag: str, solved: bool, held: float, book: float, target: float, view: float | None
+) -> str | None:
+    """What shortability did to one pod's position in one name (weights in NAV fractions):
+    `covered`, `not_opened`, `kept` or nothing. `solved`: level 1 solved the pod under the
+    shortability bounds (a view or held pod), so `book` already obeys them; `view`: the pod's
+    own live view on the name."""
+    if solved and held < 0 and flag == "no":
+        return "covered" if view is None or view <= 0 else None  # a positive view covers anyway
+    if held >= 0 and solved:
+        return "not_opened" if view is not None and view < 0 else None
+    if book >= 0 or (flag == "no" and target < 0):
+        return None  # the pod covers by itself, or the short is crossed inside the fund
+    if held >= 0:
+        return "not_opened" if target >= 0 else None
+    return "covered" if target == 0.0 else "kept"
+
+
+def _short_notes(
+    pods: Sequence[PodInput],
+    levels: Mapping[str, _Level1],
+    current: Mapping[str, Mapping[str, float]],
+    targets: Mapping[str, Mapping[str, float]],
     market: MarketInputs,
-    noted: set[str],
-    holding: set[str],
-) -> tuple[dict[str, str], list[str]]:
-    """What shortability did at level 2: the held shorts it forced to 0 (`not_shortable`) and
-    an alert per short, wanted or held, that it bars or whose shortability is unknown. Names a
-    pod's alerts already mention (`noted`) get no second alert."""
-    closed: dict[str, str] = {}
+) -> tuple[dict[str, dict[str, str]], list[str]]:
+    """What shortability did, pod by pod, from what each pod asks for (R10): the held shorts it
+    forced to 0 (pod to name to `not_shortable`) and one alert per pod and cause that lists the
+    names. `current` are the pods' books, `targets` their shares of the fund book."""
+    closed: dict[str, dict[str, str]] = {}
     alerts: list[str] = []
-    for symbol in sorted(set(total) | set(current)):
-        wanted, now = total.get(symbol, 0.0), current.get(symbol, 0.0)
-        if wanted >= 0 and now >= 0:
-            continue
-        flag = _shortability(market, symbol)
-        if flag == "yes":
-            continue
-        if flag == "no" and now < 0 and symbol not in fund and symbol in holding:
-            closed[symbol] = "not_shortable"
-        if symbol not in noted:
-            text = (
-                f"{symbol} is not shortable: the fund holds no short in it"
-                if flag == "no"
-                else f"the shortability of {symbol} is unknown: no new and no larger short"
+    for pod in pods:
+        level = levels[pod.pod]
+        if level.status in (PodStatus.FLAT, PodStatus.ZERO_BUDGET):
+            continue  # such a pod closes its shorts by itself
+        solved = level.status == PodStatus.OPTIMIZED or level.status in _HELD
+        views = pod.mu if level.status == PodStatus.OPTIMIZED and pod.mu else {}
+        held, book, target = current[pod.pod], level.book, targets[pod.pod]
+        found: dict[tuple[str, str], list[str]] = {}
+        for symbol in sorted(set(held) | set(book) | set(views)):
+            flag = _shortability(market, symbol)
+            if flag == "yes" or symbol in pod.closed:
+                continue
+            before, after = held.get(symbol, 0.0), target.get(symbol, 0.0)
+            what = _short_note(
+                flag=flag,
+                solved=solved,
+                held=before,
+                book=book.get(symbol, 0.0),
+                target=after,
+                view=None if symbol in pod.shrink_only else views.get(symbol),
             )
-            alerts.append(text)
+            if what is None:
+                continue
+            found.setdefault((flag, what), []).append(symbol)
+            if what == "covered" and after == 0.0:
+                closed.setdefault(pod.pod, {})[symbol] = "not_shortable"
+        alerts += [
+            f"pod {pod.pod}: {_SHORT_NOTES[key]}: {', '.join(names)}"
+            for key, names in sorted(found.items())
+        ]
     return closed, alerts
 
 
 def _vol_shortfall(
-    vol: float, pod_vols: Sequence[float], fund_target: float, tolerance: float
+    vol: float,
+    pod_vols: Sequence[float],
+    fund_target: float,
+    tolerance: float,
+    binding: Sequence[str],
 ) -> list[str]:
     """The `vol_shortfall` alert (R8): the pods' own vols add up (in variance) to the target,
-    yet the fund's annual `vol` falls short of it by more than `tolerance` (relative)."""
+    yet the fund's annual `vol` falls short of it by more than `tolerance` (relative). It names
+    the fund limits in `binding`, or says that none binds."""
     floor = (1.0 - tolerance) * fund_target
     if vol >= floor or math.sqrt(math.fsum(v**2 for v in pod_vols)) < floor:
         return []
     return [
         f"vol_shortfall: the fund's vol {vol:.4f} is below the target {fund_target:.4f} "
-        "although the pods' own vols add up to it"
+        "although the pods' own vols add up to it; "
+        + (f"fund limits binding: {', '.join(binding)}" if binding else "no fund limit binds")
     ]
 
 
@@ -1190,30 +1241,30 @@ def optimize(
 
     fund = netted.book
     kept = fund is None
-    fund_closed: dict[str, str] = {}
-    if fund is not None:
-        holding = {s for book in current_books.values() for s in book}
-        noted = {s for lv in levels.values() for text in lv.alerts for s in text.split()}
-        fund_closed, short_alerts = _fund_short_notes(total, current, fund, market, noted, holding)
-        alerts += short_alerts
-        if netted.approximate:
-            alerts.append(
-                "the fund book is OSQP's, scaled to the vol target: an approximation of the "
-                "netting solution"
-            )
+    # On a kept day each pod's own level-1 book is what shortability is judged against.
+    shares = books if fund is None else _attribute(books, total, fund)
+    short_closed, short_alerts = _short_notes(ordered, levels, current_books, shares, market)
+    alerts += short_alerts
+    for name, forced in short_closed.items():
+        levels[name] = replace(levels[name], closed={**levels[name].closed, **forced})
+    if netted.approximate:
+        alerts.append(
+            "the fund book is OSQP's, scaled to the vol target: an approximation of the "
+            "netting solution"
+        )
     if fund is None:
         fund = _nonzero(current)
     unmodelled = sorted(set(fund) - set(model.symbols))
     vol = None if unmodelled else _pod_book_vol(model, fund, config)
     if not kept:
         assert vol is not None  # a solved book holds no unmodelled name
-        short = _vol_shortfall(
+        alerts += _vol_shortfall(
             vol,
             [lv.vol for lv in levels.values()],
             fund_target,
             config.portfolio.optimizer.vol_tolerance,
+            netted.binding,
         )
-        alerts += short
     for message in alerts:
         _log.warning("optimizer.alert", message=message)
     if kept:
@@ -1222,7 +1273,7 @@ def optimize(
         _log.error("optimizer.kept_book", message=message)
         targets = current_books
     else:
-        targets = _attribute(books, total, fund)
+        targets = shares
     beta: float | None = None
     if not unmodelled:
         beta = 0.0
@@ -1235,8 +1286,6 @@ def optimize(
         for level in levels.values():
             for symbol, reason in level.closed.items():
                 closed.setdefault(reason, set()).add(symbol)
-        for symbol, reason in fund_closed.items():
-            closed.setdefault(reason, set()).add(symbol)
 
     attempts = [f"{p}:{a}" for p, lv in levels.items() for a in lv.attempts]
     attempts += [f"fund:{a}" for a in netted.attempts]

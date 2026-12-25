@@ -1,0 +1,465 @@
+{
+ "missing": [],
+ "reviews": [
+  {
+   "lens": "behaviour",
+   "result": {
+    "findings": [
+     {
+      "id": "B1",
+      "severity": "major",
+      "title": "On a silent, faulty or failed day a pod's `pod_books` is its netted target, so the next request is the cut book and the pod keeps the loss",
+      "location": "src/atlas/portfolio/optimizer.py, _level1 (held branch, and the failed branch at line 876) and `pod_books=books` (line 1263); plan.md Task 14: \"`W = report.pod_books[pod]` of the last run, whatever its status\"",
+      "scenario": "Five pods, any fund limit binding. A view pod's last request is gross 0.50 and its netted target is 0.347. On day 3 its solvers fail, or it is due and silent (`HELD_*`), for one day. That day's `pod_books[pod]` is its current book, 0.347. From day 4 it is not due, so it stands on 0.347 and is netted again. R6 forbids exactly this (\"never its netted target, or the pod is cut again on every call\"). On a day when every solver fails, both the pod's new views and its older request of 0.50 are gone.",
+      "evidence": "My own day loop, book = last `pod_targets`, request = last `pod_books`.\n- Shipped limits, 5 seeds, one silent day: the pod's gross 6 quiet days later is 4 to 13% lower (0.5023 to 0.4633, 0.3958 to 0.3430). Three silent days: 9 to 28% lower.\n- `net_max` 0.10: 9 to 29% after one day, 20 to 49% after three.\n- One solver failure of that pod gives the same numbers.\n- 10 silent days in a row, `net_max` 0.10: 0.3258 to 0.1584.\n- Every solver failing for one day: `pod_books[syst]` equals its netted book exactly (request 0.500, `pod_books` 0.3472).\n- In the same run weight and flat pods lose nothing: the event pod's new weights stood the next day with gap 0.0, and the macro pod's FLAT was carried out.\n- With the older request remembered over HELD and KEPT_SOLVER_FAILED days, the pod returned to its earlier gross in 15 of 15 runs. It did not grow on the silent day itself, and every limit held.",
+      "fix": "No change to the solve. Do not read a request from a report in which the pod's status is `HELD_*` or `KEPT_SOLVER_FAILED`: keep the last request the pod really made, under its own date and age limit, minus the names closed since. Write that into R6, R15 and Task 14 (`standing_request` needs the earlier request, not only the last report), and say in the `OptimizerReport` docstring that for these statuses `pod_books` is the current book, not a request. It lets a pod buy back to its older request after a silent day, so the orchestrator must decide it."
+     },
+     {
+      "id": "B2",
+      "severity": "minor",
+      "title": "Level 2's shortability notes give false causes, raise alerts for pods that cover on their own, miss a forced closing, and can hide a covered short behind another pod's alert",
+      "location": "src/atlas/portfolio/optimizer.py, _fund_short_notes (1060-1090) and `noted` (1196)",
+      "scenario": "N000 is flagged not shortable in all four cases.\n1. A weight pod exits its own short: `closed` lists N000 under both `exit` and `not_shortable`, with the alert \"N000 is not shortable: the fund holds no short in it\". With an unknown flag, a pod that covers by itself also raises an alert.\n2. Pod a stands on -0.02 and pod b exits +0.02. The fund's net was 0, so a's held short is forced to 0 but is not in `closed` as `not_shortable`.\n3. View pod a has a negative view on N000. Pod b's held short of -0.02 is bought back. The only messages are pod a's (\"no short is opened\"): `noted` suppresses the fund alert, and nothing says that b's short was covered.\n4. The level-2 alerts never name a pod, so a pairs pod left with a bare long cannot be identified.",
+      "evidence": "All four cases ran as described. In 600 random worlds (483 OPTIMAL):\n- 66 names listed as `not_shortable` that no pod asked to hold short;\n- 60 \"not shortable\" and 89 \"unknown\" fund alerts for names no pod asked to be short in;\n- 7 forced closings missing from `closed`.\nNo wrong book: the limits held every time.",
+      "fix": "Decide from what the pods ask, not from the fund's net book. For each name with a negative pod sum whose flag is not True, take the weight, standing and failed pods whose level-1 book is short in it. Raise one alert per such pod, saying covered or not opened. Record `not_shortable` only if one of them held the short and no pod is long in it. Drop the word match on alert texts. I tried this in a second copy: all four counts went to 0 over 200 worlds."
+     },
+     {
+      "id": "B3",
+      "severity": "minor",
+      "title": "A held name can go to 0 with no entry in `closed` and no alert, and the KEPT_BOOK alert then says no closing was refused",
+      "location": "src/atlas/portfolio/optimizer.py, _level1, lines 812-822 (`left_out` is computed before the shrink-only clip; for STANDING it tests `s not in pod.weights`)",
+      "scenario": "1. STANDING, held N000 +0.02, request {N000: 0.0, N001: 0.02}: N000 is sold, `closed == {}`, no alert. A weight pod with the same input reports `not_proposed`.\n2. STANDING or WEIGHTS, held N000 +0.02, request -0.02, N000 in `shrink_only`: N000 is sold, `closed == {}`, no alert.\n3. Case 2 on a day when every solver fails: the alert says \"other closings not applied: none\" although the sale of N000 was refused.",
+      "evidence": "All ran as described. 600 random worlds: 88 held names closed without a trace on OPTIMAL days and 52 missing from the KEPT_BOOK alert. A reviewed sample was always one of these two causes. S6 and S4 are therefore not fully met.",
+      "fix": "After the shrink-only clip add `closed |= {s: \"not_proposed\" for s in held if s not in closed and s not in wanted}`, for both statuses. In my second copy this took both counts to 0. The alert for a name the request does not mention stays as it is."
+     },
+     {
+      "id": "B4",
+      "severity": "minor",
+      "title": "The silent-pod alert is hidden by any other alert of the pod, and is false when the pod is closed for a zero budget",
+      "location": "src/atlas/portfolio/optimizer.py, _level1, line 788 (`and not pod.alerts`)",
+      "scenario": "1. A silent pod (`HELD_NO_PROPOSAL`) whose builder reports something unrelated, such as \"N000 has no mark; its weight is kept\": the report never says that the pod was silent. Task 14 plans exactly such a missing-mark alert.\n2. A silent pod with budget 0 (a stopped pod): the report says \"no proposal and no standing request: the pod only holds\", while its book is sold as `zero_budget`.\n3. `HELD_MIXED_PROPOSAL`, `HELD_STALE_WEIGHTS` and `HELD_NO_USABLE_VIEW` without a builder alert raise nothing here, although R6 asks for an alert in each.",
+      "evidence": "Built all three. Case 2 also came up 11 times in 600 random worlds. `test_an_alert_of_the_builder_replaces_the_default_one` pins the hiding.",
+      "fix": "Raise the alert whenever the pod is `HELD_NO_PROPOSAL`, holds something and has a budget above `_BUDGET_TOL`, whatever the builder says. Change that one test to expect both alerts (in my second copy it was the only one of 381 tests in `test_optimizer.py` to fail). Add a default sentence for the other three held statuses, or test them all in Task 14."
+     },
+     {
+      "id": "B5",
+      "severity": "minor",
+      "title": "A request without a date passes the look-ahead check",
+      "location": "src/atlas/portfolio/optimizer.py, _check_inputs (`dated = ...`, just above line 658)",
+      "scenario": "`PodInput(status=STANDING, weights=..., proposal_as_of=None)` is traded with no alert. The same holds for WEIGHTS and OPTIMIZED. `proposal_as_of` is the only thing that lets `optimize` refuse a request from the future, and None switches that check off. A caller that loses the date gets no error.",
+      "evidence": "All three statuses returned OPTIMAL with the full book and `alerts == ()`. The same standing pod dated 2024-03-19 raises LookAheadError before any solve.",
+      "fix": "In `_check_inputs` raise `ValueError` when the status is WEIGHTS, STANDING or OPTIMIZED and `proposal_as_of` is None. None stays valid for the held, flat and zero-budget statuses. No test in `test_optimizer.py` broke with this change."
+     },
+     {
+      "id": "B6",
+      "severity": "minor",
+      "title": "A silent pod buys back every short once the amortised cost falls below the borrow fee, with no closing recorded and an alert that says it only holds",
+      "location": "src/atlas/portfolio/optimizer.py, _level1, `borrow=opt.borrow_aversion * costs.borrow_gc_annual` (line 868). From Task 8; the \"only holds\" text is from Task 8c",
+      "scenario": "A held pod has mu = 0, so covering a short gains the borrow fee (0.003 a year) and costs `cost_aversion x 252/21 x half spread`. Shipped, that cost is 0.012, so nothing trades. At a half spread of about 1.25 bp or less, or `held_horizon_sessions` above 84, covering wins. `fund.yaml` says Stage 51 will add spread buckets by market cap, where large caps could plausibly be near 1 bp.",
+      "evidence": "Held book of 6 longs at 3% and 6 shorts at -2.9%, shipped limits.\n- Half spread 5, 2 and 1.3 bp: 6 shorts left.\n- 1.2 and 1.0 bp: 0 left, net 0.006 to 0.18, `closed == {}`, and the only alert is \"no proposal and no standing request: the pod only holds\".\n- 5 bp with `held_horizon_sessions` 126 (inside its bounds): also 0 left.\nR6 says that with slack caps the book comes back unchanged. The shipped config is not affected today.",
+      "fix": "Pass `borrow=0.0` when the pod's status is one of the `HELD_*` ones, since it takes no decision there, with a test at a 1 bp half spread. A shrink-only short without a view in a view pod has the same weakness and needs a per-name rate, or a line in the docs. No existing test broke with the held-pod change."
+     },
+     {
+      "id": "B7",
+      "severity": "minor",
+      "title": "A failed pod that is scaled onto its cap is not listed in `binding_constraints`",
+      "location": "src/atlas/portfolio/optimizer.py, _level1, line 876 (`scale, _ = _scale_into_caps(...)`)",
+      "scenario": "The view pod's solvers all fail and its book of vol 8.66% is scaled by 0.8165 onto its vol budget of 7.07%. The report has `binding_constraints == ()`. A weight or standing pod with the same book lists `pod_vol:a`. R10 names both pod entries for any pod that sits on its cap.",
+      "evidence": "Ran both. In 600 random worlds all 38 mismatches between my own binding list and the report were failed pods; every other pod and every fund limit matched.",
+      "fix": "Keep the second return value and pass it as `binding=` to the `KEPT_SOLVER_FAILED` result. In my second copy the 38-type mismatch no longer appeared over 200 worlds."
+     }
+    ],
+    "answers": [
+     {
+      "question": "(a) In _level1, closings are listed before shrink_only names are clipped: can a held name go to 0 without appearing in \"closed\" for a weight or a standing pod (opposite side, or a request of exactly 0)?",
+      "answer": "Yes, both ways. Opposite side with `shrink_only` does it for WEIGHTS and STANDING. A request of exactly 0 does it for STANDING only; a weight pod reports it as `not_proposed`. No alert is raised, and on a kept day the alert says no closing was refused. See B3.",
+      "evidence": "Held +0.02 with a request of 0.0 (STANDING), and with -0.02 plus `shrink_only` (both statuses): the name was sold and `closed == {}`. 88 such names in 600 random worlds. One line after the clip fixes both."
+     },
+     {
+      "question": "(b) A STANDING pod with proposal_as_of None is accepted: is a request without a date a hole in R11, and what should happen?",
+      "answer": "Yes. The date is what makes a future request raise LookAheadError, and None skips that check. It should raise ValueError before any solve, for STANDING and also for WEIGHTS and OPTIMIZED, which are accepted today as well. See B5.",
+      "evidence": "All three statuses with None returned OPTIMAL and no alert; the same standing pod dated one day ahead raised LookAheadError with no solve. The proposed check broke no test in `test_optimizer.py`."
+     },
+     {
+      "question": "(c) The silent-pod alert is raised only when the pod has no other alert: can an unrelated alert hide it?",
+      "answer": "Yes. Any builder alert replaces it, for example a missing mark, which Task 14 plans to raise. It is also wrong for a silent pod with a zero budget, which is told it \"only holds\" while its book is sold. See B4.",
+      "evidence": "With `alerts=(\"N000 has no mark; its weight is kept\",)` the report held only that line. The false zero-budget text came up 11 times in 600 random worlds."
+     },
+     {
+      "question": "(d) On a normal day with shipped limits, which alerts would the owner see, and is any of them noise?",
+      "answer": "With every name shortable: none. If some names are barred, one line per name and per day while a pod keeps asking for the short. That is true, but it names no pod for weight and standing pods, and it is noise when the pod covers by itself (B2). If the shortability data is missing altogether, about 10 lines a day, one per name and pod; one line per pod would be easier to read. `vol_shortfall` can appear at a low risk scalar because name or sector caps bind; it follows R8 but does not say which limit is responsible.",
+      "evidence": "My five-pod loop with the shipped budgets, mandates and limits (`min_position` 0) and synthetic data.\n- All shortable: 44 days, 0 alerts.\n- 5% of names barred: 0.3 a day, at most 2.\n- No shortability data: 9.6 a day, at most 22.\n- `vol_shortfall`: 0 of 32 days at scalars 1.0 and 0.75, 2 of 16 at 0.5, 2 of 16 at 0.25.\nReal posteriors were not used."
+     }
+    ],
+    "checked": [
+     "Fixed point: 14 limit settings x 7 seeds, 12 days each, with five pods that stand or repeat the same weights. gross, net_max, net_min, beta_max, beta_min, sector, style, vol, single-name, ADV and several at once each bound in at least one run. The largest move after day 1 was about 1e-7 or less. The two larger moves (2.4e-3 and 8.6e-3) were day 0 to day 1; I traced the 8.6e-3 case to the turnover cap delaying the build from cash, as planned.",
+     "A view pod that re-optimises the same mu every day while the others stand: 6 settings x 2 seeds, 12 days, largest move from day 1 to day 11 1.9e-6; nothing fades.",
+     "Random schedules: 30 seeds x 15 days with trading, standing, silent, faulty, flat and failing pods, exits, scalars from 0.25 to 1 and one all-fail day each. No limit breach on an OPTIMAL day (vol above t included), no silent or failed pod grew, no standing pod passed its request.",
+     "A day on which every solver fails: weight pods keep their new request, a FLAT is carried out the next day, view pods lose both the new views and the older request (B1).",
+     "600 random one-day worlds (483 OPTIMAL, 117 KEPT_BOOK; every input status, unusable ADV, barred and unknown shorts, unmodelled names, injected failures), judged by my own numpy checks. No breach of any R10 limit, the netting box or attribution; the targets sum to the fund book within 1e-12.",
+     "Report fields against my own values in the same worlds: gross, net, turnover, vol, beta, pod vols and budgets, fund target, pod and fund binding lists, closed, and the KEPT_BOOK fields and alert. The only differences are B2, B3, B4 and B7.",
+     "Optimality with my own cvxpy models (Clarabel) in the same worlds: 825 level-1 books within 2e-6 in objective and 375 level-2 books within 1e-4 in tracking error. All 70 KEPT_BOOKs without an injected failure were infeasible by my model too.",
+     "S2 original scenario: with no shortability data all 6 shorts stay, at level 1 (held pod) and level 2 (standing pod), with one alert per name; with a real False all are covered and recorded. Mandate sides are recorded for held, view and standing pods.",
+     "M3: scaled weight and standing pods list `pod_vol` or `pod_gross` correctly. S3: a half-covered model is alerted with names and weights, and a non-canonical symbol is refused in all six fields.",
+     "S4 and S7: the KEPT_BOOK alert names refused closings by pod and reason, leaves out names not held, and gives the kept vol or says it is unknown. S6: a left-out held name is `not_proposed`, and a wanted name never held is not in `closed`.",
+     "S9: a rounding-sized budget closes the pod; a blank pod name, a blank reason, an invalid symbol, a model without SPY and a future date all raise before any solve. S10: the targets sum exactly for a pod sum of -8.6e-11.",
+     "M4: with only OSQP working at level 2, the scaled book is called an approximation, a book that needed no scaling is not, and no limit was breached.",
+     "The proposed fixes for B2 to B7 together, in a second throwaway copy: `test_optimizer.py` 380 passed, 1 failed (the test named in B4), and the report mismatches were gone over 200 random worlds."
+    ],
+    "not_checked": [
+     "Linux: every number is from this Mac. No finding rests on whether OSQP converges, but the M4 run used OSQP alone at level 2 here only.",
+     "Real data: no risk-model snapshot, no real posteriors and no real shortability flags; all worlds are synthetic with 8 to 40 stocks plus a few ETFs.",
+     "Price drift between days (marks), request age and proposal cadence, which are Task 14. My loop feeds weights forward unchanged.",
+     "Dust (`min_position` was set to 0 in every run) and relaxation, which are Tasks 11 and 10.",
+     "The repository's own tests, except `test_optimizer.py` in the copy with the trial fixes. I did not review test quality or the fault proofs.",
+     "Bit-identical reruns, run time and larger books (500 names).",
+     "S12 beyond reading the docstring, and the wording of docs or records."
+    ],
+    "notes": "No wrong book and no missed limit was found. B1 matters most: the code does what the plan says, but Task 14 as written (\"whatever its status\") would bring part of the old fading back. B2 to B7 are report, alert or input gaps with small fixes.\n\nObservations that are not findings:\n- A standing pod at its vol cap ratchets down when the risk model is re-estimated, because its request is the scaled book. With a daily vol noise of 1%, 2% and 5%, the pods' total request fell about 2%, 4% and 10% within 10 days, then stayed level over 30 days. This is the accepted cost of a one-day cut of the scalar, reached through ordinary model updates.\n- An `exit` of a name the model does not cover is listed in the KEPT_BOOK alert as `unmodelled`, not among the exits. It is named, so nothing is hidden.\n- A weight pod outside its mandate is traded as sent on its own day and clipped the next day when it stands (0.04 to 0.015; a barred short is opened and then closed). `apply_mandate` clips proposals upstream, so this needs a caller that skips it.\n\nI worked from an archive of `31372a5` and wrote nothing in the worktree. During the review its HEAD moved to `9e3ba19` (\"CI fix — a test no longer hangs on the last bit of a vol\"), which I did not review. My scripts and both copies are in `/tmp/claude-501/s42-behaviour`. No [context-guard] message reached me."
+   }
+  },
+  {
+   "lens": "proof",
+   "result": {
+    "findings": [
+     {
+      "id": "P-1",
+      "severity": "major",
+      "title": "No test shows that the fund's vol cap follows the regime scalar, or that it stays at t when the budgets sum to less than 1",
+      "location": "src/atlas/portfolio/optimizer.py, optimize(): `_net(..., vol_cap=fund_target, ...)`, `_vol_shortfall(...)`, `_kept_alert(...)`; tests/unit/portfolio/test_optimizer.py: test_t9_one_pod_hits_the_target, test_a_standing_request_follows_the_regime_scalar",
+      "scenario": "R8 holds the fund to t = target_vol_annual x risk_scalar. Every test with a scalar other than 1 has a single pod. That pod's own level-1 cap already keeps the fund at t, so the level-2 cap is never exercised. If `vol_cap=fund_target` became `vol_cap=config.limits.target_vol_annual`, two correlated pods in a stressed regime would run above the de-risked target. The book would be OPTIMAL with no alert.",
+      "evidence": "The code itself is right: two identical view pods give vol 0.0499999 at scalar 0.5 and 0.0249999 at 0.25, with `vol` binding.\n- P29 (level-2 cap unscaled): 608 tests pass. The fund's vol is then 0.0707 against t = 0.05, and 0.0354 against t = 0.025 (41% over), status OPTIMAL, alerts ().\n- P44 (shortfall compared with the unscaled target): 608 pass.\n- P57 (KEPT_BOOK alert compares the vol with the unscaled target): 608 pass.\n- P54 (cap = sqrt(sum of budgets) x t, a relative of the old t_eff): 608 pass, because every correlated pair in the tests has budgets that sum to 1.",
+      "fix": "Tests only.\n- Parametrise test_t9_two_pods_with_the_same_views over scalars 1, 0.5 and 0.25. Assert vol = 0.10 x scalar (rel 1e-5) and `vol` in binding_constraints.\n- Add the same case with budgets 0.3 and 0.3 (fund vol = t).\n- Run the offsetting pair at scalar 0.5 and expect one vol_shortfall alert that says 0.0500.\n- Add one KEPT_BOOK case at scalar 0.25 whose alert names the scaled target.\nMy versions (test_k29, k44, k54, k57) pass on the code and kill all four faults."
+     },
+     {
+      "id": "P-2",
+      "severity": "major",
+      "title": "Task 14 of the plan would bring S2 back: it says a DataError on shortability means not shortable",
+      "location": "Planning/stages/stage-42-optimizer/plan.md, Task 14, `market_inputs` bullet (line 565), against R10 and Task 8b S2",
+      "scenario": "R10 now says False covers a held short and an unknown flag keeps it. Task 14 still tells the executor that a `DataError` on shortability means not shortable, so `market_inputs` would return False when the data is missing. A data gap would again cover every held short, which is what S2 was fixed to stop.",
+      "evidence": "Held pod {S000 +0.03, S001 -0.029, S002 -0.028}.\n- Flags absent: the book is unchanged, net -0.027.\n- Flags False: target {S000 0.03}, net +0.030, closed not_shortable S001 and S002.\nThe line is unchanged in the worktree's current plan.md.",
+      "fix": "Change the line to: \"`DataError` on shortability means unknown (the name is left out or NaN), so a held short stays and does not grow\". Ask for a test through `market_inputs` with a held short."
+     },
+     {
+      "id": "P-3",
+      "severity": "minor",
+      "title": "Standing request: the mandate clip is unproven for shorts and for a barred long side, and the order of the steps is unproven",
+      "location": "src/atlas/portfolio/optimizer.py `_clip_request` and the WEIGHTS/STANDING branch of `_level1`; test_the_mandate_clips_a_standing_request",
+      "scenario": "R6 fixes the order: drop, clip to the mandate, clip shrink-only, then multiply by c. The only mandate test has one long above max_weight and one barred short, with max_gross 4, so c is always 1.\n- A short above max_weight is never tested.\n- long_allowed=False is never tested.\n- No test has both a clip and c < 1.",
+      "evidence": "All three faults pass 608 tests:\n- P18 (max_weight not applied to shorts): request S000 -0.10 with max_weight 0.04 gives -0.10; the code gives -0.04.\n- P19 (long_allowed ignored).\n- P20 (c taken from the request before the clips): request {0.5, 0.1}, max_weight 0.1, max_gross 0.2 gives {0.0333, 0.0333}; the code gives {0.1, 0.1}.",
+      "fix": "Add three cases to the mandate test: a short of -0.10 with max_weight 0.04 gives -0.04; long_allowed=False with one long and one short keeps only the short; the P20 case gives {0.1, 0.1}. These pass on the code and kill the faults (test_k18, k19, k20)."
+     },
+     {
+      "id": "P-4",
+      "severity": "minor",
+      "title": "A mandate alert in one pod hides the fund's shortability alert for the same name",
+      "location": "src/atlas/portfolio/optimizer.py, optimize(): `noted = {s for lv in levels.values() for text in lv.alerts for s in text.split()}`, used by `_fund_short_notes`",
+      "scenario": "Pod h (standing, short_allowed=False) requests S001 -0.01 and S002 +0.01, and holds S002 0.01. Pod w wants S000 +0.03 and S001 -0.02. S001 is not shortable, or its flag is missing. Level 2 blocks w's short, but the word \"S001\" occurs in h's mandate alert, so the fund alert is dropped. R10 and S2 require an alert whenever shortability touches a wanted or held short.",
+      "evidence": "- w alone: alerts ('S001 is not shortable: the fund holds no short in it',).\n- With h added: the only alert is 'pod h: the mandate bars a short position in S001'. w's short is gone, and S000 is cut from 0.03 to 0.0264 by the netting, unexplained.\n- The unknown flag behaves the same way.",
+      "fix": "Build `noted` only from shortability notes, for example by letting `_side_notes` return the names whose shortability it reported, not from the words of every alert. I tried this in a copy: the alert appears, and the 572 existing tests pass."
+     },
+     {
+      "id": "P-5",
+      "severity": "minor",
+      "title": "A short that its own pod closes is also reported as not_shortable",
+      "location": "src/atlas/portfolio/optimizer.py `_fund_short_notes`: `if wanted >= 0 and now >= 0: continue`",
+      "scenario": "A pod exits a hard-to-borrow short itself, or a weight pod leaves it out. Shortability forced nothing, yet the report lists the name under a second reason and raises an alert. S2 records only names that shortability forced to 0.",
+      "evidence": "- Held {S000 0.03, S001 -0.02}, closed {S001: exit}, S001 not shortable: closed = {'exit': (S001,), 'not_shortable': (S001,)} plus the alert 'S001 is not shortable: the fund holds no short in it'.\n- Weight pod {S000 0.03} holding S001 -0.02: closed = {'not_proposed': (S001,), 'not_shortable': (S001,)} plus the same alert.",
+      "fix": "Skip the name when no pod still wants the short: `if wanted >= 0: continue`. In a copy this gives {'exit': (S001,)} with no extra alert, and the 572 existing tests pass. Add both cases as tests."
+     },
+     {
+      "id": "P-6",
+      "severity": "minor",
+      "title": "A silent pod with a zero budget is reported as \"the pod only holds\" while its book is closed",
+      "location": "src/atlas/portfolio/optimizer.py `_level1`: the HELD_NO_PROPOSAL note is built before the zero-budget branch",
+      "scenario": "held_pod('h', {S000: 0.03}, budget=0.0), or a rounding-sized budget of 1e-10, which S9 treats as zero. The pod is closed, but the alert says it holds.",
+      "evidence": "Both budgets give target {}, status ZERO_BUDGET, closed {'zero_budget': (S000,)}, alerts ('pod h: no proposal and no standing request: the pod only holds',).",
+      "fix": "Add the note only when `pod.budget > _BUDGET_TOL`, or build it after the zero-budget branch. In a copy the alert is gone and the existing tests pass. Add one assertion to test_a_rounding_sized_budget_is_a_zero_budget with a held pod."
+     },
+     {
+      "id": "P-7",
+      "severity": "minor",
+      "title": "KEPT_BOOK: the pod_vols values and two parts of the alert are not checked",
+      "location": "tests/unit/portfolio/test_optimizer.py: check_kept, test_a_kept_book_remembers_what_the_pod_asked_for, test_the_kept_book_alert_*",
+      "scenario": "Task 8c (R10) says pod_books and pod_vols stay the level-1 ones on a kept day. The tests check pod_books but only the keys of pod_vols, so a report that pairs level-1 books with the vols of the current books passes. S13(b) of the first review is alive again in this new form. The alert may also claim that the kept vol is above the target when it is not, or leave out refused `unmodelled` closings.",
+      "evidence": "608 tests pass with each of:\n- P39 and S13b (pod_vols of the current books on a kept day)\n- P37 (the 'is above the fund target' text always written)\n- P38 (unmodelled closings left out of the alert)",
+      "fix": "- In the FLAT kept-book test assert pod_vols == {h: 0.0, z: vol of z's level-1 book}.\n- Assert \"above\" is absent from the alert when the kept vol is below the target.\n- Assert \"unmodelled ZZZ\" is in the alert when ZZZ is held.\nMy tests k37, k38 and k39 pass on the code and kill all four."
+     },
+     {
+      "id": "P-8",
+      "severity": "minor",
+      "title": "S2 is proven for held names, not for names a view wants, and closings may carry the wrong reason",
+      "location": "src/atlas/portfolio/optimizer.py `_side_notes`, `_fund_short_notes`; the Task 8b shortability tests in test_optimizer.py",
+      "scenario": "The checkbox says \"a held or wanted name\" and \"an unknown name that touches a held or wanted short raises an alert\". View pods are tested only for a barred (False) wanted short. No test has a held name on the opposite side to the barred one, so a wrong reason in `closed` passes.",
+      "evidence": "608 tests pass with each of:\n- P09: no alert when a view wants a short of unknown shortability.\n- P10, P11: no alert when a view wants a side the mandate bars.\n- P12: a sold long recorded as not_shortable.\n- P13: a covered short recorded as mandate_side when only longs are barred.\n- P34: a long sold by one pod while another wants a barred short is recorded as not_shortable.\n- P36: a held short that a pod turns into a long is recorded as closed.\n- P33: the fund repeats an alert a pod already gave.",
+      "fix": "Add one view-pod case for each of: wanted short with unknown flag, wanted long barred, wanted short barred. Add four `closed` cases with the held name on the other side. My tests k09 to k13, k33, k34 and k36 pass on the code and kill all eight."
+     },
+     {
+      "id": "P-9",
+      "severity": "minor",
+      "title": "T-1 leaves out the unusable-ADV rule at level 2",
+      "location": "tests/unit/portfolio/test_optimizer.py t1_case / test_t1_optimize_enforces_every_family_at_level_2",
+      "scenario": "The plan asks for every family of R10 at level 2. The `adv` row includes \"unusable ADV: shrink-only against w0\". T-1 tests only a finite ADV. If level 2 ignored an unusable ADV, a weight pod could add to a name with no liquidity data. Weight pods get no ADV rule at level 1, so nothing else would stop it.",
+      "evidence": "P30 (level 2 treats an unusable ADV as unlimited): 608 tests pass. On the code, weight pod S000 0.05 with 0.01 held and ADV NaN gives 0.01.",
+      "fix": "Add an `adv_unusable` case to t1_case: ADV NaN for S000, book 0.01, wanted 0.05, expected 0.01. It passes on the code and kills P30 (test_k30)."
+     },
+     {
+      "id": "P-10",
+      "severity": "minor",
+      "title": "Weakened check: a fallback at level 1 may now raise an alert unnoticed",
+      "location": "tests/unit/portfolio/test_optimizer.py test_one_solver_falling_back_is_no_alert (changed in b1f09b2)",
+      "scenario": "Rule M4 says one solver falling back is no alert. The old test made Clarabel fail at both levels and asserted alerts == (). The new one fails it only at level 2, as T-10 allowed, so level 1 is no longer covered.",
+      "evidence": "P27 (an alert whenever level 1 needed a second solver): in the old code the old test fails (1 failed, 268 passed). In the new code 608 pass.",
+      "fix": "Add a level-1 case with the vol cap binding: Clarabel patched to fail, target_vol_annual 0.1. Assert alerts == () and status OPTIMIZED, without asserting which solver wins (test_k27)."
+     },
+     {
+      "id": "P-11",
+      "severity": "minor",
+      "title": "One new test needs OSQP to converge and asserts no iteration margin",
+      "location": "tests/unit/portfolio/test_optimizer.py test_l2_only_the_scaled_osqp_book_is_called_an_approximation",
+      "scenario": "It runs OSQP alone on the level-2 QP and expects a book with the approximation alert. Task 6d item 1 allows a solved book from OSQP alone only with an asserted margin. The test beside it, test_l2_osqp_scales_its_qp_book_to_the_vol_target, has one.",
+      "evidence": "This Mac: 975 iterations against a limit of 200,000, worst violation of the tightened limits 1.7e-8 against a margin of 1e-6. A failure on Linux is unlikely, but this rests on OSQP's platform behaviour. It is the only new or changed OSQP test without a margin.",
+      "fix": "Record the iterations as the neighbouring test does and assert fewer than max_iter // 10."
+     },
+     {
+      "id": "P-12",
+      "severity": "minor",
+      "title": "A shrink-only name whose standing request is on the other side is closed with no reason and no alert",
+      "location": "src/atlas/portfolio/optimizer.py `_level1`, shrink-only clip of the WEIGHTS/STANDING branch",
+      "scenario": "Standing request {S000 -0.02, S002 0.01}, held {S000 +0.05, S002 0.01}, shrink_only {S000}. The clip gives 0, as R6 wants, so a 5% position is sold. Nothing in the report says so, although `closed` is documented as the names a pod held that it closes.",
+      "evidence": "pod_books {'h': {S002: 0.01}}, closed {}, alerts (), status STANDING.",
+      "fix": "When the clip takes a held name to 0, record it in `closed`. The orchestrator picks the reason (for example `not_proposed`) and whether it needs an alert. Extend the `no_flip` case to assert it."
+     },
+     {
+      "id": "P-13",
+      "severity": "minor",
+      "title": "Smaller behaviours of Tasks 8b, 8c and 9 that can be broken without a test failing",
+      "location": "src/atlas/portfolio/optimizer.py and constraints.py, lines changed since 8b7f463, except P48's, which is older",
+      "scenario": "Each fault below changes a report or a book and is not noticed.",
+      "evidence": "608 tests pass with each; a short test of mine passes on the code and kills each.\n- P43: the vol_shortfall alert is reported but not logged (R12 wants the line).\n- P42: the shortfall tolerance is hard-coded, not read from vol_tolerance.\n- P28: a failed pod with an empty book raises no alert (R7).\n- P46: no approximation alert when OSQP's book was scaled by less than 1%.\n- P50: only the first uncovered held name is alerted.\n- P48: an exit of a zero-budget pod is recorded as zero_budget.\n- P03: for an unknown short, the shrink bound replaces the netting box.\n- P06: a model without SPY raises even when no pod has anything (S9 limits it).\n- P15: only the held weight is given for an unmodelled name that is also wanted.\n- P16: a pod cap is called binding within 1e-3.\n- P22: a name asked at exactly 0 is not recorded.\n- P32: attribution rescales untouched names, so targets differ from the books in the last digits.",
+      "fix": "Take the matching tests from /tmp/claude-501/s42proof/h/test_zz_mine.py (33 functions, 35 cases, all green on the code). P43, P28, P46 and P50 matter most."
+     }
+    ],
+    "answers": [
+     {
+      "question": "(a) Which plan points of Tasks 8b, 8c and 9 are not really proven?",
+      "answer": "Not really proven:\n- 8b S2: alerts for names a view wants, and the right reason in `closed` (P-8).\n- 8b S7 and S13(b), with 8c's 'pod_vols stay the level-1 ones': the values are never asserted; the 'above the target' text is asserted only when true (P-7).\n- 8b T-1: every family except an unusable ADV (P-9).\n- 8b T-10: done, but the level-1 half of M4's 'no alert' was lost (P-10).\n- 8c R8 'cap t': only at scalar 1 and with budgets that sum to 1 (P-1).\n- 8c Mandate: only a long above max_weight and a barred short. R6's order of steps is not tested (P-3).\n- 8c silent pod: the alert is proven, but it is wrong when the budget is 0 (P-6).\n- 9: two-pod accuracy and the shortfall alert only at scalar 1 (P-1); the shortfall's log line and config tolerance (P-13).\n- 9 item 5 (dust) is not built. The worklog says so, and it has moved to Task 11.\n\nProven, with the test:\n- 8b M3: test_a_scaled_weight_pod_names_the_cap..., ..._on_both_caps...\n- 8b S3: test_every_unmodelled_name_is_alerted_with_its_weight, and the BAD cases for all six containers.\n- 8b S4: test_the_kept_book_alert_names_the_refused_closings_by_pod_and_reason.\n- 8b S6: test_a_weight_pods_held_name_left_out_is_not_proposed, test_closed_lists_only_names_the_pod_holds.\n- 8b S9: test_a_rounding_sized_budget..., BAD blank_pod, blank_reason, no_benchmark.\n- 8b S10: test_an_attribution_of_a_sum_below_zero_tol_adds_up.\n- 8b S12: the docstring is there.\n- 8b M4: test_l2_only_the_scaled_osqp_book... (see P-11).\n- 8b T-3 to T-9, T-11, T-12: their faults are killed.\n- 8c S1, only vol binds, net_max over ten calls, fixed point, FLAT and exit on a kept day, shrink_only, scalar on pod_books, gross and slack, turnover, uncovered name, failed pod, T-2, future request date: each has its own test with the plan's tolerance.\n- 9 items 1 to 4 at scalar 1, and item 1 at all three scalars.",
+      "evidence": "Read each test, then checked it with fault injection. My own arithmetic for Task 8c:\n- net_max: equal variances, so the cut per name is (0.45 - 0.299999)/10 = 0.0150001, which gives 0.0249999 and 0.0349999. Over ten calls the code differs by at most 2.5e-14.\n- Turnover: the same cut from cash gives sums 0.1249995 and 0.1749995; measured 0.12499950 and 0.17499950. On the second call 0.15 of trading is left, below 0.30, so exactly 0.20 and 0.25 with no solve.\n- Fixed point over 6 calls: largest move 9.0e-9 (vol), others at most 1.2e-11. In each case only the named fund limit binds (beta_max, sector:Energy and style:momentum stand for their families). A held pod instead would move 0.013 to 0.054, so the test does separate the two designs."
+     },
+     {
+      "question": "(b) The full list of your faults, killed or survived",
+      "answer": "RE-INJECTED from the first review: 70 entries (69 distinct), 69 killed, 1 survived (S13b).\nKilled: T01 T02 T04 T05 T06 T07 T08 T10 T11 T12 T13 T14 T15 T17 T18 T19 T20 T21 T22r T23r T24r T25 T26 T27 T28 T29 T30 T31 T33 T34 T35 T36 T37 T38 T39 T40 T41 T42 T43 T44 T45 T51 T52 T58 T61 T63 U04 U09 U10 V02 V04 V07 V08 V09 V10 W01 W02 W03r W05 W08 W09 Y08 Z02 Z11 Z12 B22 S13a S13d S13e. (r = rewritten because the code around it changed. Z11 and B22 were not first-review survivors; they survived the executor's first Task 8b run.)\nSurvived: S13b, KEPT_BOOK pod_vols taken from the current books' modelled part (rewritten for the new pod_books rule).\nNot re-run: W04 and W06 (the field is gone), T32 (now the intended behaviour).\n\nMY OWN: 58 injected, 22 killed, 36 survived. P08, P24 and P52 repeat the executor's C21, C09 and C16, so 55 are new (19 killed, 36 survived). 48 of the 55 touch lines changed since 8b7f463; the other 7 are P07, P30, P31, P39, P45, P47, P48.\nKilled: P01 absent flag covers; P02 NaN flag is shortable; P04 post-check lets an unknown short double; P07 request date not checked; P08 STANDING without weights allowed; P17 scaled up to the caps; P21 shrink-only clip on weight pods only; P23 standing pod reports no cap; P24 shrink-only clip on one side only; P26 failed pod's vol of the whole book; P31 unknown short allowed at level 2; P35 unknown short closed as not_shortable; P40 shortfall on a kept book; P41 shortfall judged on budgets; P45 turnover from the request; P47 kept targets are level-1 books; P49 not_proposed overrides exit; P51 barred name stays in the request; P52 failed pod without the gross cap; P53 failed pod without the vol cap; P56 cut standing pod called WEIGHTS_SCALED; P58 view's barred short not alerted.\nSurvived, real (32, each killed by my own test): P03 P06 P09 P10 P11 P12 P13 P15 P16 P18 P19 P20 P22 P27 P28 P29 P30 P32 P33 P34 P36 P37 P38 P39 P42 P43 P44 P46 P48 P50 P54 P57 (described in the findings).\nSurvived, harmless or not shown to matter (4): P05 benchmark check for view pods only (a deeper check still raised DataError in my cases); P14 side alerts for names the pod closes itself; P25 no silent-pod alert when only unmodelled names are held; P55 shortfall floor from the pods' sum (equivalent, that sum never exceeds t).",
+      "evidence": "Each fault was put into one of three private copies of 31372a5 and test_optimizer.py, test_constraints.py and test_vol_target.py were run (608 tests, green unmodified). The import path was asserted for each copy. The 32 real survivors were run again against /tmp/claude-501/s42proof/h/test_zz_mine.py, whose 35 cases pass on the unmodified code. Fault texts and results: own.json, own2.json, old.json and the *_out.json files in /tmp/claude-501/s42proof/h."
+     },
+     {
+      "question": "Lens 3: was each changed or removed test forced by a decided rule, or weaker?",
+      "answer": "One check got weaker: test_one_solver_falling_back_is_no_alert (P-10). The rest were forced or got stricter.\n\nTask 8b:\n- test_l1_a_weight_pod_drops_unmodelled_targets: forced (S6, S3).\n- test_a_failed_solver_is_logged_with_its_level_and_pod: stricter (exact list, with `problem`).\n- The two margin tests in test_constraints: stricter (abs 1e-12).\n- run_case and check_kept: stricter.\n- The Oracle's shortability rule: forced (S2).\n\nTask 8c:\n- test_l1_a_pod_whose_solvers_all_fail...: forced (S8).\n- test_l2_when_only_vol_binds, the beta-cap and active-set tests, the three OSQP scaling tests, all-books-empty, offsetting pods, run-numbers: forced by S1 (cap t, target_vol removed).\n- check_kept: forced (R10). It still asserts only the keys of pod_vols.\n\nRemoved: 9 test ids, all about `effective_target` or the `target_vol` field, which no longer exist.",
+      "evidence": "Compared the syntax trees of every test function across 8b7f463, b1f09b2, 39df275 and 26b05e4, and the collected ids. For P-10 I injected the same fault into the old code (old test fails) and the new code (608 pass)."
+     },
+     {
+      "question": "Lens 4: platform, timing and order",
+      "answer": "- OSQP without a margin: one test (P-11).\n- SCS: test_one_solver_falling_back (375 iterations), test_t3_a_false_infeasible (75) and test_l2_when_only_vol_binds[SCS] (175) need SCS to solve and assert no margin. The cap is 100,000 and the worst violation of the tightened limits was 2.6e-10 or less against a margin of 1e-6. I see no real risk.\n- Last-bit dependence: at 31372a5 one test is red on Linux, test_a_weight_pod_on_both_caps_names_both... The executor's log says CI run 51691307394 failed on it, and it is fixed in 9e3ba19, after the reviewed commits. It is the only such test I found in test_optimizer.py.\n- Order: none. Timing: none in the new tests.",
+      "evidence": "Logged solver, status and iterations of every Problem.solve per test. Multiplied the code's two vol functions by 1 +/- 4.5e-16 in four combinations and ran test_optimizer.py: only that test failed (in two of the four). The three files pass in reverse and in shuffled order. Iteration counts are from this Mac only."
+     },
+     {
+      "question": "Lens 5: do the worklog's claims match what can be counted?",
+      "answer": "Yes, for everything I could count.\n- Tests: 1655 (portfolio, Task 8b), 2834 and 2844 (portfolio plus core, Tasks 8c and 9), 10159 for the suite.\n- Faults: 144, 22 and 8. The Task 8b table shows 7 survivors from the first run and the text under it names 6 killed later; I confirmed T01, T02, Z02, Z11, Z12 and B22 are killed now. W06 went with its field.\n- The lists of changed tests are complete.\n- The implied claim is too strong: the three fault files have no fault for the gaps in P-1, P-3, P-7, P-8 and P-9.",
+      "evidence": "pytest --collect-only on archives of 8b7f463, b1f09b2, 39df275, 26b05e4 and 31372a5; the faults.json and fault-proof.md files; the syntax-tree comparison. Not checkable: the red counts. I counted the full suite but did not run it."
+     }
+    ],
+    "checked": [
+     "Every checkbox of Tasks 8b, 8c and 9 against the test that covers it",
+     "The numbers of Task 8c against my own arithmetic: net_max over ten calls, turnover over two, the fixed point for all seven limits",
+     "70 re-injected faults and 58 of my own on private copies of 31372a5; import path asserted for each copy",
+     "35 test cases of my own: green on the unmodified code; each of the 32 real survivors killed by one of them",
+     "Candidate fixes for P-4, P-5 and P-6 in a copy: the 572 tests of the two files and my own tests pass",
+     "All changed and removed tests since 8b7f463, function by function",
+     "Solver use and iterations per test; reverse and shuffled order; last-bit changes of the vol",
+     "The worklog's counts for tests, faults and changed tests; the Decisions-log and Backlog rows that Tasks 8b and 8c ask for exist"
+    ],
+    "not_checked": [
+     "The full suite (10159 tests) was counted, not run; mypy and ruff were not run",
+     "Nothing was run on Linux; CI results are taken from the executor's worklog",
+     "The worklog's red counts (37 failed; 38 failed and 4 errors; 3 failed) cannot be reproduced from the commits",
+     "Task 9 item 5 (dust), relaxation and pod_inputs: not built yet",
+     "Random-world comparison of whole books with an independent optimum; I tested the plan's cases and my own only",
+     "The four survivors marked harmless were judged by reading and by one or two cases each, not proven equivalent"
+    ],
+    "notes": "I found no wrong book in the code. The two major findings are a test gap on the regime-scaled fund cap (P-1) and a line of the plan for Task 14 that would undo S2 (P-2). P-4, P-5, P-6 and P-12 are small report defects in the code itself.\n\nWhile I worked, the executor committed 9e3ba19, which fixes the test that was red on CI. My results are for 31372a5; that commit changes one test line and records, no source.\n\nTwo stale names after S2, harmless: test_a_nan_shortable_flag_means_not_shortable, and the `market` docstring in opt_world.py, which still says NaN means not shortable.\n\nMy tests, fault lists and scripts are in /tmp/claude-501/s42proof/h, a temporary folder. Copy test_zz_mine.py if the executor should use it. Nothing in the repository was changed. No [context-guard] message reached me."
+   }
+  }
+ ],
+ "verified": {
+  "verdicts": [
+   {
+    "id": "B1",
+    "verdict": "confirmed",
+    "severity": "major",
+    "evidence": "My own five-pod day loop: 80 names, shipped limits and budgets, 6 seeds, request = last `pod_books`, book = last `pod_targets`.\n- Shipped limits, change in the view pod's gross against the undisturbed run, 8 quiet days after a one-day silence: -16.4, -16.0, -15.5, -17.2, -11.8, -21.2%. After three silent days: -27 to -38%.\n- `net_max` 0.10: -20 to -28% after one day, -29 to -44% after three.\n- One day on which all of that pod's solvers failed gives the same numbers as one silent day.\n- With the earlier request remembered, all 36 runs came back to 0.0%.\n\nThe fault is in Task 14's rule (\"`W = report.pod_books[pod]` of the last run, whatever its status\"), not in this commit. The code does what R10 and R13 say. On a held day the level-1 book is the netted target, which R6 forbids as a request. Risk only falls, and the loss ends at the next proposal.\n\nThe same loss comes through the shrink-only clip on a normal `STANDING` day, which the finding does not mention. In the plan's `net_max` 0.30 case, one name flagged shrink-only for one day (Task 14 does this when a mark is missing) goes from 0.0250 to 0.0115 and stays there.",
+    "fix_comment": "Decide it before Task 14. The proposed rule is right for `HELD_NO_PROPOSAL` and wrong for `KEPT_SOLVER_FAILED`.\n\n**Failed pod.** It has a newer proposal, so its older request is superseded (R6: the request is ignored, also when the proposal is faulty). Measured:\n- Day 1: request S000 +0.05, held 0.030.\n- Day 2: the new view on S000 is negative and the solvers fail; held 0.020.\n- Day 3: the older request buys S000 back to 0.030, against the pod's latest view.\n\nFor a failed pod, let the caller send the same proposal again the next day. Views stay valid for `max_proposal_age_sessions`.\n\n**Other three held statuses** (mixed, stale weights, no usable view). These also follow a newer, unusable proposal. Leave them as they are, or decide them separately.\n\n**Silent pod.** Keep the last real request under its own date and age limit, minus the names closed since. The pod then buys back the day after a missed day. That sits close to \"a missing input never leads to buying\", so it needs the orchestrator's word and a Decisions-log row.\n\n**Shrink-only.** The remembered request must keep the weight from before the shrink-only clip, or one missing mark cuts the name until the next proposal.\n\n`standing_request` then needs the earlier request as an argument. No change to `optimize` beyond the docstring.",
+    "duplicate_of": ""
+   },
+   {
+    "id": "B2",
+    "verdict": "confirmed",
+    "severity": "minor",
+    "evidence": "All four cases ran as described.\n1. A weight pod that exits its own short: `closed` = {exit: S000, not_shortable: S000} plus the alert \"the fund holds no short in it\". With the flag missing, an alert too.\n2. Pod a stands on -0.02 and pod b exits +0.02: a's target loses the short, and `closed` has only `exit`.\n3. View pod a wants the short and pod b's held short is covered: the only alert is a's \"no short is opened\".\n4. The fund alerts name no pod.\n\nMy 300 random worlds, all OPTIMAL, no limit breach by the oracle: 129 of 397 shortability alerts and 58 `not_shortable` entries were for names no pod asked to be short in. With a per-pod version of the fix: 8 and 6. The rest are held shorts without a view, which my counter does not count as asked for.",
+    "fix_comment": "Right direction, and it also covers P-4 and P-5. Two corrections.\n\n1. Record `not_shortable` when the pod held the short, its level-1 book is still short and its `pod_targets` weight is 0. The proposed test, \"no pod is long in it\", would also record a short of unknown shortability that the fund keeps.\n2. Do not leave out held and view pods when the flag is unknown. They pass level 1 with the short and can still lose it at level 2. Measured: pod a holds -0.02, pod b exits +0.02, the flag is missing. a's short is bought back, `closed` has only `exit`, and the alert says only \"no new and no larger short\". Give such a pod a second line only when its target is 0, so nothing is repeated.\n\nMy per-pod version, without point 2 for held and view pods, broke no existing test in `test_optimizer.py` or `test_constraints.py`.",
+    "duplicate_of": ""
+   },
+   {
+    "id": "B3",
+    "verdict": "confirmed",
+    "severity": "minor",
+    "evidence": "- `STANDING`, held S000 +0.02, request {S000: 0.0, S001: 0.02}: S000 sold, `closed` {}, no alert. A `WEIGHTS` pod with the same input reports `not_proposed`.\n- Held +0.02, request -0.02, S000 in `shrink_only`: the same silence for both statuses.\n- `KEPT_BOOK` with that input: the alert says \"other closings not applied: none\".\n- 300 random worlds: 41 held names of weight and standing pods closed without a trace.",
+    "fix_comment": "The proposed line after the shrink-only clip is correct. It took the 41 to 0, the `KEPT_BOOK` alert then names `not_proposed S000`, and no existing test broke. `not_proposed` is an acceptable reason, because the pod did not propose the side it holds. No clash with dust (Task 11), which has its own lists. Add the two cases, the `KEPT_BOOK` one, and an assertion on `closed` in the `no_flip` case.",
+    "duplicate_of": ""
+   },
+   {
+    "id": "B4",
+    "verdict": "confirmed",
+    "severity": "minor",
+    "evidence": "- Case 1: a silent pod with the builder alert \"N000 has no mark; its weight is kept\" reports only that line.\n- Case 2: budgets 0 and 1e-10 give `ZERO_BUDGET`, `closed` {zero_budget: S000} and the alert \"the pod only holds\". 13 times in 300 random worlds.\n- Case 3: the other three `HELD_*` statuses raise nothing here. That is not a defect of this commit: R6 is decided in `pod_inputs`, and Task 14 asks for one test per R6 row, each asserting the alert.",
+    "fix_comment": "Raise it always when the budget is above `_BUDGET_TOL`. One existing test pins the hiding and must change (it was the only failure). Also change the text: beside a builder alert \"the standing request is too old\", the words \"no standing request\" are false. For example: \"no usable request today: the pod only holds\". Leave the other three statuses to Task 14's tests.",
+    "duplicate_of": ""
+   },
+   {
+    "id": "B5",
+    "verdict": "confirmed",
+    "severity": "minor",
+    "evidence": "`STANDING`, `WEIGHTS` and `OPTIMIZED` with `proposal_as_of=None` all return OPTIMAL, trade the full book and raise no alert. An existing test shows that a standing pod dated tomorrow raises `LookAheadError`. An undated `FLAT` pod also passes and sells its whole book.",
+    "fix_comment": "A `ValueError` for the three statuses broke no test in `test_optimizer.py` or `test_constraints.py`. Include `FLAT` as well: by R6 it comes from a proposal and closes the whole book, so its date matters for look-ahead too. The test helper `held_pod(status=\"FLAT\")` sends None and would need a date. None stays right for `HELD_NO_PROPOSAL` and `ZERO_BUDGET`.",
+    "duplicate_of": ""
+   },
+   {
+    "id": "B6",
+    "verdict": "confirmed",
+    "severity": "minor",
+    "evidence": "Held book of 6 longs at 3% and 6 shorts at -2.9%, shipped limits.\n- Half spread 5, 2 and 1.3 bp: 6 shorts left, net 0.006.\n- 1.25 bp: the shorts are partly bought back, net 0.0118.\n- 1.2 and 1.0 bp: no shorts left, net 0.18, `closed` {}, and the alert \"the pod only holds\".\n- 5 bp with `held_horizon_sessions` 84: partly; 90 and 126: no shorts left.\n- The same for `HELD_STALE_WEIGHTS`.\n\nThe shipped config (5 bp, 21 sessions) is not affected. R6 says that with slack caps the book comes back unchanged.",
+    "fix_comment": "`borrow=0.0` for the `HELD_*` statuses is right and small. The book then came back unchanged in all nine settings and no test broke. Nothing more is needed: R6 promises an unchanged book only for held pods. If shrink-only shorts in view pods should be covered too, set `mu = -borrow` for a shrink-only held short. It cancels the fee exactly, because the weight cannot be above 0. That gave the same results and 381 tests passed.",
+    "duplicate_of": ""
+   },
+   {
+    "id": "B7",
+    "verdict": "confirmed",
+    "severity": "minor",
+    "evidence": "Book {S000 0.3, S001 -0.2} above its budget.\n- Failed pod: vol 0.06954 = budget 0.06954, `binding_constraints` ().\n- Weight pod and standing pod with the same book: `pod_vol:a`.\n- The same with a gross cap of 0.2: () against `pod_gross:a`.\n- 300 random worlds with failures injected: 19 of 49 failed pods had the wrong binding list.",
+    "fix_comment": "Correct as proposed. With it, 49 of 49 matched and no existing test broke. Assert `pod_vol` and `pod_gross` in the two failed-pod tests.",
+    "duplicate_of": ""
+   },
+   {
+    "id": "P-1",
+    "verdict": "confirmed",
+    "severity": "major",
+    "evidence": "My own versions of the four faults each pass all 608 tests of the three files.\n- P29 (level-2 cap not scaled by the regime): two identical view pods end at vol 0.0707 at scalar 0.5 and 0.0354 at 0.25, against 0.05 and 0.025, with no alert.\n- P44 (shortfall against the unscaled target), P57 (`KEPT_BOOK` alert against the unscaled target) and P54 (cap = sqrt(sum of budgets) x t) also survive.\n\nThe unmodified code is right: 0.0500000 and 0.0250000, with `vol` binding. Severity as for T-1 and T-2 of the last review.",
+    "fix_comment": "Tests only. My versions of all four pass on the code and kill the faults. Add them before Task 10, which changes `_net`. Task 12's property test (random scalar, oracle check of vol against t) should later catch P29 and P54, but not P44 or P57.",
+    "duplicate_of": ""
+   },
+   {
+    "id": "P-2",
+    "verdict": "confirmed",
+    "severity": "major",
+    "evidence": "Line 565 of the worktree's current `plan.md` still reads \"`DataError` on shortability means not shortable\". R10 says unknown keeps a held short.\n\nHeld pod {S000 0.03, S001 -0.029, S002 -0.028}:\n- flags absent: the book is unchanged, with two alerts;\n- flags False: target {S000 0.03}, `closed` not_shortable S001 and S002.\n\nSo building Task 14 as written brings S2 back.",
+    "fix_comment": "Correct. Say also what `market_inputs` returns: real booleans for known names, and NaN or no entry for unknown ones. The nearby words \"`shortable` holds real booleans\" could otherwise be read as False for missing. The event pod's rule (DataError means not shortable) is for opening shorts and can stay.",
+    "duplicate_of": ""
+   },
+   {
+    "id": "P-3",
+    "verdict": "confirmed",
+    "severity": "minor",
+    "evidence": "My own P18 (`max_weight` not applied to shorts), P19 (`long_allowed` ignored) and P20 (factor taken from the request before the clips) each pass 608 tests. On the unmodified code:\n- short -0.10 with `max_weight` 0.04 gives -0.04;\n- `long_allowed=False` keeps only the short;\n- {0.5, 0.1} with `max_weight` 0.1 and `max_gross` 0.2 gives {0.1, 0.1}.",
+    "fix_comment": "Correct. The three cases pass on the code and each kills its fault.",
+    "duplicate_of": ""
+   },
+   {
+    "id": "P-4",
+    "verdict": "confirmed",
+    "severity": "minor",
+    "evidence": "w alone: the alert \"S001 is not shortable\". With pod h added (its mandate bars its short in S001): the only alert is \"pod h: the mandate bars a short position in S001\". w's short is gone, S000 goes from 0.030 to 0.0264, and nothing explains it. The same with the flag missing.",
+    "fix_comment": "The cause is the word match behind `noted`, as in B2 case 3. The proposed fix cures this case only: a view pod's shortability note would still hide another pod's covered short. Take B2's per-pod alerts, which drop `noted`, and keep this case as a test.",
+    "duplicate_of": "B2"
+   },
+   {
+    "id": "P-5",
+    "verdict": "confirmed",
+    "severity": "minor",
+    "evidence": "- Held pod that exits S001 -0.02 itself: `closed` = {exit: S001, not_shortable: S001} plus the fund alert.\n- Weight pod that leaves it out: {not_proposed, not_shortable} plus the alert.\n- A `FLAT` pod does the same.",
+    "fix_comment": "This is case 1 of B2. `if wanted >= 0: continue` is correct for this case and broke no test. It does not record a forced closing when the fund's net was 0 (B2 case 2) and names no pod, so do B2's fix instead and keep these two cases as tests.",
+    "duplicate_of": "B2"
+   },
+   {
+    "id": "P-6",
+    "verdict": "confirmed",
+    "severity": "minor",
+    "evidence": "Budgets 0.0 and 1e-10 both give target {}, status `ZERO_BUDGET`, `closed` {zero_budget: S000} and the alert \"the pod only holds\".",
+    "fix_comment": "Correct, and the same condition as in B4's fix. Do them together.",
+    "duplicate_of": "B4"
+   },
+   {
+    "id": "P-7",
+    "verdict": "confirmed",
+    "severity": "minor",
+    "evidence": "My P39 (on a kept day `pod_vols` of the current books, the same effect as S13b), P37 (\"above the fund target\" always written) and P38 (`unmodelled` closings left out of the alert) each pass 608 tests. My tests pass on the code and kill each one.",
+    "fix_comment": "Correct. One addition: P37's false text could read \"vol 0.0078 is above the fund target 0.9900\", so assert that \"above\" is absent when the kept vol is below the target.",
+    "duplicate_of": ""
+   },
+   {
+    "id": "P-8",
+    "verdict": "confirmed",
+    "severity": "minor",
+    "evidence": "My own P09, P10, P11, P12, P13, P33, P34 and P36 each pass 608 tests. My eight tests pass on the unmodified code and each kills its fault.",
+    "fix_comment": "The level-1 tests (P09 to P13) can be added as they are. Write those for level 2 (P33, P34, P36) after B2's rewrite. With per-pod alerts, P33 becomes: a view or held pod's own alert is not repeated by the fund.",
+    "duplicate_of": ""
+   },
+   {
+    "id": "P-9",
+    "verdict": "confirmed",
+    "severity": "minor",
+    "evidence": "My P30 (level 2 treats an unusable ADV as unlimited) passes 608 tests. On the code, a weight pod that asks 0.05 with 0.01 held and ADV NaN gets 0.01.",
+    "fix_comment": "Correct. Weight pods have no ADV rule at level 1, so level 2 is the only protection. In `t1_case` this family's oracle key is `adv:S000`, and it must not be expected in `binding_constraints`.",
+    "duplicate_of": ""
+   },
+   {
+    "id": "P-10",
+    "verdict": "confirmed",
+    "severity": "minor",
+    "evidence": "The same fault, an alert whenever level 1 needed a second solver:\n- in the code of 8b7f463 the old test fails (1 failed, 268 passed);\n- in 31372a5 all 608 pass.",
+    "fix_comment": "Correct. With Clarabel failing at level 1 and target vol 0.1, SCS solved in 200 iterations on this Mac, status `OPTIMIZED`, alerts (). Do not assert which solver wins, as proposed.",
+    "duplicate_of": ""
+   },
+   {
+    "id": "P-11",
+    "verdict": "refuted",
+    "severity": "none",
+    "evidence": "The margin is already asserted for this exact problem. I recorded the matrices given to OSQP (P, q, A, b, F, G) in this test and in `test_l2_osqp_scales_its_qp_book_to_the_vol_target`: they are bit-identical, 975 iterations in both. The neighbouring test asserts fewer than 20,000 for that solve. If the problem stopped converging with that margin on Linux, that test would go red. The second half of this test makes no solve. Task 6d item 1 asks for a problem that converges with that margin, and this one does.",
+    "fix_comment": "No change needed. A line in the docstring that points to the neighbouring test would be enough.",
+    "duplicate_of": ""
+   },
+   {
+    "id": "P-12",
+    "verdict": "confirmed",
+    "severity": "minor",
+    "evidence": "Request {S000 -0.02, S002 0.01}, held {S000 +0.05, S002 0.01}, shrink_only {S000}: `pod_books` {S002: 0.01}, `closed` {}, alerts (), status `STANDING`. A 5% position is sold without a trace.",
+    "fix_comment": "The same defect as B3 case 2. B3's one line records it as `not_proposed`. An alert is optional: R6 asks for one only for a name the request does not cover.",
+    "duplicate_of": "B3"
+   },
+   {
+    "id": "P-13",
+    "verdict": "confirmed",
+    "severity": "minor",
+    "evidence": "All twelve (P43, P42, P28, P46, P50, P48, P03, P06, P15, P16, P22, P32), rewritten by me, pass 608 tests. A short test of mine passes on the code and kills each one. For P03 the test had to be on `build_constraint_set`: my `optimize` case did not show the fault.",
+    "fix_comment": "Add tests for P43, P28, P46, P50, P48, P22 and P42. P22 belongs with B3's fix. P32 only changes the last digits and is optional. P25 can stay out: the `unmodelled` alert already names such a pod.",
+    "duplicate_of": ""
+   }
+  ],
+  "disputed_answers": [
+   "Proof lens (b), P55 \"equivalent, that sum never exceeds t\": not equivalent. The floor differs whenever the pods' vols add up to between (1 - tolerance)t and t. Measured with two weight pods adding up to 0.99600 t and a fund vol of 0.99252 t: the code raises `vol_shortfall`, the faulty code raises nothing. It is a real survivor and needs a test.",
+   "Proof lens (b), P14 \"harmless or not shown to matter\": it gives a false alert. View pod with S000 +0.02 held, S000 in `closed` (exit), a negative view on it and S000 not shortable: the code raises no alert; with the fault it says \"pod v: S000 is not shortable: no short is opened\".",
+   "Proof lens (b), P05 harmless because a deeper check still raises DataError: with a held pod and no SPY in the model the code raises before any solve (0 solves), while the fault raises only after 1 level-1 solve. S9 asks for the error before any solve, so this survivor is a small gap too.",
+   "Behaviour lens, B1's fix for `KEPT_SOLVER_FAILED` days: that the pod returned to its earlier gross in 15 of 15 runs does not show the rule is right, because the test did not change the views. When the new view on a name is negative and the solvers fail, the remembered request buys that name back the next day (0.020 to 0.030 in my case), against the pod's latest proposal.",
+   "Behaviour lens (b), None stays valid for flat pods: by R6 a flat pod comes from a proposal. An undated `FLAT` input sold the whole book with no error in my run, so its date should be required too.",
+   "Proof lens, question 4 (OSQP without a margin: one test): the margin is asserted next door on a bit-identical problem, 975 iterations against 20,000. See P-11."
+  ],
+  "notes": "**Result:** 18 confirmed, 1 refuted (P-11), none unproven. P-4 and P-5 are the same defect as B2, P-6 the same as B4, P-12 the same as B3. I found no wrong book at this commit: in 300 random worlds, all OPTIMAL, the oracle found no breach.\n\n**Decide before Task 14:** B1 and P-2. Both are in the plan's text, not in the code. The shrink-only case under B1 is new: a name flagged for one day loses its size until the next proposal.\n\n**How I checked**\n- Own copy of 31372a5 under $TMPDIR/ver42, import path printed or asserted. 608 tests green unmodified in `test_optimizer.py`, `test_constraints.py` and `test_vol_target.py`.\n- 36 faults that I wrote myself (I had read the reviewer's fault texts first), plus 2 controls that the suite killed. All 36 survive the 608 tests. My 35 test cases pass on the code and kill the 32 named in the findings.\n- Each fix of B2 to B7 was applied alone and then together in separate copies. The only existing test that broke is `test_an_alert_of_the_builder_replaces_the_default_one` (B4), as expected.\n\n**Reviewers' answers I re-measured and agree with**\n- Fixed point over 6 calls: largest move 9.0e-9 (vol), others at most 1.2e-11; only the named fund limit binds.\n- `net_max` over ten calls: at most 2.5e-14 off.\n- Last-bit sensitivity: only `test_a_weight_pod_on_both_caps_names_both...` is affected, and 9e3ba19 fixes it.\n\n**Not checked:** the owner-alert rates of behaviour answer (d), the worklog's red counts and suite totals, the CI runs, and anything on Linux. Solver iteration counts are from this Mac.\n\nMy B1 losses after one missed day under shipped limits (12 to 21%) are larger than the reviewer's (4 to 13%), because the synthetic worlds differ. The direction and the cause are the same.\n\nNo [context-guard] message reached me. I changed nothing in the repository."
+ }
+}
