@@ -1,0 +1,49 @@
+"""Count solver calls and failures over the Task 12 worlds (the property's 150 and the 60 seeded)."""
+import collections, logging, sys, warnings
+sys.path[:0] = ["tests/unit/portfolio"]
+warnings.filterwarnings("ignore")
+import structlog
+import test_optimizer as tm
+from atlas.portfolio import optimizer
+
+structlog.configure(wrapper_class=structlog.make_filtering_bound_logger(logging.CRITICAL))
+calls = collections.Counter()
+ends = collections.Counter()
+failed = collections.Counter()
+kept = collections.Counter()
+worlds = collections.Counter()
+solve, run_solver, chain = tm.optimize, optimizer._run_solver, optimizer._solve_chain
+
+def counted(problem, solver, **kw):
+    status = run_solver(problem, solver, **kw)
+    calls[solver] += 1
+    ends[solver, status] += 1
+    return status
+
+def chained(solvers, attempt, accept, known, *, labels):
+    result = chain(solvers, attempt, accept, known, labels=labels)
+    for a in result.attempts:
+        name, status = a.split(":")
+        if status not in ("optimal", "infeasible"):
+            failed[labels["problem"], name, status] += 1
+    if result.outcome == "solver_failed":
+        failed[labels["problem"], "ALL", "solver_failed"] += 1
+    return result
+
+def watched(*a, **kw):
+    out = solve(*a, **kw)
+    worlds[out.report.status.value] += 1
+    if out.report.status.value == "KEPT_BOOK":
+        kept[out.report.alerts[-1].split(";")[0]] += 1
+    return out
+
+tm.optimize, optimizer._run_solver, optimizer._solve_chain = watched, counted, chained
+for name, test in (("property", tm.test_property_every_constraint_is_honoured), ("seeded", tm.test_random_problems_are_mostly_solved)):
+    for counter in (calls, ends, failed, kept, worlds):
+        counter.clear()
+    test()
+    print(name, "optimize calls", dict(worlds))
+    print(" solver calls", dict(calls))
+    print(" ends", {f"{s} {e}": n for (s, e), n in ends.items()})
+    print(" failures", {" ".join(k): n for k, n in failed.items()})
+    print(" kept", dict(kept))

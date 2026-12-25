@@ -511,3 +511,49 @@ pushed; it goes out with the next push.
   `.claude/settings.json`, was already identical).
 - On the merged tree: `make check` exit 0 (10325 passed, then 3 timing), `make test-integration`
   53 passed, 15 skipped. Raw output: `artifacts/merge-main/`.
+
+### 2026-12-25 — Task 12, acceptance on random problems (executor, part 10)
+
+A network failure and an app restart stopped the executor after the tests were written; the state
+(HEAD `bc95bcc`, two test files uncommitted) was checked and both tests re-run before going on.
+
+**Tests** (`test_optimizer.py`, section "Task 12"; `opt_world.acceptance_world`):
+`test_property_every_constraint_is_honoured` (Hypothesis, 150 examples, derandomised) and
+`test_random_problems_are_mostly_solved` (60 seeded worlds). Both passed on the code as it was:
+Task 12 found no defect. About 20 s together. No existing test changed.
+
+**Statuses and events** of the 150 examples (`artifacts/task-12/event-shares.txt`): `OPTIMAL` 44.7%,
+`RELAXED` 36.0%, `KEPT_BOOK` 19.3%; repeated next day 36.0%, a view pod with slack caps 29.3%, the
+pod sum passes 11.3%. All 41 kept books of both tests are "no book meets the fund limits" (bands
+drawn without 0). Seeded test: 48 of 60 solved.
+
+**Clarabel fallbacks in the two tests:** 0 of 1,292 solves.
+
+**Hand check** (plan): `optimize` replaced by (a) one that returns 0 everywhere, (b) one with real
+pod books and a zero fund book, (c) one that always returns `KEPT_BOOK`, each with a consistent
+report. All three fail both tests (`artifacts/task-12/lazy-optimisers.txt`). The first fakes were
+inconsistent (stale turnover, a `ValidationError`) and were corrected before the check counted.
+
+**Fault proof:** 32 faults against the two tests alone, all killed after two corrections of the test
+itself: the dust assertion was vacuous, and the generator clipped every standing request
+(`artifacts/task-12/fault-proof.md`).
+
+**Relaxed problems no solver finishes** (the orchestrator's question about seed 333;
+`artifacts/task-12/relaxed-problems.txt`). Main solve after phase 1:
+
+| Worlds | Relaxed problems | No solver finished | Clarabel did not end `optimal` |
+|---|---|---|---|
+| `random_infeasible`, seeds 0–2999 | 1,979 | 7 (0.35%) | 13 (0.66%) |
+| acceptance worlds, seeds 0–1499 | 614 | 3 (0.49%) | 6 (0.98%) |
+| together | 2,593 | 10 (0.39%) | 19 (0.73%) |
+
+In the 10, Clarabel ends `solver_error` (7) or `optimal_inaccurate` (3); SCS
+`optimal_inaccurate` (10); OSQP `user_limit`, `post_check_failed` or `infeasible_inaccurate`.
+**The margin is the cause:** the solver's limit is `relaxed_to − M`, so the room above the phase-1
+minimum is `M` (1e-6). With the room widened (the same problems), 7 of 10 solve at `2M` and at `3M`
+(not the same 7), and all 10 at `5M` and at `11M`. All fail safe today (`KEPT_BOOK`). Changing R10's
+`limit + s + 2M` is the orchestrator's decision; nothing was changed.
+
+**Also seen:** the dust re-solve of a relaxed book (acceptance worlds) is infeasible in 48 of 955
+tries, because it keeps the first relaxations (a minimal turnover leaves no room to sell a held
+dust name). The book is kept, with `dust_kept` and the alert, as R9 says.

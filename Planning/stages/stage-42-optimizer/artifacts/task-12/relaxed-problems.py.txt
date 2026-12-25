@@ -1,0 +1,62 @@
+"""How often a relaxed netting problem is finished by no solver, and by whom it ends how.
+usage: relaxed.py <tight|accept> <first> <last> [gap multiples of the margin for failed seeds]"""
+import collections, logging, sys, warnings
+sys.path[:0] = ["tests/unit/portfolio"]
+warnings.filterwarnings("ignore")
+import structlog
+import test_optimizer as tm
+from atlas.portfolio import optimizer
+
+structlog.configure(wrapper_class=structlog.make_filtering_bound_logger(logging.CRITICAL))
+chain, relaxation = optimizer._solve_chain, optimizer._relaxation
+state = {"relaxed": False}
+log = []
+
+def chained(solvers, attempt, accept, known, *, labels):
+    result = chain(solvers, attempt, accept, known, labels=labels)
+    if labels["problem"] == "phase1":
+        state["relaxed"] = True
+        state["last"] = None
+        log.append(("phase1", result.attempts, result.outcome))
+    elif labels["problem"] == "netting" and state["relaxed"]:
+        last = state["last"]
+        kind = "main" if last is None else ("retry" if last == ("main", "infeasible") else "dust_resolve")
+        state["last"] = (kind if kind != "retry" else "retry", result.outcome)
+        log.append((kind, result.attempts, result.outcome))
+    return result
+
+optimizer._solve_chain = chained
+
+def run_seed(kind, seed):
+    state["relaxed"] = False
+    state["last"] = None
+    log.clear()
+    if kind == "tight":
+        model, limits, mk, pods, _ = tm.random_infeasible(seed)
+        tm.run(pods, model, mk=mk, config=tm.config_with(limits))
+    else:
+        tm.solve_world(tm.seeded_world(seed))
+    return list(log)
+
+kind, first, last = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
+gaps = [float(g) for g in sys.argv[4:]]
+counts = collections.Counter()
+failed_seeds = []
+for seed in range(first, last):
+    for what, attempts, outcome in run_seed(kind, seed):
+        counts[what, "problems"] += 1
+        for a in attempts:
+            counts[what, a] += 1
+        if outcome != "solved" and what != "phase1":
+            counts[what, "ended: " + outcome] += 1
+            if outcome == "solver_failed" and what != "dust_resolve":
+                failed_seeds.append((seed, what, attempts))
+for key in sorted(counts):
+    print(*key, counts[key])
+for seed, what, attempts in failed_seeds:
+    print("FAILED", kind, seed, what, attempts)
+    for gap in gaps:  # 2 is the code; the solver gets relaxed_to - margin: the room left is (gap - 1) margins
+        optimizer._relaxation = lambda n, lim, s, g=gap: tm.optimizer.Relaxation(
+            constraint=n, limit=lim, relaxed_to=lim + s + g * 1e-6)
+        print("   gap", gap, [(w, a) for w, a, o in run_seed(kind, seed) if w in ("main", "retry")])
+        optimizer._relaxation = relaxation

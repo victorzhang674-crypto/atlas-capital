@@ -1,0 +1,8 @@
+    - 150 passing, 0 failing, and 0 invalid test cases
+      * 44.67%, status OPTIMAL
+      * 36.00%, repeated
+      * 36.00%, status RELAXED
+      * 29.33%, a view pod with slack caps
+      * 19.33%, status KEPT_BOOK
+      * 11.33%, the pod sum passes
+2 passed, 541 deselected in 31.44s

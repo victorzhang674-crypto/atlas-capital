@@ -1,0 +1,6 @@
+zero_everything  test_property_every_constraint_is_honoured: FAILED AssertionError at `assert vol_of(world.model, book) == pytest.approx(sigma, abs=1e-5), pod.pod` 'v0'
+zero_everything  test_random_problems_are_mostly_solved: FAILED AssertionError at `assert non_empty >= 0.8 * solved, (non_empty, solved)` '(0, 60)'
+zero_fund        test_property_every_constraint_is_honoured: FAILED AssertionError at `assert weights == unclipped` ''
+zero_fund        test_random_problems_are_mostly_solved: FAILED AssertionError at `assert non_empty >= 0.8 * solved, (non_empty, solved)` '(0, 60)'
+kept_always      test_property_every_constraint_is_honoured: FAILED AssertionError at `assert not zero_is_hard_feasible, report.alerts` "('the fund keeps its current book: lazy',)"
+kept_always      test_random_problems_are_mostly_solved: FAILED AssertionError at `assert solved >= 0.6 * 60, solved` '0'

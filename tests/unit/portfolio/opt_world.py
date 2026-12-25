@@ -16,6 +16,7 @@ for the same reason.
 
 import math
 from collections.abc import Iterable, Mapping, Sequence
+from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
@@ -379,3 +380,170 @@ class Oracle:
         if self.vol_cap is not None:
             upper("vol", self.vol(weights), self.vol_cap)
         return out
+
+
+@dataclass(frozen=True, eq=False)
+class AcceptanceWorld:
+    """One random fund problem (Task 12), valid by construction. `labels` is the stocks'
+    sector (the generator's own), `current` the fund's book (the sum of the pod books)."""
+
+    model: RiskModel
+    market: "MarketInputs"
+    config: AtlasConfig
+    scalar: float
+    pods: "list[PodInput]"
+    labels: dict[str, str]
+    current: dict[str, float]
+
+
+def _random_limits(rng: np.random.Generator, band: str) -> LimitsConfig:
+    """Limits drawn around the shipped ones; `band` puts 0 inside the net and beta bands
+    (`around`), or above them (`long`: both floors are positive) or below (`short`)."""
+    floor = {
+        "around": float(rng.uniform(-0.2, -0.02)),
+        "long": float(rng.uniform(0.02, 0.15)),
+        "short": float(rng.uniform(-0.5, -0.3)),
+    }[band]
+    width = float(rng.uniform(0.2, 0.6)) if band != "short" else float(rng.uniform(0.1, 0.25))
+    beta_floor = floor + float(rng.uniform(-0.05, 0.0))
+    single_long = float(rng.uniform(0.04, 0.25))
+    single_short = float(rng.uniform(0.03, 0.2))
+    return LimitsConfig(
+        target_vol_annual=float(rng.uniform(0.05, 0.2)),
+        max_gross=float(rng.uniform(0.8, 2.5)),
+        net_min=floor,
+        net_max=floor + width,
+        beta_min=beta_floor,
+        beta_max=beta_floor + width + 0.1,
+        max_single_long=single_long,
+        max_single_short=single_short,
+        max_sector_net=float(rng.uniform(0.1, 0.6)),
+        max_style_exposure_sigma=float(rng.uniform(0.1, 1.5)),
+        max_turnover=float(rng.uniform(0.2, 2.0)),
+        min_position=float(rng.choice([0.0, 0.0025, 0.0025])),
+    )
+
+
+def _random_book(
+    rng: np.random.Generator, names: Sequence[str], gross: float, *, share: float = 0.5
+) -> dict[str, float]:
+    """A book of about `share` of `names` with total size `gross`, long-leaning."""
+    held = [s for s in names if rng.random() < share]
+    if not held:
+        return {}
+    sizes = rng.uniform(-0.6, 1.0, len(held))
+    total = float(np.abs(sizes).sum())
+    return {s: float(v) * gross / total for s, v in zip(held, sizes, strict=True)}
+
+
+def _inside_mandate(book: Mapping[str, float], mandate: PodMandate) -> dict[str, float]:
+    """`book` without the barred side and within `max_weight` (a pod's own stage clips it)."""
+    cap = math.inf if mandate.max_weight is None else mandate.max_weight
+    return {
+        s: max(-cap, min(cap, v))
+        for s, v in book.items()
+        if (mandate.long_allowed if v > 0 else mandate.short_allowed)
+    }
+
+
+def acceptance_world(
+    seed: int,
+    *,
+    n: int,
+    n_etf: int,
+    n_sector: int,
+    n_style: int,
+    n_view: int,
+    n_weight: int,
+    n_held: int,
+    band: str,
+) -> AcceptanceWorld:
+    """A random world: `n` stocks, SPY and `n_etf` sector SPDRs under `n_sector` sectors and
+    `n_style` styles, with `n_view` view pods, `n_weight` weight or standing pods and `n_held`
+    held pods."""
+    rng = np.random.default_rng(seed)
+    etf_sectors = AtlasConfig().portfolio.optimizer.etf_sectors
+    spdrs = [str(s) for s in rng.choice(SPDRS, size=n_etf, replace=False)]
+    sectors = [str(s) for s in rng.choice(ALL_SECTORS, size=n_sector, replace=False)]
+    for symbol in spdrs:  # a SPDR's own sector is one of the model's when there is room
+        if etf_sectors[symbol] not in sectors and rng.random() < 0.7:
+            sectors[int(rng.integers(len(sectors)))] = etf_sectors[symbol]
+    sectors = list(dict.fromkeys(sectors))
+    styles = [str(s) for s in rng.choice(STYLE_NAMES, size=n_style, replace=False)]
+    model = risk_model(
+        n,
+        seed=int(rng.integers(2**31)),
+        sectors=sectors,
+        styles=styles,
+        etfs=("SPY", *spdrs),
+    )
+    symbols = model.symbols
+    limits = _random_limits(rng, band)
+    adv = {s: float(10 ** rng.uniform(5.3, 8.5)) for s in symbols}
+    shortable: dict[str, bool | float] = dict.fromkeys(symbols, True)
+    for symbol in symbols:
+        draw = rng.random()
+        if draw < 0.08:
+            shortable[symbol] = False
+        elif draw < 0.14:
+            shortable[symbol] = math.nan
+        if rng.random() < 0.06:
+            adv[symbol] = float(rng.choice([math.nan, 0.0]))
+    count = n_view + n_weight + n_held
+    budgets = rng.dirichlet(np.ones(count)) * float(rng.uniform(0.6, 1.0))
+    budgets[rng.random(count) < 0.08] = 0.0
+    kinds = ["view"] * n_view + ["weight"] * n_weight + ["held"] * n_held
+    pods = []
+    for i, kind in enumerate(kinds):
+        side = rng.random()
+        mandate = PodMandate(
+            max_gross=float(rng.uniform(0.5, 2.0)),
+            max_weight=None if rng.random() < 0.7 else float(rng.uniform(0.04, 0.12)),
+            long_allowed=bool(side >= 0.05),
+            short_allowed=bool(side <= 0.9),
+        )
+        pool = list(symbols)
+        book = {}
+        if rng.random() < 0.75:  # a pod's book was once inside its mandate
+            book = _inside_mandate(
+                _random_book(rng, pool, float(rng.uniform(0.1, 1.2)), share=0.4), mandate
+            )
+        if book and rng.random() < 0.15:
+            book["ZZZ"] = float(rng.uniform(0.005, 0.04))  # not in the risk model
+        closed = {s: "exit" for s in book if rng.random() < 0.1}
+        shrink = frozenset(s for s in book if rng.random() < 0.1)
+        common: dict[str, Any] = {
+            "budget": float(budgets[i]),
+            "mandate": mandate,
+            "book": book,
+            "closed": closed,
+            "shrink_only": shrink,
+        }
+        name = f"{kind[0]}{i}"
+        if kind == "view":
+            wanted = [s for s in pool if rng.random() < 0.6] or [pool[0]]
+            mu = {s: float(rng.normal(0.02, 0.12)) for s in wanted}
+            pods.append(view_pod(name, mu, **common))
+        elif kind == "weight":
+            weights = _random_book(rng, pool, float(rng.uniform(0.1, 1.5)), share=0.4)
+            if rng.random() < 0.1:
+                weights = {}
+            build = standing_pod if rng.random() < 0.4 else weight_pod
+            if build is weight_pod:  # a standing request may predate a tighter mandate
+                weights = _inside_mandate(weights, mandate)
+            pods.append(build(name, weights, **common))
+        else:
+            status = str(rng.choice(["HELD_NO_PROPOSAL", "HELD_STALE_WEIGHTS"]))
+            common.pop("book")
+            pods.append(held_pod(name, book, status=status, **common))
+    names = {s for pod in pods for s in pod.book}
+    current = {s: math.fsum(pod.book.get(s, 0.0) for pod in pods) for s in names}
+    return AcceptanceWorld(
+        model=model,
+        market=market(symbols, adv=adv, shortable=shortable),
+        config=config_with(limits),
+        scalar=float(rng.uniform(0.25, 1.0)),
+        pods=pods,
+        labels=sector_labels(n, sectors),
+        current={s: v for s, v in sorted(current.items()) if v != 0.0},
+    )

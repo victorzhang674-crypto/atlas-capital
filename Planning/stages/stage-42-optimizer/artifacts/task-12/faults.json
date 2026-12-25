@@ -1,0 +1,359 @@
+[
+[
+"F01",
+"beta read from the wrong column",
+[
+[
+"src/atlas/portfolio/constraints.py",
+"benchmark_betas(model, names, config.fund.benchmark).to_numpy",
+"benchmark_betas(model, names, model.symbols[0]).to_numpy"
+]
+]
+],
+[
+"F02",
+"sector ETFs have no sector",
+[
+[
+"src/atlas/portfolio/constraints.py",
+"return tuple(etf_sectors.get(s) or of_stock.get(s) for s in symbols)",
+"return tuple(of_stock.get(s) for s in symbols)"
+]
+]
+],
+[
+"F03",
+"no sector cap",
+[
+[
+"src/atlas/portfolio/constraints.py",
+"sector_cap=limits.max_sector_net if fund else None,",
+"sector_cap=None,"
+]
+]
+],
+[
+"F04",
+"no style cap",
+[
+[
+"src/atlas/portfolio/constraints.py",
+"style_cap=limits.max_style_exposure_sigma if fund else None,",
+"style_cap=None,"
+]
+]
+],
+[
+"F05",
+"no turnover cap",
+[
+[
+"src/atlas/portfolio/constraints.py",
+"turnover_cap=limits.max_turnover if fund else None,",
+"turnover_cap=None,"
+]
+]
+],
+[
+"F06",
+"the ADV cap ignores the NAV",
+[
+[
+"src/atlas/portfolio/constraints.py",
+"limits.liquidation_adv_frac / market.nav",
+"limits.liquidation_adv_frac / 1e6"
+]
+]
+],
+[
+"F07",
+"unknown shortability may grow a short",
+[
+[
+"src/atlas/portfolio/constraints.py",
+"lower = np.where(short_unknown, np.maximum(lower, shrink_lower), lower)",
+"lower = lower"
+]
+]
+],
+[
+"F08",
+"an unshortable name may be shorted",
+[
+[
+"src/atlas/portfolio/constraints.py",
+"lower = np.where(not_shortable, np.maximum(box_lower, 0.0), box_lower)",
+"lower = box_lower"
+]
+]
+],
+[
+"F09",
+"an unusable ADV may grow",
+[
+[
+"src/atlas/portfolio/constraints.py",
+"upper = np.where(unusable, np.minimum(box_upper, shrink_upper), box_upper)",
+"upper = box_upper"
+]
+]
+],
+[
+"F10",
+"no net floor",
+[
+[
+"src/atlas/portfolio/constraints.py",
+"net_min=limits.net_min if fund else None,",
+"net_min=None,"
+]
+]
+],
+[
+"F11",
+"the turnover offset is forgotten",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"        turnover_offset=offset,\n    )\n    solvers",
+"        turnover_offset=0.0,\n    )\n    solvers"
+]
+]
+],
+[
+"F12",
+"no netting box",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"box=(boxed.clip(upper=0.0), boxed.clip(lower=0.0)),",
+"box=None,"
+]
+]
+],
+[
+"F13",
+"no dust drop at level 2",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"boxed = s.where(~s.index.isin(dust), 0.0)",
+"boxed = s"
+]
+]
+],
+[
+"F14",
+"the fund is not held to the vol target",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"netted = _net(total, current, model, market, vol_cap=fund_target, config=config)",
+"netted = _net(total, current, model, market, vol_cap=2.0 * fund_target, config=config)"
+]
+]
+],
+[
+"F15",
+"a pod's budget is not a variance share",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"levels[pod.pod] = _level1(\n                pod, model, market, vol_budget=budgets[pod.pod], config=config",
+"levels[pod.pod] = _level1(\n                pod, model, market, vol_budget=fund_target, config=config"
+]
+]
+],
+[
+"F16",
+"weight pods are scaled up to their caps",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"    scale = min(\n        1.0,\n",
+"    scale = min(\n        10.0,\n"
+],
+[
+"src/atlas/portfolio/optimizer.py",
+"book = wanted if scale >= 1.0 else {s: v * scale for s, v in wanted.items()}",
+"book = {s: v * scale for s, v in wanted.items()}"
+]
+]
+],
+[
+"F17",
+"a standing request is not clipped to the mandate",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"wanted, forced, side_alerts = _clip_request(wanted, held, pod.mandate)",
+"forced: dict[str, str] = {}"
+]
+]
+],
+[
+"F18",
+"shrink-only is ignored for weight pods",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"for symbol in pod.shrink_only & set(wanted):",
+"for symbol in set():"
+]
+]
+],
+[
+"F19",
+"a held pod may grow",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"shrink_only = frozenset(s for s in names if s in pod.shrink_only or s not in views)",
+"shrink_only = frozenset(s for s in names if s in pod.shrink_only)"
+]
+]
+],
+[
+"F20",
+"max_weight ignored in a view pod",
+[
+[
+"src/atlas/portfolio/constraints.py",
+"single_long = min(single_long, mandate.max_weight)\n",
+"single_long = single_long\n"
+]
+]
+],
+[
+"F21",
+"a long-only mandate ignored",
+[
+[
+"src/atlas/portfolio/constraints.py",
+"            box_lower = np.maximum(box_lower, 0.0)\n",
+"            pass\n"
+]
+]
+],
+[
+"F22",
+"pod targets are the pod books",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"shares = books if fund is None else _attribute(books, total, fund)",
+"shares = books"
+]
+]
+],
+[
+"F23",
+"report gross is the net",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"gross=math.fsum(abs(v) for v in fund.values()),",
+"gross=abs(math.fsum(fund.values())),"
+]
+]
+],
+[
+"F24",
+"report turnover ignores closed names",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"for s in set(fund) | set(current)\n",
+"for s in set(fund)\n"
+]
+]
+],
+[
+"F25",
+"report beta unweighted",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"beta = math.fsum(betas[s] * fund[s] for s in fund)",
+"beta = math.fsum(betas[s] * abs(fund[s]) for s in fund)"
+]
+]
+],
+[
+"F26",
+"a kept day returns the pod sum",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"        fund = _nonzero(current)\n",
+"        fund = _nonzero(total)\n"
+]
+]
+],
+[
+"F27",
+"nothing is ever relaxed",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"if result.outcome == \"infeasible\" and order and conic:",
+"if False:"
+]
+]
+],
+[
+"F28",
+"the relaxed values are not reported",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"        relaxations=netted.relaxations,\n",
+""
+]
+]
+],
+[
+"F29",
+"the pod sum is always re-solved",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"    if not check_constraints(boxed, cs):\n        return done(boxed, None, ())\n",
+""
+]
+]
+],
+[
+"F30",
+"level 2 adds to the pod sum (double)",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"    s = pd.Series(\n        {n: 0.0 if abs(total[n]) <= _ZERO_TOL else total[n]",
+"    s = pd.Series(\n        {n: 0.0 if abs(total[n]) <= _ZERO_TOL else 1.5 * total[n]"
+]
+]
+],
+[
+"F31",
+"a view pod does not use its views",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"views = {} if pod.status in _HELD else dict(pod.mu or {})",
+"views = {} if pod.status in _HELD else dict.fromkeys(pod.mu or {}, 0.0)"
+]
+]
+],
+[
+"F32",
+"the next day differs: standing books are cut",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"book = wanted if scale >= 1.0 else {s: v * scale for s, v in wanted.items()}",
+"book = {s: v * min(scale, 0.999) for s, v in wanted.items()} if standing else (wanted if scale >= 1.0 else {s: v * scale for s, v in wanted.items()})"
+]
+]
+]
+]

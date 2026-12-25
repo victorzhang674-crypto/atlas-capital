@@ -1,0 +1,69 @@
+"""Task 12 hand check: do the two acceptance tests fail for a lazy optimiser?
+Run from the repository root; nothing in the tree is changed."""
+import dataclasses, logging, sys, warnings
+sys.path[:0] = ["tests/unit/portfolio"]
+warnings.filterwarnings("ignore")
+import structlog
+import test_optimizer as tm
+from hypothesis import Phase, settings
+from atlas.core.types.portfolio import OptimizerStatus, TargetPortfolio
+
+structlog.configure(wrapper_class=structlog.make_filtering_bound_logger(logging.CRITICAL))
+real = tm.optimize
+
+# no shrinking: only whether the test fails matters, and each shrink costs minutes
+_kept = tm.test_property_every_constraint_is_honoured
+_kept._hypothesis_internal_use_settings = settings(
+    _kept._hypothesis_internal_use_settings,
+    phases=[Phase.explicit, Phase.generate], report_multiple_bugs=False)
+
+def rebuilt(out, pods, model, weights, status, targets, books, alerts=()):
+    """A report that is consistent with `weights`, so only the laziness can be caught."""
+    current = tm.sum_of([dict(p.book) for p in pods])
+    known = set(weights) <= set(model.symbols)
+    vol = tm.vol_of(model, weights) if known else None
+    beta = None
+    if known:
+        cov = 252 * (model.x @ model.f @ model.x.T + tm.np.diag(model.d))
+        spy = model.symbols.index("SPY")
+        beta = sum(v * cov[model.symbols.index(s), spy] / cov[spy, spy] for s, v in weights.items())
+    report = out.report.model_copy(update={
+        "status": status, "relaxations": (), "pod_targets": targets, "pod_books": books,
+        "gross": sum(map(abs, weights.values())), "net": sum(weights.values()),
+        "turnover": tm.math.fsum(abs(weights.get(s, 0.0) - current.get(s, 0.0))
+                                 for s in set(weights) | set(current)),
+        "ex_ante_vol": vol, "beta": beta,
+        "alerts": alerts, "solver": None, "dust_kept": (), "binding_constraints": ()})
+    target = TargetPortfolio(as_of=out.target.as_of, weights=weights,
+                             expected_vol=vol, expected_beta=beta)
+    return dataclasses.replace(out, target=target, report=report)
+
+def zero_everything(pods, *a, **kw):
+    out = real(pods, *a, **kw)
+    empty = {p.pod: {} for p in pods}
+    return rebuilt(out, pods, a[0], {}, OptimizerStatus.OPTIMAL, empty, empty)
+
+def zero_fund(pods, *a, **kw):
+    out = real(pods, *a, **kw)
+    return rebuilt(out, pods, a[0], {}, OptimizerStatus.OPTIMAL, {p.pod: {} for p in pods},
+                   out.report.pod_books)
+
+def kept_always(pods, *a, **kw):
+    out = real(pods, *a, **kw)
+    books = {p.pod: {s: v for s, v in p.book.items() if v} for p in pods}
+    current = tm.sum_of(list(books.values()))
+    return rebuilt(out, pods, a[0], {s: v for s, v in current.items() if v},
+                   OptimizerStatus.KEPT_BOOK,
+                   books, out.report.pod_books, ("the fund keeps its current book: lazy",))
+
+for fake in (zero_everything, zero_fund, kept_always):
+    tm.optimize = fake
+    for test in (tm.test_property_every_constraint_is_honoured, tm.test_random_problems_are_mostly_solved):
+        try:
+            test()
+            print(f"{fake.__name__:16} {test.__name__}: PASSED")
+        except BaseException as error:
+            import traceback
+            frame = [f for f in traceback.extract_tb(error.__traceback__) if f.filename.endswith("test_optimizer.py")]
+            where = frame[-1].line if frame else ""
+            print(f"{fake.__name__:16} {test.__name__}: FAILED {type(error).__name__} at `{where}` {str(error)[:110]!r}")

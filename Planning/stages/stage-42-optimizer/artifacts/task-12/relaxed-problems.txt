@@ -1,0 +1,111 @@
+== part a (a, b: tight seeds 0-1499, 1500-2999; c, d: acceptance worlds 0-749, 750-1499)
+main CLARABEL:optimal 961
+main CLARABEL:optimal_inaccurate 2
+main CLARABEL:solver_error 4
+main OSQP:post_check_failed 2
+main OSQP:user_limit 2
+main SCS:optimal 2
+main SCS:optimal_inaccurate 4
+main ended: solver_failed 4
+main problems 967
+phase1 CLARABEL:infeasible 39
+phase1 CLARABEL:optimal 2901
+phase1 problems 2940
+FAILED tight 333 main ('CLARABEL:solver_error', 'SCS:optimal_inaccurate', 'OSQP:post_check_failed')
+   gap 3.0 [('main', ('CLARABEL:solver_error', 'SCS:optimal_inaccurate', 'OSQP:post_check_failed'))]
+   gap 4.0 [('main', ('CLARABEL:solver_error', 'SCS:optimal_inaccurate', 'OSQP:post_check_failed'))]
+   gap 6.0 [('main', ('CLARABEL:optimal',))]
+   gap 12.0 [('main', ('CLARABEL:optimal',))]
+FAILED tight 530 main ('CLARABEL:solver_error', 'SCS:optimal_inaccurate', 'OSQP:user_limit')
+   gap 3.0 [('main', ('CLARABEL:solver_error', 'SCS:optimal'))]
+   gap 4.0 [('main', ('CLARABEL:solver_error', 'SCS:post_check_failed', 'OSQP:user_limit'))]
+   gap 6.0 [('main', ('CLARABEL:optimal',))]
+   gap 12.0 [('main', ('CLARABEL:optimal',))]
+FAILED tight 587 main ('CLARABEL:optimal_inaccurate', 'SCS:optimal_inaccurate', 'OSQP:user_limit')
+   gap 3.0 [('main', ('CLARABEL:optimal',))]
+   gap 4.0 [('main', ('CLARABEL:optimal',))]
+   gap 6.0 [('main', ('CLARABEL:optimal',))]
+   gap 12.0 [('main', ('CLARABEL:optimal',))]
+FAILED tight 733 main ('CLARABEL:solver_error', 'SCS:optimal_inaccurate', 'OSQP:post_check_failed')
+   gap 3.0 [('main', ('CLARABEL:solver_error', 'SCS:optimal_inaccurate', 'OSQP:post_check_failed'))]
+   gap 4.0 [('main', ('CLARABEL:optimal',))]
+   gap 6.0 [('main', ('CLARABEL:optimal',))]
+   gap 12.0 [('main', ('CLARABEL:optimal',))]
+== part b (a, b: tight seeds 0-1499, 1500-2999; c, d: acceptance worlds 0-749, 750-1499)
+main CLARABEL:optimal 1005
+main CLARABEL:solver_error 7
+main OSQP:infeasible_inaccurate 1
+main OSQP:user_limit 2
+main SCS:optimal 4
+main SCS:optimal_inaccurate 3
+main ended: solver_failed 3
+main problems 1012
+phase1 CLARABEL:infeasible 31
+phase1 CLARABEL:optimal 3036
+phase1 problems 3067
+FAILED tight 2096 main ('CLARABEL:solver_error', 'SCS:optimal_inaccurate', 'OSQP:user_limit')
+   gap 3.0 [('main', ('CLARABEL:optimal',))]
+   gap 4.0 [('main', ('CLARABEL:optimal',))]
+   gap 6.0 [('main', ('CLARABEL:optimal',))]
+   gap 12.0 [('main', ('CLARABEL:optimal',))]
+FAILED tight 2867 main ('CLARABEL:solver_error', 'SCS:optimal_inaccurate', 'OSQP:user_limit')
+   gap 3.0 [('main', ('CLARABEL:optimal',))]
+   gap 4.0 [('main', ('CLARABEL:optimal',))]
+   gap 6.0 [('main', ('CLARABEL:optimal',))]
+   gap 12.0 [('main', ('CLARABEL:optimal',))]
+FAILED tight 2930 main ('CLARABEL:solver_error', 'SCS:optimal_inaccurate', 'OSQP:infeasible_inaccurate')
+   gap 3.0 [('main', ('CLARABEL:solver_error', 'SCS:optimal_inaccurate', 'OSQP:infeasible_inaccurate'))]
+   gap 4.0 [('main', ('CLARABEL:solver_error', 'SCS:optimal_inaccurate', 'OSQP:infeasible_inaccurate'))]
+   gap 6.0 [('main', ('CLARABEL:optimal',))]
+   gap 12.0 [('main', ('CLARABEL:optimal',))]
+== part c (a, b: tight seeds 0-1499, 1500-2999; c, d: acceptance worlds 0-749, 750-1499)
+dust_resolve CLARABEL:infeasible 29
+dust_resolve CLARABEL:optimal 443
+dust_resolve CLARABEL:user_limit 1
+dust_resolve OSQP:user_limit 1
+dust_resolve SCS:optimal_inaccurate 1
+dust_resolve ended: infeasible 29
+dust_resolve ended: solver_failed 1
+dust_resolve problems 473
+main CLARABEL:optimal 317
+main CLARABEL:optimal_inaccurate 2
+main OSQP:post_check_failed 1
+main SCS:optimal 1
+main SCS:optimal_inaccurate 1
+main ended: solver_failed 1
+main problems 319
+phase1 CLARABEL:infeasible 154
+phase1 CLARABEL:optimal 957
+phase1 problems 1111
+FAILED accept 88 main ('CLARABEL:optimal_inaccurate', 'SCS:optimal_inaccurate', 'OSQP:post_check_failed')
+   gap 3.0 [('main', ('CLARABEL:optimal',))]
+   gap 4.0 [('main', ('CLARABEL:optimal',))]
+   gap 6.0 [('main', ('CLARABEL:optimal',))]
+   gap 12.0 [('main', ('CLARABEL:optimal',))]
+== part d (a, b: tight seeds 0-1499, 1500-2999; c, d: acceptance worlds 0-749, 750-1499)
+dust_resolve CLARABEL:infeasible 17
+dust_resolve CLARABEL:infeasible_inaccurate 2
+dust_resolve CLARABEL:optimal 463
+dust_resolve SCS:infeasible 2
+dust_resolve ended: infeasible 19
+dust_resolve problems 482
+main CLARABEL:optimal 291
+main CLARABEL:optimal_inaccurate 4
+main OSQP:post_check_failed 2
+main SCS:optimal 2
+main SCS:optimal_inaccurate 2
+main ended: solver_failed 2
+main problems 295
+phase1 CLARABEL:infeasible 152
+phase1 CLARABEL:optimal 885
+phase1 problems 1037
+FAILED accept 1045 main ('CLARABEL:optimal_inaccurate', 'SCS:optimal_inaccurate', 'OSQP:post_check_failed')
+   gap 3.0 [('main', ('CLARABEL:optimal_inaccurate', 'SCS:optimal'))]
+   gap 4.0 [('main', ('CLARABEL:optimal_inaccurate', 'SCS:optimal'))]
+   gap 6.0 [('main', ('CLARABEL:optimal_inaccurate', 'SCS:optimal'))]
+   gap 12.0 [('main', ('CLARABEL:optimal',))]
+FAILED accept 1445 main ('CLARABEL:optimal_inaccurate', 'SCS:optimal_inaccurate', 'OSQP:post_check_failed')
+   gap 3.0 [('main', ('CLARABEL:optimal',))]
+   gap 4.0 [('main', ('CLARABEL:optimal_inaccurate', 'SCS:optimal_inaccurate', 'OSQP:post_check_failed'))]
+   gap 6.0 [('main', ('CLARABEL:optimal',))]
+   gap 12.0 [('main', ('CLARABEL:optimal',))]

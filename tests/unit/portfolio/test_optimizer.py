@@ -20,8 +20,12 @@ import pytest
 import scs
 import structlog
 from bl_world import AS_OF, MODEL_DAY
+from hypothesis import HealthCheck, event, given, settings
+from hypothesis import strategies as st
 from opt_world import (
+    AcceptanceWorld,
     Oracle,
+    acceptance_world,
     config_with,
     diagonal_model,
     held_pod,
@@ -5397,3 +5401,316 @@ def test_t11_osqp_scales_the_book_without_the_dust() -> None:
     assert out.report.dust == ("S002",)
     cap = config.limits.target_vol_annual
     assert vol_of(model, out.target.weights) == pytest.approx(cap * (1 - M), rel=1e-9)
+
+
+# Task 12: acceptance, random problems (the brief's criterion)
+
+_HELD_LIKE = (
+    PodStatus.HELD_NO_PROPOSAL,
+    PodStatus.HELD_MIXED_PROPOSAL,
+    PodStatus.HELD_STALE_WEIGHTS,
+    PodStatus.HELD_NO_USABLE_VIEW,
+    PodStatus.KEPT_SOLVER_FAILED,
+)
+_SOLVED = (OptimizerStatus.OPTIMAL, OptimizerStatus.RELAXED)
+
+
+def solve_world(world: AcceptanceWorld, pods: Sequence[Any] | None = None) -> OptimizerResult:
+    return optimize(
+        list(world.pods if pods is None else pods),
+        world.model,
+        world.market,
+        as_of=AS_OF,
+        regime=regime(world.scalar),
+        config=world.config,
+    )
+
+
+def sum_of(books: Sequence[Mapping[str, float]]) -> dict[str, float]:
+    names = sorted({s for book in books for s in book})
+    return {s: math.fsum(book.get(s, 0.0) for book in books) for s in names}
+
+
+def known_book(world: AcceptanceWorld) -> tuple[dict[str, float], float]:
+    """The fund's book in modelled names, and the gross of the rest."""
+    known = {s: v for s, v in world.current.items() if s in world.model.symbols}
+    return known, math.fsum(abs(v) for s, v in world.current.items() if s not in known)
+
+
+def world_oracle(world: AcceptanceWorld) -> Oracle:
+    known, offset = known_book(world)
+    return Oracle(
+        world.model,
+        world.market.nav,
+        world.market.adv_usd.to_dict(),
+        world.market.shortable.to_dict(),
+        world.config.limits,
+        labels=world.labels,
+        w0=known,
+        turnover_offset=offset,
+    )
+
+
+def assert_check_agrees(
+    world: AcceptanceWorld,
+    truth: Oracle,
+    book: Mapping[str, float],
+    fund_target: float,
+    relaxed: Mapping[str, float],
+) -> None:
+    """`check_constraints` names exactly the breaches the oracle names."""
+    known, offset = known_book(world)
+    cs = build_constraint_set(
+        world.model.symbols,
+        world.model,
+        world.market,
+        w0=pd.Series(known, dtype="float64"),
+        config=world.config,
+        vol_cap=fund_target,
+        turnover_offset=offset,
+    )
+    found = {
+        (b.limit, b.detail if b.limit == "shortability" else "")
+        for b in check_constraints(pd.Series(dict(book), dtype="float64"), cs, relaxed=relaxed)
+    }
+    expected = set(truth.breaches(book, relaxed=relaxed))
+    if truth.vol(book) > fund_target + 1e-9:
+        expected.add(("vol", ""))
+    assert found == expected
+
+
+def request_of(world: AcceptanceWorld, pod: Any) -> dict[str, float]:
+    """What a weight or standing pod asks for before the scale into its own caps (R6)."""
+    held = {s: v for s, v in pod.book.items() if v != 0.0}
+    out = {
+        s: v
+        for s, v in (pod.weights or {}).items()
+        if v != 0.0 and s in world.model.symbols and s not in pod.closed
+    }
+    if pod.status == PodStatus.STANDING:
+        cap = math.inf if pod.mandate.max_weight is None else pod.mandate.max_weight
+        out = {
+            s: max(-cap, min(cap, v))
+            for s, v in out.items()
+            if (pod.mandate.long_allowed if v > 0 else pod.mandate.short_allowed)
+        }
+    for s in pod.shrink_only & set(out):
+        now = held.get(s, 0.0)
+        out[s] = max(min(0.0, now), min(max(0.0, now), out[s]))
+    return {s: v for s, v in out.items() if v != 0.0}
+
+
+def assert_pod_books(world: AcceptanceWorld, out: OptimizerResult) -> None:
+    limits, market_inputs = world.config.limits, world.market
+    for pod in world.pods:
+        status = out.report.pod_status[pod.pod]
+        book = out.report.pod_books[pod.pod]
+        sigma = out.report.pod_vol_budgets[pod.pod]
+        gross = math.fsum(abs(v) for v in book.values())
+        if status in (PodStatus.ZERO_BUDGET, PodStatus.FLAT):
+            assert book == {}
+            continue
+        if status == PodStatus.OPTIMIZED:
+            assert gross <= pod.mandate.max_gross + 1e-9
+            assert vol_of(world.model, book) <= sigma * (1 + 1e-9)
+            for s, v in book.items():
+                cap = limits.max_single_long if v > 0 else limits.max_single_short
+                if pod.mandate.max_weight is not None:
+                    cap = min(cap, pod.mandate.max_weight)
+                assert abs(v) <= cap + 1e-9, (pod.pod, s)
+                assert pod.mandate.long_allowed or v < 0
+                assert pod.mandate.short_allowed or v > 0
+                if market_inputs.shortable[s] is False:
+                    assert v > 0, (pod.pod, s)
+        elif status in (PodStatus.WEIGHTS, PodStatus.WEIGHTS_SCALED, PodStatus.STANDING):
+            asked = request_of(world, pod)
+            assert set(book) == set(asked)
+            shares = [book[s] / asked[s] for s in book]
+            if shares:
+                assert min(shares) >= 0.0 and max(shares) <= 1.0 + 1e-12
+                assert max(shares) - min(shares) <= 1e-9
+            assert gross <= pod.mandate.max_gross + 1e-9
+            assert vol_of(world.model, book) <= sigma * (1 + 1e-9)
+        else:
+            assert status in _HELD_LIKE
+            for s, v in book.items():
+                now = pod.book.get(s, 0.0)
+                assert min(0.0, now) - 1e-12 <= v <= max(0.0, now) + 1e-12, (pod.pod, s)
+
+
+def name_cap(world: AcceptanceWorld, pod: Any, s: str, weight: float) -> float:
+    """The most `pod` may hold of `s` on the side of `weight`, from first principles."""
+    limits, inputs = world.config.limits, world.market
+    cap = limits.max_single_long if weight > 0 else limits.max_single_short
+    if pod.mandate.max_weight is not None:
+        cap = min(cap, pod.mandate.max_weight)
+    adv = inputs.adv_usd[s]
+    per_adv = limits.max_liquidation_days * limits.liquidation_adv_frac / inputs.nav
+    return min(cap, per_adv * adv) if adv > 0 else 0.0
+
+
+def may_follow(world: AcceptanceWorld, pod: Any, s: str, mu: float) -> bool:
+    """Whether nothing but its caps keeps `pod` from trading its view on `s`."""
+    side = pod.mandate.long_allowed if mu > 0 else pod.mandate.short_allowed
+    return (
+        side
+        and s in world.model.symbols
+        and s not in pod.closed
+        and s not in pod.shrink_only
+        and (mu > 0 or world.market.shortable[s] is True)
+        and world.market.adv_usd[s] > 0
+    )
+
+
+def assert_view_pods_sit_at_their_budget(world: AcceptanceWorld, out: OptimizerResult) -> None:
+    """A view pod with a strong view it may follow and no name or gross cap near is at
+    `sigma_p` (the lazy book 0 is not)."""
+    for pod in world.pods:
+        if out.report.pod_status[pod.pod] != PodStatus.OPTIMIZED:
+            continue
+        book = out.report.pod_books[pod.pod]
+        strong = [
+            s for s, m in (pod.mu or {}).items() if abs(m) > 0.05 and may_follow(world, pod, s, m)
+        ]
+        near = any(abs(v) > name_cap(world, pod, s, v) - 1e-4 for s, v in book.items())
+        gross = math.fsum(abs(v) for v in book.values())
+        if strong and not near and gross < pod.mandate.max_gross - 1e-4:
+            event("a view pod with slack caps")
+            sigma = out.report.pod_vol_budgets[pod.pod]
+            assert vol_of(world.model, book) == pytest.approx(sigma, abs=1e-5), pod.pod
+
+
+def assert_same_next_day(world: AcceptanceWorld, out: OptimizerResult) -> None:
+    """Every pod stands on its request and holds its share: nothing moves, unless turnover
+    binds (or a dust re-solve failed)."""
+
+    def turnover_bound(result: OptimizerResult) -> bool:
+        return "turnover" in result.report.binding_constraints or "turnover" in relaxed_of(result)
+
+    if turnover_bound(out) or out.report.dust_kept:
+        return
+    again = solve_world(
+        dataclasses.replace(world, current=sum_of(list(out.report.pod_targets.values()))),
+        [
+            standing_pod(
+                pod.pod,
+                out.report.pod_books[pod.pod],
+                budget=pod.budget,
+                mandate=pod.mandate,
+                book=dict(out.report.pod_targets[pod.pod]),
+            )
+            for pod in world.pods
+        ],
+    )
+    if turnover_bound(again):
+        return
+    event("repeated")
+    assert again.report.status in _SOLVED
+    for pod in world.pods:
+        before, after = out.report.pod_targets[pod.pod], again.report.pod_targets[pod.pod]
+        for s in set(before) | set(after):
+            assert after.get(s, 0.0) == pytest.approx(before.get(s, 0.0), abs=1e-5), (pod.pod, s)
+
+
+def assert_world(world: AcceptanceWorld) -> OptimizerResult:
+    out = solve_world(world)
+    report, limits = out.report, world.config.limits
+    weights = dict(out.target.weights)
+    truth = world_oracle(world)
+    target = report.fund_target_vol
+    books = sum_of(list(report.pod_books.values()))
+    total = {s: 0.0 if abs(v) <= 1e-9 else v for s, v in books.items()}
+    assert_pod_books(world, out)
+    assert_view_pods_sit_at_their_budget(world, out)
+    assert report.turnover == pytest.approx(
+        math.fsum(
+            abs(weights.get(s, 0.0) - world.current.get(s, 0.0))
+            for s in set(weights) | set(world.current)
+        ),
+        abs=1e-9,
+    )
+    assert report.gross == pytest.approx(math.fsum(map(abs, weights.values())), abs=1e-9)
+    assert report.net == pytest.approx(math.fsum(weights.values()), abs=1e-9)
+    if set(weights) <= set(world.model.symbols):
+        assert report.ex_ante_vol == pytest.approx(truth.vol(weights), abs=1e-9)
+        assert report.beta == pytest.approx(truth.beta(weights), abs=1e-9)
+
+    zero_is_hard_feasible = (
+        limits.net_min <= 0 <= limits.net_max and limits.beta_min <= 0 <= limits.beta_max
+    )
+    if report.status == OptimizerStatus.KEPT_BOOK:
+        assert not zero_is_hard_feasible, report.alerts
+        assert weights == world.current
+        assert report.alerts
+        return out
+
+    assert report.status in _SOLVED
+    relaxed = relaxed_of(out)
+    assert truth.breaches(weights, relaxed=relaxed) == {}
+    assert truth.vol(weights) <= target * (1 + 1e-9)
+    assert_check_agrees(world, truth, weights, target, relaxed)
+    for s, v in weights.items():
+        assert min(0.0, total[s]) - 1e-12 <= v <= max(0.0, total[s]) + 1e-12, s
+    assert {s for s, v in weights.items() if abs(v) < limits.min_position} <= set(report.dust_kept)
+    if report.dust_kept:  # only a dust re-solve that failed may leave a small name
+        assert any("dust kept" in alert for alert in report.alerts), report.dust_kept
+    shares = sum_of(list(report.pod_targets.values()))
+    for s in set(shares) | set(weights):
+        assert shares.get(s, 0.0) == pytest.approx(weights.get(s, 0.0), abs=1e-12), s
+
+    unclipped = {s: v for s, v in total.items() if v != 0.0}
+    dustless = all(abs(v) >= limits.min_position for v in unclipped.values())
+    if dustless and not truth.breaches(total) and truth.vol(total) <= target:
+        event("the pod sum passes")
+        assert weights == unclipped
+    assert_check_agrees(world, truth, total, target, {})
+    assert_same_next_day(world, out)
+    return out
+
+
+@settings(
+    derandomize=True,
+    deadline=None,
+    max_examples=150,
+    suppress_health_check=[HealthCheck.too_slow],
+)
+@given(
+    seed=st.integers(0, 2**32 - 1),
+    n=st.integers(5, 40),
+    n_etf=st.integers(0, 3),
+    n_sector=st.integers(2, 4),
+    n_style=st.integers(2, 3),
+    n_view=st.integers(1, 3),
+    n_weight=st.integers(0, 2),
+    n_held=st.integers(0, 2),
+    band=st.sampled_from(["around", "around", "around", "long", "short"]),
+)
+def test_property_every_constraint_is_honoured(**drawn: Any) -> None:
+    out = assert_world(acceptance_world(**drawn))
+    event(f"status {out.report.status.value}")
+
+
+def seeded_world(seed: int) -> AcceptanceWorld:
+    rng = np.random.default_rng(seed)
+    return acceptance_world(
+        seed,
+        n=int(rng.integers(5, 41)),
+        n_etf=int(rng.integers(0, 4)),
+        n_sector=int(rng.integers(2, 5)),
+        n_style=int(rng.integers(2, 4)),
+        n_view=int(rng.integers(1, 4)),
+        n_weight=int(rng.integers(0, 3)),
+        n_held=int(rng.integers(0, 3)),
+        band=str(rng.choice(["around", "around", "around", "long", "short"])),
+    )
+
+
+def test_random_problems_are_mostly_solved() -> None:
+    solved = non_empty = 0
+    for seed in range(60):
+        out = solve_world(seeded_world(seed))
+        if out.report.status in _SOLVED:
+            solved += 1
+            non_empty += bool(out.target.weights)
+    assert solved >= 0.6 * 60, solved
+    assert non_empty >= 0.8 * solved, (non_empty, solved)

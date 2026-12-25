@@ -1,0 +1,10 @@
+property optimize calls {'OPTIMAL': 121, 'RELAXED': 54, 'KEPT_BOOK': 29}
+ solver calls {'CLARABEL': 878}
+ ends {'CLARABEL optimal': 766, 'CLARABEL infeasible': 112}
+ failures {}
+ kept {'the fund keeps its current book: no book meets the fund limits': 29}
+seeded optimize calls {'OPTIMAL': 23, 'KEPT_BOOK': 12, 'RELAXED': 25}
+ solver calls {'CLARABEL': 414}
+ ends {'CLARABEL optimal': 362, 'CLARABEL infeasible': 52}
+ failures {}
+ kept {'the fund keeps its current book: no book meets the fund limits': 12}
