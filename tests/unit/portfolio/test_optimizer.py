@@ -3899,3 +3899,101 @@ def test_a_standing_request_needs_weights_and_its_date_is_checked() -> None:
     late = standing_pod("h", {"S000": 0.01}, proposal_as_of=AS_OF + timedelta(days=1))
     with pytest.raises(LookAheadError):
         run([late], model)
+
+
+# Task 9: vol targeting accuracy (brief task 4; R8)
+
+
+def fifty() -> tuple[RiskModel, dict[str, float]]:
+    model = risk_model(50, seed=9)
+    return model, mu_of(4, [f"S{i:03d}" for i in range(50)])
+
+
+def shortfalls(out: OptimizerResult) -> list[str]:
+    return [a for a in out.report.alerts if a.startswith("vol_shortfall")]
+
+
+@pytest.mark.parametrize("scalar", [1.0, 0.5, 0.25])
+def test_t9_one_pod_hits_the_target(scalar: float) -> None:
+    model, mu = fifty()
+    config = cfg(target_vol_annual=0.10)
+    out = run([view_pod("a", mu, budget=1.0)], model, scalar=scalar, config=config)
+    target = 0.10 * scalar
+    assert out.report.fund_target_vol == pytest.approx(target, rel=1e-12)
+    ratio = vol_of(model, out.target.weights) / target
+    assert abs(ratio - 1) <= 0.005
+    assert abs(ratio - 1) <= 1e-5
+    assert shortfalls(out) == []
+
+
+def two_pods(mu_b: dict[str, float], mu_a: dict[str, float], model: RiskModel) -> OptimizerResult:
+    pods = [view_pod("a", mu_a), view_pod("b", mu_b)]
+    return run(pods, model, config=cfg(target_vol_annual=0.10))
+
+
+def test_t9_two_pods_with_the_same_views_are_scaled_to_the_target() -> None:
+    model = two_stock_world()
+    mu = mu_of(1, STOCKS12)
+    out = two_pods(mu, mu, model)
+    assert vol_of(model, out.target.weights) == pytest.approx(0.10, rel=1e-5)
+    assert "vol" in out.report.binding_constraints
+    assert shortfalls(out) == []
+
+
+def test_t9_two_uncorrelated_pods_add_up_to_the_target() -> None:
+    model = diagonal_model([1e-4] * 10)
+    a = {f"S{i:03d}": 0.05 + 0.01 * i for i in range(5)}
+    b = {f"S{i:03d}": -0.03 - 0.01 * i for i in range(5, 10)}  # short: the nets cancel
+    out = two_pods(b, a, model)
+    assert vol_of(model, out.target.weights) == pytest.approx(0.10, rel=1e-5)
+    assert shortfalls(out) == []
+
+
+def test_t9_pods_that_offset_leave_the_fund_short_of_the_target_and_say_so() -> None:
+    model = two_stock_world()
+    mu = mu_of(1, STOCKS12)
+    out = two_pods({s: -v for s, v in mu.items() if s != "S000"}, mu, model)
+    sigma = vol_of(model, out.target.weights)
+    assert sigma < 0.10 * (1 - 0.005)
+    (alert,) = shortfalls(out)
+    assert f"{sigma:.4f}" in alert and "0.1000" in alert
+
+
+def test_t9_one_idle_pod_leaves_its_share_unused_without_an_alert() -> None:
+    model = two_stock_world()
+    pods = [view_pod("a", mu_of(1, STOCKS12)), held_pod("b", {})]
+    out = run(pods, model, config=cfg(target_vol_annual=0.10))
+    assert vol_of(model, out.target.weights) == pytest.approx(0.10 * math.sqrt(0.5), rel=1e-5)
+    assert shortfalls(out) == []
+    assert "vol" not in out.report.binding_constraints
+
+
+def test_t9_a_mixed_day_adds_up_to_the_hand_value() -> None:
+    model = diagonal_model([1e-4] * 10)
+    sigma_p = 0.10 * math.sqrt(0.5)
+    name_vol = math.sqrt(252 * 1e-4)
+    weight = 0.5 * sigma_p / name_vol  # one name at half the pod's vol budget
+    view = view_pod("a", {f"S{i:03d}": (-1) ** i * (0.05 + 0.01 * i) for i in range(5)})
+    out = run([view, weight_pod("w", {"S007": weight})], model, config=cfg(target_vol_annual=0.10))
+    expected = sigma_p * math.sqrt(1 + 0.25)
+    assert vol_of(model, out.target.weights) == pytest.approx(expected, rel=1e-5)
+    assert shortfalls(out) == []
+
+
+def test_t9_a_pod_whose_gross_binds_first_stays_below_and_is_not_scaled_up() -> None:
+    model = two_stock_world()
+    pod = view_pod("a", mu_of(1, STOCKS12), mandate=PodMandate(max_gross=0.2), budget=1.0)
+    out = run([pod], model, config=cfg(target_vol_annual=0.10))
+    assert vol_of(model, out.target.weights) < 0.10 * 0.9
+    assert "pod_gross:a" in out.report.binding_constraints
+    assert "vol" not in out.report.binding_constraints
+    assert sum(map(abs, out.target.weights.values())) == pytest.approx(0.2, abs=1e-5)
+
+
+def test_t9_a_kept_book_raises_no_shortfall() -> None:
+    model = two_stock_world()
+    mk = market(model.symbols, shortable=False)
+    pods = [view_pod("a", mu_of(1, STOCKS12), budget=1.0, book={"S000": 0.001})]
+    out = run(pods, model, mk=mk, config=cfg(net_max=-0.05, target_vol_annual=0.10))
+    assert out.report.status == OptimizerStatus.KEPT_BOOK
+    assert shortfalls(out) == []

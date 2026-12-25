@@ -374,3 +374,9 @@ Start: tree clean at `242ea86`; `tests/unit/portfolio` 1472 passed.
 - **Reading chosen:** `optimize` itself alerts a `HELD_NO_PROPOSAL` pod with a book when the builder gave no alert (the plan's silent-pod test needs one before `pod_inputs` exists; a builder's alert replaces it).
 - **Fault proof** (`artifacts/task-8c/fault-proof.md`): 22 faults, all killed after two added cases.
 
+
+## 2026-12-24 — Task 9: vol targeting accuracy (executor, part 10, same subagent)
+- **Code:** the `vol_shortfall` alert (R8): the pods' own vols add up (in variance) to at least `(1 − vol_tolerance)·t` but the fund's vol is below that; not for `KEPT_BOOK`.
+- **Tests:** items 1–4 of Task 9 (one pod at three scalars within 1e-5; same, uncorrelated, offsetting pods; one idle pod and a mixed day; gross binding first), plus no shortfall on a kept book. **Red:** 3 of the first 11 failed (two of my own diagonal fixtures hit the loose `net_max` and were corrected with offsetting longs and shorts; the offsetting case had no alert yet). **Green:** `tests/unit/portfolio` and `tests/unit/core` 2844 passed; mypy, ruff clean.
+- **Item 5 is NOT done** ("many names near 0.25% with dust on: within 0.005, because dust is re-solved inside level 1"): level-1 dust does not exist yet (R7; `plan.md` Task 11 builds it). A test written now would pass without any dust being removed, so none was written. **Open question to the orchestrator:** move item 5 to Task 11, or build level-1 dust in P2?
+- **Fault proof** (`artifacts/task-9/`): 8 faults, all killed.

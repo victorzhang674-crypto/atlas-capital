@@ -1089,6 +1089,20 @@ def _fund_short_notes(
     return closed, alerts
 
 
+def _vol_shortfall(
+    vol: float, pod_vols: Sequence[float], fund_target: float, tolerance: float
+) -> list[str]:
+    """The `vol_shortfall` alert (R8): the pods' own vols add up (in variance) to the target,
+    yet the fund's annual `vol` falls short of it by more than `tolerance` (relative)."""
+    floor = (1.0 - tolerance) * fund_target
+    if vol >= floor or math.sqrt(math.fsum(v**2 for v in pod_vols)) < floor:
+        return []
+    return [
+        f"vol_shortfall: the fund's vol {vol:.4f} is below the target {fund_target:.4f} "
+        "although the pods' own vols add up to it"
+    ]
+
+
 def _kept_alert(
     failure: str,
     levels: Mapping[str, _Level1],
@@ -1187,13 +1201,21 @@ def optimize(
                 "the fund book is OSQP's, scaled to the vol target: an approximation of the "
                 "netting solution"
             )
-    for message in alerts:
-        _log.warning("optimizer.alert", message=message)
-
     if fund is None:
         fund = _nonzero(current)
     unmodelled = sorted(set(fund) - set(model.symbols))
     vol = None if unmodelled else _pod_book_vol(model, fund, config)
+    if not kept:
+        assert vol is not None  # a solved book holds no unmodelled name
+        short = _vol_shortfall(
+            vol,
+            [lv.vol for lv in levels.values()],
+            fund_target,
+            config.portfolio.optimizer.vol_tolerance,
+        )
+        alerts += short
+    for message in alerts:
+        _log.warning("optimizer.alert", message=message)
     if kept:
         message = _kept_alert(netted.failure, levels, vol, fund_target, unmodelled)
         alerts.append(message)
