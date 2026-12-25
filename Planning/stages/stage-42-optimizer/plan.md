@@ -64,7 +64,7 @@
 - Settings, as module constants: Clarabel `tol_gap_abs = tol_gap_rel = tol_feas = 1e-10`; SCS `eps_abs = eps_rel = 1e-9`, `max_iters = 100_000` (`eps` is ignored); OSQP `eps_abs = eps_rel = 1e-8`, `max_iter = 200_000`, `polish = True`.
 - Accepted only if the status is `optimal` **and** the post-check passes. Anything else (`optimal_inaccurate` included) logs a warning `optimizer.solver_failed` (level, pod, solver, status), is added to `solver_attempts`, and moves to the next solver.
 - `infeasible` counts as a solver failure when a known point (0 or `w0`) passes every constraint of that problem.
-- **OSQP cannot solve the cone**, so it runs a QP form: at level 1, bisection on λ until σ is in `[(1 − vol_tolerance)·cap, cap]` (with no cap binding, the λ→0 solution); at level 2, the tracking-error QP without the vol cap, then scaling toward 0 to `t_eff`. The same post-check applies. Phase-1 problems (R10) use the conic solvers only.
+- **OSQP cannot solve the cone**, so it runs a QP form: at level 1, bisection on λ until σ is in `[(1 − vol_tolerance)·cap, cap]` (with no cap binding, the λ→0 solution); at level 2, the tracking-error QP without the vol cap, then scaling toward 0 to `t`. The same post-check applies. Phase-1 problems (R10) use the conic solvers only.
 
 ### R6 What each pod wants (decided in `pod_inputs`)
 Each pod is sized on its **own pod-alone posterior** (`expected_returns` with that pod's proposal only). The joint μ would make one pod trade on another's views (Backlog D11). The per-pod μ and horizons are returned for Stage 43.
@@ -73,7 +73,9 @@ Each pod is sized on its **own pod-alone posterior** (`expected_returns` with th
 |---|---|
 | Proposal or book dated after `as_of` | `LookAheadError` |
 | Budget 0 | Closed, reason `zero_budget` |
-| No proposal | **Held** (`HELD_NO_PROPOSAL`), no alert: normal between rebalances |
+| No proposal, and a standing request at most `black_litterman.max_proposal_age_sessions` old (part 10) | **`STANDING`**, no alert: normal between rebalances |
+| No proposal and no usable request, non-empty book (part 10) | **Held** (`HELD_NO_PROPOSAL`), alert (says "too old" when it is) |
+| A proposal and a standing request | The proposal; the request is ignored, also when the proposal is faulty |
 | Views and `target_weights` together | **Held** (`HELD_MIXED_PROPOSAL`), exits applied, alert |
 | `target_weights` given (also `{}` = go flat) | **Weight pod.** Older than `max_weight_proposal_age_sessions` (0 = same day): **held** (`HELD_STALE_WEIGHTS`), exits applied, alert |
 | Views, at least one placed | **View pod**: placed names optimised |
@@ -91,24 +93,26 @@ Each pod is sized on its **own pod-alone posterior** (`expected_returns` with th
 
 - **Held** means every remaining name is shrink-only (`w ∈ [min(0,w0), max(0,w0)]`) with μ = 0, solved like a view pod, so the pod's own caps hold and nothing grows. With slack caps the book comes back unchanged.
 - An exit is per pod: pod A's exit of X leaves pod B's X alone.
+- **`STANDING` (part 10, Task 8c): not due today, its last request stands.** The *request* is the pod's last level-1 book in today's weights, passed in `weights`; never its netted target, or the pod is cut again on every call. In this order: drop `closed` and unmodelled names; clip to the mandate (`max_weight`, side flags); clip each `shrink_only` name into `[min(0,w0), max(0,w0)]` (this clip holds for `WEIGHTS` pods too); multiply by `c = min(1, σ_p/σ, max_gross/gross)`, no solver, never up. A held name the request does not cover is closed as `not_proposed`, with an alert that names it. Turnover is measured from the current book.
+- The caller passes a request only for a pod it knows was **not due**. A pod that was due and silent gets none: a missing input never leads to buying.
 
 ### R7 Level 1
 - **View and held pods:** R2 over the pod's free names, with `w0` = the pod's book, subject to per-name bounds, `Σ|w| ≤ mandate.max_gross` and `σ(w) ≤ σ_p`. Bounds are the intersection of the fund single-name caps, `mandate.max_weight`, the side flags, the ADV cap, shortability and any shrink-only box. 0 is always feasible.
 - **Weight pods:** `target_weights × min(1, σ_p/σ(w), max_gross/gross)`; never scaled up. Name-level fund caps act at level 2.
 - **Dust** (view and held pods): free names with `0 < |w| < min_position` are pinned to 0 and the pod is solved again until none is left, so the vol cap binds on the final book.
-- **All solvers fail:** the pod keeps its book exactly (minus unmodelled names), `KEPT_SOLVER_FAILED`, alert; the other pods continue.
+- **All solvers fail (part 10; S8):** the pod keeps `c ×` its book without its closed and unmodelled names (same `c` as a weight pod: no solver, risk only falls), `KEPT_SOLVER_FAILED`, an alert that gives `c` when it is below 1; the other pods continue.
 
 ### R8 Budgets and the vol target (brief task 4)
 - `t = limits.target_vol_annual × regime.risk_scalar`. A budget is a **variance share**: `σ_p = √b_p·t`. Five uncorrelated pods at budget then give exactly `t`.
-- `t_eff = √(Σ_p min(σ(w_p), σ_p)²) ≤ t`; level 2 enforces `σ(w) ≤ t_eff`.
+- **Level 2 enforces `σ(w) ≤ t` (part 10; S1).** It was `t_eff = √(Σ_p min(σ(w_p), σ_p)²)`, which is right only for uncorrelated pods and cut quiet correlated books on every call. Unused budget still goes to nobody: level 1 caps each pod and the netting box forbids growth. `t_eff`, `effective_target` and `OptimizerReport.target_vol` are removed.
 - **No scale-up.** v1's factor k gave one pod's unused budget to the others, against the brief's "within the pod's risk budget" (that is the CIO's job, Stage 49), and could diverge. Hedging pods leave the fund below `t`; the report says so.
 - `Σb_p ≤ 1 + 1e-9`, each in [0, 1], unique pod names, else `ValueError`.
 - **De-grossing below the regime's 0.25 floor** (Stage 45) goes through the inputs: a `LimitsConfig` copy with a lower `target_vol_annual` or `max_gross`, which `optimize` reads from `config`. No multiplier argument is added here (Rule 4.3).
-- **Accuracy:** `|σ/t_eff − 1| ≤ 0.005` (relative) whenever no cap other than vol binds and the pods do not offset each other. Below it, `alerts` carries `vol_shortfall` with the two numbers.
+- **Accuracy:** `|σ/t − 1| ≤ 0.005` (relative) when `vol` is the only fund limit that binds. **`vol_shortfall`:** with `P = √(Σ_p pod_vols²)`, an alert with σ and `t` when `P ≥ (1 − vol_tolerance)·t` and `σ < (1 − vol_tolerance)·t`; not for `KEPT_BOOK`.
 - This is accuracy **inside the model**. The stored models under-predict risk by 6–10% on average (bias 1.856 in 2020). Not corrected here (Stage 19's code; Rule 2.4). `docs/optimizer.md` and `verification.md` must say so.
 
 ### R9 Level 2: netting (brief task 3)
-- `s = Σ_p w_p`. If `s` passes every fund check, including dust and `σ(s) ≤ t_eff`, then `w = s` exactly, with no solve (`solver = None`).
+- `s = Σ_p w_p`. If `s` passes every fund check, including dust and `σ(s) ≤ t`, then `w = s` exactly, with no solve (`solver = None`).
 - Otherwise minimise the tracking error `‖[G Xᵀ(w−s) ; √(P·d)⊙(w−s)]‖² / σ(s)²` subject to all fund families and the **netting box** `w_i ∈ [min(0,s_i), max(0,s_i)]`: no new name, no flip, nothing above what the pods want.
 - Names with `|s_i| < min_position` are dropped as dust before any solve: the box means they can never reach the minimum. If what is left passes every check, it is the answer, again with no solve.
 - Only names with `|s_i| > _ZERO_TOL` are variables. All books empty: no solve, `OPTIMAL`, `target_vol = 0`.
@@ -125,8 +129,8 @@ Each pod is sized on its **own pod-alone posterior** (`expected_returns` with th
 | `single_long:<sym>`, `single_short:<sym>` | per name, ETFs included | hard |
 | `sector:<name>` | `\|net\| ≤ max_sector_net`; stocks by `sectors_of`, sector SPDRs by `etf_sectors`; other ETFs are not sector-capped | hard |
 | `adv:<sym>` | `\|w\| ≤ max_liquidation_days × liquidation_adv_frac × ADV/NAV`; unusable ADV → shrink-only against `w0` | hard |
-| shortability | `w ≥ 0` if not shortable; an unknown name is not shortable | hard |
-| `vol` | `σ(w) ≤ t_eff` | hard |
+| shortability | `w ≥ 0` if `is_shortable` is False. **Unknown** (absent or NaN): no new and no larger short, `w ≥ min(0, w0)`, with an alert when it touches a held or wanted short (part 10, S2) | hard |
+| `vol` | `σ(w) ≤ t` | hard |
 | `style:<name>` | `\|x_kᵀw\| ≤ max_style_exposure_sigma`, for the model's factors that are in `STYLE_NAMES` | soft |
 | `turnover` | `Σ\|w − w0\| + turnover_offset ≤ max_turnover`, per call | soft |
 
@@ -140,7 +144,7 @@ Each pod is sized on its **own pod-alone posterior** (`expected_returns` with th
   3. solve the main problem.
 - For each slack `s* > _ZERO_TOL`: record `Relaxation(constraint, limit, relaxed_to = limit + s* + 2M)`; the solver gets `relaxed_to − M`; the post-check uses `relaxed_to`. A slack at or below `_ZERO_TOL` keeps the true limit; if the main solve then fails as infeasible, record it at `limit + 2M` and retry once.
 - A family missing from `relaxation_order` is never relaxed. Phase 1 infeasible, or every solver failing anywhere here → **`KEPT_BOOK`**.
-- **`KEPT_BOOK`:** the target is `w0` exactly, `pod_books = pod_targets =` the current books, `closed` and `dust` empty, at least one alert, and an error log `optimizer.kept_book`. Exits are **not** applied (the brief: "keep the current book"); the alert names them.
+- **`KEPT_BOOK`:** the target is `w0` exactly, `pod_targets =` the current books, `pod_books` and `pod_vols` stay the level-1 ones (part 10: what a pod asked for on a kept day must not be lost, or its older request comes back), `closed` and `dust` empty, at least one alert, and an error log `optimizer.kept_book`. Exits are **not** applied (the brief: "keep the current book"); the alert names them.
 
 ### R11 Fail safe and point in time
 Checked before any solve:
@@ -155,14 +159,14 @@ Alert channels are Stage 62's. Here an alert is an entry in `report.alerts` plus
 
 ### R13 Contracts (`atlas.core.types.portfolio`, exported, one `SAMPLES` entry per model)
 - `OptimizerStatus`: `OPTIMAL`, `RELAXED`, `KEPT_BOOK`.
-- `PodStatus`: `OPTIMIZED`, `WEIGHTS`, `WEIGHTS_SCALED`, `FLAT`, `HELD_NO_PROPOSAL`, `HELD_MIXED_PROPOSAL`, `HELD_STALE_WEIGHTS`, `HELD_NO_USABLE_VIEW`, `ZERO_BUDGET`, `KEPT_SOLVER_FAILED`.
+- `PodStatus`: `OPTIMIZED`, `WEIGHTS`, `WEIGHTS_SCALED`, `STANDING` (part 10), `FLAT`, `HELD_NO_PROPOSAL`, `HELD_MIXED_PROPOSAL`, `HELD_STALE_WEIGHTS`, `HELD_NO_USABLE_VIEW`, `ZERO_BUDGET`, `KEPT_SOLVER_FAILED`.
 - `Relaxation{constraint, limit, relaxed_to}`, `relaxed_to > limit`.
 - `OptimizerReport`:
   - the brief's fields: `status`, `binding_constraints`, `ex_ante_vol: float ≥ 0 | None`, `beta: float | None`, `relaxations`;
-  - fund: `as_of`, `target_vol ≥ 0` (`t_eff`), `fund_target_vol > 0` (`t`), `risk_scalar` in (0, 1] (the tighter [0.25, 1] is enforced by `RegimeState`, which is what `optimize` takes), `gross`, `net`, `turnover`, `solver: str | None`, `solver_attempts: tuple[NonEmptyStr, ...]`, `model_as_of: date`, `model_age_sessions: int ≥ 0`;
+  - fund: `as_of`, `fund_target_vol > 0` (`t`, the cap; `target_vol` removed in part 10), `risk_scalar` in (0, 1] (the tighter [0.25, 1] is enforced by `RegimeState`, which is what `optimize` takes), `gross`, `net`, `turnover`, `solver: str | None`, `solver_attempts: tuple[NonEmptyStr, ...]`, `model_as_of: date`, `model_age_sessions: int ≥ 0`;
   - pods: `pod_status`, `pod_books`, `pod_targets`, `pod_vols`, `pod_vol_budgets`, `pod_risk_aversion`, `dust_gross` (all `NameMap`);
   - `closed: NameMap[tuple[Symbol, ...]]` (reason → names), `dust` (names dropped as dust at either level and absent from the final book), `dust_kept`, `alerts`.
-- Validators: `OPTIMAL` ⇒ no relaxation; `RELAXED` ⇒ at least one; `KEPT_BOOK` ⇒ at least one alert; `target_vol ≤ fund_target_vol·(1 + 1e-9)`; `ex_ante_vol` and `beta` are None only for a `KEPT_BOOK` that holds an unmodelled name.
+- Validators: `OPTIMAL` ⇒ no relaxation; `RELAXED` ⇒ at least one; `KEPT_BOOK` ⇒ at least one alert; `ex_ante_vol` and `beta` are None only for a `KEPT_BOOK` that holds an unmodelled name.
 - `TargetPortfolio` is unchanged: `weights` (non-zero only), `hedges = {}`, `expected_vol`, `expected_beta`.
 
 ### R14 New limits and config
@@ -222,7 +226,9 @@ def solve_mvo(mu, cs, *, risk_aversion=None, costs=None, borrow=0.0, tie_break=0
     # (part 5) names whose exact box is {0} are pinned as well; the two defaults are OptimizerConfig's, and `optimize` passes the config's values
 def optimize(pods: Sequence[PodInput], model, market, *, as_of, regime, config=None, calendar=None) -> OptimizerResult
 def pod_posteriors(proposals, model, *, as_of, universe, market=None, trust=None, config=None, calendar=None) -> dict[str, BLResult]
-def pod_inputs(proposals, posteriors, books, *, as_of, config=None, budgets=None, calendar=None) -> tuple[PodInput, ...]
+class StandingRequest:         # (part 10) weights, proposed_on, horizon_days, shrink_only
+def standing_request(report, pod, *, book, proposed_on, horizon_days, marks=None) -> StandingRequest   # (part 10, Task 14)
+def pod_inputs(proposals, posteriors, books, *, as_of, config=None, budgets=None, standing=None, calendar=None) -> tuple[PodInput, ...]
 def market_inputs(view, symbols, *, nav, as_of) -> MarketInputs
 ```
 - `check_constraints` reuses `exposure_summary` (skipping `UNCLASSIFIED`) and `factor_exposures`. The ADV-coverage rule moves into one helper in `quant/metrics/liquidity.py`, used by `liquidity_from_view` and `market_inputs`.
@@ -248,7 +254,7 @@ Borrow on shorts only (R3): the brief's `‖w‖₁·borrow`, read with a borrow
 | File | Holds |
 |---|---|
 | `src/atlas/portfolio/constraints.py` | `MarketInputs`, `ConstraintSet` and its builder, the cvxpy families, the numpy check, the active set. Imports nothing from `optimizer.py` |
-| `src/atlas/portfolio/vol_target.py` | Vol target, budgets, `t_eff`, factor form, ex-ante vol, betas |
+| `src/atlas/portfolio/vol_target.py` | Vol target, budgets, factor form, ex-ante vol, betas |
 | `src/atlas/portfolio/optimizer.py` | `solve_mvo`, `_run_solver`, level 1, level 2, relaxation, dust, `optimize`, the input builders |
 | `src/atlas/core/types/portfolio.py` | `OptimizerStatus`, `PodStatus`, `Relaxation`, `OptimizerReport` (R13) |
 | `src/atlas/core/config.py`, `config/limits.yaml`, `config/fund.yaml` | R14 |
@@ -421,7 +427,7 @@ Review: workflow `wf_188fa266-391` (three reviewers, then one agent that tried t
 - [ ] (part 6) `optimizer.solver_failed` carries which level and which pod it came from (R5): Task 6 logs only `problem`, because `solve_mvo` knows neither. Not under the key `level`, which structlog overwrites. A test reads both fields from the log.
 - [ ] **Level 1:** a view pod sits at `σ_p`; `mandate.max_gross`, `max_weight` and the side flags bind; a weight pod scales down only (vol and gross), never up; a held pod with slack caps comes back unchanged, exactly; a held pod above its budget only shrinks; budget 0 closes without a solve; a pod whose solvers all fail keeps its book exactly and the others go on; two pods share no variable (changing pod A leaves pod B's book bit-identical).
 - [ ] **Hedge view:** when gross binds before vol, a zero-alpha hedge gets no weight. Assert it, and document it (R2).
-- [ ] **Level 2, closed forms:** only vol binds → `w = s·t_eff·(1 − 1e-6)/σ(s)` to 1e-6. Only the beta cap binds, box slack → `w = s − Σ⁻¹a·(aᵀs − b′)/(aᵀΣ⁻¹a)` with `b′ = b − 1e-6`, to 1e-5.
+- [ ] **Level 2, closed forms:** only vol binds → `w = s·t·(1 − 1e-6)/σ(s)` to 1e-6. Only the beta cap binds, box slack → `w = s − Σ⁻¹a·(aᵀs − b′)/(aᵀΣ⁻¹a)` with `b′ = b − 1e-6`, to 1e-5.
 - [ ] **Level 2, oracle:** 3 names plus an unheld SPY, vol slack. Enumerate every active set of at most 3 linear constraints (box, net, beta, sector, gross at the tightened limits), solve each equality QP in numpy, take the best feasible point: `‖w − oracle‖∞ ≤ 1e-5`. The Euclidean projection gives a different book with a higher tracking error.
 - [ ] **Shrink-only:** no new name, no flip, `|w_i| ≤ |s_i|` exactly; a feasible `s` returns `w == s` exactly with `solver is None`.
 - [ ] **Attribution:** pods +0.04, +0.02 and −0.01 with `w = 0.03` give +0.0266667, +0.0133333 and −0.01. `s_i = 0` changes nobody. `pod_targets` sum to `w` (1e-12) and never exceed the level-1 books.
@@ -429,11 +435,61 @@ Review: workflow `wf_188fa266-391` (three reviewers, then one agent that tried t
 - [ ] All books empty: `OPTIMAL`, empty target, `target_vol = 0`, `solver is None`. Offsetting pods with `σ(s)` near 0 give finite numbers.
 - [ ] **`optimize` input checks (R11):** each bad input raises its named error before any solve. The model's age: 30 sessions pass, 31 raise. A model dated `as_of` raises `LookAheadError`. Duplicate pods, budgets above 1, NAV ≤ 0, NaN μ, a horizon below 1.
 
+### Task 8b — the review of Tasks 7 and 8: decisions and fixes (part 10)
+Workflow `wf_be8ad680-d75`: three reviewers and a verifier on `8b7f463`. 30 findings, all reproduced, none refuted. The full text (`artifacts/task-8b/review.json`, copied by the executor) holds the numbers, the repros and the verifier's comment on each fix. **Where a finding and this list differ, this list wins.** No wrong book was found against the plan as written: every non-empty `OPTIMAL` book of 400 random worlds passed the oracle. The worst finding, S1, is a defect of R8 and R9 and is Task 8c.
+
+**Code** (test first, one commit or a few):
+- [ ] **S2 (shortability).** R10 as amended: False covers, unknown is shrink-only. At both levels a held or wanted name forced to 0 by shortability, or by a mandate side, is recorded in `closed` (`not_shortable`, `mandate_side`) with an alert that names it; an unknown name that touches a held or wanted short raises an alert. The oracle's rule changes in the same way; `test_an_unusable_adv_does_not_widen_the_other_bounds` changes because the rule did (Rule 1.6, say so in the worklog).
+- [ ] **M3 (S11).** A scaled weight pod lists `pod_vol:<pod>` or `pod_gross:<pod>`, whichever ratio set the scale (both on a tie within `_BIND_TOL`).
+- [ ] **S3.** Per pod, an alert names every unmodelled name that is held or wanted, with its weight. `_check_inputs` refuses a symbol with `normalize_symbol(s) != s` (`ValueError`) in `book`, `weights`, `mu`, `closed`, `shrink_only` and `horizon_days`. No coverage floor (Backlog).
+- [ ] **S4.** Closings that were refused are named, by pod and reason, only for names the pod really holds: in the `KEPT_BOOK` alert. (A pod whose solvers all failed applies its closings after Task 8c, so it refuses none.) "Exits" is reason `exit`; the rest are "closings".
+- [ ] **S6.** A weight pod's held name that its weights leave out is `not_proposed`. `closed` counts only names with a non-zero weight in that pod's book; a name that was wanted and never held goes to S3's alert, and `test_l1_a_weight_pod_drops_unmodelled_targets` changes accordingly. Contract docstring: `closed` is per pod, and the fund may still hold a listed name through another pod.
+- [ ] **S7.** For `KEPT_BOOK`: `pod_risk_aversion` is 0; the alert gives the kept book's vol against `fund_target_vol` when it is above it, or "unknown" with the unmodelled names; the docstring says that `pod_status` and the vol targets describe what was asked, not the kept book.
+- [ ] **S9.** A budget at or below `_BUDGET_TOL` is a zero budget. Blank pod names, blank close reasons and a model without `fund.benchmark` (when any pod has a book, a view or a weight) raise before any solve.
+- [ ] **S10.** `_attribute` skips only `s == 0.0` or `w == s`, so the targets sum to the fund book within 1e-12; regression test with a gap below `_ZERO_TOL`.
+- [ ] **S12.** Docstring: `pod_vols` belongs to `pod_books`, not to `pod_targets`.
+- [ ] **M4 (OSQP's scaling at level 2).** R5's method stays, and a level-2 book that came from it raises an alert that calls it an approximation. Trade-off (Rule 8.5): bisection would cut the worst tracking-error gap from 14% to 1.5% and the needless `KEPT_BOOK`s from 81 to 1 of 116, but it is reached only when Clarabel **and** SCS fail, which happened in 0 of about 2,300 measured solves; both of today's outcomes are safe. Backlog row with these numbers.
+
+**Tests** (the injected faults that survived must now be killed):
+- [ ] T-1, T-3 to T-9, T-11, T-12 and S13 (except its `t_eff` part), as the findings and the verifier's comments say. T-1 is the most important: `optimize` itself is shown to enforce **every** family of R10 at level 2, and turnover for names that stay, one case per family with its counterfactual.
+- [ ] T-10: patch Clarabel to fail at level 2 only, or assert the whole `solver_attempts` tuple with an iteration margin.
+
+**Records:** correct the worklog's line under Task 8 that a build from cash above `max_turnover` keeps the book. It is false: with `w0 = 0` the result is a partial build, `OPTIMAL`, turnover 0.999999, `turnover` binding. Add the correction as a new entry and leave the old line. Decisions-log row: R10's shortability rule. Backlog rows: model-coverage floor (S3), the vol of `pod_targets` as a report field (S12), OSQP bisection at level 2 (M4).
+
+**Answered, no change:** safety (c), `KEPT_BOOK` leaves a pod with an unmodelled name out of `pod_vols`; safety (d), in a view pod a held name without `mu` is shrink-only. M1 and S5 are Task 10 (k).
+
+**Done:** the portfolio tests, lint, format and mypy clean, the fault proof, one push, CI green.
+
+### Task 8c — the fund's vol cap and pods between proposals (part 10; S1, S8, M2, T-2)
+Two facts from the review. `σ(w) ≤ t_eff` cut two quiet correlated books on every call (gross 0.20 → 0.01 in ten calls, vol 3% against a 10% target). And with any fund limit binding, a held pod restarted from its netted target while a trading pod asked for its full size again, so it faded (0.10 → 0.004 in 11 calls). Four of the five pods rebalance weekly or on events: this would have been the normal day.
+
+**Decided** after workflow `wf_aef0791a-c5d` (a many-day simulation of five designs, a map of the callers, an attack on the winner; `artifacts/task-8c/design.json`, copied by the executor): the cap is `t`; a pod that is not due asks for its last level-1 book (`STANDING`); a failed pod's book is scaled into its own caps. R6–R10, R13 and R15 are amended above. The reason is **stability and fairness, not turnover**: the same request gives the same book every day and all pods share a cut. Turnover fell in most simulated worlds and rose by up to 19% in some. Rejected: only raising the cap (the held pod still pays the whole excess), protecting held books at level 2 (departs from the brief's netting objective), re-sending the last proposal (trades yesterday's stat-arb weights).
+
+**Costs accepted:** a quiet pod may buy back room that other pods free, never above its last request; after a one-day cut of the scalar or its budget it stays small until its next proposal; an order that did not fill at all waits for the next proposal (Task 14's removed-name rule).
+
+- [ ] `optimize` and level 1 as R6, R7, R8 and R10 now say; no new `PodInput` field: `STANDING` is an input status that needs `weights` and shares the weight pod's branch. `proposal_as_of` carries the request's date, so a future one raises `LookAheadError`.
+- [ ] **S1:** two correlated standing pods, shipped limits, ten calls: targets equal the books exactly, `solver is None`, `vol` not binding.
+- [ ] **Only vol binds:** two pods with the same ± book at `√0.5·t`: share `(1 − M)/√2`, vol `t(1 − M)`.
+- [ ] **`net_max` 0.30,** 5 names at 0.04 standing and 5 at 0.05 trading (diagonal model): 0.0249999 and 0.0349999 on each of ten calls.
+- [ ] **Fixed point,** one case per fund limit (net_max, net_min, beta, sector, style, gross, vol): repeating the call moves no pod target by more than 1e-5.
+- [ ] **`KEPT_BOOK` on the day a pod says `FLAT`:** `pod_books[h] == {}`, `pod_targets[h]` the old book; on the next quiet day h goes to 0. The same with one exit.
+- [ ] **`shrink_only`:** request 0.02, held 0.05 gives 0.02; exited but held gives 0; a weight pod asking 0.05, held 0.01, gives 0.01.
+- [ ] **Silent pod** (`HELD_NO_PROPOSAL`): another pod frees room, it buys nothing, and there is an alert.
+- [ ] **Scalar 1 → 0.25:** `pod_books` = 0.25 × the request, status `STANDING`; a gross case; a slack case that is exact.
+- [ ] **Turnover cap 0.30 from cash,** requests 0.20 and 0.25: 0.125 and 0.175 on the first call, 0.20 and 0.25 on the second.
+- [ ] **Uncovered held name:** closed as `not_proposed`, alert. **Mandate:** a request above `max_weight` is clipped; a short is 0 where shorts are barred.
+- [ ] **Failed pod above its budget** ends at `σ_p`, the healthy pod keeps its own budget; inside its budget its book is exact; its exits are applied. **T-2:** two view pods with budgets 0.6 and 0.2 sit at `√b_p·t`.
+- [ ] The existing tests that pinned `t_eff` or `target_vol` change because the rule did; list them in the worklog (Rule 1.6).
+
+**Records:** Decisions-log rows for R8 (cap `t`; replaces the row that says the fund cap is `t_eff`), R6 (`STANDING`, and why `max_weight_proposal_age_sessions: 0` still stands: it stops an old proposal being traded as a new one, while a standing request is the caller's statement that the pod was not due), R7 and R10. Fault proof, one push, CI.
+
+**Hand-off obligations** (into the stage's hand-off note at Task 17): 43, quiet pods have no `mu`, and a cut made after the optimiser that will not apply itself again tomorrow (Kelly, hurdle, later 47–49) must lower the request by the same ratio, or it is bought back; Stage 44's RESIZE must **not** be fed back, or the fading returns; 45, stops go into `closed` once; 50 and 52, unfilled orders, marks and renamed symbols; 49 and 55, only the caller knows who was due; 56, keep the last report with its proposal dates.
+
 ### Task 9 — Vol targeting accuracy (brief task 4; R8; T:m9, N5)
 - [ ] One pod with budget 1, 50 names, scalar 1, 0.5 and 0.25: `|σ/t − 1| ≤ 0.005` for t = 10%, 5% and 2.5%; also assert ≤ 1e-5, which is what the method should give.
-- [ ] Two pods with equal budgets. Same views: level 2 scales to `t_eff = t`, `vol` binds. Uncorrelated: `σ(s) = t` within 1e-5. Opposite: `σ < t_eff`, and a `vol_shortfall` alert carries both numbers.
-- [ ] One of two pods idle: `t_eff = t·√0.5`. A mixed day (one view pod at its cap, one weight pod at half its budget): `t_eff` equals the hand value.
-- [ ] A pod whose gross binds first: `σ < t_eff`, `pod_gross:<pod>` is binding, nothing is scaled up.
+- [ ] Two pods with equal budgets. Same views: level 2 scales to `t`, `vol` binds. Uncorrelated: `σ(s) = t` within 1e-5. Opposite: `σ < t`, and a `vol_shortfall` alert carries both numbers.
+- [ ] One of two pods idle: `σ = t·√0.5`, no alert, `vol` not binding. A mixed day (one view pod at its cap, one weight pod at half its budget, uncorrelated): σ equals the hand value, no alert.
+- [ ] A pod whose gross binds first: `σ < t`, `pod_gross:<pod>` is binding, `vol` is not, nothing is scaled up.
 - [ ] Many names near 0.25% with dust on: still within 0.005, because dust is re-solved inside level 1.
 
 **End of P2:** full suite, push, CI, report.
@@ -450,10 +506,11 @@ Review: workflow `wf_188fa266-391` (three reviewers, then one agent that tried t
 - [ ] (d) **The order decides.** One held long-only pod, net 0.9, z = 1; style cap 0.5, `max_turnover` 0.1. With `[turnover, style]` only `turnover` is relaxed, ≈ 0.4. With `[style, turnover]` only `style:momentum` is relaxed, ≈ 0.8.
 - [ ] (e) **One slack per style:** momentum must be relaxed, value need not: value ends within its own cap and is not listed.
 - [ ] (f) **Barely infeasible:** a turnover cap 5e-8 below the minimum is recorded; one 1e-3 above it is not.
-- [ ] (g) **Hard-infeasible:** `net_max` = −0.05 and every name unshortable. `KEPT_BOOK`; the target equals `w0` exactly; `pod_books = pod_targets =` the current books; an alert; the error log `optimizer.kept_book`; pending exits named in the alert and not applied.
+- [ ] (g) **Hard-infeasible:** `net_max` = −0.05 and every name unshortable. `KEPT_BOOK`; the target equals `w0` exactly; `pod_targets =` the current books, `pod_books` the level-1 ones; an alert; the error log `optimizer.kept_book`; pending exits named in the alert and not applied.
 - [ ] (h) (a) with `relaxation_order: []`, and with `[style]`, gives `KEPT_BOOK`.
 - [ ] (i) Every solver failing, in phase 1 or in the main solve, gives `KEPT_BOOK`. OSQP is never called for a phase-1 problem.
 - [ ] (j) No infeasible problem raises. Hard limits hold at their true values in every `RELAXED` book, by the oracle.
+- [ ] (k) **Closing everything (part 10; M1, S5; amends R9's "All books empty: no solve, `OPTIMAL`").** The empty book is checked like any other. It passes: `OPTIMAL`, no solve, no `vol` in `binding_constraints`. Only turnover is breached: `RELAXED`, `turnover` recorded at `Σ|w0| + 2M`, no solver call (the slack is a constant). A hard band without 0 (`net_min > 0`, `net_max < 0`): `KEPT_BOOK`. The same three results when every name is pinned (`if not free.symbols` in `_net`), when two pods offset exactly, and for `FLAT`, `ZERO_BUDGET` and `WEIGHTS {}`. A 1 bp leftover gives the same status as none. With `relaxation_order: []` a close-out above the cap is `KEPT_BOOK`; `docs/optimizer.md` says so.
 
 ### Task 11 — Dust (R7, R9; T:M7, N5, N17, S:M7)
 - [ ] A view pod's sub-0.25% names go to exactly 0 and the pod still sits at its vol cap. A held name trimmed below 0.25% is sold out.
@@ -470,8 +527,8 @@ Hypothesis draws a seed and structural choices; numpy builds the arrays, valid b
 - **Pods:** 1–3 view, 0–2 weight, 0–2 held; some with budget 0, empty books, exits, unmodelled names. Budgets sum to ≤ 1; scalar in [0.25, 1].
 - **Limits:** drawn around the shipped values, `net_max = net_min + width`; books sometimes breach them; sometimes `net_min > 0` or `net_max < 0`.
 - [ ] **`test_property_every_constraint_is_honoured`:** `optimize` never raises, and:
-  - `OPTIMAL` or `RELAXED`: **the oracle** finds no breach at the true limits, or at `relaxed_to` for the relaxed families (1e-9), and `check_constraints` agrees with it; `σ ≤ t_eff·(1 + 1e-9)`; the box, the dust rule and `Σ pod_targets = weights` hold;
-  - `OPTIMIZED` pods meet their gross and `σ_p`; weight pods equal `c·target_weights` with one `c ∈ [0, 1]`; held pods never grow;
+  - `OPTIMAL` or `RELAXED`: **the oracle** finds no breach at the true limits, or at `relaxed_to` for the relaxed families (1e-9), and `check_constraints` agrees with it; `σ ≤ t·(1 + 1e-9)`; the box, the dust rule and `Σ pod_targets = weights` hold;
+  - `OPTIMIZED` pods meet their gross and `σ_p`; weight pods equal `c·target_weights` with one `c ∈ [0, 1]`; held pods never grow; `STANDING` pods equal `c ×` their clipped request; repeating a call moves no pod target by more than 1e-5 unless turnover binds;
   - the report's vol, beta, gross, net and turnover equal the oracle's (1e-9);
   - `KEPT_BOOK`: the target is `w0` and there is an alert.
 - [ ] **It must fail for a lazy optimiser:** whenever `net_min ≤ 0 ≤ net_max` and `beta_min ≤ 0 ≤ beta_max`, `w = 0` meets every hard limit, so the status is **not** `KEPT_BOOK`; if `s` passes every check, `w == s`; a view pod with slack name and gross caps sits at `σ_p` within 1e-5. Record `hypothesis.event(status)`.
@@ -498,7 +555,8 @@ Hypothesis draws a seed and structural choices; numpy builds the arrays, valid b
 - [ ] `pod_inputs`: **one test per row of both R6 tables**, each asserting status, reason, box and alert. Every drop reason is tested with and without another placed view. Ages: `max_weight_proposal_age_sessions` 0 accepts the same day and holds the day before; a proposal or book dated tomorrow raises `LookAheadError`. Budgets come from the config or the override.
 - [ ] The shared ADV-coverage helper in `quant/metrics/liquidity.py`; `liquidity_from_view` keeps its results (its tests stay unchanged). `market_inputs` with a fake `DataView`: coverage just below and at the minimum; ADV 0; a blocked symbol; `DataError` on shortability means not shortable; reindexed to `symbols`; (part 5) `shortable` holds real booleans, because a text such as "N" would read as shortable.
 - [ ] `atlas.portfolio` exports: `STAGE_42_OPTIMIZER`, `STAGE_42_CONSTRAINTS`, `STAGE_42_VOL_TARGET` in `test_public_api`. Every public callable has a docstring with units; each module docstring has `**Units.**` and `**The maths**`.
-- [ ] **`docs/optimizer.md`:** the objective and λ, the two levels, budgets and `t_eff`, the R6 tables, families and relaxation, what `KEPT_BOOK` does, the alerts, the config keys, and the limits: ±0.5% is **in-model** accuracy; the model has under-predicted risk by 6–10% on average (bias 1.856 in 2020); snapshots are month-end; the turnover cap is per call; dust can break pairs; a hedge view gets no weight when gross binds first. `test_optimizer_docs.py` pins the headings and the in-model sentence.
+- [ ] **`standing_request` and `pod_inputs(standing=…)` (part 10).** `W = report.pod_books[pod]` of the last run, whatever its status. A name with a non-zero `pod_targets` weight that the pod no longer holds leaves the request (stopped, rejected or never filled); a name the netting cut to 0 stays. `marks` = price now / price then × NAV then / NAV now, both prices read today from one split-adjusted series; a name without a mark keeps its weight and goes into `shrink_only` with an alert. Tests: one per new R6 row; 10 sessions stand and 11 give `HELD_NO_PROPOSAL`; `proposed_on` tomorrow raises; an expired horizon closes the name as `expired`; removed, cut-to-0 and partly filled names; a 1:10 reverse split leaves the request unchanged; a missing mark never grows a name.
+- [ ] **`docs/optimizer.md`:** (part 10: also the standing request, and that the turnover cap delays a build and does not limit it) the objective and λ, the two levels, budgets and the fund cap `t`, the R6 tables, families and relaxation, what `KEPT_BOOK` does, the alerts, the config keys, and the limits: ±0.5% is **in-model** accuracy; the model has under-predicted risk by 6–10% on average (bias 1.856 in 2020); snapshots are month-end; the turnover cap is per call; dust can break pairs; a hedge view gets no weight when gross binds first. `test_optimizer_docs.py` pins the headings and the in-model sentence.
 - [ ] `docs/black-litterman.md`: edit only inside its existing sections; keep the 13 headings and the 11 names; never write "without spillover from the other pods"; add the pointer to `optimizer.md` and its test.
 
 ### Task 15 — Real-lake smoke run (read-only, in-sample; T:m7, S:M10, S:m5, S:m10, C12)
@@ -508,13 +566,13 @@ Hypothesis draws a seed and structural choices; numpy builds the arrays, valid b
 - **Runs per day:** (1) from cash. (2) Run 1's `pod_targets` × (1 + U(−0.2, 0.2)), seeded. (3) From cash with `max_turnover` 4.0, labelled a diagnostic. (4) Run 3's `pod_targets` as the book, same proposals, the shipped cap.
 - [ ] **Checks, fixed in advance.** If one fails, stop and ask before changing anything.
   - K1 the status is `OPTIMAL` or `RELAXED`, and the **oracle** finds no breach;
-  - K2 `σ ≤ t_eff·(1 + 1e-9)`; in run 3, `|σ/t_eff − 1| ≤ 0.005` or a cap other than `vol` and `turnover` binds;
+  - K2 `σ ≤ t·(1 + 1e-9)`; in run 3, `|σ/t − 1| ≤ 0.005` or a cap other than `vol` and `turnover` binds;
   - K3 beta to SPY in [−0.10, 0.30], by the oracle;
   - K4 one `optimize` < 3 s, data loading excluded;
   - K5 two identical calls are bit-identical;
   - K6 `Σ pod_targets = weights` (1e-12); the box holds;
   - K7 no solver fallback.
-- [ ] **Report only:** per pod: status, names, gross, vol against budget, `λ_eff`, `dust_gross`, the share of gross kept after netting; for the fund: scalar, `t`, `t_eff`, σ, gross, net, beta, turnover, sector nets, styles, binding limits, relaxations; how often beta binds and the gross it costs; run times; realised vol over the next 21 sessions against ex-ante (in-sample, not used for any choice); the first snapshot date that has SPY.
+- [ ] **Report only:** per pod: status, names, gross, vol against budget, `λ_eff`, `dust_gross`, the share of gross kept after netting; for the fund: scalar, `t`, σ, gross, net, beta, turnover, sector nets, styles, binding limits, relaxations; how often beta binds and the gross it costs; run times; realised vol over the next 21 sessions against ex-ante (in-sample, not used for any choice); the first snapshot date that has SPY.
 
 **End of P4:** full suite, push, CI, report.
 

@@ -1169,8 +1169,8 @@ def test_the_cvxpy_form_of_turnover_and_styles_is_soft_expressions(
     out = cvxpy_constraints(w, cs)
     assert out["turnover"][0].args[0] is sentinel
     assert out["style"][0].args[0] is sentinel
-    assert constants(out["turnover"][0]) == pytest.approx(7.0 - M)
-    assert constants(out["style"][0]) == pytest.approx(5.0 - M)
+    assert constants(out["turnover"][0]) == pytest.approx(7.0 - M, abs=1e-12)
+    assert constants(out["style"][0]) == pytest.approx(5.0 - M, abs=1e-12)
 
 
 def test_the_new_families_take_the_margin_and_a_relaxed_value() -> None:
@@ -1178,16 +1178,16 @@ def test_the_new_families_take_the_margin_and_a_relaxed_value() -> None:
     cs = build(small_model(), limits=limits)
     w = cp.Variable(len(cs.symbols))
     out = cvxpy_constraints(w, cs)
-    assert constants(out["beta_min"][0]) == pytest.approx(limits.beta_min + M)
-    assert constants(out["beta_max"][0]) == pytest.approx(limits.beta_max - M)
-    assert constants(out["sector"][0]) == pytest.approx(limits.max_sector_net - M)
-    assert constants(out["turnover"][0]) == pytest.approx(limits.max_turnover - M)
+    assert constants(out["beta_min"][0]) == pytest.approx(limits.beta_min + M, abs=1e-12)
+    assert constants(out["beta_max"][0]) == pytest.approx(limits.beta_max - M, abs=1e-12)
+    assert constants(out["sector"][0]) == pytest.approx(limits.max_sector_net - M, abs=1e-12)
+    assert constants(out["turnover"][0]) == pytest.approx(limits.max_turnover - M, abs=1e-12)
     for con in out["style"]:
-        assert constants(con) == pytest.approx(limits.max_style_exposure_sigma - M)
+        assert constants(con) == pytest.approx(limits.max_style_exposure_sigma - M, abs=1e-12)
     relaxed = cvxpy_constraints(w, cs, relaxed={"turnover": 1.7, "style:value": 0.9})
-    assert constants(relaxed["turnover"][0]) == pytest.approx(1.7 - M)
+    assert constants(relaxed["turnover"][0]) == pytest.approx(1.7 - M, abs=1e-12)
     assert [float(constants(c)) for c in relaxed["style"]] == pytest.approx(
-        [limits.max_style_exposure_sigma - M, 0.9 - M]
+        [limits.max_style_exposure_sigma - M, 0.9 - M], abs=1e-12
     )
 
 
@@ -1203,3 +1203,35 @@ def test_the_new_families_stay_vectorised() -> None:
 def test_a_model_without_sectors_has_no_sector_constraint() -> None:
     cs = build(diagonal_model([1e-4, 1e-4]))
     assert "sector" not in cvxpy_constraints(cp.Variable(3), cs)
+
+
+# --- shortability: False covers, unknown is shrink-only (Task 8b, S2) --------------------------
+
+
+def test_an_unknown_shortability_allows_no_new_and_no_larger_short() -> None:
+    model = small_model()
+    short: dict[str, bool | float] = dict.fromkeys(model.symbols, True)
+    del short["S000"]
+    short["S001"] = math.nan
+    short["S002"] = False
+    w0 = {"S000": -0.02, "S001": 0.03, "S002": -0.02}
+    cs = build(model, mk=market(model.symbols, shortable=short), w0=w0)
+    assert bounds_of(cs, "S000")[0] == -0.02  # keep the short, not one bit more
+    assert bounds_of(cs, "S001")[0] == 0.0
+    assert bounds_of(cs, "S002")[0] == 0.0  # a real False covers
+    book = {"S000": -0.02, "S001": 0.0, "S002": 0.0}
+    assert check_constraints(pd.Series(book), cs) == ()
+    worse = {"S000": -0.03, "S001": -0.01, "S002": -0.02}
+    got = {(b.limit, b.detail, b.threshold) for b in check_constraints(pd.Series(worse), cs)}
+    assert got == {
+        ("shortability", "S000", -0.02),
+        ("shortability", "S001", 0.0),
+        ("shortability", "S002", 0.0),
+    }
+    truth = oracle(model, loose_limits(), mk=market(model.symbols, shortable=short), w0=w0)
+    assert set(truth.breaches(worse)) == {
+        ("shortability", "S000"),
+        ("shortability", "S001"),
+        ("shortability", "S002"),
+    }
+    assert truth.breaches(book) == {}

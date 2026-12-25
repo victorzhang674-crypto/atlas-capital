@@ -259,8 +259,13 @@ class OptimizerReport(AtlasModel):
     pod's share of the fund book), `pod_vols`, `pod_vol_budgets`, `pod_risk_aversion`
     (lambda, per unit of variance) and `dust_gross` (gross lost to dust).
 
-    `closed`: {reason: names closed}; `dust`: names dropped as dust and absent from the book;
-    `dust_kept`: names below the minimum that could not be dropped; `alerts`: messages.
+    For a `KEPT_BOOK` report, `pod_status` and the vol targets describe what was asked, not the
+    kept book; `pod_vols` belongs to `pod_books`, not to `pod_targets`.
+
+    `closed`: {reason: names closed}, per pod: the names a pod held that it closes; the fund may
+    still hold a listed name through another pod. `dust`: names dropped as dust and absent from
+    the book; `dust_kept`: names below the minimum that could not be dropped; `alerts`:
+    messages.
     """
 
     status: OptimizerStatus

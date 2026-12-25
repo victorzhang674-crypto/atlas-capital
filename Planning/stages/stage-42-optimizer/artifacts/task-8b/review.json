@@ -1,0 +1,653 @@
+{
+ "missing": [],
+ "reviews": [
+  {
+   "lens": "maths",
+   "result": {
+    "findings": [
+     {
+      "id": "M1",
+      "severity": "major",
+      "title": "When every pod book is empty, optimize skips every fund check: a full close-out above max_turnover is reported OPTIMAL with no relaxation, while the same problem with a 1 bp leftover is KEPT_BOOK",
+      "location": "src/atlas/portfolio/optimizer.py, optimize(): `if any(books.values()): ... else: t_eff = 0.0; netted = _Netted({})`; asserted without any held book by test_all_books_empty_is_an_optimal_empty_target",
+      "scenario": "Shipped limits.yaml. One weight pod holds 40 names at +/-3% (gross 1.2) and sends {}. Result: OPTIMAL, turnover 1.2, no relaxation, no alert, although max_turnover is 1.0. If the pod sends 0.01% of one name instead, the result is KEPT_BOOK and nothing is closed. Two pods that offset exactly in one name also give KEPT_BOOK. FLAT and ZERO_BUDGET pods take the same shortcut. With net_min 0.05 (LimitsConfig allows it and Task 12 plans to draw it), an empty result is OPTIMAL at net 0. An OPTIMAL report should mean that the oracle finds no breach (Task 12), and a passed soft limit should be RELAXED with the limit recorded (R10). The plan contradicts itself here: R9 says 'All books empty: no solve, OPTIMAL'. The executor flagged the reading in the worklog; it is still open.",
+      "evidence": "rev/empty.py on the copy, shipped limits: `OPTIMAL turnover 1.2 gross 0.0 () ()` against `KEPT_BOOK turnover 0.0 gross 1.2 ... fund:CLARABEL:infeasible`. With net_min 0.05 and nothing held: `OPTIMAL net 0.0` for {} against `KEPT_BOOK` for {S001: 0.01}. rev/teff.py: held gross 1.56, cap 1.0: OPTIMAL with turnover 1.56 for WEIGHTS {}, FLAT and ZERO_BUDGET; KEPT_BOOK for a 1 bp leftover and for two offsetting pods.",
+      "fix": "Decide the reading before Task 10. Smallest consistent fix: use the shortcut only if the empty book passes the fund checks (turnover = gross of the current book, and net and beta bands that contain 0). Otherwise send it through the same path as any other sum: KEPT_BOOK now, RELAXED with `turnover` recorded after Task 10. Task 10 must also cover the branch in _net where no name is free (`if not free.symbols`): it returns 'infeasible' with no solver call and no variable to run phase 1 on."
+     },
+     {
+      "id": "M2",
+      "severity": "minor",
+      "title": "With one active pod, `vol` is always listed as a binding fund limit, even when the pod uses 7% of the vol target",
+      "location": "src/atlas/portfolio/optimizer.py, _net.done -> active_constraints(book, cs) with cs.vol_cap = t_eff; effective_target",
+      "scenario": "One weight pod with budget 1 and a single 2% position: vol 0.70%, fund target 10%, nothing limits it. The report says binding_constraints = ('vol',). For a single pod t_eff = min(sigma(w_p), sigma_p) = sigma(s), so the accepted sum sits on its 'cap' by definition. A reader is told that the vol limit restricts the fund. The same identity affects Task 9. Its item 'a pod whose gross binds first: sigma < t_eff' cannot be true for one pod, and a vol_shortfall alert based on sigma/t_eff can never fire for a lone pod far below the target.",
+      "evidence": "rev/teff.py: one weight pod at 7% of its budget: t_eff=0.007015, t=0.1, vol=0.007015, binding=('vol',). One view pod with max_gross 0.1: t_eff=0.022983, vol=0.022983, binding=('vol','pod_gross:a'). Shipped limits, cash build of gross 0.9: vol 0.0293, t_eff 0.0293, binding vol. Two uncorrelated slack pods: binding=() as expected.",
+      "fix": "Report `vol` only when it restricts something: when level 2 had to solve, or when at least one pod sits at its own vol budget. In the no-solve branch, drop `vol` if every pod's vol is below its budget by more than _BIND_TOL. Restate the Task 9 item as `sigma < t` (the fund target), or use two pods."
+     },
+     {
+      "id": "M3",
+      "severity": "minor",
+      "title": "A weight pod scaled down to its vol budget or gross cap is never listed as pod_vol:<pod> or pod_gross:<pod>",
+      "location": "src/atlas/portfolio/optimizer.py, _level1, `return result(PodStatus.WEIGHTS_SCALED, {...})` (no `binding`)",
+      "scenario": "A weight pod with vol 8.41% and budget 7.07% is scaled to exactly 7.071%. The report shows WEIGHTS_SCALED and binding ('vol',) but not pod_vol:a. A pod scaled by max_gross 0.2 is reported in the same way, so the reader cannot tell which cap bound; in the gross case the only binding named is the phantom `vol` of M2. R10 says binding_constraints carries pod_gross:<pod> and pod_vol:<pod> and does not limit this to solved pods.",
+      "evidence": "rev/teff.py: scaled by vol: pod_vols a=0.07071, budget 0.07071, binding=('vol',). Scaled by gross: gross 0.200, budget 0.1, vol 0.0207, binding=('vol',). The assertions on pod_vol:/pod_gross: in test_optimizer.py (lines 2153, 2182, 2343) expect the entry; none covers a scaled weight pod.",
+      "fix": "In the WEIGHTS branch pass binding = ('gross',) and/or ('vol',) according to which of the two ratios equals the scale used (also when a ratio is 1 within _BIND_TOL), and add one test for each."
+     },
+     {
+      "id": "M4",
+      "severity": "minor",
+      "title": "OSQP at level 2 returns a clearly suboptimal book, reported as plain OPTIMAL, when vol and another limit bind, and it usually refuses the problem when turnover binds with vol",
+      "location": "src/atlas/portfolio/optimizer.py, _net.attempt, `candidate = candidate * (cap_used / vol)` (the method R5 prescribes)",
+      "scenario": "Clarabel and SCS both fail and OSQP answers. It solves without the vol cone and scales toward 0. The scaled book was never accepted with a breach. It is not the R9 minimiser though: scaling leaves the other limits slack, so the report names only `vol` as binding. With turnover binding, scaling moves the book away from w0, the post-check fails, and the fund keeps its book although a valid one exists. No alert says that the book is an approximation; only solver='OSQP' hints at it.",
+      "evidence": "OSQP alone against my reference (Mac numbers; OSQP iteration counts differ on Linux, but the gap comes from the scaling, not from convergence). In 700 correlated-pod problems with vol plus one other family near binding, tracking error was up to 13.2% above the optimum (0.036 to 0.052 of sigma(s)) and single weights were up to 5.5% of NAV away. With turnover, 45 of 78 feasible problems ended in post_check_failed, so KEPT_BOOK. With shipped limits, 150 stocks and 5 pods, vol bound in 4 of 8 problems, with gaps of 0.010 to 0.025 (TE 0.31 to 0.42). Largest violation of any accepted book: within 1e-9.",
+      "fix": "Use the method level 1 already has: minimise TE + lambda * sigma(w)^2 / sigma(s)^2 and bisect lambda until sigma is in [(1 - vol_tolerance) t_eff, cap_used]; this is the exact Lagrangian of the vol cap. My prototype in a second copy cut the worst gap from 13% to 1.3% and solved 41 of 41 feasible turnover cases (16 of 41 before). If R5 stays as it is, add an alert when a scaled OSQP book is used."
+     }
+    ],
+    "answers": [
+     {
+      "question": "(a) Does a build from cash above max_turnover keep the book until Task 10?",
+      "answer": "No. The code is right and the worklog sentence is wrong. With w0 = 0 the book w = 0 meets every hard and soft limit whenever the net and beta bands contain 0, as the shipped ones do, so level 2 is always feasible. The result is a partial build that stops at turnover 0.999999 with `turnover` binding, status OPTIMAL. This also matches R14 ('a full build from cash takes at least two runs'). More generally, any current book with gross(w0) <= max_turnover - 1e-6 is feasible, because closing everything is allowed. KEPT_BOOK from cash needs a band that excludes 0 (for example net_min > 0) which the pods' sum cannot meet, or every solver failing. The worklog line under Task 8, 'Not in this task', should be corrected; no code change is needed.",
+      "evidence": "rev/qa.py, shipped limits.yaml, 80 stocks, w0 = 0: weight-pod sums of gross 1.2 and 1.9 each give OPTIMAL, gross 1.0000, turnover 0.999999, binding turnover, with the full chain, SCS alone and OSQP alone. A view pod from cash (own vol cap binding) gives the same with Clarabel."
+     },
+     {
+      "question": "(b) When exactly is level 2 infeasible with the limits in config/limits.yaml?",
+      "answer": "Only through turnover. At w = 0 every other family holds, because all bands contain 0 and the netting box always contains 0. Let T* be the smallest value of sum|w - w0| + offset over the netting box, the hard caps and the style caps. Level 2 is infeasible if and only if T* > max_turnover - 1e-6 = 0.999999. Since T* <= gross(w0), this needs a current netted fund book with gross above 0.999999. It is then certain when the forced trades alone exceed that: names nobody wants any more, positions cut to the pods' sum s_i, sign flips, shorts that lost their borrow, and closing unmodelled names. Extra cuts needed by a cap (vol, sector, net, beta, styles) add to T*. In plain words: whenever the fund must sell or cover more than 100% of NAV in one run. The important case until Task 10 is a stress cut: a book of gross 1.89 and vol 9.4% whose weight pod is scaled to a 2.5% target needs 139% turnover, so the fund keeps the 9.4% book. It will do so on every run while the inputs stay the same. The alert text does not give the vol of the kept book against its target, although the report fields do. The one exception to the rule is M1: if every pod book is empty, nothing is checked.",
+      "evidence": "In all sweeps, each KEPT_BOOK of Clarabel or the chain coincided with my reference finding the problem infeasible: 185 of 1200 Clarabel problems, 49 of 300 chain problems, no false KEPT_BOOK and no missed one. Near the boundary (cap = T* + delta, 118 problems): the chain solved all for delta from 3e-6 to 1e-3 and 117 of 118 at 1.2e-6; no solver ever called a feasible problem infeasible. rev/qa.py: rotation into 40 other names at held gross 0.95 is OPTIMAL, at 0.9999995 and above KEPT_BOOK. Weight pod with held gross 1.89: regime scalar 0.45 is OPTIMAL (turnover 0.983), scalar 0.25 is KEPT_BOOK (vol 0.0936, t_eff 0.0250)."
+     }
+    ],
+    "checked": [
+     "Ran the copy, not the repository: atlas.portfolio.optimizer.__file__ = /tmp/claude-501/s42-review-M/src/atlas/portfolio/optimizer.py. Repository tree clean at 8b7f463 afterwards.",
+     "Item 1: own reference (dense covariance, own betas, sectors, styles and ADV caps, own log-barrier solver; scripts in /tmp/claude-501/s42-review-M/rev). 1200 random problems with 2-4 pods, Clarabel alone: 972 solved, 43 no-solve, 185 infeasible in both. They include offsetting pods, closed and new names, unusable and small ADV, unshortable names, and every fund family binding (turnover 189, vol 84, beta 65, net 162, sector 313, style 300 entries). No breach above 1e-9 at the true limits, netting box exact against the reported pod books, no new name. Tracking error within 1.1e-7 of my optimum at the margined limits (median weight difference 4e-12, largest 4e-7) and at most 5.7e-4 above the optimum at the true limits, which is the cost of the 1e-6 margin.",
+     "Item 2: the same per solver. SCS on 400 problems (337 solved, within 1.7e-8), OSQP on 600 (497 solved, never a breach; gaps are finding M4), full chain on 300 more. 700 problems with correlated pods where vol and another family are near binding. 8 problems with 150 stocks, SPY, 11 sector SPDRs, 5 pods and the shipped limits: Clarabel and SCS within 9e-10 of the reference.",
+     "Item 3: _attribute on 300,000 random names, including exact, near-1e-9 and rounded offsets: sums to the fund weight within 8.3e-17, never flips a sign, opposite-side pods unchanged, excess over a level-1 book at most one unit in the last place (2.8e-17). When |s| <= 1e-9 the targets sum to s and not to the fund's 0, so the error is up to 1e-9 there, which follows R9.",
+     "Item 4: target_vol equalled my own t_eff to 1e-12 in every sweep problem, scaled weight pods included. A pod kept above its budget after a solver failure counts only its budget (t_eff 0.071052, hand value 0.0710522) and the fund is scaled to it. pod_vol_budgets = sqrt(b) t.",
+     "Item 5: 1500 random constraint sets with 4 books each: every family's cvxpy value equals my formula to 1e-12 (adv to rounding), and the numpy check names exactly the limits I expect. Covered: bands with one side missing, bands narrower than two margins, one-name sectors, sector ETFs, SPY in no sector, pinned names and turnover offsets, relaxed turnover and style values. restrict() gives the same breaches as the full set.",
+     "The 17 level-2, attribution, kept-book and empty-book tests of test_optimizer.py selected by -k pass on the copy."
+    ],
+    "not_checked": [
+     "Level 1's own optimality (solve_mvo was reviewed before); I used mainly weight pods to set the pod sums.",
+     "The R11 input checks, logging, the report contract beyond the fields named here, and the quality of the Task 7 and Task 8 tests and fault proof.",
+     "Relaxation, dust, the vol_shortfall alert and pod_inputs (Tasks 9, 10, 11, 14), except where today's code will affect them.",
+     "Linux: every OSQP and SCS convergence result here is from this Mac.",
+     "Models with a singular factor covariance, models without a fund.benchmark row at level 2, and vol targets below 0.5% a year.",
+     "Names pinned at level 2 together with OSQP's no-solve shortcut: judged by reading only (vol can be the sole breach only if every pinned name has s = 0)."
+    ],
+    "notes": "The maths of level 2 holds: with Clarabel, SCS or the full chain the book is the R9 optimum. The findings concern the empty-book shortcut (M1), two reporting gaps (M2, M3) and OSQP as the last solver (M4).\n\nM1 and M4 follow the plan's own text (R9 'All books empty ... OPTIMAL', R5 'then scaling toward 0'), so they need the orchestrator's decision, not only an executor's fix. M1 should be decided before Task 10: Task 12's property test, as written, will hit it.\n\nSmall observation, not a finding: the vol margin is relative (1e-6 of the cap), so at a 4.5% cap it is only 4.5e-8. SCS alone once returned `optimal` with a residual of 9e-8 and failed the post-check (1 of the 400 correlated-pod problems I inspected for SCS). It fails safe, but the next solver in the chain is then OSQP, with the gap of M4.\n\nNo [context-guard] message reached me. I wrote only under /tmp/claude-501/s42-review-M and /tmp/claude-501/s42-review-M-fix (the M4 prototype)."
+   }
+  },
+  {
+   "lens": "safety",
+   "result": {
+    "findings": [
+     {
+      "id": "S1",
+      "severity": "blocker",
+      "title": "A held book with every cap slack is cut again on every call, because level 2 holds it to t_eff (pods assumed uncorrelated) instead of the fund target",
+      "location": "src/atlas/portfolio/optimizer.py:955-958 (t_eff passed to _net as vol_cap); plan R8 and R9",
+      "scenario": "Shipped limits, scalar 1. Two held pods (HELD_NO_PROPOSAL, budget 0.5 each), ten different stocks each at +1%: gross 0.20, vol 3.09% against a 10% target, both pods far inside their budgets. Nobody asked for a trade. t_eff = sqrt(vol_a^2 + vol_b^2) = 2.32%, so the sum 'breaks' vol and is scaled down. The next call starts from the smaller pod_targets, gets a smaller t_eff and cuts again. Status is OPTIMAL and there is no alert. Expected (R6: 'With slack caps the book comes back unchanged'; HELD_NO_PROPOSAL is 'normal between rebalances'): the book is unchanged. Design spec line 109 has the LLM pods proposing weekly and risk running daily, so several held calls in a row are normal.",
+      "evidence": "Ran optimize repeatedly, feeding pod_targets back as the books. Gross after calls 1, 2, 3, 5, 10, 21: 0.1502, 0.1128, 0.0847, 0.0478, 0.0114, 0.0005. After 4 held calls 32% of the book is left. Milder case: two disjoint 20-name long/short pods with 5% net each, 4 calls: gross 0.405 -> 0.217, 0.414 -> 0.335, and unchanged at 0.416 for a third seed. One daily view pod plus one held pod: the held pod goes 0.10 -> 0.0176 in 10 calls. A single held pod is not affected, which is why test_l1_a_held_pod_with_slack_caps_comes_back_unchanged_exactly passes. Deterministic; does not depend on OSQP.",
+      "fix": "Plan decision needed (R8/R9) before Task 9 pins t_eff in tests. Recommended: give level 2 the fund target t as its vol cap. Unused budget is still not handed to anyone, because level 1 caps each pod at sigma_p and the netting box forbids growth. Measured with this: both held books stay at exactly 0.20 and 0.10. It changes R8 and breaks 5 existing tests that encode t_eff (the three only_vol_binds cases and two OSQP scaling tests). Then report t_eff only as information and handle a failed pod above its budget separately (S8). Smaller alternative: cap = min(t, max(t_eff, vol(w0))). All 269 tests of test_optimizer.py pass and held-only books stay unchanged, but a held pod next to a trading view pod still erodes (0.10 -> 0.046 in 10 calls). Add a multi-call test: only held pods, two correlated books, target == w0 exactly."
+     },
+     {
+      "id": "S2",
+      "severity": "major",
+      "title": "Missing or false shortability data covers every held short, raises net and vol, and the report says nothing",
+      "location": "src/atlas/portfolio/constraints.py:197-204 (lower = max(box_lower, 0) for not_shortable, held shorts included); optimizer.py _level1 and optimize (no reason, no alert)",
+      "scenario": "Held pod, budget 1, shipped limits, 6 longs at +3% and 6 shorts at -2.9%. MarketInputs.shortable is empty (a data gap; Task 14 plans that a DataError on shortability means 'not shortable'). All six shorts are bought back in one call. Result: OPTIMAL, closed == {}, alerts == (). A hard rule closed half of a held book and neither the owner nor a later stage can see it. R11 and CLAUDE.md say failing safe means no new risk; this adds risk.",
+      "evidence": "Measured. Before: net 0.006, vol 2.85%, gross 0.354. After: net 0.180, vol 3.32%, turnover 0.174, closed {}, alerts (), binding ('vol',). The same silence for one short in a pod with short_allowed=False (S000 -0.03 -> 0, closed {}). By contrast, an unusable ADV is shrink-only against w0, which is the safe form.",
+      "fix": "Smallest: when a held name is forced to 0 by shortability or by a mandate side, record it in closed (for example 'not_shortable', 'mandate_side') and raise an alert. Better, for the orchestrator to decide in R10: treat not-shortable as 'no new or larger short' (lower bound min(w0, 0), as for an unusable ADV), so a data gap can never force a cover. The oracle's shortability rule changes with it."
+     },
+     {
+      "id": "S3",
+      "severity": "major",
+      "title": "A risk model that misses part of the book sells that part silently (status OPTIMAL, no alert)",
+      "location": "src/atlas/portfolio/optimizer.py:673-677",
+      "scenario": "A held pod with 12 names at +/-2% and a valid, recent risk model that covers only 6 of them (a coverage drop in the model build). Half of the book is sold in one call. Result: OPTIMAL, alerts (), solver None. Only closed['unmodelled'] shows it. The same path is hit when a book symbol is not in canonical form ('s000' or 'BRK-B' against 'S000' or 'BRK.B'): the position is sold, and the report shows the canonical name as 'unmodelled'. A pairs pod whose short leg is unmodelled keeps a bare long, also with no alert.",
+      "evidence": "Measured. Half-covered model: gross 0.24 -> 0.12, turnover 0.12, closed {'unmodelled': (S006..S011)}, alerts (). Book {'s000': 0.05, 'S001': 0.03}: S000 sold, closed {'unmodelled': ('S000',)}, alerts (). Weight pod {'S000': 0.03, 'ZZZ': -0.03}: target {'S000': 0.03}, net +0.03, alerts ().",
+      "fix": "In _level1, add an alert to the pod when an unmodelled name is held or wanted, with the names and their weights. In _check_inputs, refuse a symbol where normalize_symbol(s) != s (ValueError). A floor on the share of the book the model must cover, below which DataError is raised, would be a new config key: Backlog, or the orchestrator's decision."
+     },
+     {
+      "id": "S4",
+      "severity": "major",
+      "title": "Alerts for a kept book or a kept pod do not name the closings that were refused, and can say 'exits not applied: []' when many were",
+      "location": "src/atlas/portfolio/optimizer.py:972-973 (only p.closed with reason 'exit') and 744-752 (KEPT_SOLVER_FAILED drops the closings without a word)",
+      "scenario": "(1) KEPT_BOOK, weight pod going from a 12-name book of gross 1.8 to {S000: 1e-4}: eleven full closings refused, and the alert ends 'exits not applied: []'. (2) KEPT_BOOK with a pod at budget 0 holding 0.10: that pod stays fully invested and the alert again says '[]'. (3) One view pod whose solvers all fail while S002 is an 'exit' and S003 is 'expired': the fund is OPTIMAL, S002 and S003 stay in the target, closed == {}, and the only alert is 'pod a: every solver failed; the pod keeps its book'. The refused exit is visible nowhere. (4) The opposite error: an 'exit' of a name the pod does not hold is listed as 'not applied'; test_a_fund_whose_solvers_all_fail_keeps_its_book uses such an input.",
+      "evidence": "Ran all of these. (1) alert \"the fund keeps its current book: no book meets the fund limits; exits not applied: []\". (2) the same text with 'every solver failed', pod b status ZERO_BUDGET, book {S005: 0.05, S006: 0.05} kept. (3) target contains S002 0.0382 and S003 0.0191, closed {}, one alert that names neither.",
+      "fix": "Build one 'closings not applied' map from each pod's level-1 `closed` plus every held name absent from its level-1 book, restricted to names the pod really holds, grouped by pod and reason. Use it in the KEPT_BOOK alert. In the failed branch of _level1, save the closings before line 746 filters them and name them in that pod's alert. Tests: a zero-budget pod, a weight pod going flat, and an exit in a KEPT_SOLVER_FAILED pod."
+     },
+     {
+      "id": "S5",
+      "severity": "major",
+      "title": "When every pod book is empty no fund limit is checked: turnover 1.80 against a cap of 1.00 is reported OPTIMAL, while the same closing with 0.0001 NAV left keeps the whole book",
+      "location": "src/atlas/portfolio/optimizer.py:956-961; also 822-826, the all-pinned branch Task 10 must handle",
+      "scenario": "Book of gross 1.8 (allowed: max_gross 2.0), pod at budget 0, shipped limits. Result: OPTIMAL, target {}, turnover 1.80 > max_turnover 1.00, no relaxation, no alert. The same book with target {S000: 1e-4} gives KEPT_BOOK: nothing is sold. With net_min = 0.1 an all-flat day is OPTIMAL although 0 breaks a hard limit.",
+      "evidence": "Measured as above. In the fuzz run (400 random worlds, independent Oracle) every limit breach in a non-kept book was an empty book: 10 of 400, on turnover, net_min or net_max. No non-empty book breached anything. Calling _net({}, current, ...) directly works today: it returns {} when turnover is within the cap, and 'no book meets the fund limits' for a 1.8 book or net_min 0.1.",
+      "fix": "See answer (a). Remove the special case as part of Task 10, not before (removing it now would turn a full liquidation into KEPT_BOOK). Task 10 must relax turnover in the branch with no free variable too: `if not free.symbols` returns 'infeasible' before any phase-1 problem could run, and an unshortable name plus large closings reaches it. Until then, append an alert when the closing trades exceed max_turnover."
+     },
+     {
+      "id": "S6",
+      "severity": "minor",
+      "title": "OptimizerReport.closed is not the list of names closed: it omits real closings, lists names never held, and lists names the fund still holds",
+      "location": "src/atlas/portfolio/optimizer.py:690-702 (weight pods), 675-676, 990-994",
+      "scenario": "(1) A weight pod holding S001 (0.04) that sends {S000: 0.05} sells S001, and closed == {}. R6 calls this 'Closed, not_proposed', and the FLAT and ZERO_BUDGET branches do add their reason. (2) A weight pod that wants the unmodelled ZZZ but never held it, or a HELD_STALE_WEIGHTS pod whose unused weights name YYY: both appear as closed 'unmodelled'. An unmodelled name in a view pod's mu is dropped with no trace at all. (3) Pod A exits S000 while pod B holds it: closed {'exit': ('S000',)}, but S000 is in the target. A later stage that reads closed as 'sell out' is wrong.",
+      "evidence": "All ran as described. In the fuzz run, 461 (reason, name) entries over 281 OPTIMAL reports named a symbol still in the fund book, and 350 held names went to 0 in weight pods with no reason.",
+      "fix": "In the WEIGHTS branch: closed |= {s: 'not_proposed' for s in held if s not in closed and s not in wanted}. Count as closed only names with a non-zero weight in that pod's book; report wanted-but-unmodelled names through the alert of S3. Say in the contract docstring that closed is per pod and a listed name may still be held through another pod, or key it by pod."
+     },
+     {
+      "id": "S7",
+      "severity": "minor",
+      "title": "A KEPT_BOOK report mixes the kept book with level-1 results that were thrown away",
+      "location": "src/atlas/portfolio/optimizer.py:1006, 1018, 1027; docstring of OptimizerReport.target_vol in src/atlas/core/types/portfolio.py",
+      "scenario": "Regime scalar 0.25, every solver fails, fund kept. The report says target_vol 0.025 ('the vol the book was held to') and ex_ante_vol 0.052, pod b has status ZERO_BUDGET with budget 0 and a book of 0.10 gross, and no alert says the kept book runs at twice the target. In the turnover-infeasible case target_vol is 0.000026 against ex_ante_vol 0.1446, with pod status WEIGHTS on a pod that did not get its weights. Stage 43 or 45 reading pod_status or target_vol alone would be misled.",
+      "evidence": "Measured, numbers above. target, pod_books, pod_targets, closed, binding_constraints, gross, net and turnover were right in every KEPT_BOOK case (119 plain and 95 with injected failures): the current book exactly, never mixed.",
+      "fix": "State in the contract docstring that for KEPT_BOOK pod_status, pod_risk_aversion and target_vol describe what was asked, not the kept book. Set pod_risk_aversion to 0 for kept books. Add to the KEPT_BOOK alert the kept book's vol against fund_target_vol when it is above it, or 'unknown' plus the unmodelled names when ex_ante_vol is None."
+     },
+     {
+      "id": "S8",
+      "severity": "minor",
+      "title": "A pod kept after a solver failure while above its budget takes risk from the healthy pods, and stays above its own budget",
+      "location": "src/atlas/portfolio/optimizer.py:744-752 with 955; plan R7 'the pod keeps its book exactly ... the other pods continue'",
+      "scenario": "Target 10%. Pod a (budget 0.1, sigma_p 3.16%) keeps a book of vol 16.1% because its solvers failed. Pod b (budget 0.5) is healthy and sits at its 7.07% budget. Level 2 scales both by the same factor: b's two names go from 0.198 each to 0.072 each, a 64% cut caused only by a's failure. The alert mentions only pod a.",
+      "evidence": "Measured: pod_books b {S003: 0.1978, S005: 0.1978}, pod_targets b {0.0717, 0.0717}; a keeps 0.29 gross, about 5.8% vol against its 3.16% budget. This needs all three solvers to fail on an over-budget pod, so it is rare. Separately, dropping the min(vol, budget) of effective_target for this case survives all 269 tests (S13).",
+      "fix": "Orchestrator's decision (R7). Scale the failed pod's kept book by min(1, sigma_p/vol, max_gross/gross), as weight pods are: it needs no solver and only reduces risk. At least say in the alert that the kept pod is above its budget."
+     },
+     {
+      "id": "S9",
+      "severity": "minor",
+      "title": "Some bad inputs raise only after solves, and a rounding-sized budget stops the whole fund",
+      "location": "src/atlas/portfolio/optimizer.py:611-655 (_check_inputs) and 303-304 (_validate)",
+      "scenario": "(1) A view or held pod with budget 5.55e-17 (what '1 - the other budgets' leaves in floating point): sigma_p = 7.5e-10 <= _ZERO_TOL, so solve_mvo raises ValueError 'the vol cap must be positive' from inside level 1 and no pod is rebalanced. (2) A held unmodelled symbol that is not a valid Symbol ('123X'), a blank pod name or a blank close reason raises a pydantic ValidationError while the report is built, after all the solves. (3) A model without SPY raises DataError in level 2, after level 1 has solved. The docstring and R11 promise an error before any solve.",
+      "evidence": "(1) Raised at t = 10% with budgets 5.55e-17 (scalar 1) and 1.11e-16 (scalar 0.5); 1-0.7-0.2-0.1 = 2.8e-17 in Python. (2) and (3) raised as described; in (3) one solve ran first. All fail safe (an exception, no book). The fuzz run raised no exception in 650 worlds with well-formed inputs.",
+      "fix": "In _level1 treat vol_budget <= _ZERO_TOL as a zero budget. In _check_inputs check the symbols (as in S3), non-blank pod names and reasons, and that config.fund.benchmark is in the model when any pod has a book, view or weight."
+     },
+     {
+      "id": "S10",
+      "severity": "minor",
+      "title": "pod_targets do not always sum to the fund book within 1e-12",
+      "location": "src/atlas/portfolio/optimizer.py:898 (`abs(s) <= _ZERO_TOL`) against line 789, where _net sets such a sum to 0",
+      "scenario": "Two pods on opposite sides of the same ADV cap end at +0.0174102629746 and -0.0174102630602. The sum is -8.6e-11, level 2 sets it to 0, and _attribute leaves both pods unchanged. Plan R9 and Tasks 8, 12 and 15 (K6) ask for the sum within 1e-12, so the acceptance test of Task 12 will meet this.",
+      "evidence": "6 of 400 fuzz worlds, gaps from 3e-12 to 9e-11. With the condition changed to `s == 0.0 or w == s` all 6 disappear and all 269 tests still pass.",
+      "fix": "Use `if s == 0.0 or w == s: continue`. When s is not 0 its side has a non-zero sum, so there is no division by zero."
+     },
+     {
+      "id": "S11",
+      "severity": "minor",
+      "title": "binding_constraints names 'vol' when no limit held the book, and omits the cap a scaled weight pod sits on",
+      "location": "src/atlas/portfolio/optimizer.py:806, 998-999 and 690-702",
+      "scenario": "With one non-empty pod t_eff is by construction that pod's own vol, so 'vol' is always listed: a single held pod of 0.02 in one name (vol 0.52%, budget 7%) reports binding ('vol',) with solver None. A weight pod scaled to its gross cap (0.5 -> 0.2) or its vol budget reports neither pod_gross:w nor pod_vol:w, although R10 lists both names and Task 9 relies on pod_gross.",
+      "evidence": "Measured in the cases above. Fuzz: 'vol' was listed as binding in 59 OPTIMAL reports, 28 of them with no solve at all.",
+      "fix": "In the WEIGHTS_SCALED branch, set binding to whichever of vol and gross gave the scale. The false 'vol' goes away if S1 is fixed with cap = t; otherwise list the fund 'vol' only when the pod sum exceeded the cap."
+     },
+     {
+      "id": "S12",
+      "severity": "minor",
+      "title": "pod_vols describes the level-1 books, so a pod whose final target is above its vol budget is not visible",
+      "location": "src/atlas/portfolio/optimizer.py:1021-1025",
+      "scenario": "Level 2 can cut a pod's hedge more than the names it hedges. The pod's target then has more vol than its level-1 book. The report still shows pod_vols == budget and gives no alert. Pod monitoring that compares pod_vols with pod_vol_budgets misses it.",
+      "evidence": "400 fuzz worlds: 12 pods, none a failed one, ended above budget. The three worst were 1.158, 1.067 and 1.028 times budget; most were under 1.01. pod_vols showed exactly the budget in these. The fund vol cap held every time.",
+      "fix": "Say in the contract docstring that pod_vols belongs to pod_books. If a later stage needs it, add the vol of pod_targets as its own field (contract change, orchestrator's decision)."
+     },
+     {
+      "id": "S13",
+      "severity": "minor",
+      "title": "Five safety behaviours can be removed and every test in test_optimizer.py still passes",
+      "location": "tests/unit/portfolio/test_optimizer.py (Task 8 section)",
+      "scenario": "Faults that survive: (a) the structlog warning optimizer.alert removed (R12 requires the line). (b) KEPT_BOOK reporting the vol of only the modelled part of a pod as its pod_vols. (c) t_eff without the min(vol, budget) cap, so a failed pod above its budget is not held to it. (d) KEPT_BOOK listing binding constraints of the discarded level-1 books. (e) the input status ZERO_BUDGET with a positive budget keeping its book. Also untested: that a weight pod drops a name that is in `closed`.",
+      "evidence": "Each fault injected into its own copy, whole file run: 269 passed each time, the same as the control copy. Two other faults (wrong report.target_vol, empty pod_mu) were killed, so the harness does detect faults.",
+      "fix": "Add one assertion each: capture_logs for optimizer.alert; pod_vols == {'a': ...} without 'b' in check_kept; a KEPT_SOLVER_FAILED pod above its budget with the expected target_vol; binding_constraints == () with a view pod at its budget in a kept fund; a ZERO_BUDGET status with budget 0.5; a weight pod with a closed name that is also in its weights."
+     }
+    ],
+    "answers": [
+     {
+      "question": "(a) Every pod book empty: OPTIMAL with no solve and no check. What should happen?",
+      "answer": "Send the empty sum through the same path as any other sum, as part of Task 10. Turnover above the cap should give RELAXED with a `turnover` relaxation recorded, and the closing goes through. An empty book that breaks a hard limit (net_min or beta_min above 0, net_max or beta_max below 0) should give KEPT_BOOK with an alert, exactly as when one tiny position remains. Reason: the result must not depend on whether 0.0001 NAV is left, and de-risking to cash must never pass unrecorded nor be refused by a soft limit. With config/limits.yaml only turnover can matter: net [-0.10, 0.40] and beta [-0.10, 0.30] contain 0, but max_gross 2.00 against max_turnover 1.00 means any full closing above 100% gross exceeds the cap. Do not remove the special case before Task 10, or a full liquidation becomes KEPT_BOOK. Until then add an alert. Task 10 needs a rule with no variables: relaxed_to = sum|w0| + 2M, because the solver never runs. With `relaxation_order: []` the consistent result is KEPT_BOOK (Task 10 h); the docs should say that this setting can block a full liquidation.",
+      "evidence": "Closing a 1.8 book: OPTIMAL, turnover 1.8, no alert. The same with 1e-4 left: KEPT_BOOK. _net({}, ...) already runs without error on an empty name list."
+     },
+     {
+      "question": "(b) Closing a name that is not in the risk model raises no alert: should it?",
+      "answer": "Yes, whenever such a name is held (or wanted by a weight pod). It is a forced sale caused by missing data, not by a decision, and it may be a delisted name that cannot be sold at all. If the model lost coverage, the alert is the only thing that separates a data fault from a normal day. One alert per pod with names and weights is enough. Keep the reason 'unmodelled' in closed. No error: one missing name should not stop the fund.",
+      "evidence": "A model covering 6 of 12 held names: 12% of NAV sold, OPTIMAL, alerts () (S3)."
+     },
+     {
+      "question": "(c) KEPT_BOOK leaves a pod with an unmodelled name out of pod_vols: is that the safest honest choice?",
+      "answer": "Yes, keep it. The vol of only the modelled part would understate the risk, 0 would be false, and the contract does not allow None there. Two additions are needed: the contract docstring must say that a pod may be missing from pod_vols (and why), so later stages do not index it blindly or read 'missing' as 0; and the KEPT_BOOK alert must name the unmodelled names, because today ex_ante_vol and beta are None without an explanation. Also add a test: a fault that reports the partial vol instead survives the whole test file.",
+      "evidence": "Kept fund with ZZZ in pod a: ex_ante_vol None, beta None, pod_vols has only b and c, and the alerts do not mention ZZZ. The fault survived 269 tests."
+     },
+     {
+      "question": "(d) In a view pod a held name without mu is shrink-only instead of closed or refused: is that right for a direct caller of optimize?",
+      "answer": "Yes, keep shrink-only, and add an alert. It can never add risk, it does not sell on a guess, and raising would stop every pod because of one pod's input. But for a usable proposal R6 says such a name is closed ('not_proposed'), so a held name that is in none of mu, shrink_only and closed means the caller forgot to classify it, and today it can stay for ever with nothing in the report. Alert: 'held name X has no view, shrink-only flag or close reason; it can only shrink'. Task 14 should assert that pod_inputs never produces one.",
+      "evidence": "view_pod mu {S000}, book {S003: 0.04}, no flags: the level-1 book keeps S003 at 0.04 exactly, status OPTIMIZED, alerts (), closed {}."
+     }
+    ],
+    "checked": [
+     "R6, R7, R8, R10 (KEPT_BOOK) and R11 read line by line against _check_inputs, _level1, _net, _attribute and optimize, for all eight input statuses and the two outcome statuses",
+     "Odd cases run: exits with a level-1 solver failure; level 1 and level 2 failing together with an exit, a zero budget and an unmodelled name; unmodelled name as held name, wanted weight and view; exit in one pod and holding in another; empty pod list; empty book with no view; zero budget with a book; held short no longer shortable; shortability or ADV data missing; unusable ADV on a held name; non-canonical and invalid symbols; duplicate market rows; NaN budget; blank names and reasons",
+     "Fuzz: 400 random worlds against the independent Oracle, plus 250 with 60% of solver calls forced to fail. Ex-ante vol, beta, gross, net and turnover matched; no limit breach in any non-empty book; held pods never grew; KEPT_BOOK was the current book exactly in all 214 cases; no exception escaped",
+     "Dates, by reading the checks and their tests: model as_of equal to as_of raises, 30 sessions pass and 31 raise; regime and market later or older raise; books and proposals later than as_of raise. No look-ahead found: optimize reads only its arguments, the config and the calendar",
+     "NaN and infinite mu, weights, books, horizons, nav and budgets are refused before any solve (code and existing tests; NaN budget also run). Unusable ADV and NaN shortable values are handled as R10 says",
+     "KEPT_BOOK with an unmodelled name: target, pod_books, pod_targets, closed, binding, gross, net, turnover, vol and beta",
+     "Swallowed warnings: cvxpy's 'Solution may be inaccurate' still reaches stderr and its status is logged by the chain",
+     "14 faults or candidate changes injected into copies: the main ones run on the whole of test_optimizer.py, two on the Task 8 selection only",
+     "The worklog's example that a build from cash above max_turnover keeps the book is wrong: from cash the result is OPTIMAL with turnover at the cap (a 1.8 book was cut to gross 1.0), because w = 0 is feasible"
+    ],
+    "not_checked": [
+     "The maths of solve_mvo and the level-2 optimum (reviewed before, or another reviewer's lens)",
+     "OSQP convergence on either platform; no finding here depends on it",
+     "Linux/CI behaviour: everything was measured on this Mac",
+     "Task 7's constraint tests beyond reading constraints.py",
+     "Real lake data, real risk models and real pod books; all numbers are from the synthetic test world",
+     "Speed at 500 names",
+     "The full test suite: only test_optimizer.py was run, in copies"
+    ],
+    "notes": "Most important: S1. It follows R8 and R9 as written, so it is a plan decision, and it should be taken before Task 9 writes tests on t_eff. S2 (R10 shortability) and S8 (R7 kept pod) also touch plan text; the other findings are code, contract-docstring or test fixes.\n\nSmaller points, not findings:\n- MarketInputs has only as_of, with no data_date, so optimize cannot detect an ADV that includes the decision day's volume (RegimeState can). Task 14's market_inputs is the only guard; its test should assert it.\n- book_as_of has no lower age limit: a book dated 1999-01-04 is accepted without an alert. R11 asks only for <= as_of.\n- optimize([]) returns OPTIMAL with an empty target and no alert. That is right when nothing is held, but if a caller drops a pod by mistake its holdings simply vanish from the target. Stage 52 reconciles; an alert would be cheap.\n- PodInput.shrink_only is ignored for weight pods although the docstring states it without that exception (book 0.02, shrink-only, weight 0.05 gives 0.05).\n- With a singular factor covariance and a factor-neutral book, portfolio_risk raised 'math domain error' out of optimize in 150 of 300 constructed cases. This is documented in ex_ante_vol, and real models get a condition floor, so I do not count it.\n\nRepository unchanged: git status is clean at 8b7f463. My scripts are in /tmp/claude-501/s42-safety (s1.py to s10.py, fuzz.py, mut.py, mut2.py); each run asserted or checked that the copy was imported. No [context-guard] message reached me."
+   }
+  },
+  {
+   "lens": "tests",
+   "result": {
+    "findings": [
+     {
+      "id": "T-1",
+      "severity": "major",
+      "title": "No test proves that `optimize` enforces six of the fund's limit families, or turnover for names that stay; the active-set fixture only ever has net_max and one box active",
+      "location": "tests/unit/portfolio/test_optimizer.py:2488 (test_l2_against_an_active_set_oracle), 2439, 2882; code: src/atlas/portfolio/optimizer.py:793-802 and 845",
+      "scenario": "Remove a whole family from the level-2 set (`replace(cs, sector_cap=None)` after build_constraint_set in `_net`), so neither the solver nor the post-check has it. The fund book can then break that limit with status OPTIMAL, and both test files stay green. This holds for sector, style, adv, single_short, net_min and beta_min. In the same way, a `_net` that gives every held name w0 = 0, or counts the whole current book as turnover_offset, passes. A fund that keeps its names would then be judged as if it were built from cash (a false KEPT_BOOK or a forced cut). The plan asks the oracle test to cover box, net, beta, sector and gross.",
+      "evidence": "V02, V04, V07, V08, V09, V10 (limit absent at level 2), T04, T05 (w0 and offset) and U04, U09, U10 all survive 459 tests. The active-set fixture was solved: w = (0.1457, -0.15, 0.0543), net = 0.049999 (active), S001 on its box, beta 0.0367 against a cap of 0.0566, sector cap 0.5 against a largest weight of 0.2, gross 0.35 against 1.0. Each of its 3 stocks is alone in its sector, so a shared sector cap never appears. No Task 8 test gives an `optimize` result to the `Oracle`. The conic-only faults T11 (beta_max), T12 (single_long) and T15 (turnover) also survive, because OSQP rescues the solve and those tests do not assert `report.solver`. The code itself is right: 281 random 3-name fund problems matched the test's own active_set_oracle with a worst difference of 2.9e-9 (active: sector 169, gross 109, net 92, beta 41). My 7 `optimize` tests judged by the Oracle pass on the code and kill V02, V04, V07-V10, T04, T05.",
+      "fix": "Add one test parametrised over net_min, beta_min, single_short, sector, style, adv, and turnover with held names that stay. Run it through `optimize` with weight pods. Assert that the pod sum breaches the family by `Oracle`, `Oracle.breaches(target) == {}`, the family is in binding_constraints and `solver == \"CLARABEL\"`. Run active_set_oracle on a few more fixtures: two stocks in one sector with the sector cap active, beta active, gross active. Assert the solver in the beta_max, single_long and turnover tests too."
+     },
+     {
+      "id": "T-2",
+      "severity": "major",
+      "title": "A pod sized on another pod's vol budget is not noticed",
+      "location": "src/atlas/portfolio/optimizer.py:947-949; tests/unit/portfolio/test_optimizer.py:2141, 2328",
+      "scenario": "Pods a (budget 0.6) and b (budget 0.2), fund target 10%. Pod b must sit at sqrt(0.2) x 0.10 = 4.47% vol. If level 1 reads `budgets[ordered[0].pod]`, b is sized to 7.75%, and both test files stay green. The budget per pod is the core of level 1 (R7, R8).",
+      "evidence": "T01 (every pod gets the first pod's budget) and T02 (the last pod's) both survive 459 tests: every multi-pod test uses equal budgets, and the vol-budget test has one pod. W04 (t_eff counts the vol of a failed pod above its budget) survives too. A two-pod test with budgets 0.6 and 0.2 passes on the code and kills T01 and T02.",
+      "fix": "Add a test with two view pods of unequal budgets, each checked against sqrt(b_p) x t with vol_of, and pod_vol_budgets per pod. Add one KEPT_SOLVER_FAILED pod above its budget and check target_vol = sqrt(sum of min(vol, budget)^2)."
+     },
+     {
+      "id": "T-3",
+      "severity": "major",
+      "title": "The fail-safe paths of level 2 are untested: post-check, all names pinned, false infeasible",
+      "location": "src/atlas/portfolio/optimizer.py:822-826, 864-871, 877; tests/unit/portfolio/test_optimizer.py:2643-2731",
+      "scenario": "(1) Level 2 without its post-check: a solver that says `optimal` with a book at 3x the gross cap would be published as OPTIMAL. (2) Fund holds S000 at 0.5, the pod now wants only a short in S001 that is not shortable, max_turnover 0.1: every name is pinned to 0, closing costs 0.5 of turnover, so the answer must be KEPT_BOOK. Without the check at line 824 the fund goes flat as OPTIMAL. (3) Without the known points, one false `infeasible` from Clarabel gives KEPT_BOOK and SCS is never tried.",
+      "evidence": "T17 (post-check removed), T18 (all-pinned check removed) and T19 (known_points = ()) survive 459 tests. Task 6 tests these paths only for solve_mvo, and `_net` wires its own accept, pins and known points. Three small tests (a patched solver returning 3x the book, the case in (2), a patched `infeasible` from CLARABEL) pass on the code and kill all three faults.",
+      "fix": "Add those three tests to the KEPT_BOOK section."
+     },
+     {
+      "id": "T-4",
+      "severity": "major",
+      "title": "Look-ahead and input checks are proven only for the first pod, and never for a pod without a proposal",
+      "location": "tests/unit/portfolio/test_optimizer.py:2749-2829 (with_pod always changes pods[0]); src/atlas/portfolio/optimizer.py:638-654",
+      "scenario": "A held pod (proposal_as_of=None) with book_as_of = as_of + 1 day must raise LookAheadError (R11). If the check were skipped when there is no proposal, or ran only for pods[:1], a later-dated book would be used and both test files would stay green. A NaN mu in the second pod would raise only after the first pod had been solved, against 'before any solve'.",
+      "evidence": "T39 (later book allowed when there is no proposal), T43 (only the first pod checked), T40 and T41 (mu or book not checked by optimize; for the first pod a later function raises instead) survive. All 23 BAD cases do raise for the intended reason (I printed the messages). A held pod with a later book, plus the BAD cases moved to the second pod behind a pod that needs a solve, pass on the code and kill all four faults.",
+      "fix": "Add `held_later_book` (the held pod b with book_as_of=LATER) to BAD, and run the per-pod cases on the second pod as well, behind a view pod that needs a solve."
+     },
+     {
+      "id": "T-5",
+      "severity": "minor",
+      "title": "Report numbers of a cut, long-short or multi-pod fund are not checked",
+      "location": "tests/unit/portfolio/test_optimizer.py:2635, 2847; src/atlas/portfolio/optimizer.py:1000-1032",
+      "scenario": "A fund cut from pod sum s to w, with shorts: `gross` reported as |net|, `net` reported as gross, or gross, net or beta taken from the pod sum instead of the fund book, all pass. So do expected_vol = t_eff, pod_vols taken from pod_targets, level-1 pod_vols in a KEPT_BOOK, and one pod's lambda reported for every pod.",
+      "evidence": "T25-T33 and W05 survive. The only assertions on gross, net and beta are on a long-only book with no cut ({S000: 0.05}), where all these values coincide. One test on a cut long-short fund that compares gross, net, beta, vol and turnover with the Oracle on target.weights, and pod_vols with Oracle.vol(pod_books), passes on the code and kills T25-T31, T33 and W05. pod_vols in the infeasible case kills T32.",
+      "fix": "Add that one report test (weight pod plus view pod, max_gross binding, a held name), and assert pod_vols, gross and net in check_kept."
+     },
+     {
+      "id": "T-6",
+      "severity": "minor",
+      "title": "The shrink-only test passes without the netting box",
+      "location": "tests/unit/portfolio/test_optimizer.py:2532 (test_l2_only_shrinks_toward_the_sum)",
+      "scenario": "The plan's checkbox: no new name, no flip, |w_i| <= |s_i| exactly. The fixture's pod books hold weights of 1.0 and 2.0 and the fund cuts gross to 0.3, so the box never matters. With `box=None` the test still passes.",
+      "evidence": "With the box removed, the fixture's book changes by at most 3.3e-12. Over 20 other seed pairs a missing box never shows. The full run with box=None fails only the beta closed form, the active-set test and the attribution test, not this one. A fixture where it shows: s = {S000 .10, S001 -.02, S002 .08, S005 .004}, beta_max = 0.3 x beta(s). The code gives S001 = -0.02 and no S005; without the box S001 grows to -0.0363 and S005 flips to -0.0307.",
+      "fix": "Use that beta fixture (or add it) in the shrink-only test, keep the exact comparisons, and assert that S001 equals s and S005 is absent."
+     },
+     {
+      "id": "T-7",
+      "severity": "minor",
+      "title": "The family tests accept a stricter, wrong family; a sector cap on the sector's gross survives everything",
+      "location": "tests/unit/portfolio/test_optimizer.py:1948-1981 (run_case)",
+      "scenario": "sector_long: the right book is S001 -0.25, XLK +0.35 (sector net 0.10, objective 0.0125). If the solver caps the sector's gross instead of its net, the book is XLK 0.10 with objective 0.0050. It still sits on the limit, breaches nothing and is listed as active, so every assertion holds. Long-short pairs inside a sector would be forbidden silently.",
+      "evidence": "Z02 (`matrix @ abs(w) <= cap`) and Z12 (long side and short side capped separately) survive both files. net_max on gross and beta_min on absolute exposures also pass test_task7_every_family_binds; they are killed only by other tests (Z09, Z10 by level-2 tests; Z11 only by test_one_solver_falling_back_is_no_alert). Measured objectives with the fault: net_max 0.0055 against 0.01425, beta_min 0.00896 against 0.015728.",
+      "fix": "In run_case, compare the objective with an independent optimum, for example a scipy linprog built from the Oracle's betas, sectors and x (vol slack). At least assert that the sector, net and beta books hold a long and a short of more than 0.1."
+     },
+     {
+      "id": "T-8",
+      "severity": "minor",
+      "title": "With two pods, names and per-pod outputs may belong to the wrong pod",
+      "location": "tests/unit/portfolio/test_optimizer.py:2141, 2276, 2292, 2299, 2646; src/atlas/portfolio/optimizer.py:963-999, 1033-1038",
+      "scenario": "Pod b's alert reported as `pod a: ...`; `pod_gross:a` when b sits on its cap; `closed[\"exit\"]` listing only the last name closed; pod_mu and pod_horizons of the first view pod returned for all (Stage 43 uses them); the KEPT_BOOK alert listing every closed name as an exit, or saying `every solver failed` for an infeasible fund.",
+      "evidence": "T34, T35, T36, T37, T38, W01, W02 and W03 survive: each of these outputs is asserted only with one pod, or with the pod that sorts first ('big' before 'small'), and check_kept only looks for 'S000' in the text. A two-pod test where the second pod carries the alert, the cap and an exit, plus an exact KEPT_BOOK message, kills all but T34. T34 needs the failing pod to sort second.",
+      "fix": "Make the second pod the interesting one in those tests, close two names for one reason from two pods, assert the KEPT_BOOK text exactly for `infeasible_pods()`, and return two different mu."
+     },
+     {
+      "id": "T-9",
+      "severity": "minor",
+      "title": "\"Offsetting pods with sigma(s) near 0\" never reaches the division by sigma(s)^2",
+      "location": "tests/unit/portfolio/test_optimizer.py:2614-2622; src/atlas/portfolio/optimizer.py:830-840",
+      "scenario": "In all three cases (gap 0, 1e-12, 1e-8) the sum passes every limit and is returned without a solve, so the scaled objective is not exercised. The 1e-12 case also passes when sums below _ZERO_TOL are kept as fund weights (R9 says they are not variables).",
+      "evidence": "T21 survives. To reach the solve I made one offsetting name not shortable: 400 random near-zero sums (gap 2.5e-9 to 1e-4) all ended OPTIMAL with finite numbers and no weight past the sum. 17 of them needed SCS and 5 needed OSQP (iteration counts are from this Mac), so the chain is really used there. The code holds; the test does not show it.",
+      "fix": "Add a case with pods a = {S000: .05+g, S001: .05-g}, b = {S000: -.05, S001: -.05}, S001 not shortable, g = 1e-4 and 1e-8. Assert OPTIMAL, finite numbers and 0 <= w <= s, not which solver wins. Assert an empty target in the 1e-12 case."
+     },
+     {
+      "id": "T-10",
+      "severity": "minor",
+      "title": "Two fallback tests silently rely on OSQP converging at level 1",
+      "location": "tests/unit/portfolio/test_optimizer.py:2697 (test_one_solver_falling_back_is_no_alert) and 2714 (test_a_failed_solver_is_logged_with_its_level_and_pod)",
+      "scenario": "Only CLARABEL is patched to fail, and the tests read as if SCS then solves. At level 1 SCS's book misses the post-check, and OSQP solves the pod. If OSQP does not converge on some platform, the pod keeps its empty book: the first test fails on `alerts == ()`, and the second finds no level-2 failure. The amended rule of Task 6d item 1 wants such a dependence only with an asserted iteration margin.",
+      "evidence": "Measured on this Mac: attempts = (a:CLARABEL:solver_error, a:SCS:post_check_failed, a:OSQP:optimal, fund:CLARABEL:solver_error, fund:SCS:optimal). SCS gave single_long:S007 = 1.00000165 against 1.0. OSQP took 1,825 iterations against a probe limit of 20,000, and nothing asserts that. This rests on OSQP and SCS iteration behaviour; CI's Linux run was green. With target_vol_annual=0.1, SCS alone solved level 1 for 40 of 40 seeds.",
+      "fix": "Use cfg(max_gross=0.2, target_vol_annual=0.1) (or a max_weight) so that SCS solves level 1, and assert the whole solver_attempts tuple."
+     },
+     {
+      "id": "T-11",
+      "severity": "minor",
+      "title": "The margin on a relaxed turnover limit is not tested, because the tolerance is wider than the margin",
+      "location": "tests/unit/portfolio/test_constraints.py (test_the_new_families_take_the_margin_and_a_relaxed_value, test_the_cvxpy_form_of_turnover_and_styles_is_soft_expressions)",
+      "scenario": "`pytest.approx(1.7 - M)` has a default relative tolerance of 1e-6, that is 1.7e-6, larger than the margin M = 1e-6; `approx(7.0 - M)` allows 7e-6. A relaxed turnover given to the solver without its margin passes. Task 10 rests on 'the solver gets relaxed_to - M'; without it a solver error can fail the post-check and give a needless KEPT_BOOK.",
+      "evidence": "T51 (relaxed turnover without the margin) survives. The same fault on a style is caught only because 0.9 x 1e-6 is below M.",
+      "fix": "Use `abs=1e-12` in every margin assertion of those two tests, as the older margin tests do (abs=1e-15)."
+     },
+     {
+      "id": "T-12",
+      "severity": "minor",
+      "title": "Smaller gaps at level 1 and in the config wiring",
+      "location": "tests/unit/portfolio/test_optimizer.py:2185-2203, 2347-2377, 2838, 2872",
+      "scenario": "These wrong behaviours pass: a weight pod above both its vol and gross limits is scaled by the product of the two factors instead of the smaller; HELD_STALE_WEIGHTS and HELD_NO_USABLE_VIEW pods trade on a mu; level 1 ignores the ADV cap or shortability (R7 lists both); the model-age limit is a hard-coded 30 (R11 wants the Black-Litterman key); borrow_aversion is ignored (its default is 1.0, so the assertion cannot tell); a shrink-only name with a view uses the held horizon or the view's, whichever; a one-name sector is left out of the solver's sector rows.",
+      "evidence": "T23, T44, W08, W09, T42, T45, Y08 and T52 survive. Tests for the first three groups pass on the code and kill T23, T44, W08 and W09.",
+      "fix": "One weight pod over both limits (expect the smaller factor), the held test parametrised over all four statuses, one level-1 test with a finite ADV and a non-shortable name, and one run with non-default values of max_model_age_sessions and borrow_aversion."
+     }
+    ],
+    "answers": [
+     {
+      "question": "(a) Which of the plan's points for Tasks 7 and 8 are not really proven?",
+      "answer": "Task 7 is proven as written, with two weaknesses.\n- The binding test accepts a stricter wrong family (T-7).\n- The margin assertions on relaxed values are too loose (T-11).\n\nTask 8 points not really proven:\n1. 'Level 2, oracle': only net_max and one box are ever active. Beta, sector and gross are in the enumeration but slack, and no stocks share a sector (T-1).\n2. 'Shrink-only: no new name, no flip': the test passes without the netting box (T-6).\n3. 'Offsetting pods with sigma(s) near 0': never solved (T-9).\n4. 'optimize input checks': only for the first pod, and not for a later book of a pod without a proposal (T-4).\n5. 'A view pod sits at sigma_p': only with one pod or equal budgets (T-2).\n6. 'A weight pod scales down (vol and gross)': each alone, never both (T-12).\n7. R9, R10 and R11 at fund level (post-check, all pinned, false infeasible, six limit families, turnover of names that stay): T-1 and T-3.\n8. 'Hedge view: assert it, and document it': asserted, but documented only in the test's docstring. optimizer.py does not mention it, and docs/optimizer.md is Task 14, which lists it. Not a defect if Task 14 delivers.\n\nThe code passed every correct test I wrote for these gaps. I found no wrong book.",
+      "evidence": "Points that are proven, with their test:\n- Every family binds: test_task7_every_family_binds, 18 cases. I checked each counterfactual with the oracle: only the named family breaches (both styles for `style`, which is one family; several names for `adv`).\n- Longs and shorts in gross, vol and turnover: both_sides.\n- T10 (SCS and OSQP alone): test_task7_name_caps_bind_for_the_other_solvers_alone.\n- Pinned held name: test_task7_a_pinned_held_name_uses_up_turnover_in_the_solve.\n- Fault #51: test_dropping_a_family_removes_only_that_family.\n- soft_expressions: compared with the Oracle at 1e-12, and the numpy side equals the Oracle at 1e-12 in test_check_agrees_with_the_oracle_on_random_books.\n- Momentum and value; sector ETF: their own tests.\n- Task 8 closed forms: tolerances as in the plan (1e-6, 1e-5), covariance and beta recomputed from the model, independent of the code.\n- active_set_oracle: correct (all sets of at most 3 rows, KKT solve, best feasible point) and independent. The Euclidean comparison uses the same rows with the identity metric, as the plan says.\n- Attribution numbers, exit per pod, empty books, ages 30 and 31, level and pod in the log, C6, _TIE_BREAK, M4: proven."
+     },
+     {
+      "question": "(b) The full list of your faults with killed or survived.",
+      "answer": "123 faults, run against test_optimizer.py and test_constraints.py (459 tests): 56 killed, 67 survived.\n\nSURVIVED\nT01 every pod gets the first pod's vol budget; T02 the last pod's; T04 level 2 ignores held names' w0; T05 turnover offset counts names that stay.\nLevel-2 conic form misses: T06 sector, T07 style, T08 net_min, T10 beta_min, T11 beta_max, T12 single_long, T13 single_short, T14 adv, T15 turnover (OSQP rescues).\nT17 level-2 post-check removed; T18 all-pinned breach not checked; T19 no known points at level 2; T20 snaps to w0 instead of s; T21 sums below _ZERO_TOL kept; T22 OSQP scaling without the margin; T23 product of the two scales; T24 weight pod ignores its exits.\nReport: T25 gross = signed sum; T26 net = gross; T27 gross, T28 net, T30 beta of the pod sum; T29 beta of absolute weights; T31 pod_vols of targets; T32 kept fund with level-1 pod_vols; T33 lambda of the wrong pod.\nNames and text: T34 level-1 alert, T35 input alert, T36 pod binding name the first pod; T37 kept alert lists every closed name; T38 kept alert always blames the solvers.\nChecks: T39 later book allowed without a proposal; T40 mu, T41 book not checked by optimize; T42 model age hard-coded; T43 only the first pod checked.\nT44 two held statuses trade on mu; T45 borrow_aversion ignored; T51 relaxed turnover without margin; T52 one-name sector left out of the solver; T58 netting logged as mvo; T61 alert not logged; T63 weights below 1e-6 dropped.\nEvery level-2 form misses: U04 beta_min, U09 adv, U10 style.\nLimit absent at level 2: V02 net_min, V04 beta_min, V07 single_short, V08 sector, V09 adv, V10 style.\nW01 pod_mu, W02 pod_horizons of the first pod; W03 closed keeps one name per reason; W04 t_eff counts vol above budget; W05 expected_vol = t_eff; W06 kept fund target_vol 0; W08 no ADV cap, W09 no shortability at level 1.\nY08 shrink-only name uses the view's horizon; Z02 sector cap on gross; Z12 sector sides capped separately.\n\nKILLED\nT03 pod sum as w0; T09 net_max, T16 gross missing from the conic form; T46 objective not scaled; T47 no specific risk; T48 pinned factor sign; T49 opposite-side sign; T50 binding read on the sum; T53 _BIND_TOL 1e-3; T54 one style's relaxation for all; T55 beta_max on absolute weights; T56 style margin outward; T57 target_vol = fund target; T59 budget reported unsquared; T60 failed pod loses exits; T62 level-1 attempts lost; T64 unused budget handed on.\nEvery level-2 form misses: U01 gross, U02 net_min, U03 net_max, U05 beta_max, U06 single_long, U07 single_short, U08 sector, U11 turnover.\nLimit absent: V01 gross, V03 net_max, V05 beta_max, V06 single_long, V11 turnover.\nW07 no single-name caps at level 1; W10 failure alert dropped; W11 tie-break 2e-6.\nY01 short_allowed, Y02 long_allowed, Y03 max_weight ignored; Y04 attempts lost; Y05 market date compared with the model day; Y06 horizon compared with 0; Y07 opposite side scaled; Y09 risk scalar 1; Y10 turnover against the pod sum.\nG01 pod gross 1% wide; G02 vol cap 1% wide; G03 offset dropped by the builder.\nZ01 turnover on w + w0; Z03 beta = 1; Z04 styles in the wrong order; Z05 SPDRs without a sector; Z06 SPY in a sector; Z07 margin 2M; Z08 sector one-sided in the check; Z09, Z10 net_max stricter; Z11 beta_min stricter; Z13 single_long 20% tight.",
+      "evidence": "Harmless or equivalent survivors: T20 (moves a weight by at most 1e-7), T22 (book still inside the true cap), T24 (PodProposal forbids a weight and an exit for one name), T63 (below any real position), W06 (a field with no fixed meaning in KEPT_BOOK); T58 and T61 change logs only. T06-T15 show up only as solver=OSQP.\nI re-ran the 64 survivors of batches T, U, V and W against 47 extra test cases that pass on the unmodified code: 51 were killed. Left: T11, T12, T20, T22, T34, T42, T45, T51, T52, T58, T61, T63, W06. Y08, Z02 and Z12 were not re-run.\nImport path checked by printing atlas.portfolio.optimizer.__file__ for each copy.\nU02, U07 and U08 are killed only by level-1 tests in which a fund limit happens to bind at level 2, not by a test about those limits."
+     },
+     {
+      "question": "Lens 2: do the counterfactuals remove only the family they name, and is the oracle independent?",
+      "answer": "Yes, with one caveat. Every counterfactual breaches only its own family. fam_oracle is built from the raw inputs, and Oracle imports nothing from constraints.py or vol_target.py. Caveat: the counterfactual itself is built with the code's own cvxpy_constraints(drop=...). oracle_for (the Task 6 helper) still reads w0, gross, vol_cap and turnover_offset from the ConstraintSet, although the comment above _BUILT says it does not judge from the set's own arrays.",
+      "evidence": "Oracle.breaches at 1e-6 on all 18 counterfactual books. Faults in those fields are killed by other tests: G01 (pod gross), G02 (vol cap), G03 (offset)."
+     },
+     {
+      "question": "Lens 4: does a new test break the OSQP rule, or depend on platform, timing or order?",
+      "answer": "The three groups of tests that run OSQP on purpose are fine: Task 7 name caps assert under 2,000 iterations (measured 375 to 575); the level-2 QP test asserts under 20,000 (measured 975); the scaled-sum tests need no OSQP solve. Two fallback tests rely on OSQP at level 1 without saying so (T-10). No timing dependence found. No order dependence: all 459 tests pass in reverse order.",
+      "evidence": "Iteration counts recorded by wrapping Problem.solve; from this Mac only."
+     },
+     {
+      "question": "Lens 5: do the worklog's claims match the repository?",
+      "answer": "Yes, for everything I could check. Counts: tests/unit/portfolio 1472 at 242ea86, 1503 at 87b4a4a, 1580 at 027d6c2. The two files hold 162+189, 192+190 and 269+190 tests; the 459 pass. Removed tests: exactly the 6 it names, none in Task 8. Fault tables: reproduced, 23 of 23 and 55 of 56 (L08 survives and is equivalent). The claim that is too strong is the implied one: the fault tables hold no fault for the gaps in T-1 to T-4.",
+      "evidence": "pytest --collect-only on git archives of the three commits and a comparison of the test ids; both fault-proof scripts re-run on my copy. Not checkable: the red counts and the '11 real gaps' of the first run."
+     }
+    ],
+    "checked": [
+     "Read plan.md R1-R18 and Tasks 6, 6d, 7 and 8, all of optimizer.py, constraints.py and vol_target.py, opt_world.py, the Task 7 diff of test_constraints.py, and all Task 7 and 8 tests in test_optimizer.py",
+     "Ran test_optimizer.py and test_constraints.py on an unmodified copy: 459 passed, forward and in reverse order",
+     "123 own faults in optimizer.py and constraints.py against both files",
+     "47 extra test cases of my own, passing on the unmodified code, used to confirm the gaps",
+     "All 18 Task 7 counterfactuals and books, breach by breach, with the oracle",
+     "The active-set oracle against `optimize` on 281 random 3-name problems (19 more skipped because no solve was needed or vol was not slack)",
+     "400 near-offsetting pod pairs",
+     "Error messages of all 23 bad-input cases",
+     "SCS and OSQP iteration counts in the new tests",
+     "Test counts and test ids at 242ea86, 87b4a4a and 027d6c2, and both committed fault tables re-run"
+    ],
+    "not_checked": [
+     "Linux: every solver count and fallback above was measured on this Mac",
+     "The full suite, make check, mypy, ruff and CI status",
+     "The worklog's red runs and its statement of 11 first-run gaps",
+     "The older Task 5 and 6 tests, except where a fault of mine touched them",
+     "brief.md itself (I worked from the plan)",
+     "Y08, Z02 and Z12 were not re-run against my extra tests",
+     "Level 2 on larger universes and with the default limits (Tasks 12 and 13)"
+    ],
+    "notes": "No [context-guard] message reached me. The repository is unchanged (git status clean, HEAD 8b7f463).\n\nThe findings are about tests, not code: every correct test I wrote for a gap passed on the code. I rated T-1 to T-4 major because a wrong or unlimited fund book, a wrongly sized pod or a look-ahead input would pass both files today. Task 12's oracle-judged random problems should close much of T-1, but not T-2 to T-4.\n\nOne small point against the plan's wording: for a name whose pod sum is non-zero but at most 1e-9, pod_targets add up to that sum while the fund weight is 0. The two then differ by up to 1e-9 (worst measured 9.9e-10), not 1e-12. This follows from R9 ('for s_i = 0 nobody changes') and is harmless, but a Task 12 property at 1e-12 would trip over it.\n\nMy extra tests are in /tmp/claude-501/rev-T-opt42/test_extra_T.py. The fault scripts and their first two outputs are in the same directory (faults.py, faults2.py to faults5.py, rerun.py, faults.out, faults2.out). They can be adapted for the fixes; the directory is temporary."
+   }
+  }
+ ],
+ "verified": {
+  "verdicts": [
+   {
+    "id": "M1",
+    "verdict": "confirmed",
+    "severity": "major",
+    "evidence": "Own script on my copy, shipped limits. A 40-name book of +/-3% (gross 1.2) with WEIGHTS {}, FLAT or budget 0 gives OPTIMAL, turnover 1.2, no alert, no relaxation. The same pod sending {S000: 1e-4} gives KEPT_BOOK. Two pods that offset exactly in one name also give KEPT_BOOK. A 1.8 book at budget 0 gives OPTIMAL with turnover 1.8. With net_min 0.05 and nothing held, {} is OPTIMAL at net 0, while {S001: 0.01} is KEPT_BOOK. With net_max -0.05 (the limit of Task 10 g) and every name closed, the result is also not KEPT_BOOK. My fuzz (400 worlds, judged by the Oracle): 386 OPTIMAL, and the only 12 breaches were empty books below net_min. No non-empty book breached anything. The code follows R9 literally ('All books empty: no solve, OPTIMAL'), so this is a contradiction inside the plan (R9 against R10 and Task 12).",
+    "fix_comment": "The direction is right, but do it inside Task 10, as S5 says. Until then a real liquidation would become KEPT_BOOK. Points to settle: (1) amend the R9 sentence. (2) `if not free.symbols` in _net returns 'infeasible' before any phase 1. There the turnover slack is a constant (sum|w0| - limit), so record relaxed_to = sum|w0| + 2M without a solver. (3) Simply removing the shortcut keeps all 459 tests green, but t_eff is then 0 and _net({}, ...) reports binding ('vol',). Suppress that. (4) With relaxation_order [] a full close-out above the cap would be KEPT_BOOK; document it. Add an all-empty case to the Task 10 tests.",
+    "duplicate_of": ""
+   },
+   {
+    "id": "M2",
+    "verdict": "confirmed",
+    "severity": "minor",
+    "evidence": "One weight pod with a single 2% name and budget 1: vol 0.78%, t_eff 0.78%, fund target 10%, binding ('vol',), solver None. The same for a single held pod of 0.02. A view pod stopped by max_gross 0.1: vol 0.038884 = t_eff, target 0.1, binding ('vol','pod_gross:a'). Two slack pods give (). So Task 9's 'a pod whose gross binds first: sigma < t_eff' cannot be true for one pod.",
+    "fix_comment": "If S1 is fixed with cap = fund target t, this goes away without extra code. I measured binding () for the lone slack pod and ('vol',) only when the pod really sits at t. Do S1 first and add no special rule. If t_eff stays the cap, the proposed rule is acceptable. Task 9's gross item must be restated as sigma < t either way.",
+    "duplicate_of": ""
+   },
+   {
+    "id": "M3",
+    "verdict": "confirmed",
+    "severity": "minor",
+    "evidence": "A weight pod scaled by vol sits exactly at its budget of 0.035355 with binding ('vol',). A weight pod scaled by max_gross 0.2 has gross 0.2 and binding ('vol',). Neither pod_vol:a nor pod_gross:a appears. A view pod at the same caps does list them.",
+    "fix_comment": "Right, small and complete: pass binding for the ratio or ratios that equal the scale. After S1's fix it matters more: a weight pod scaled to its own budget then reports no binding limit at all (measured: ()). Also set it for a pod that lands exactly on a cap without scaling (status WEIGHTS).",
+    "duplicate_of": ""
+   },
+   {
+    "id": "M4",
+    "verdict": "confirmed",
+    "severity": "minor",
+    "evidence": "OSQP alone against Clarabel at level 2, 12 names, this Mac. When vol binds together with net, gross, sector or beta, the tracking error is up to 13.7% above Clarabel's (0.296 against 0.260 of sigma(s)). Single weights are up to 5.6% of NAV away, and the report lists only 'vol' as binding. Every book passed the Oracle. With turnover and vol both binding and a current book near the sum, 81 of 116 feasible problems ended in post_check_failed, so KEPT_BOOK. The cause is the scaling, not OSQP convergence, so it does not depend on the platform. R5 prescribes this scaling, so the code follows the plan.",
+    "fix_comment": "The bisection works. My own prototype cut the worst gap from 13.7% to 1.5% and the refusals from 81 to 1 of 116. It needs an R5 amendment and more OSQP solves per problem (measure in Task 13). Tests must keep the OSQP iteration-margin rule. The bisected book ends up to 0.5% below the cap, so 'vol' is no longer listed as binding, as at level 1. Priority is low: it needs both Clarabel and SCS to fail. An alert alone would not repair the needless KEPT_BOOK.",
+    "duplicate_of": ""
+   },
+   {
+    "id": "S1",
+    "verdict": "confirmed",
+    "severity": "blocker",
+    "evidence": "Reproduced with my own script: shipped limits, scalar 1, two HELD_NO_PROPOSAL pods of ten +1% names. t_eff is 0.0232, the book's vol 0.0309, the target 0.10. Gross after calls 1, 2, 3, 5, 10, 21: 0.1502, 0.1128, 0.0847, 0.0478, 0.0114, 0.0005. Always OPTIMAL, no alert, Clarabel. Long/short pods with 5% net each lost 19% to 34% of gross in 4 calls on 4 of 4 seeds. A single held pod is unchanged. The code does what R8 and R9 say, so this is a plan defect: it liquidates held books and contradicts the intent of R6 ('comes back unchanged').",
+    "fix_comment": "The recommended fix (cap = t) is needed but NOT sufficient. With it, two held pods stay at 0.10 each. But the same ratchet runs through every other fund limit, because a daily pod asks for its full size again each day while the held pod restarts from its netted target. Shipped limits, daily view pod plus held pod, net_max binding: the held pod goes 0.10 -> 0.053 -> 0.028 -> 0.017 ... 0.004 in 11 calls, identically under today's code, under cap = t and under the smaller alternative. A daily weight pod with a held pod: 0.10 -> 0.040 in 20 calls with cap = t, 0.017 today. The orchestrator must also decide what a held pod's base is (for example its last level-1 book, with the actual holdings used only for turnover), or accept and document the erosion. cap = t breaks exactly 5 tests, as stated. It also needs new wording in R8 (accuracy), the Task 9 vol_shortfall item, Task 12 (sigma <= t_eff), Task 15 K2 and the target_vol docstring. It makes S8 worse: a failed over-budget pod ended at 8.4% vol instead of 6.5%, against a 3.2% budget, so do S8 with it. The alternative min(t, max(t_eff, vol(w0))) keeps all 459 tests but fixes less. Add multi-call tests, one of them with a trading pod and net_max binding.",
+    "duplicate_of": ""
+   },
+   {
+    "id": "S2",
+    "verdict": "confirmed",
+    "severity": "major",
+    "evidence": "Held pod, 6 longs at 3% and 6 shorts at -2.9%, MarketInputs.shortable empty. All shorts are bought back: net 0.006 -> 0.180, vol 2.54% -> 3.62%, turnover 0.174, OPTIMAL, closed {}, alerts (). The same silence for short_allowed=False. With an empty ADV table instead, the book is unchanged. It also happens at level 2, which the finding does not mention: a weight pod holding and wanting +3%/-3% with no shortability data has its short covered and its long cut to 1.97%, closed {}, alerts ().",
+    "fix_comment": "The smallest fix must cover level 2 as well (names pinned by shortability in _net, for weight pods), not only level 1. Record a reason and raise an alert at both. The 'better' variant (lower bound min(w0, 0)) departs from the brief ('no shorts where is_shortable=False') and from R10. It would need an entry in R17, a change to the Oracle's shortability rule, and one existing test changed (test_an_unusable_adv_does_not_widen_the_other_bounds; the other 458 pass). A middle way is to separate 'unknown' (data gap: shrink-only plus alert) from a real False (cover plus alert). A forced cover for a mandate side is correct and only needs the record.",
+    "duplicate_of": ""
+   },
+   {
+    "id": "S3",
+    "verdict": "confirmed",
+    "severity": "minor",
+    "evidence": "Model covering 6 of 12 held names: gross 0.24 -> 0.12, OPTIMAL, alerts (), closed {'unmodelled': S006..S011}. Book {'s000': .05, 'S001': .03}: S000 is sold and reported as unmodelled although the model has it. Weight pod {S000: .03, ZZZ: -.03} leaves net +0.03. Severity lowered from major: R6 orders exactly this closing, and the report names every closed symbol with its reason, so it is not silent. Only the alert is missing. The lower-case case needs a caller that bypasses the contracts, which normalise symbols.",
+    "fix_comment": "The alert (names and weights, when held or wanted) is right and cheap; do it. Refusing non-canonical symbols in _check_inputs is right too, and it also covers S9's '123X' case. Apply it to book, weights, mu, closed, shrink_only and horizon_days. Leave the coverage floor for the Backlog.",
+    "duplicate_of": ""
+   },
+   {
+    "id": "S4",
+    "verdict": "confirmed",
+    "severity": "minor",
+    "evidence": "(1) Weight pod going from a 12-name book of gross 1.8 to {S000: 1e-4}: KEPT_BOOK, alert ends 'exits not applied: []'. (2) The same with a zero-budget pod holding 0.10: '[]', book kept. (3) View pod whose solvers all fail, S002 'exit' and S003 'expired': fund OPTIMAL, both stay in the target, closed {}, single alert 'pod a: every solver failed; the pod keeps its book'. (4) test_a_fund_whose_solvers_all_fail_keeps_its_book gives \"exits not applied: ['S001']\" for a pod that does not hold S001. Severity lowered: an alert always says the book is kept, R10 asks only for the exits to be named, and (1) and (2) are not exits in the PodProposal sense. The real gap is (3), and it needs all three solvers to fail.",
+    "fix_comment": "The proposed map is right. Group it by pod and reason, limit it to names the pod holds, and take it before line 746 filters. Keep the word 'exits' for reason 'exit' and call the rest 'closings'. The existing assertion only looks for 'S000' in the text, so it survives.",
+    "duplicate_of": ""
+   },
+   {
+    "id": "S5",
+    "verdict": "confirmed",
+    "severity": "major",
+    "evidence": "The same defect as M1. Book of gross 1.8 at budget 0: OPTIMAL, turnover 1.8, no alert; with 1e-4 left: KEPT_BOOK. net_min 0.1 with a flat pod: OPTIMAL at net 0. In my fuzz all 12 breaches were empty books. _net({}, ...) returns {} for a 0.5 book and 'no book meets the fund limits' for a 1.8 book or net_min 0.1, as claimed. The all-pinned branch gives KEPT_BOOK with no solver call.",
+    "fix_comment": "The better sequencing of the two: change it in Task 10, not before. The interim alert is optional, since Task 10 is next and the stage is not merged before DONE. One omission: at t_eff = 0 the _net path reports binding ('vol',) for the empty book, so it cannot simply be 'sent through the same path'.",
+    "duplicate_of": "M1"
+   },
+   {
+    "id": "S6",
+    "verdict": "confirmed",
+    "severity": "minor",
+    "evidence": "(1) Weight pod holding S001 that sends {S000: .05}: S001 sold, closed {}. (2) ZZZ wanted but never held, and YYY in the unused weights of a HELD_STALE_WEIGHTS pod, both appear as 'unmodelled'. An unmodelled name in a view pod's mu leaves no trace. (3) Pod a exits S000, pod b holds it: closed {'exit': ('S000',)} while S000 is in the target at 0.03. Fuzz (400 worlds): 732 closed entries named a symbol still in the fund book.",
+    "fix_comment": "Right. (1) is partly Task 14's job: R6 is decided in pod_inputs, which will put 'not_proposed' into PodInput.closed for weight pods too. The extra line in optimize is harmless and matches the FLAT and ZERO_BUDGET branches. Prefer the docstring sentence to re-keying `closed` by pod, which is a contract change. 'Only names with a non-zero weight in that pod's book' alters test_l1_a_weight_pod_drops_unmodelled_targets, which expects a never-held ZZZ in closed.",
+    "duplicate_of": ""
+   },
+   {
+    "id": "S7",
+    "verdict": "confirmed",
+    "severity": "minor",
+    "evidence": "Scalar 0.25, every solver failing: KEPT_BOOK with target_vol 0.0177, fund target 0.025, ex_ante_vol 0.058. Pod b is ZERO_BUDGET with a 0.10 book, pod a WEIGHTS_SCALED with its unscaled current book. No alert mentions the vol. In the infeasible case target_vol was 0.000038 against vol 0.147. The contract docstring calls target_vol 'the vol the book was held to', which is false here. Books, targets and turnover were right.",
+    "fix_comment": "Right: docstring, pod_risk_aversion 0, and the kept vol against fund_target_vol in the alert. That alert matters most for the stress case, where a kept 9.9% book against a 2.5% target currently raises no vol warning. None of the proposed changes breaks a validator.",
+    "duplicate_of": ""
+   },
+   {
+    "id": "S8",
+    "verdict": "confirmed",
+    "severity": "minor",
+    "evidence": "Pod a (budget 0.1, sigma_p 3.16%) keeps a book of vol 21.3% after its solvers fail. Healthy pod b at its 7.07% budget is cut to 31% of its book (S003 0.106 -> 0.033, S005 0.175 -> 0.054). Pod a ends at 6.5% vol, twice its budget. The only alert is 'pod a: every solver failed; the pod keeps its book'. The code follows R7 literally. It needs three solver failures on an over-budget pod.",
+    "fix_comment": "Scaling the kept book by min(1, sigma_p/vol, max_gross/gross) only removes risk and is the better rule, but it amends R7 ('keeps its book exactly'). The existing test uses a slack budget and still holds. Decide it together with S1: with cap = t the failed pod ends higher (8.4%). The scaling adds no new trade direction, but its turnover counts at level 2.",
+    "duplicate_of": ""
+   },
+   {
+    "id": "S9",
+    "verdict": "confirmed",
+    "severity": "minor",
+    "evidence": "Budgets 5.55e-17, 2.8e-17 and 1e-16 (scalar 1) and 1.11e-16 (scalar 0.5) raise ValueError 'the vol cap must be positive' after pod a was already solved. '123X' in a book, a blank pod name and a blank close reason raise pydantic ValidationError after one solve. A model without SPY raises DataError after one solve. All fail safe: an exception and no book.",
+    "fix_comment": "Right, but `vol_budget <= _ZERO_TOL` is too tight. At budget 1.11e-16 and scalar 1 the cap is 1.05e-9, so the pod is still solved at a meaningless size (Clarabel failed, SCS answered). Compare the budget itself with vol_target._BUDGET_TOL (1e-9) instead. The symbol check is the same change as in S3.",
+    "duplicate_of": ""
+   },
+   {
+    "id": "S10",
+    "verdict": "confirmed",
+    "severity": "minor",
+    "evidence": "Pods at +0.0174102629746 and -(that + 8.56e-11): pod_targets sum to -8.56e-11 while the fund weight is 0. My fuzz had 2 of 400 worlds above 1e-12. 60 worlds with two opposed view pods on ADV caps gave 146 names above 1e-12, worst 1.6e-10. R9 and Tasks 8, 12 and 15 (K6) ask for 1e-12.",
+    "fix_comment": "Right and complete. `if s == 0.0 or w == s` passes all 459 tests, and `same` cannot be 0 when s is not 0. Add a regression test with a gap below _ZERO_TOL.",
+    "duplicate_of": ""
+   },
+   {
+    "id": "S11",
+    "verdict": "confirmed",
+    "severity": "minor",
+    "evidence": "The same two defects as M2 (phantom 'vol') and M3 (missing pod_gross/pod_vol for a scaled weight pod). A single held 0.02 pod gives ('vol',) with solver None; the scaled weight pods give ('vol',) only. In my fuzz 'vol' was listed in 91 reports, 51 of them with no solve.",
+    "fix_comment": "Same as M2 and M3. Its remark is right: with S1's cap = t the false 'vol' disappears (measured).",
+    "duplicate_of": "M2"
+   },
+   {
+    "id": "S12",
+    "verdict": "confirmed",
+    "severity": "minor",
+    "evidence": "Fuzz of 400 worlds: 18 pods had pod_targets above their vol budget, the worst at 1.121, 1.085 and 1.060 times, while pod_vols showed exactly 1.000 times. The fund vol cap held in all of them. This follows from R9; no plan item promises that the attributed target stays inside the pod budget.",
+    "fix_comment": "The docstring sentence is enough now: pod_vols belongs to pod_books. A separate field is a contract change with no user yet, so Backlog.",
+    "duplicate_of": ""
+   },
+   {
+    "id": "S13",
+    "verdict": "confirmed",
+    "severity": "minor",
+    "evidence": "Each fault injected in its own copy, both files run (control 459 passed). Alert log removed, partial vol in KEPT_BOOK, t_eff without the min (in vol_target and in optimize), KEPT_BOOK with level-1 bindings, ZERO_BUDGET status ignored, and a weight pod ignoring `closed`: 459 passed every time. My assertions, green on the code, kill the first five kinds.",
+    "fix_comment": "Right. The sixth item is close to unreachable: PodProposal refuses a name that is both in target_weights and in exits, so it matters only to a direct caller. One cheap assertion is still fine. For the binding fault the view pod must really sit at its budget in the kept fund. The t_eff item overlaps T-2, and changes if S1 or S8 changes R7 or R8.",
+    "duplicate_of": ""
+   },
+   {
+    "id": "T-1",
+    "verdict": "confirmed",
+    "severity": "major",
+    "evidence": "Survive (459 passed): level 2 without net_min, beta_min, single_short, sector, adv or style; w0 = 0 at level 2; the offset counting the whole book; every level-2 form without beta_min, adv or style; the conic form without beta_max, single_long or turnover. The active-set fixture solves to (0.145727, -0.15, 0.054272), net 0.049999, beta 0.0367, gross 0.35, binding ('net_max',), each stock alone in its sector. The code itself is right: 9 new family tests judged by the Oracle passed at once, and my fuzz found no non-empty breach.",
+    "fix_comment": "Right. My parametrised test kills every fault above except one: with w0 = 0 the family is still 'binding' and the Oracle finds no breach. So the turnover case must also assert that the Oracle's turnover equals the cap within 1e-5; that kills it. Asserting solver == 'CLARABEL' is needed for the conic-only faults. Task 12 would catch the missing limits later, but the mutation run excludes test_property_*, so the deterministic tests are needed.",
+    "duplicate_of": ""
+   },
+   {
+    "id": "T-2",
+    "verdict": "confirmed",
+    "severity": "major",
+    "evidence": "Level 1 with the first pod's budget for every pod, and with the last pod's: 459 passed both times. t_eff without min(vol, budget): 459 passed. Two view pods with budgets 0.6 and 0.2 and a KEPT_SOLVER_FAILED pod above its budget kill all three and pass on the code.",
+    "fix_comment": "Right and complete. Write the t_eff part after S1 and S8 are decided, because either decision changes the expected number.",
+    "duplicate_of": ""
+   },
+   {
+    "id": "T-3",
+    "verdict": "confirmed",
+    "severity": "major",
+    "evidence": "Post-check removed at level 2, all-pinned check removed, known_points = (): 459 passed each time. Three short tests (a patched solver returning a book above max_gross; a 0.5 held name with only an unshortable short wanted and max_turnover 0.1; a patched 'infeasible' from CLARABEL) pass on the code and kill all three.",
+    "fix_comment": "Right. The all-pinned test will change in Task 10: that infeasibility is soft (turnover), so the answer becomes RELAXED. Use a hard band (net_min > 0) for the lasting version, or expect to update it there.",
+    "duplicate_of": ""
+   },
+   {
+    "id": "T-4",
+    "verdict": "confirmed",
+    "severity": "minor",
+    "evidence": "Later book allowed when there is no proposal, only pods[:1] checked, mu not checked, book not checked: 459 passed each time. Changing the second pod of good() (later book_as_of, inf in the book, NaN mu) passes on the code and kills all four. Severity lowered: the code is right, and one loop over all pods applies the same tested check. The gap is that the held-pod path and the second pod are unproven.",
+    "fix_comment": "Right. A second pod behind a view pod, with no_solve patched, also proves the 'before any solve' part.",
+    "duplicate_of": ""
+   },
+   {
+    "id": "T-5",
+    "verdict": "confirmed",
+    "severity": "minor",
+    "evidence": "gross as |net|, net as gross, gross/net/beta from the pod sum, beta on absolute weights, pod_vols from targets, level-1 pod_vols in KEPT_BOOK, one pod's lambda for all, expected_vol = t_eff: 459 passed each time. One test on a cut long/short fund against the Oracle kills all but the KEPT_BOOK one; an assertion on the kept pod_vols kills that.",
+    "fix_comment": "Right and complete. Assert expected_vol on a book where the vol cap is slack, otherwise t_eff and the vol coincide.",
+    "duplicate_of": ""
+   },
+   {
+    "id": "T-6",
+    "verdict": "confirmed",
+    "severity": "minor",
+    "evidence": "Fixture: pod sum gross 8.0, largest weight 2.0, fund cut to gross 0.3. Without the netting box the test still passes and the book moves by at most 3.3e-12. In the full run box=None fails only the beta closed form, the active-set and the attribution tests. The proposed fixture (beta_max 0.3 of the sum's) keeps S001 at exactly -0.02 and drops S005 with the box. Without it S001 grows to -0.0363 and S005 flips to -0.0307.",
+    "fix_comment": "Right. The fixture passes on the code as written, exact comparisons included. The box itself is already covered by three other tests, so this only repairs the test named for it.",
+    "duplicate_of": ""
+   },
+   {
+    "id": "T-7",
+    "verdict": "confirmed",
+    "severity": "minor",
+    "evidence": "Sector cap on the sector's gross, and the two sides capped separately: both survive 459 tests. sector_long gives S001 -0.25, XLK +0.35, objective 0.0125 on the code; with the fault XLK is 0.10 and the objective 0.0050. The same pattern for net_max: 0.01425 against 0.0055.",
+    "fix_comment": "Right. Comparing the objective with an independent optimum is the strong form; one expected objective for sector_long already kills both faults. The weaker 'long and short above 0.1' check also separates them.",
+    "duplicate_of": ""
+   },
+   {
+    "id": "T-8",
+    "verdict": "confirmed",
+    "severity": "minor",
+    "evidence": "Alerts, input alerts and binding names credited to the first pod, every closed name listed as an exit, the message always blaming the solvers, pod_mu and pod_horizons of the first view pod, one name kept per close reason: 459 passed each time. A three-pod test (second pod with the alert, the gross cap and an exit; third pod failing) plus an exact KEPT_BOOK message kills all eight.",
+    "fix_comment": "Right. The failing pod must not sort first. Pin the KEPT_BOOK text after S4 is decided, since S4 changes it.",
+    "duplicate_of": ""
+   },
+   {
+    "id": "T-9",
+    "verdict": "confirmed",
+    "severity": "minor",
+    "evidence": "All three gaps give solver None and no attempt, so the division by sigma(s)^2 never runs. Removing the _ZERO_TOL rule for the sum survives 459 tests. With S001 not shortable I ran 120 worlds with gaps from 2.5e-9 to 1e-4: all OPTIMAL, finite, inside the sum; 119 by Clarabel, 1 by SCS on this Mac.",
+    "fix_comment": "Right. My version with gaps 1e-4 and 1e-8 plus an empty target at 1e-12 passes and kills the fault. Compare w with the computed sum, not with the gap: 0.05 + 1e-8 - 0.05 is 1.0000000001675e-08.",
+    "duplicate_of": ""
+   },
+   {
+    "id": "T-10",
+    "verdict": "confirmed",
+    "severity": "minor",
+    "evidence": "On this Mac the attempts are a:CLARABEL:solver_error, a:SCS:post_check_failed, a:OSQP:optimal (1,825 iterations), fund:CLARABEL:solver_error, fund:SCS:optimal. Both tests therefore need OSQP to converge at level 1 and assert nothing about it. The margin is wide (a tenth of the 20,000 probe is 2,000) and CI's Linux run was green, so this is a rule breach, not a known failure. It rests on solver iteration behaviour.",
+    "fix_comment": "The direction is right, but I did not re-run the reviewer's 40-seed claim. If the test is to rely on SCS at level 1, the same platform question applies to SCS, whose fixture missed the post-check by 1.65e-6 here. Assert the whole attempts tuple, or patch CLARABEL to fail only at level 2.",
+    "duplicate_of": ""
+   },
+   {
+    "id": "T-11",
+    "verdict": "confirmed",
+    "severity": "minor",
+    "evidence": "Passing the relaxed turnover to the solver without its margin survives 459 tests. The same fault on a style is killed. Line 1188 compares with approx(1.7 - M), whose default tolerance is 1.7e-6, above M = 1e-6; line 1172 allows 7e-6 and line 1173 allows 5e-6.",
+    "fix_comment": "Right. approx(..., abs=1e-12) without rel uses only the absolute tolerance. Apply it to lines 1172, 1173, 1182 to 1186, 1188 and the relaxed style assertion.",
+    "duplicate_of": ""
+   },
+   {
+    "id": "T-12",
+    "verdict": "confirmed",
+    "severity": "minor",
+    "evidence": "Survive (459 passed): product of the two scales, two held statuses trading on mu, level 1 without the ADV cap, level 1 without shortability, model-age limit hard-coded 30, borrow_aversion ignored, a shrink-only name using the view's or the held horizon, a one-name sector left out of the solver's rows. My tests for the first four pass on the code and kill them.",
+    "fix_comment": "Right. For the horizon, the plan says a held name with no view uses held_horizon_sessions but does not say which applies to a shrink-only name with a dropped view. Decide that before pinning it. The one-name sector fault only costs a solver fallback, because the post-check still holds the limit; asserting solver == 'CLARABEL' in a sector case with one name kills it.",
+    "duplicate_of": ""
+   }
+  ],
+  "disputed_answers": [
+   "maths (b), 'infeasible if and only if T* > 0.999999': not exact in the band from 0.999999 to 1.0. The no-solve path and the all-pinned branch are judged at the true limit (1.0 + 1e-9), not at the solver's limit. Measured: with every name pinned, a held gross of 0.9999995 and of 1.0 is OPTIMAL, and a sum that passes at turnover exactly 1.0 is OPTIMAL with solver None. Only the solved path turns to KEPT_BOOK there (0.9999992 and above). No practical effect. The rest of the answer holds: only turnover can make the shipped limits infeasible.",
+   "safety (a), 'send the empty sum through the same path': agreed on the result and on waiting for Task 10, but the path as it stands gives a wrong report. t_eff is 0 for an empty sum, so _net({}, ...) returns binding ('vol',). The branch with no free variable also returns before any relaxation could run. Both need explicit handling.",
+   "safety (b), 'the alert is the only thing that separates a data fault from a normal day': overstated. report.closed['unmodelled'] already lists every such name. I agree that an alert should be added, but the closing is not hidden today.",
+   "tests (a), 'Task 8 closed forms: proven' and 'I found no wrong book': true only against the plan as written. The three only_vol_binds cases and two OSQP scaling tests pin the t_eff cap that S1 shows to erode held books: exactly these 5 tests fail when the cap is the fund target. They will have to change with S1.",
+   "S1's fix evidence (both held books stay at exactly 0.20 and 0.10 with the cap at t): holds only while no other fund limit binds. With net_max binding under the shipped limits, a held pod beside a daily view pod goes from 0.10 to 0.004 in 11 calls, the same with and without the proposed fix."
+  ],
+  "notes": "All 30 findings reproduced; none refuted. S5 repeats M1. S11 repeats M2 and M3. I lowered S3, S4 and T-4 from major to minor. S1 stays the only blocker.\n\nNEW, not in the list (part of S1's decision): the erosion of held pods is not only a vol problem. Any binding fund limit (net_max, beta, sector, gross) cuts a held pod again on every call when another pod asks for its full size each day, because the held pod restarts from its netted target. Neither fix proposed under S1 stops this. Numbers are in S1's fix comment.\n\nSuggested order: decide S1 with S8 first, because M2, T-2, S13 (t_eff) and Tasks 9, 12 and 15 depend on it. Then S2. M1/S5 go inside Task 10. The rest are small and independent.\n\nConflicts between proposed fixes:\n- M1 wants the empty-book shortcut changed now; S5 wants it in Task 10. I side with S5.\n- S4 changes the KEPT_BOOK text that T-8 wants pinned.\n- S6 changes what one existing test expects in `closed`.\n- S2's 'better' variant departs from the brief and R10 and breaks one constraints test.\n\nAnswers I checked and agree with:\n- maths (a): a build from cash of gross 1.2 or 1.9 is OPTIMAL at turnover 0.999999 with `turnover` binding, for the full chain, SCS alone and OSQP alone. The worklog line under Task 8 is wrong.\n- safety (c) and (d).\n- tests lens 2: each of the 18 counterfactuals breaches only its own family.\n- optimizer.py does not mention the hedge view.\n\nMethod: my own copy under $TMPDIR (verify-s42-5580), with atlas.portfolio.optimizer.__file__ checked in every script. The clean control passed 459 tests in the two files. I injected about 65 faults and wrote 33 of my own tests, all green on the unmodified code. One 400-world fuzz was judged by the Oracle. Nothing was written to the repository; git status is clean at 8b7f463. All OSQP and SCS numbers come from this Mac only.\n\nNot checked: the test counts at older commits, the re-run of the executor's own fault-proof scripts, reverse test order, the 40-seed SCS claim in T-10, the reviewer's 281-problem comparison with active_set_oracle, and problems of 150 names or more for M4.\n\nNo [context-guard] message reached me."
+ }
+}

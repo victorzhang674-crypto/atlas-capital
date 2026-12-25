@@ -33,6 +33,7 @@ from opt_world import (
     view_pod,
     weight_pod,
 )
+from scipy.optimize import linprog
 from structlog.testing import capture_logs
 
 from atlas.core.calendar import TradingCalendar
@@ -1945,6 +1946,52 @@ CASES: dict[str, Case] = {
 }
 
 
+def best_value(truth: Oracle, limits: Any, mu: np.ndarray) -> float:
+    """The largest `mu'w` under every linear limit of the oracle (the vol cap, slack, left out):
+    a linear programme in the long part, the short part and the absolute trade of each name."""
+    n = len(truth.symbols)
+    eye, zero = np.eye(n), np.zeros((n, n))
+    one, none = np.ones(n), np.zeros(n)
+
+    def row(w: np.ndarray, gross: np.ndarray | None = None, trade: np.ndarray | None = None) -> Any:
+        extra = none if gross is None else gross
+        return np.concatenate([w + extra, -w + extra, none if trade is None else trade])
+
+    rows: list[Any] = [row(none, gross=one), row(one), row(-one)]
+    bounds_ = [limits.max_gross, limits.net_max, -limits.net_min]
+    rows += [row(truth.betas), row(-truth.betas), row(none, trade=one)]
+    bounds_ += [limits.beta_max, -limits.beta_min, limits.max_turnover - truth.offset]
+    for sector in sorted({s for s in truth.sector if s is not None}):
+        member = np.array([1.0 if s == sector else 0.0 for s in truth.sector])
+        rows += [row(member), row(-member)]
+        bounds_ += [limits.max_sector_net] * 2
+    for k, factor in enumerate(truth.factors):
+        if factor in ("momentum", "value"):
+            rows += [row(truth.x[:, k]), row(-truth.x[:, k])]
+            bounds_ += [limits.max_style_exposure_sigma] * 2
+    for i in range(n):
+        rows += [row(eye[i]), row(-eye[i])]
+        cap, held = truth.adv_cap[i], truth.w0[i]
+        high = limits.max_single_long if cap is None else min(limits.max_single_long, cap)
+        low = limits.max_single_short if cap is None else min(limits.max_single_short, cap)
+        if cap is None:
+            high, low = min(high, max(held, 0.0)), min(low, -min(held, 0.0))
+        if truth.short_ok[i] is None:
+            low = min(low, -min(held, 0.0))
+        elif not truth.short_ok[i]:
+            low = 0.0
+        bounds_ += [high, low]
+        aux = np.concatenate([none, none, eye[i]])
+        rows += [row(eye[i]) - aux, row(-eye[i]) - aux]
+        bounds_ += [held, -held]
+    del zero
+    result = linprog(
+        np.concatenate([-mu, mu, none]), A_ub=np.array(rows), b_ub=np.array(bounds_), method="highs"
+    )
+    assert result.success, result.message
+    return float(-result.fun)
+
+
 def run_case(name: str, solver: str) -> None:
     case, model = CASES[name], fam_model()
     limits = loose_limits(**case.limits)
@@ -1970,6 +2017,9 @@ def run_case(name: str, solver: str) -> None:
     assert sol.weights is not None
     book = sol.weights.to_dict()
     assert truth.breaches(book) == {}
+    if case.vol_cap == SLACK_VOL:  # linear: a stricter, wrong family would fall short of this
+        got = float(mu @ np.array([book[s] for s in cs.symbols]))
+        assert got == pytest.approx(best_value(truth, limits, mu), abs=2e-6)
     active = active_constraints(sol.weights, cs)
     if case.active is None:
         assert case.value(truth, book) == case.limit  # an exact box holds exactly
@@ -2286,7 +2336,8 @@ def test_l1_a_weight_pod_drops_unmodelled_targets() -> None:
     model = two_stock_world()
     out = run([weight_pod("w", {"S000": 0.03, "ZZZ": 0.01})], model)
     assert out.target.weights == {"S000": 0.03}
-    assert out.report.closed == {"unmodelled": ("ZZZ",)}
+    assert out.report.closed == {}
+    assert out.report.alerts == ("pod w: no risk estimate for ZZZ (wanted 0.01)",)
 
 
 def test_l1_input_alerts_are_reported_with_their_pod() -> None:
@@ -2653,6 +2704,9 @@ def check_kept(out: OptimizerResult) -> None:
     assert out.target.weights == {"S000": 0.03, "S001": 0.02, "ZZZ": 0.01}
     books = {"a": {"S000": 0.03}, "b": {"S001": 0.02, "ZZZ": 0.01}}
     assert out.report.pod_books == books and out.report.pod_targets == books
+    assert set(out.report.pod_vols) == {"a"}  # b holds an unmodelled name
+    assert out.report.gross == pytest.approx(0.06) and out.report.net == pytest.approx(0.06)
+    assert out.report.pod_risk_aversion == {"a": 0.0, "b": 0.0}
     assert out.report.closed == {} and out.report.dust == ()
     assert out.report.turnover == 0.0
     assert out.report.ex_ante_vol is None and out.report.beta is None
@@ -2694,40 +2748,44 @@ def test_a_fund_whose_solvers_all_fail_keeps_its_book(monkeypatch: pytest.Monkey
     )
 
 
-def test_one_solver_falling_back_is_no_alert(monkeypatch: pytest.MonkeyPatch) -> None:
-    """M4."""
-    model = two_stock_world()
+def fail_clarabel_at_level_2(monkeypatch: pytest.MonkeyPatch) -> None:
     original = optimizer._run_solver
 
     def fake(problem: cp.Problem, solver: str, **settings: Any) -> str:
-        return "solver_error" if solver == "CLARABEL" else original(problem, solver, **settings)
+        level = structlog.contextvars.get_contextvars().get("optimizer_level")
+        if solver == "CLARABEL" and level == 2:
+            return "solver_error"
+        return original(problem, solver, **settings)
 
     monkeypatch.setattr(optimizer, "_run_solver", fake)
+
+
+def test_one_solver_falling_back_is_no_alert(monkeypatch: pytest.MonkeyPatch) -> None:
+    """M4."""
+    model = two_stock_world()
+    fail_clarabel_at_level_2(monkeypatch)
     out = run([view_pod("a", mu_of(1, STOCKS12))], model, config=cfg(max_gross=0.2))
     assert out.report.status == OptimizerStatus.OPTIMAL
     assert out.report.alerts == ()
     assert out.report.solver == "SCS"
-    assert "a:CLARABEL:solver_error" in out.report.solver_attempts
-    assert "fund:SCS:optimal" in out.report.solver_attempts
+    assert out.report.solver_attempts == (
+        "a:CLARABEL:optimal",
+        "fund:CLARABEL:solver_error",
+        "fund:SCS:optimal",
+    )
 
 
 def test_a_failed_solver_is_logged_with_its_level_and_pod(monkeypatch: pytest.MonkeyPatch) -> None:
     model = two_stock_world()
-    original = optimizer._run_solver
-
-    def fake(problem: cp.Problem, solver: str, **settings: Any) -> str:
-        return "solver_error" if solver == "CLARABEL" else original(problem, solver, **settings)
-
-    monkeypatch.setattr(optimizer, "_run_solver", fake)
+    monkeypatch.setattr(optimizer, "_run_solver", lambda problem, solver, **kw: "solver_error")
+    pods = [view_pod("a", mu_of(1, STOCKS12)), weight_pod("w", {"S000": 0.3})]
     with capture_logs(processors=[structlog.contextvars.merge_contextvars]) as logs:
-        run([view_pod("a", mu_of(1, STOCKS12))], model, config=cfg(max_gross=0.2))
+        run(pods, model, config=cfg(max_gross=0.1))
     failed = [r for r in logs if r["event"] == "optimizer.solver_failed"]
-    clarabel_failures = [r for r in failed if r["solver"] == "CLARABEL"]
-    assert [(r["optimizer_level"], r.get("pod")) for r in clarabel_failures] == [
-        (1, "a"),
-        (2, None),
+    assert [(r["optimizer_level"], r.get("pod"), r["problem"]) for r in failed] == [
+        *[(1, "a", "mvo")] * 3,
+        *[(2, None, "netting")] * 3,
     ]
-    assert all(r["pod"] == "a" for r in failed if r["optimizer_level"] == 1)
     assert structlog.contextvars.get_contextvars() == {}
 
 
@@ -2749,6 +2807,15 @@ def good() -> dict[str, Any]:
 def with_pod(**kw: Any) -> Callable[[dict[str, Any]], None]:
     def change(args: dict[str, Any]) -> None:
         args["pods"] = [dataclasses.replace(args["pods"][0], **kw), args["pods"][1]]
+
+    return change
+
+
+def with_second(**kw: Any) -> Callable[[dict[str, Any]], None]:
+    """The same fault in the second pod, behind a view pod that needs a solve."""
+
+    def change(args: dict[str, Any]) -> None:
+        args["pods"] = [args["pods"][0], dataclasses.replace(args["pods"][1], **kw)]
 
     return change
 
@@ -2815,6 +2882,39 @@ BAD: dict[str, tuple[Callable[[dict[str, Any]], None], type[Exception]]] = {
     "outcome_status": (with_pod(status=PodStatus.WEIGHTS_SCALED), ValueError),
     "weight_pod_without_weights": (with_pod(status=PodStatus.WEIGHTS), ValueError),
     "view_pod_without_mu": (with_pod(mu=None), ValueError),
+    "held_later_book": (with_second(book_as_of=LATER), LookAheadError),
+    "second_mu_nan": (with_second(status=PodStatus.OPTIMIZED, mu={"S000": math.nan}), ValueError),
+    "second_book_inf": (with_second(book={"S000": math.inf}), ValueError),
+    "second_weights_nan": (
+        with_second(status=PodStatus.WEIGHTS, weights={"S000": math.nan}),
+        ValueError,
+    ),
+    "second_horizon": (with_second(horizon_days={"S000": 0.0}), ValueError),
+    "second_status": (with_second(status=PodStatus.KEPT_SOLVER_FAILED), ValueError),
+    "tiny_name": (with_second(book={"s000": 0.01}), ValueError),
+    "dashed_name": (with_second(book={"BRK-B": 0.01}), ValueError),
+    "no_letters": (with_second(book={"123X": 0.01}), ValueError),
+    "bad_mu_name": (with_pod(mu={"s000": 0.05}), ValueError),
+    "bad_weight_name": (
+        with_second(status=PodStatus.WEIGHTS, weights={"s000": 0.01}),
+        ValueError,
+    ),
+    "bad_closed_name": (with_second(closed={"s000": "exit"}), ValueError),
+    "bad_shrink_name": (with_second(shrink_only=frozenset({"s000"})), ValueError),
+    "bad_horizon_name": (with_second(horizon_days={"s000": 5.0}), ValueError),
+    "blank_pod": (with_second(pod=" "), ValueError),
+    "blank_reason": (with_second(closed={"S001": " "}), ValueError),
+    "no_benchmark": (
+        with_(
+            "model",
+            lambda a: dataclasses.replace(
+                a["model"],
+                symbols=(*a["model"].symbols[:-1], "QQQ"),
+                etfs=("QQQ",),
+            ),
+        ),
+        DataError,
+    ),
 }
 
 
@@ -2946,3 +3046,608 @@ def test_a_kept_fund_reports_the_current_books_even_when_the_pods_wanted_to_flip
     )
     assert out.report.status == OptimizerStatus.KEPT_BOOK
     assert out.report.pod_targets == {"a": {"S000": 0.03}}
+
+
+# Task 8b: shortability, mandate sides, reasons, alerts
+
+
+def test_a_data_gap_covers_no_short_and_says_which() -> None:
+    model = two_stock_world()
+    book = {"S000": 0.03, "S001": -0.029, "S002": -0.028}
+    out = run([held_pod("h", book)], model, mk=market(model.symbols, shortable={}))
+    assert out.report.pod_books["h"] == book and out.target.weights == book
+    assert out.report.closed == {}
+    assert any("S001" in a and "unknown" in a and a.startswith("pod h:") for a in out.report.alerts)
+    assert any("S002" in a and "unknown" in a for a in out.report.alerts)
+
+
+def test_a_real_false_covers_the_short_and_records_it() -> None:
+    model = two_stock_world()
+    book = {"S000": 0.03, "S001": -0.029}
+    mk = market(model.symbols, shortable={**dict.fromkeys(model.symbols, True), "S001": False})
+    out = run([held_pod("h", book)], model, mk=mk)
+    assert out.target.weights == {"S000": 0.03}
+    assert out.report.closed == {"not_shortable": ("S001",)}
+    assert any("pod h:" in a and "S001" in a and "not shortable" in a for a in out.report.alerts)
+
+
+def test_a_view_that_wants_a_barred_short_is_alerted_and_not_recorded_as_closed() -> None:
+    model = two_stock_world()
+    mk = market(model.symbols, shortable=False)
+    out = run([view_pod("v", {"S000": -0.2, "S001": 0.1})], model, mk=mk)
+    assert "S000" not in out.target.weights
+    assert out.report.closed == {}
+    assert any("S000" in a and "not shortable" in a for a in out.report.alerts)
+    assert not any("S001" in a for a in out.report.alerts)
+
+
+@pytest.mark.parametrize(
+    ("mandate", "name"),
+    [
+        (PodMandate(max_gross=4, short_allowed=False), "S001"),
+        (PodMandate(max_gross=4, long_allowed=False), "S000"),
+    ],
+)
+def test_a_held_name_on_a_barred_side_is_closed_as_mandate_side(
+    mandate: PodMandate, name: str
+) -> None:
+    model = two_stock_world()
+    book = {"S000": 0.03, "S001": -0.029}
+    out = run([held_pod("h", book, mandate=mandate)], model)
+    assert name not in out.target.weights
+    assert out.report.closed == {"mandate_side": (name,)}
+    assert any(name in a and "mandate" in a for a in out.report.alerts)
+
+
+def test_the_fund_does_not_open_a_barred_short_a_weight_pod_wants() -> None:
+    model = two_stock_world()
+    mk = market(model.symbols, shortable={**dict.fromkeys(model.symbols, True), "S001": False})
+    out = run([weight_pod("w", {"S000": 0.03, "S001": -0.02})], model, mk=mk)
+    assert "S001" not in out.target.weights and out.report.closed == {}
+    assert any("S001" in a and "not shortable" in a for a in out.report.alerts)
+
+
+def test_the_fund_records_a_held_short_it_must_cover() -> None:
+    model = two_stock_world()
+    mk = market(model.symbols, shortable={**dict.fromkeys(model.symbols, True), "S001": False})
+    pod = weight_pod("w", {"S000": 0.03, "S001": -0.02}, book={"S001": -0.02})
+    out = run([pod], model, mk=mk)
+    assert "S001" not in out.target.weights
+    assert out.report.closed == {"not_shortable": ("S001",)}
+
+
+def test_the_fund_grows_no_short_of_unknown_shortability_and_says_so() -> None:
+    model = two_stock_world()
+    short = dict.fromkeys(model.symbols, True)
+    del short["S001"], short["S002"]
+    pod = weight_pod("w", {"S000": 0.03, "S001": -0.04, "S002": -0.01}, book={"S001": -0.02})
+    out = run([pod], model, mk=market(model.symbols, shortable=short))
+    assert out.target.weights["S001"] == pytest.approx(-0.02, abs=1e-6)
+    assert "S002" not in out.target.weights
+    assert out.report.closed == {}
+    for name in ("S001", "S002"):
+        assert any(name in a and "unknown" in a for a in out.report.alerts)
+
+
+def test_a_weight_pods_held_name_left_out_is_not_proposed() -> None:
+    model = two_stock_world()
+    out = run([weight_pod("w", {"S000": 0.05}, book={"S001": 0.04})], model)
+    assert out.report.closed == {"not_proposed": ("S001",)}
+
+
+def test_closed_lists_only_names_the_pod_holds() -> None:
+    model = two_stock_world()
+    pod = held_pod("h", {"S000": 0.03}, closed={"S001": "exit", "S002": "expired"})
+    assert run([pod], model).report.closed == {}
+
+
+def test_every_unmodelled_name_is_alerted_with_its_weight() -> None:
+    model = two_stock_world()
+    pods = [
+        held_pod("h", {"S000": 0.03, "ZZZ": -0.012}),
+        view_pod("v", {"S001": 0.1, "YYY": 0.2}),
+    ]
+    out = run(pods, model)
+    assert "pod h: no risk estimate for ZZZ (held -0.012)" in out.report.alerts
+    assert "pod v: no risk estimate for YYY (wanted by a view)" in out.report.alerts
+    assert out.report.closed == {"unmodelled": ("ZZZ",)}
+
+
+@pytest.mark.parametrize("budget", [5.55e-17, 1e-9])
+def test_a_rounding_sized_budget_is_a_zero_budget(
+    budget: float, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    model = two_stock_world()
+    no_solve(monkeypatch)
+    out = run([view_pod("a", {"S000": 0.1}, budget=budget, book={"S001": 0.02})], model)
+    assert out.report.pod_status["a"] == PodStatus.ZERO_BUDGET
+    assert out.report.closed == {"zero_budget": ("S001",)}
+
+
+@pytest.mark.parametrize(
+    ("weights", "mandate", "vol", "expected"),
+    [
+        ({"S000": 0.3, "S001": -0.2}, PodMandate(max_gross=4), 0.02, ("pod_vol:w",)),
+        ({"S000": 0.3, "S001": -0.2}, PodMandate(max_gross=0.2), 0.9, ("pod_gross:w",)),
+    ],
+    ids=["vol", "gross"],
+)
+def test_a_scaled_weight_pod_names_the_cap_that_set_its_scale(
+    weights: Mapping[str, float], mandate: PodMandate, vol: float, expected: tuple[str, ...]
+) -> None:
+    model = two_stock_world()
+    pod = weight_pod("w", weights, mandate=mandate, budget=1.0)
+    out = run([pod], model, config=cfg(target_vol_annual=vol))
+    binding = out.report.binding_constraints
+    assert {b for b in binding if b.startswith("pod_")} == set(expected)
+
+
+def test_a_weight_pod_on_both_caps_names_both_and_one_exactly_on_a_cap_does_too() -> None:
+    model = two_stock_world()
+    weights = {"S000": 0.3, "S001": -0.2}
+    vol = vol_of(model, weights)
+    both = weight_pod("w", weights, mandate=PodMandate(max_gross=0.5), budget=1.0)
+    out = run([both], model, config=cfg(target_vol_annual=vol))
+    assert out.report.pod_status["w"] == PodStatus.WEIGHTS
+    assert {"pod_gross:w", "pod_vol:w"} <= set(out.report.binding_constraints)
+
+
+def test_a_weight_pod_over_both_caps_takes_the_smaller_factor() -> None:
+    model = two_stock_world()
+    weights = {"S000": 0.3, "S001": -0.2}
+    cap = 0.5 * vol_of(model, weights)
+    pod = weight_pod("w", weights, mandate=PodMandate(max_gross=0.3), budget=1.0)
+    out = run([pod], model, config=cfg(target_vol_annual=cap))
+    assert out.report.pod_books["w"] == pytest.approx(
+        {s: 0.5 * v for s, v in weights.items()}, rel=1e-9
+    )
+
+
+def test_a_weight_pod_drops_a_closed_name_that_is_also_in_its_weights() -> None:
+    model = two_stock_world()
+    pod = weight_pod("w", {"S000": 0.03, "S001": 0.02}, closed={"S001": "exit"})
+    assert run([pod], model).target.weights == {"S000": 0.03}
+
+
+def test_an_attribution_of_a_sum_below_zero_tol_adds_up() -> None:
+    books = {"a": {"X": 0.0174102629746}, "b": {"X": -0.0174102630602}}
+    targets = optimizer._attribute(books, {"X": 0.0174102629746 - 0.0174102630602}, {})
+    total = sum(t.get("X", 0.0) for t in targets.values())
+    assert total == pytest.approx(0.0, abs=1e-12)
+
+
+def test_the_kept_book_alert_names_the_refused_closings_by_pod_and_reason() -> None:
+    model = two_stock_world()
+    mk = market(model.symbols, shortable=False)
+    pods = [
+        held_pod("a", {"S000": 0.03}, closed={"S000": "exit", "S009": "exit"}, budget=0.3),
+        weight_pod("b", {}, book={"S001": 0.02, "S002": 0.01}, budget=0.3),
+        view_pod("c", {"S003": 0.1}, budget=0.0, book={"S004": 0.05}),
+        weight_pod("d", {"S006": 0.01}, budget=0.3),
+    ]
+    out = run(pods, model, mk=mk, config=cfg(net_max=-0.05))
+    assert out.report.status == OptimizerStatus.KEPT_BOOK
+    assert out.report.alerts[-1].startswith(
+        "the fund keeps its current book: no book meets the fund limits; "
+        "exits not applied: pod a: S000; "
+        "other closings not applied: pod b: not_proposed S001, S002, pod c: zero_budget S004"
+    )
+
+
+def test_the_kept_book_alert_says_the_vol_against_the_target() -> None:
+    model = two_stock_world()
+    mk = market(model.symbols, shortable=False)
+    config = cfg(net_max=-0.05, target_vol_annual=0.01)
+    out = run([held_pod("a", {"S000": 0.5})], model, mk=mk, config=config)
+    vol = vol_of(model, {"S000": 0.5})
+    assert f"the kept book's vol {vol:.4f} is above the fund target 0.0100" in out.report.alerts[-1]
+
+
+def test_the_kept_book_alert_says_the_vol_is_unknown() -> None:
+    model = two_stock_world()
+    mk = market(model.symbols, shortable=False)
+    out = run([held_pod("a", {"S000": 0.5, "ZZZ": 0.01})], model, mk=mk, config=cfg(net_max=-0.05))
+    assert "the kept book's vol is unknown (no risk estimate for ZZZ)" in out.report.alerts[-1]
+
+
+# Task 8b: level 2 enforces every family (T-1)
+
+
+def t1_case(model: RiskModel, name: str) -> tuple[dict[str, float], dict[str, Any]]:
+    """The pod sum that breaks family `name`, and the limits (and market) that make it do so."""
+    cov = 252 * (model.x @ model.f @ model.x.T + np.diag(model.d))
+    spy = model.symbols.index("SPY")
+    beta = dict(zip(model.symbols, (cov[:, spy] / cov[spy, spy]).tolist(), strict=True))
+    longs = {"S000": 0.1, "S001": 0.1, "S002": 0.1}
+    shorts = {s: -v for s, v in longs.items()}
+    mom = model.x[:, model.factors.index("momentum")]
+    signed = {f"S{i:03d}": 0.1 * float(np.sign(mom[i])) for i in range(6)}
+    exposure = float(sum(mom[model.symbols.index(s)] * v for s, v in signed.items()))
+    table: dict[str, tuple[dict[str, float], dict[str, Any]]] = {
+        "gross": ({"S000": 0.2, "S001": -0.2, "S002": 0.2}, {"limits": {"max_gross": 0.3}}),
+        "net_max": (longs, {"limits": {"net_max": 0.15}}),
+        "net_min": (shorts, {"limits": {"net_min": -0.15}}),
+        "beta_max": (
+            longs,
+            {"limits": {"beta_max": 0.5 * sum(beta[s] * v for s, v in longs.items())}},
+        ),
+        "beta_min": (
+            shorts,
+            {"limits": {"beta_min": 0.5 * sum(beta[s] * v for s, v in shorts.items())}},
+        ),
+        "single_long:S000": ({"S000": 0.2, "S001": -0.1}, {"limits": {"max_single_long": 0.1}}),
+        "single_short:S000": ({"S000": -0.2, "S001": 0.1}, {"limits": {"max_single_short": 0.1}}),
+        "sector:Energy": ({"S000": 0.2, "S001": 0.05}, {"limits": {"max_sector_net": 0.15}}),
+        "style:momentum": (signed, {"limits": {"max_style_exposure_sigma": 0.5 * exposure}}),
+        "adv:S000": ({"S000": 0.1, "S001": -0.01}, {"market": {"adv": 5e5}}),
+        "shortability": (
+            {"S000": 0.1, "S001": -0.1},
+            {"market": {"shortable": {**dict.fromkeys(model.symbols, True), "S001": False}}},
+        ),
+        "turnover": (
+            {"S000": 0.3, "S001": -0.1, "S002": -0.05},
+            {"limits": {"max_turnover": 0.1}, "book": {"S000": 0.1, "S001": -0.1, "S002": 0.05}},
+        ),
+    }
+    return table[name]
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "gross", "net_max", "net_min", "beta_max", "beta_min", "single_long:S000",
+        "single_short:S000", "sector:Energy", "style:momentum", "adv:S000", "shortability",
+        "turnover",
+    ],
+)  # fmt: skip
+def test_t1_optimize_enforces_every_family_at_level_2(name: str) -> None:
+    model = two_stock_world()
+    weights, spec = t1_case(model, name)
+    limits = loose_limits(**spec.get("limits", {}))
+    mk = market(model.symbols, **spec.get("market", {}))
+    book = spec.get("book", {})
+    out = run(
+        [weight_pod("a", weights, book=book, budget=1.0)], model, mk=mk, config=config_with(limits)
+    )
+    truth = Oracle(
+        model,
+        mk.nav,
+        mk.adv_usd.to_dict(),
+        mk.shortable.to_dict(),
+        limits,
+        labels=sector_labels(12),
+        w0=book,
+    )
+    key = ("shortability", "S001") if name == "shortability" else (name, "")
+    assert key in truth.breaches(weights)  # the counterfactual: the pod sum breaks it
+    assert out.report.status == OptimizerStatus.OPTIMAL
+    assert out.report.solver == "CLARABEL"
+    target = dict(out.target.weights)
+    assert truth.breaches(target) == {}
+    if name != "shortability":
+        assert name in out.report.binding_constraints
+    if name == "turnover":
+        assert truth.turnover(target) == pytest.approx(0.1, abs=1e-5)
+
+
+# Task 8b: level 2 fails safe (T-3)
+
+
+def test_t3_level_2_post_checks_what_a_solver_says_is_optimal(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    model = two_stock_world()
+    original = optimizer._run_solver
+
+    def fake(problem: cp.Problem, solver: str, **settings: Any) -> str:
+        status = original(problem, solver, **settings)
+        for variable in problem.variables():
+            variable.save_value(variable.value * 3.0)
+        return status
+
+    monkeypatch.setattr(optimizer, "_run_solver", fake)
+    out = run([weight_pod("a", {"S000": 0.3})], model, config=cfg(max_gross=0.1))
+    assert out.report.status == OptimizerStatus.KEPT_BOOK
+
+
+def test_t3_when_every_name_is_pinned_the_empty_book_is_still_checked() -> None:
+    model = two_stock_world()
+    pod = weight_pod("a", {"S001": -0.1}, book={"S000": 0.5})
+    mk = market(model.symbols, shortable=False)
+    out = run([pod], model, mk=mk, config=cfg(net_min=0.05))
+    assert out.report.status == OptimizerStatus.KEPT_BOOK
+    assert out.target.weights == {"S000": 0.5}
+
+
+def test_t3_a_false_infeasible_at_level_2_goes_on_to_the_next_solver(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    model = two_stock_world()
+    original = optimizer._run_solver
+
+    def fake(problem: cp.Problem, solver: str, **settings: Any) -> str:
+        return "infeasible" if solver == "CLARABEL" else original(problem, solver, **settings)
+
+    monkeypatch.setattr(optimizer, "_run_solver", fake)
+    out = run([weight_pod("a", {"S000": 0.3})], model, config=cfg(max_gross=0.1))
+    assert out.report.status == OptimizerStatus.OPTIMAL
+    assert out.report.solver == "SCS"
+
+
+# Task 8b: report numbers, per-pod outputs (T-5, T-8, T-12, S13)
+
+
+def test_t5_the_report_numbers_are_those_of_the_fund_book() -> None:
+    model = two_stock_world()
+    limits = loose_limits(max_gross=0.3, target_vol_annual=0.1)
+    mk = market(model.symbols)
+    book = {"S003": 0.02}
+    pods = [
+        view_pod("a", mu_of(1, STOCKS12)),
+        weight_pod("w", {"S000": 0.2, "S001": -0.15, "S003": 0.02}, book=book, budget=0.5),
+    ]
+    out = run(pods, model, config=config_with(limits))
+    truth = Oracle(
+        model, mk.nav, mk.adv_usd.to_dict(), mk.shortable.to_dict(), limits,
+        labels=sector_labels(12), w0=book,
+    )  # fmt: skip
+    r, w = out.report, dict(out.target.weights)
+    assert out.report.solver is not None and min(w.values()) < 0 < max(w.values())
+    assert r.gross == pytest.approx(truth.gross(w), abs=1e-12)
+    assert r.net == pytest.approx(truth.net(w), abs=1e-12)
+    assert r.beta == pytest.approx(truth.beta(w), abs=1e-12)
+    assert r.ex_ante_vol == pytest.approx(truth.vol(w), abs=1e-12)
+    assert out.target.expected_vol == r.ex_ante_vol
+    assert r.turnover == pytest.approx(truth.turnover(w), abs=1e-12)
+    for pod, pod_book in r.pod_books.items():
+        assert r.pod_vols[pod] == pytest.approx(truth.vol(pod_book), abs=1e-12)
+    assert r.pod_risk_aversion["w"] == 0.0
+
+
+def test_t8_each_pods_alerts_caps_closings_and_views_are_its_own() -> None:
+    model = two_stock_world()
+    a = view_pod(
+        "a", {"S000": 0.1}, horizon_days={"S000": 42.0}, book={"S001": 0.02},
+        closed={"S001": "exit"},
+    )  # fmt: skip
+    b = view_pod(
+        "b", {"S002": 0.2, "S004": 0.1}, horizon_days={"S002": 21.0, "S004": 126.0},
+        book={"S005": 0.02}, closed={"S005": "exit"}, alerts=("late",),
+        mandate=PodMandate(max_gross=0.1),
+    )  # fmt: skip
+    out = run([a, b], model, config=cfg(target_vol_annual=0.05))
+    assert out.report.alerts == ("pod b: late",)
+    assert "pod_gross:b" in out.report.binding_constraints
+    assert "pod_gross:a" not in out.report.binding_constraints
+    assert out.report.closed == {"exit": ("S001", "S005")}
+    assert out.pod_mu == {"a": {"S000": 0.1}, "b": {"S002": 0.2, "S004": 0.1}}
+    assert out.pod_horizons == {"a": {"S000": 42.0}, "b": {"S002": 21.0, "S004": 126.0}}
+    assert out.report.pod_risk_aversion["a"] != out.report.pod_risk_aversion["b"]
+
+
+def test_t8_the_failing_pod_sorts_second_and_is_the_one_named(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    model = two_stock_world()
+    original = optimizer._run_solver
+
+    def fake(problem: cp.Problem, solver: str, **settings: Any) -> str:
+        if structlog.contextvars.get_contextvars().get("pod") == "z":
+            return "solver_error"
+        return original(problem, solver, **settings)
+
+    monkeypatch.setattr(optimizer, "_run_solver", fake)
+    pods = [view_pod("a", {"S000": 0.1}), view_pod("z", {"S001": 0.1}, book={"S002": 0.01})]
+    out = run(pods, model)
+    assert [a.split(":")[0] for a in out.report.alerts] == ["pod z"]
+    assert out.report.pod_status["z"] == PodStatus.KEPT_SOLVER_FAILED
+
+
+def test_t8_the_alerts_are_logged_and_a_kept_fund_with_a_capped_pod_names_no_binding() -> None:
+    model = two_stock_world()
+    mk = market(model.symbols, shortable=False)
+    pod = view_pod("v", {"S000": 0.3}, mandate=PodMandate(max_gross=0.1), alerts=("late",))
+    with capture_logs() as logs:
+        out = run([pod], model, mk=mk, config=cfg(net_max=-0.05))
+    assert out.report.status == OptimizerStatus.KEPT_BOOK
+    assert out.report.binding_constraints == ()
+    warned = [r["message"] for r in logs if r["event"] == "optimizer.alert"]
+    assert "pod v: late" in warned
+
+
+def test_s13_a_zero_budget_status_closes_the_pod_whatever_its_budget() -> None:
+    model = two_stock_world()
+    pod = held_pod("h", {"S000": 0.02}, status="ZERO_BUDGET", budget=0.5)
+    out = run([pod], model)
+    assert out.report.pod_books["h"] == {} and out.report.closed == {"zero_budget": ("S000",)}
+
+
+@pytest.mark.parametrize(
+    "status",
+    ["HELD_NO_PROPOSAL", "HELD_MIXED_PROPOSAL", "HELD_STALE_WEIGHTS", "HELD_NO_USABLE_VIEW"],
+)
+def test_t12_every_held_status_ignores_mu(status: str) -> None:
+    model = two_stock_world()
+    book = {"S000": 0.05, "S001": -0.031}
+    pod = held_pod("h", book, status=status, mu={"S000": 0.5, "S001": -0.5, "S002": 0.5})
+    out = run([pod], model)
+    assert out.report.pod_books["h"] == book
+
+
+def test_t12_level_1_applies_the_adv_cap_and_shortability() -> None:
+    model = two_stock_world()
+    mk = market(model.symbols, adv=5e5, shortable=False)  # 1.5% of NAV a name
+    out = run([view_pod("v", mu_of(1, STOCKS12))], model, mk=mk)
+    book = out.report.pod_books["v"]
+    assert book and min(book.values()) >= 0
+    assert max(book.values()) <= 0.015 + 1e-9
+
+
+def test_t12_the_model_age_limit_and_the_borrow_aversion_come_from_the_config(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    model = two_stock_world()
+    base = cfg()
+    portfolio = base.portfolio
+    config = base.model_copy(
+        update={
+            "portfolio": portfolio.model_copy(
+                update={
+                    "black_litterman": portfolio.black_litterman.model_copy(
+                        update={"max_model_age_sessions": 5}
+                    ),
+                    "optimizer": portfolio.optimizer.model_copy(update={"borrow_aversion": 2.0}),
+                }
+            )
+        }
+    )
+    with pytest.raises(DataError, match="sessions old"):
+        run([view_pod("a", {"S000": 0.1})], model, config=config)
+    seen: list[float] = []
+    original = optimizer.solve_mvo
+
+    def spy(mu: pd.Series, cs: ConstraintSet, **kw: Any) -> MVOSolution:
+        seen.append(kw["borrow"])
+        return original(mu, cs, **kw)
+
+    monkeypatch.setattr(optimizer, "solve_mvo", spy)
+    fresh = dataclasses.replace(model, as_of=sessions_before(3))
+    run([view_pod("a", {"S000": 0.1})], fresh, config=config)
+    assert seen == [2.0 * config.backtest.costs.borrow_gc_annual]
+
+
+def test_t12_a_shrink_only_name_with_a_stale_view_takes_the_held_horizon(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    model = two_stock_world()
+    seen: list[pd.Series] = []
+    original = optimizer.solve_mvo
+
+    def spy(mu: pd.Series, cs: ConstraintSet, **kw: Any) -> MVOSolution:
+        seen.append(kw["costs"])
+        return original(mu, cs, **kw)
+
+    monkeypatch.setattr(optimizer, "solve_mvo", spy)
+    config = cfg()
+    pod = view_pod(
+        "a", {"S000": 0.1, "S001": 0.2}, horizon_days={"S000": 63.0, "S001": 5.0},
+        book={"S001": 0.01}, shrink_only=frozenset({"S001"}),
+    )  # fmt: skip
+    run([pod], model, config=config)
+    c = config.backtest.costs.half_spread_bps / 1e4
+    opt = config.portfolio.optimizer
+    assert seen[0]["S001"] == pytest.approx(opt.cost_aversion * 252 / opt.held_horizon_sessions * c)
+
+
+def test_t12_a_held_name_below_a_millionth_stays_in_the_book() -> None:
+    model = two_stock_world()
+    book = {"S000": 0.05, "S001": 5e-7}
+    assert run([held_pod("h", book)], model).target.weights == book
+
+
+# Task 8b: netting details (T-6, T-9, level-2 snaps and margin)
+
+
+def test_t6_the_netting_box_is_what_keeps_a_name_from_growing_or_flipping() -> None:
+    model = two_stock_world()
+    s = {"S000": 0.10, "S001": -0.02, "S002": 0.08, "S005": 0.004}
+    cov = 252 * (model.x @ model.f @ model.x.T + np.diag(model.d))
+    spy = model.symbols.index("SPY")
+    beta = sum(cov[model.symbols.index(n), spy] / cov[spy, spy] * v for n, v in s.items())
+    out = run([weight_pod("a", s, budget=1.0)], model, config=cfg(beta_max=0.3 * float(beta)))
+    w = out.target.weights
+    for name, value in w.items():
+        assert value * s[name] > 0 and abs(value) <= abs(s[name])
+    assert w["S001"] == s["S001"]
+    assert "S005" not in w
+
+
+def test_t9_offsetting_names_that_still_need_a_solve_stay_finite() -> None:
+    model = two_stock_world()
+    mk = market(model.symbols, shortable={**dict.fromkeys(model.symbols, True), "S001": False})
+    for gap in (1e-4, 1e-8):
+        pods = [
+            weight_pod("a", {"S000": 0.05 + gap, "S001": 0.05 - gap}),
+            weight_pod("b", {"S000": -0.05, "S001": -0.05}),
+        ]
+        out = run(pods, model, mk=mk)
+        assert out.report.status == OptimizerStatus.OPTIMAL
+        total = 0.05 + gap - 0.05
+        for name, value in out.target.weights.items():
+            assert name == "S000" and 0 <= value <= total
+        assert math.isfinite(out.report.ex_ante_vol)
+    tiny = [weight_pod("a", {"S000": 0.05 + 1e-12}), weight_pod("b", {"S000": -0.05})]
+    assert run(tiny, model).target.weights == {}
+
+
+def test_l2_an_untouched_name_is_the_sum_exactly() -> None:
+    """The netted book snaps to the pod sum, not to the current book."""
+    model = two_stock_world()
+    pod = weight_pod("a", {"S000": 0.2, "S001": 0.03}, budget=1.0)
+    out = run([pod], model, config=cfg(max_single_long=0.1))
+    assert out.target.weights["S001"] == 0.03
+
+
+def test_l2_osqp_scales_inside_the_margin() -> None:
+    model = two_stock_world()
+    total = {"S000": 0.1, "S001": -0.06, "S002": 0.08}
+    base = cfg()
+    config = base.model_copy(
+        update={
+            "portfolio": base.portfolio.model_copy(
+                update={
+                    "optimizer": base.portfolio.optimizer.model_copy(update={"solvers": ("OSQP",)})
+                }
+            )
+        }
+    )
+    cap = 0.5 * vol_of(model, total)
+    netted = optimizer._net(total, {}, model, market(model.symbols), t_eff=cap, config=config)
+    assert netted.book is not None
+    assert vol_of(model, netted.book) <= cap * (1 - 0.5 * M)
+
+
+def test_l2_only_the_scaled_osqp_book_is_called_an_approximation() -> None:
+    model = two_stock_world()
+    base = cfg(net_max=0.2)
+    config = base.model_copy(
+        update={
+            "portfolio": base.portfolio.model_copy(
+                update={
+                    "optimizer": base.portfolio.optimizer.model_copy(update={"solvers": ("OSQP",)})
+                }
+            )
+        }
+    )
+    half = {"S000": 0.1, "S001": -0.06, "S002": 0.08}
+    out = run([weight_pod("a", half), weight_pod("b", half)], model, config=config)
+    assert any("approximation" in a for a in out.report.alerts)
+    loose = run(
+        [weight_pod("a", half), weight_pod("b", half)],
+        model,
+        config=config.model_copy(update={"limits": loose_limits()}),
+    )
+    assert not any("approximation" in a for a in loose.report.alerts)
+
+
+def test_two_view_pods_with_unequal_budgets_each_sit_at_their_own() -> None:
+    """T-2, the level-1 part."""
+    model = two_stock_world()
+    pods = [
+        view_pod("a", mu_of(1, STOCKS12), budget=0.6),
+        view_pod("b", mu_of(2, STOCKS12), budget=0.2),
+    ]
+    out = run(pods, model, config=cfg(target_vol_annual=0.1))
+    for name, budget in (("a", 0.6), ("b", 0.2)):
+        sigma = math.sqrt(budget) * 0.1
+        assert vol_of(model, out.report.pod_books[name]) == pytest.approx(sigma, rel=1e-5)
+        assert out.report.pod_vol_budgets[name] == pytest.approx(sigma, abs=1e-15)
+
+
+def test_a_kept_fund_reports_no_lambda() -> None:
+    model = two_stock_world()
+    mk = market(model.symbols, shortable=False)
+    config = cfg(net_max=-0.05, target_vol_annual=0.02)
+    out = run([view_pod("v", mu_of(1, STOCKS12))], model, mk=mk, config=config)
+    assert out.report.status == OptimizerStatus.KEPT_BOOK
+    assert out.report.pod_risk_aversion == {"v": 0.0}

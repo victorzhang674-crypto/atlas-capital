@@ -263,9 +263,13 @@ class Oracle:
         self.w0 = self.vector(w0 or {})
         spy = self.symbols.index(benchmark)
         self.betas = self.cov[:, spy] / self.cov[spy, spy]
-        # Only a real True flag allows a short: NaN, a text or a missing name does not.
-        flags = [shortable.get(s, False) for s in self.symbols]
-        self.short_ok = [isinstance(v, bool | np.bool_) and bool(v) for v in flags]
+        # Only a real True flag allows any short. A missing or NaN flag is unknown (None): the
+        # book's short may stay but may not grow. Anything else bars the short.
+        flags = [shortable.get(s) for s in self.symbols]
+        self.short_ok: list[bool | None] = [
+            None if v is None or pd.isna(v) else isinstance(v, bool | np.bool_) and bool(v)
+            for v in flags
+        ]
         self.adv_cap: list[float | None] = []
         for s in self.symbols:
             adv = adv_usd.get(s, math.nan)
@@ -349,7 +353,9 @@ class Oracle:
                 upper(f"adv:{s}", float(w[i]), shrink_hi)
             else:
                 upper(f"adv:{s}", float(abs(w[i])), cap)
-            if not self.short_ok[i]:
+            if self.short_ok[i] is None:
+                lower("shortability", float(w[i]), shrink_lo, s)
+            elif not self.short_ok[i]:
                 lower("shortability", float(w[i]), 0.0, s)
             lo, hi = -math.inf, math.inf
             if s in self.shrink_only:

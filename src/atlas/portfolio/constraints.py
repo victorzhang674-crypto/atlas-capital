@@ -57,7 +57,7 @@ _FAMILIES = frozenset(
 class MarketInputs:
     """What the constraints need from the market on `as_of`: the fund's `nav` (USD), each
     name's average daily dollar volume `adv_usd` (USD; NaN = unusable) and whether it can be
-    shorted (`shortable`; a name it does not list is not shortable)."""
+    shorted (`shortable`, booleans; a name it does not list, or with NaN, is unknown)."""
 
     as_of: date
     nav: float
@@ -72,8 +72,10 @@ class ConstraintSet:
     per-name bounds, `gross` and `vol`). Units: module docstring.
 
     `lower`, `upper`: the exact box, the intersection of `box_lower`, `box_upper` (mandate
-    sides, shrink-only names, the netting box) with shortability (`not_shortable`) and the
-    shrink-only bound of an unusable ADV (`adv_unusable`); infinite where unbounded.
+    sides, shrink-only names, the netting box) with shortability and the shrink-only bound of
+    an unusable ADV (`adv_unusable`); infinite where unbounded. A name that is not shortable
+    (`not_shortable`: the flag is False) is at least 0; one whose flag is unknown (absent or
+    NaN, `short_unknown`) may keep its short but not add to it, `w >= min(0, w0)`.
     `single_long`, `single_short` (magnitude), `adv_cap` (infinite where the ADV is unusable):
     per-name risk caps. `w0`: the current book; `turnover_offset`: the closing trades of names
     left out of `symbols`. `form`: the annual factor form for the vol; `style_x` (N x S): the
@@ -89,6 +91,7 @@ class ConstraintSet:
     box_lower: np.ndarray
     box_upper: np.ndarray
     not_shortable: np.ndarray
+    short_unknown: np.ndarray
     adv_unusable: np.ndarray
     single_long: np.ndarray | None
     single_short: np.ndarray | None
@@ -194,14 +197,18 @@ def build_constraint_set(
         box_lower = np.maximum(box_lower, _box_side(box[0], names))
         box_upper = np.minimum(box_upper, _box_side(box[1], names))
 
-    can_short = [market.shortable.get(s, False) for s in names]
-    not_shortable = np.array([not (pd.notna(v) and bool(v)) for v in can_short], dtype=bool)
+    flags = [market.shortable.get(s) for s in names]
+    short_unknown = np.array([v is None or bool(pd.isna(v)) for v in flags], dtype=bool)
+    not_shortable = np.array(
+        [not u and not bool(v) for u, v in zip(short_unknown, flags, strict=True)], dtype=bool
+    )
     adv = market.adv_usd.reindex(list(names)).to_numpy(dtype="float64")
     unusable = ~(np.isfinite(adv) & (adv > 0))
     per_adv = limits.max_liquidation_days * limits.liquidation_adv_frac / market.nav
     adv_cap = np.where(unusable, np.inf, per_adv * np.where(unusable, 0.0, adv))
 
     lower = np.where(not_shortable, np.maximum(box_lower, 0.0), box_lower)
+    lower = np.where(short_unknown, np.maximum(lower, shrink_lower), lower)
     lower = np.where(unusable, np.maximum(lower, shrink_lower), lower)
     upper = np.where(unusable, np.minimum(box_upper, shrink_upper), box_upper)
     if (lower > upper).any():
@@ -231,6 +238,7 @@ def build_constraint_set(
         box_lower=_read_only(box_lower),
         box_upper=_read_only(box_upper),
         not_shortable=_read_only(not_shortable),
+        short_unknown=_read_only(short_unknown),
         adv_unusable=_read_only(unusable),
         single_long=_read_only(np.full(n, single_long)),
         single_short=_read_only(np.full(n, single_short)),
@@ -285,6 +293,7 @@ def restrict(cs: ConstraintSet, pinned: frozenset[str]) -> ConstraintSet:
         box_lower=cut(cs.box_lower),
         box_upper=cut(cs.box_upper),
         not_shortable=cut(cs.not_shortable),
+        short_unknown=cut(cs.short_unknown),
         adv_unusable=cut(cs.adv_unusable),
         single_long=cut_if_set(cs.single_long),
         single_short=cut_if_set(cs.single_short),
@@ -508,6 +517,8 @@ def _exact_breaches(w: np.ndarray, cs: ConstraintSet) -> list[Breach]:
         x, held = float(w[i]), float(cs.w0[i])
         if cs.not_shortable[i]:
             outside("shortability", x, 0.0, math.inf, symbol)
+        if cs.short_unknown[i]:
+            outside("shortability", x, min(held, 0.0), math.inf, symbol)
         if cs.adv_cap is not None and cs.adv_unusable[i]:
             outside(f"adv:{symbol}", x, min(held, 0.0), max(held, 0.0), "no usable ADV")
         outside(f"box:{symbol}", x, float(cs.box_lower[i]), float(cs.box_upper[i]), "")
