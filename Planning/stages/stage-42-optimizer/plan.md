@@ -490,7 +490,7 @@ Two facts from the review. `σ(w) ≤ t_eff` cut two quiet correlated books on e
 - [ ] Two pods with equal budgets. Same views: level 2 scales to `t`, `vol` binds. Uncorrelated: `σ(s) = t` within 1e-5. Opposite: `σ < t`, and a `vol_shortfall` alert carries both numbers.
 - [ ] One of two pods idle: `σ = t·√0.5`, no alert, `vol` not binding. A mixed day (one view pod at its cap, one weight pod at half its budget, uncorrelated): σ equals the hand value, no alert.
 - [ ] A pod whose gross binds first: `σ < t`, `pod_gross:<pod>` is binding, `vol` is not, nothing is scaled up.
-- [ ] Many names near 0.25% with dust on: still within 0.005, because dust is re-solved inside level 1.
+- (part 10) The item "many names near 0.25% with dust on" moved to Task 11: level-1 dust does not exist before it, so a test here would prove nothing.
 
 **End of P2:** full suite, push, CI, report.
 
@@ -520,6 +520,7 @@ Two facts from the review. `σ(w) ≤ t_eff` cut two quiet correlated books on e
 - [ ] A dust re-solve that fails keeps the last accepted book, fills `dust_kept`, alerts, and is not `KEPT_BOOK`.
 - [ ] **Sleeves, stated in advance:** a pairs pod with ±0.40% legs scaled to 0.6 (±0.24%) loses every leg: `dust_gross` equals its level-1 gross, and an alert fires. An event pod with ten names at 0.50% scaled to 0.9 (0.45%) loses nothing.
 - [ ] The loop ends within the number of names.
+- [ ] (from Task 9; T:m9, N5) Vol accuracy with dust on: a view pod with many names near 0.25%, some of which are really dropped (assert it), still ends with `|σ/t − 1| ≤ 0.005`, because dust is re-solved inside level 1. The counterfactual, the same names dropped after level 1 without a re-solve, misses 0.005.
 
 ### Task 12 — Acceptance: random problems (the brief's criterion; T:M4, T:M6, S:M6, N16, C:M5)
 Hypothesis draws a seed and structural choices; numpy builds the arrays, valid by construction.

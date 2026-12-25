@@ -3168,7 +3168,9 @@ def test_a_scaled_weight_pod_names_the_cap_that_set_its_scale(
 def test_a_weight_pod_on_both_caps_names_both_and_one_exactly_on_a_cap_does_too() -> None:
     model = two_stock_world()
     weights = {"S000": 0.3, "S001": -0.2}
-    vol = vol_of(model, weights)
+    # A hair above the book's vol: the code's vol and this one may differ in the last bit (they
+    # do on Linux), and a factor of 1 - 1e-16 would read as scaled. The pod is on the cap.
+    vol = vol_of(model, weights) * (1 + 1e-9)
     both = weight_pod("w", weights, mandate=PodMandate(max_gross=0.5), budget=1.0)
     out = run([both], model, config=cfg(target_vol_annual=vol))
     assert out.report.pod_status["w"] == PodStatus.WEIGHTS

@@ -382,3 +382,10 @@ Start: tree clean at `242ea86`; `tests/unit/portfolio` 1472 passed.
 - **Fault proof** (`artifacts/task-9/`): 8 faults, all killed.
 - **End of P2** (`artifacts/task-9/end-of-p2-checks.txt`): `uv run pytest -q -n 4 --dist loadfile` 10159 passed; mypy (243 files), `ruff check`, `ruff format --check` clean, on `26b05e4`. CI on Task 8b (`b1f09b2`) is run 51691307394.
 
+
+## 2026-12-24 — CI red on Task 8b, fixed (executor, part 10, same subagent)
+- Run 51691307394 on `b1f09b2`: `make check` 1 failed, 10125 passed: `test_a_weight_pod_on_both_caps_names_both_and_one_exactly_on_a_cap_does_too`, `WEIGHTS_SCALED` instead of `WEIGHTS`.
+- **Root cause: a platform difference, not a defect.** The test set the vol cap to the book's vol computed by its own dense `w'Σw`, and asserted that nothing is scaled. On this Mac the code's vol and the test's are bit-identical; on Linux they differ in the last bit, so the factor is `1 − 1e-16`. Reproduced here (red) by setting the cap one ulp under the vol: `WEIGHTS_SCALED`. The scaled book differs by one part in 1e16.
+- **Fix (test only):** the cap is `vol·(1 + 1e-9)`: the pod is still on the cap (within `_BIND_TOL`, both caps asserted binding) and the status no longer hangs on the last bit. No tolerance changed and no assertion dropped.
+- The same test was unchanged at `31372a5`, so the fault was still there. OSQP-only assertions of the newer tests were measured: at most 975 iterations against 200,000.
+- `plan.md` (the orchestrator's: Task 9's dust item moved to Task 11) is committed with this fix.
