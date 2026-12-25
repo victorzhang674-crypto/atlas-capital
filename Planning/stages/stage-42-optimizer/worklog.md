@@ -487,3 +487,9 @@ before the four fault-proof tests; `mypy`, `ruff check`, `ruff format --check` c
   counts in the pod's `dust_gross`, alerts above the share, and costs no turnover after the first
   day.
 - A held pod no longer comes back exactly when it holds a position below 0.25%: it is sold out.
+
+**Tasks 10 and 11 pushed and green** (executor, part 10). Before each push, locally: `make check`
+exit 0 (Task 11: 10316 passed, 3 timing), `make test-integration` 53 passed, 15 skipped.
+CI: `61307ecc5f65c761a9ab4a75fbb4e5e7f8ecfb6e` run 51724684101 success;
+`e677558afecb061a22c295833bd2817bb674f038` run 51728495190 success. This records commit is not
+pushed; it goes out with the next push.
