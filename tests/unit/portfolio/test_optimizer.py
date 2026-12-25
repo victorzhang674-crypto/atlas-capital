@@ -4707,13 +4707,13 @@ def fail_when(
     [
         lambda problem, before: phase1_solve(problem),  # every phase-1 solve
         lambda problem, before: phase1_solve(problem) and before >= 1,  # the sum of slacks
-        lambda problem, before: not phase1_solve(problem) and before >= 1,  # the main solve
     ],
-    ids=["phase1", "sum_of_slacks", "main"],
+    ids=["phase1", "sum_of_slacks"],
 )
 def test_t10i_a_solver_failure_anywhere_keeps_the_book(
     monkeypatch: pytest.MonkeyPatch, fails: Callable[[cp.Problem, int], bool]
 ) -> None:
+    """(The main solve failing no longer keeps the book: Task 11b, phase 1's own book.)"""
     model = styled_model(value_of=[1.0] * 4)
     limits = loose_limits(net_min=0.3, max_style_exposure_sigma=0.1)
     called = fail_when(monkeypatch, fails)
@@ -4743,6 +4743,7 @@ def test_t10i_a_phase_1_answer_is_post_checked(
     monkeypatch: pytest.MonkeyPatch, damage: float
 ) -> None:
     model, limits, book = turnover_only(1)
+    iterations = spy_iterations(monkeypatch)
     original = optimizer._run_solver
 
     def fake(problem: cp.Problem, solver: str, **settings: Any) -> str:
@@ -4758,40 +4759,7 @@ def test_t10i_a_phase_1_answer_is_post_checked(
     expected = "post_check_failed" if damage == 9.0 else "non_finite"
     assert f"fund:turnover:CLARABEL:{expected}" in out.report.solver_attempts
     assert f"fund:turnover:SCS:{expected}" in out.report.solver_attempts
-
-
-def test_t10i_a_main_solve_that_is_still_infeasible_gets_the_zero_slacks_and_one_retry(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """(b) with the main solve said to be infeasible once more: turnover, whose slack was 0,
-    is recorded at its limit plus twice the margin."""
-    model = styled_model()
-    limits = loose_limits(net_min=0.3, max_style_exposure_sigma=0.1, max_turnover=1.0)
-    original = optimizer._run_solver
-    mains: list[str] = []
-
-    def fake(problem: cp.Problem, solver: str, **settings: Any) -> str:
-        if not phase1_solve(problem):
-            mains.append(solver)
-            if len(mains) == 2:
-                return "infeasible"
-        return original(problem, solver, **settings)
-
-    monkeypatch.setattr(optimizer, "_run_solver", fake)
-    monkeypatch.setattr(optimizer, "_meets", lambda problem, values: False)
-    out = run([weight_pod("a", long_book(6, 0.1), budget=1.0)], model, config=config_with(limits))
-    assert len(mains) == 3
-    check_relaxed(
-        out,
-        model,
-        limits,
-        market(model.symbols),
-        {},
-        # every slack of 0 is recorded at its limit, and the styles' is value's cap
-        {"style:momentum": 0.3, "style:value": 0.1, "turnover": 1.0},
-    )
-    assert relaxed_of(out)["turnover"] == pytest.approx(1.0 + 2 * M, abs=1e-12)
-    assert relaxed_of(out)["style:value"] == pytest.approx(0.1 + 2 * M, abs=1e-12)
+    assert max(iterations) < 20_000
 
 
 def test_t10_without_a_conic_solver_nothing_is_relaxed_and_the_alert_says_so() -> None:
@@ -4843,6 +4811,10 @@ def test_t10j_no_infeasible_problem_raises_and_hard_limits_hold() -> None:
         seen[status] = seen.get(status, 0) + 1
         if status == OptimizerStatus.KEPT_BOOK:
             assert dict(out.target.weights) == book
+            total = sum_of(list(out.report.pod_books.values()))
+            assert_no_hard_book(
+                oracle_of(model, limits, mk, book), total, out.report.fund_target_vol
+            )
             continue
         found = relaxed_of(out)
         truth = oracle_of(model, limits, mk, book)
@@ -4991,6 +4963,7 @@ def test_t10i_a_false_infeasible_in_phase_1_goes_on_to_the_next_solver(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     model, limits, book = turnover_only(1)
+    iterations = spy_iterations(monkeypatch)
     original = optimizer._run_solver
 
     def fake(problem: cp.Problem, solver: str, **settings: Any) -> str:
@@ -5005,6 +4978,7 @@ def test_t10i_a_false_infeasible_in_phase_1_goes_on_to_the_next_solver(
     assert "fund:turnover:SCS:optimal" in out.report.solver_attempts
     failed = [r for r in logs if r["event"] == "optimizer.solver_failed"]
     assert [(r["problem"], r["solver"]) for r in failed] == [("phase1", "CLARABEL")]
+    assert max(iterations) < 20_000  # SCS (cap 100,000) is nowhere near it on any platform
 
 
 def test_t10_the_vol_cap_holds_in_phase_1() -> None:
@@ -5398,9 +5372,13 @@ def test_t11_a_dust_re_solve_keeps_the_relaxed_limits(monkeypatch: pytest.Monkey
     assert alerts_with(out, "dust kept") == []
 
 
-def test_t11_osqp_scales_the_book_without_the_dust() -> None:
+def test_t11_osqp_scales_the_book_without_the_dust(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The dust pass pins a wanted name, so OSQP solves its QP and scales (Task 11b, P-2)."""
     model, pods, config = netting_dust()
+    iterations = spy_iterations(monkeypatch)
     out = run(pods, model, config=with_solvers(config, "OSQP"))
+    assert iterations and max(iterations) < 20_000  # far under the cap, on any platform
+    assert alerts_with(out, "approximation")
     assert out.report.dust == ("S002",)
     cap = config.limits.target_vol_annual
     assert vol_of(model, out.target.weights) == pytest.approx(cap * (1 - M), rel=1e-9)
@@ -5416,6 +5394,65 @@ _HELD_LIKE = (
     PodStatus.KEPT_SOLVER_FAILED,
 )
 _SOLVED = (OptimizerStatus.OPTIMAL, OptimizerStatus.RELAXED)
+
+
+def netting_target(total: Mapping[str, float], floor: float) -> dict[str, float]:
+    """The pod sum the netting may not exceed: without its dust."""
+    return {s: (0.0 if abs(v) < floor else v) for s, v in total.items()}
+
+
+def assert_no_hard_book(truth: Oracle, total: Mapping[str, float], fund_target: float) -> None:
+    """No book inside the netting box meets every hard limit: a linear programme over the
+    linear ones (independent of the module, from the oracle's numbers), and, should that have
+    a solution, the least vol of such a book is above the target."""
+    lim = truth.limits
+    names = [s for s in truth.symbols if total.get(s, 0.0) != 0.0]
+    at = [truth.symbols.index(s) for s in names]
+    bounds = []
+    for s, i in zip(names, at, strict=True):
+        low, high = min(0.0, total[s]), max(0.0, total[s])
+        held_low, held_high = min(0.0, truth.w0[i]), max(0.0, truth.w0[i])
+        low = max(low, -lim.max_single_short)
+        high = min(high, lim.max_single_long)
+        cap = truth.adv_cap[i]
+        if cap is None:
+            low, high = max(low, held_low), min(high, held_high)
+        else:
+            low, high = max(low, -cap), min(high, cap)
+        if truth.short_ok[i] is None:
+            low = max(low, held_low)
+        elif not truth.short_ok[i]:
+            low = max(low, 0.0)
+        bounds.append((low, high))
+    if any(low > high for low, high in bounds):
+        return
+    n = len(names)
+    signs = np.sign([total[s] for s in names])  # the box fixes each sign: gross is linear
+    rows: list[tuple[np.ndarray, float]] = [(signs, lim.max_gross)]
+    betas = truth.betas[at]
+    rows += [(np.ones(n), lim.net_max), (-np.ones(n), -lim.net_min)]
+    rows += [(betas, lim.beta_max), (-betas, -lim.beta_min)]
+    for sector in {truth.sector[i] for i in at} - {None}:
+        members = np.array([1.0 if truth.sector[i] == sector else 0.0 for i in at])
+        rows += [(members, lim.max_sector_net), (-members, lim.max_sector_net)]
+    if not names:
+        assert any(bound < 0 for _, bound in rows)
+        return
+    a = np.array([row for row, _ in rows])
+    b = np.array([bound for _, bound in rows])
+    found = linprog(np.zeros(n), A_ub=a, b_ub=b, bounds=bounds, method="highs")
+    if found.status == 2:  # infeasible
+        return
+    w = cp.Variable(n)
+    low_high = np.array(bounds)
+    cov = cp.psd_wrap(truth.cov[np.ix_(at, at)])
+    least = cp.Problem(
+        cp.Minimize(cp.quad_form(w, cov)),
+        [a @ w <= b, w >= low_high[:, 0], w <= low_high[:, 1]],
+    )
+    least.solve(solver="CLARABEL")
+    assert least.status == "optimal", least.status
+    assert math.sqrt(max(float(least.value), 0.0)) > fund_target * (1 - 1e-6), "a hard book exists"
 
 
 def solve_world(world: AcceptanceWorld, pods: Sequence[Any] | None = None) -> OptimizerResult:
@@ -5643,6 +5680,7 @@ def assert_world(world: AcceptanceWorld) -> OptimizerResult:
     )
     if report.status == OptimizerStatus.KEPT_BOOK:
         assert not zero_is_hard_feasible, report.alerts
+        assert_no_hard_book(truth, netting_target(total, limits.min_position), target)
         assert weights == world.current
         assert report.alerts
         return out
@@ -5816,3 +5854,590 @@ def test_t13_scs_alone_solves_the_500_names() -> None:
     sol = solve_mvo(mu, cs, solvers=("SCS",))
     assert sol.outcome == "solved" and sol.weights is not None
     assert check_constraints(sol.weights, cs) == ()
+
+
+# Task 11b: the review of Tasks 10 and 11
+
+
+def on_phase1_solve(monkeypatch: pytest.MonkeyPatch, number: int, status: str) -> list[int]:
+    """The `number`-th phase-1 solve (from 1) answers `status` without solving."""
+    original = optimizer._run_solver
+    seen: list[int] = []
+
+    def fake(problem: cp.Problem, solver: str, **settings: Any) -> str:
+        if phase1_solve(problem):
+            seen.append(1)
+            if len(seen) == number:
+                return status
+        return original(problem, solver, **settings)
+
+    monkeypatch.setattr(optimizer, "_run_solver", fake)
+    return seen
+
+
+@pytest.mark.parametrize(
+    ("order", "number"),
+    [(("turnover", "style"), 2), (("style", "turnover"), 3)],
+    ids=["style_first", "turnover_first"],
+)
+def test_p1_a_false_infeasible_in_the_second_stage_does_not_raise(
+    monkeypatch: pytest.MonkeyPatch, order: tuple[str, ...], number: int
+) -> None:
+    """The stage that sums the slacks has no variable for the largest one. The held book (net
+    a hair over the floor) is a known point of that stage, so the chain goes on to SCS."""
+    model = styled_model()
+    limits = loose_limits(net_min=0.3, max_style_exposure_sigma=0.1)
+    seen = on_phase1_solve(monkeypatch, number, "infeasible")
+    config = with_order(config_with(limits), *order)
+    book = long_book(6, 0.05 + 0.25 * M)
+    out = run([held_pod("h", book, budget=1.0)], model, config=config)
+    assert len(seen) > number  # the chain went on to the next solver
+    assert out.report.status in (OptimizerStatus.RELAXED, OptimizerStatus.KEPT_BOOK)
+    attempts = out.report.solver_attempts
+    at = attempts.index("fund:style:CLARABEL:infeasible")
+    assert attempts[at + 1].startswith("fund:style:SCS:")
+
+
+@pytest.mark.parametrize("over", [1.0, 1.5, 1.9])
+def test_b3_a_style_cap_a_hair_above_the_floor_is_not_a_kept_book(over: float) -> None:
+    model = styled_model()
+    limits = loose_limits(net_min=0.3, max_style_exposure_sigma=0.3 + over * M, max_turnover=1.0)
+    out = run([weight_pod("a", long_book(6, 0.1), budget=1.0)], model, config=config_with(limits))
+    assert out.report.status in (OptimizerStatus.RELAXED, OptimizerStatus.OPTIMAL)
+    assert set(relaxed_of(out)) <= {"style:momentum"}
+
+
+@pytest.mark.parametrize("over", [0.5, 1.1, 1.5, 1.9])
+def test_b3_only_the_culprit_of_a_barely_infeasible_fund_is_listed(over: float) -> None:
+    """The least turnover is `0.5 + M`: a cap up to `2M` above 0.5 is still infeasible inside."""
+    model, limits, book = turnover_only(1, cap=0.5 + over * M)
+    out = held_run(model, limits, book)
+    assert out.report.status == OptimizerStatus.RELAXED, out.report.alerts
+    assert relaxed_of(out) == {"turnover": pytest.approx(0.5 + 3 * M, abs=2e-8)}
+
+
+def test_p7_no_second_stage_when_no_style_needs_a_slack(monkeypatch: pytest.MonkeyPatch) -> None:
+    model = styled_model()
+    limits = loose_limits(max_style_exposure_sigma=0.5, max_turnover=0.1)
+    seen = spy_solver(monkeypatch)
+    held_run(model, limits, long_book(9, 0.1))
+    assert sum(phase1_solve(problem) for problem, _ in seen) == 2  # one per family
+
+
+def test_p7_scs_alone_relaxes_when_no_style_needs_a_slack() -> None:
+    model = styled_model()
+    limits = loose_limits(max_style_exposure_sigma=0.5, max_turnover=0.1)
+    book = long_book(9, 0.1)
+    config = with_solvers(config_with(limits), "SCS")
+    out = run([held_pod("h", book, budget=1.0)], model, config=config)
+    assert out.report.status == OptimizerStatus.RELAXED, out.report.alerts
+
+
+def fail_main_after_phase1(monkeypatch: pytest.MonkeyPatch) -> None:
+    fail_when(monkeypatch, lambda problem, before: not phase1_solve(problem) and before >= 1)
+
+
+def test_b2_the_phase_1_book_is_the_answer_when_no_solver_finishes_the_netting(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    model = styled_model(value_of=[1.0] * 4)
+    limits = loose_limits(net_min=0.3, max_style_exposure_sigma=0.1)
+    fail_main_after_phase1(monkeypatch)
+    out = run([weight_pod("a", long_book(12, 0.05), budget=1.0)], model, config=config_with(limits))
+    assert out.report.status == OptimizerStatus.RELAXED, out.report.alerts
+    assert out.report.solver == "CLARABEL"
+    assert alerts_with(out, "not the closest book")
+    truth = oracle_of(model, limits, market(model.symbols), {})
+    assert truth.breaches(dict(out.target.weights), relaxed=relaxed_of(out)) == {}
+
+
+def test_b2_the_phase_1_book_goes_through_the_dust_rule(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Phase 1's answer is replaced by one with a small name: it is dropped, not kept."""
+    model = styled_model()
+    limits = loose_limits(net_min=0.3, max_style_exposure_sigma=0.1, min_position=FLOOR)
+    weights = {**long_book(6, 0.1), "S006": 0.0033}
+    answer = {**long_book(5, 0.05), "S005": 0.048001, "S006": 0.002}
+    original = optimizer._run_solver
+
+    def fake(problem: cp.Problem, solver: str, **settings: Any) -> str:
+        if not phase1_solve(problem):
+            return original(problem, solver, **settings) if not first else "solver_error"
+        status = original(problem, solver, **settings)
+        w = next(v for v in problem.variables() if v.size == 7)
+        w.save_value(np.array([answer.get(s, 0.0) for s in STOCKS12[:7]]))
+        first.append(1)
+        return status
+
+    first: list[int] = []
+    monkeypatch.setattr(optimizer, "_run_solver", fake)
+    out = run([weight_pod("a", weights, budget=1.0)], model, config=config_with(limits))
+    assert out.report.status == OptimizerStatus.RELAXED, out.report.alerts
+    assert alerts_with(out, "not the closest book")
+
+
+def test_b2_a_phase_1_book_that_fails_the_post_check_keeps_the_book(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    model = styled_model()
+    limits = loose_limits(net_min=0.3, max_style_exposure_sigma=0.1)
+    original = optimizer._run_solver
+    solved: list[int] = []
+
+    def fake(problem: cp.Problem, solver: str, **settings: Any) -> str:
+        if not phase1_solve(problem):
+            return original(problem, solver, **settings) if not solved else "solver_error"
+        solved.append(1)
+        return original(problem, solver, **settings)
+
+    monkeypatch.setattr(optimizer, "_run_solver", fake)
+    monkeypatch.setattr(optimizer, "_clean", lambda *args: (None, ()))
+    out = run([weight_pod("a", long_book(6, 0.1), budget=1.0)], model, config=config_with(limits))
+    assert out.report.status == OptimizerStatus.KEPT_BOOK
+
+
+@pytest.mark.parametrize(
+    ("kind", "seed"), [("accept", 88), ("accept", 1045), ("accept", 1445), ("tight", 333)]
+)
+def test_b2_the_worlds_no_solver_finished_are_not_kept(kind: str, seed: int) -> None:
+    if kind == "accept":
+        world = seeded_world(seed)
+        out = solve_world(world)
+        truth, weights = world_oracle(world), dict(out.target.weights)
+    else:
+        model, limits, mk, pods, book = random_infeasible(seed)
+        out = run(pods, model, mk=mk, config=config_with(limits))
+        truth, weights = oracle_of(model, limits, mk, book), dict(out.target.weights)
+    assert out.report.status == OptimizerStatus.RELAXED, out.report.alerts
+    assert truth.breaches(weights, relaxed=relaxed_of(out)) == {}
+
+
+def test_p2_osqp_with_a_pinned_wanted_short_solves_and_says_it_approximates(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Two pods hold the same longs, a third wants shorts that are barred: the longs alone
+    break the vol cap, and scaling them is not the closest book to the request."""
+    model = two_stock_world()
+    longs = {"S000": 0.1, "S001": 0.08, "S002": 0.06}
+    shorts = {"S003": -0.1, "S004": -0.08}
+    flags = {**dict.fromkeys(model.symbols, True), **dict.fromkeys(shorts, False)}
+    mk = market(model.symbols, shortable=flags)
+    config = cfg(target_vol_annual=0.6 * vol_of(model, longs))
+    pods = [
+        weight_pod("a", longs, budget=0.4),
+        weight_pod("b", longs, budget=0.4),
+        weight_pod("c", shorts, budget=0.2),
+    ]
+    iterations = spy_iterations(monkeypatch)
+    out = run(pods, model, mk=mk, config=with_solvers(config, "OSQP"))
+    assert out.report.status == OptimizerStatus.OPTIMAL
+    assert alerts_with(out, "approximation")
+    assert iterations and max(iterations) < 20_000  # far under the cap, on any platform
+
+
+def spy_iterations(monkeypatch: pytest.MonkeyPatch) -> list[int]:
+    """The iteration count of every solve that reports one."""
+    original = optimizer._run_solver
+    seen: list[int] = []
+
+    def fake(problem: cp.Problem, solver: str, **settings: Any) -> str:
+        status = original(problem, solver, **settings)
+        if status == "optimal":
+            seen.append(problem.solver_stats.num_iters)
+        return status
+
+    monkeypatch.setattr(optimizer, "_run_solver", fake)
+    return seen
+
+
+def dust_after_phase1(monkeypatch: pytest.MonkeyPatch, held: bool) -> OptimizerResult:
+    """Six held names of 0.1 must come down to 0.4 gross, so turnover is relaxed to the least
+    that does it. The netting answer is replaced by one that also holds `S006` below the
+    minimum (bought from nothing, or `held` already), and the re-solve without it fails at
+    every solver."""
+    model = styled_model()
+    limits = loose_limits(max_gross=0.4, max_turnover=0.05, min_position=FLOOR)
+    book = long_book(6, 0.1)
+    wanted = {**book, "S006": 0.0033}
+    if held:
+        book = {**book, "S006": 0.002}
+        answer = {**long_book(6, (0.4 - 0.002) / 6), "S006": 0.002}
+    else:
+        answer = {**long_book(6, (0.4 - 1e-6) / 6), "S006": 1e-6}
+    original = optimizer._run_solver
+    mains: list[str] = []
+
+    def fake(problem: cp.Problem, solver: str, **settings: Any) -> str:
+        if phase1_solve(problem):
+            return original(problem, solver, **settings)
+        mains.append(solver)
+        if len(mains) > 2:  # the infeasible one, the answer, then every re-solve fails
+            return "solver_error"
+        status = original(problem, solver, **settings)
+        if len(mains) == 2:
+            (w,) = problem.variables()
+            w.save_value(np.array([answer.get(s, 0.0) for s in STOCKS12[:7]]))
+        return status
+
+    monkeypatch.setattr(optimizer, "_run_solver", fake)
+    pod = weight_pod("a", wanted, budget=1.0, book=book)
+    return run([pod], model, config=config_with(limits))
+
+
+def test_b4_in_a_relaxed_fund_a_small_name_not_held_is_dropped_without_a_solve(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    out = dust_after_phase1(monkeypatch, held=False)
+    assert out.report.status == OptimizerStatus.RELAXED, out.report.alerts
+    assert "S006" not in out.target.weights
+    assert out.report.dust == ("S006",) and out.report.dust_kept == ()
+    assert alerts_with(out, "dust kept") == []
+
+
+def test_b4_a_small_name_the_fund_holds_on_that_side_is_kept(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    out = dust_after_phase1(monkeypatch, held=True)
+    assert out.report.status == OptimizerStatus.RELAXED, out.report.alerts
+    assert out.target.weights["S006"] == pytest.approx(0.002)
+    assert out.report.dust_kept == ("S006",) and out.report.dust == ()
+    assert out.report.solver == "CLARABEL" and out.report.dust_gross == {"a": 0.0}
+    assert alerts_with(out, "dust kept", "fund", "S006")
+
+
+def request_needing_its_dust() -> tuple[RiskModel, dict[str, float]]:
+    """A standing request equal to the book: without its 0.24% names the net floor is missed."""
+    model = risk_model(25, seed=3)
+    book = {**long_book(5, 0.02), **{f"S{i:03d}": 0.0024 for i in range(5, 25)}}
+    return model, book
+
+
+@pytest.mark.parametrize(
+    ("limits", "order"),
+    [
+        ({"net_min": 0.12}, ()),
+        ({"net_min": 0.12, "max_turnover": 0.04}, ("style",)),
+    ],
+    ids=["hard", "turnover_outside_the_order"],
+)
+def test_b5_a_request_that_needs_its_dust_is_the_answer(
+    limits: dict[str, float], order: tuple[str, ...]
+) -> None:
+    model, book = request_needing_its_dust()
+    config = cfg(min_position=FLOOR, **limits)
+    if order:
+        config = with_order(config, *order)
+    out = run([standing_pod("a", book, book=book, budget=1.0)], model, config=config)
+    assert out.report.status == OptimizerStatus.OPTIMAL, out.report.alerts
+    assert dict(out.target.weights) == book
+    assert out.report.dust_kept == tuple(f"S{i:03d}" for i in range(5, 25))
+    assert out.report.dust == () and out.report.turnover == 0.0
+    assert alerts_with(out, "dust kept", "request")
+
+
+def test_b6_the_level_1_alert_says_it_is_the_pods_request(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    out = level1_dust_fails(monkeypatch)
+    assert alerts_with(out, "pod v:", "dust kept", "pod's request", "the fund drops")
+
+
+def level1_dust_fails(monkeypatch: pytest.MonkeyPatch) -> OptimizerResult:
+    model = diagonal_model([1e-4] * 10)
+    mu = {f"S{i:03d}": 0.4 if i < 5 else 0.006 for i in range(10)}
+    original = optimizer._run_solver
+    calls: list[str] = []
+
+    def fake(problem: cp.Problem, solver: str, **settings: Any) -> str:
+        level = structlog.contextvars.get_contextvars()["optimizer_level"]
+        first = not calls
+        if level == 1:
+            calls.append(solver)
+        return original(problem, solver, **settings) if level != 1 or first else "solver_error"
+
+    monkeypatch.setattr(optimizer, "_run_solver", fake)
+    return run([view_pod("v", mu, budget=1.0)], model, config=dusty(target_vol_annual=0.05))
+
+
+def test_b7_dust_gross_does_not_count_what_an_adv_cap_took() -> None:
+    model = two_stock_world()
+    adv = {**dict.fromkeys(model.symbols, 1e12), "S004": 0.002 * 1e7 / 0.3}  # a cap of 0.2%
+    out = run(
+        [weight_pod("a", {"S000": 0.03, "S004": 0.03}, budget=1.0)],
+        model,
+        mk=market(model.symbols, adv=adv),
+        config=dusty(),
+    )
+    assert dict(out.target.weights) == {"S000": pytest.approx(0.03)}
+    assert out.report.dust == ("S004",)
+    assert out.report.dust_gross["a"] == pytest.approx(0.002, abs=2e-6)
+    assert alerts_with(out, "dust took") == []
+
+
+def test_p3_several_dust_passes_each_pinning_what_the_last_left(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The netting's answers are replaced so that each pass leaves one more small name."""
+    model = two_stock_world()
+    answers = {4: [0.1, 0.05, 0.02, 0.002], 3: [0.1, 0.05, 0.002], 2: [0.1, 0.002]}
+    original = optimizer._run_solver
+    calls: list[int] = []
+
+    def fake(problem: cp.Problem, solver: str, **settings: Any) -> str:
+        calls.append(1)
+        if len(calls) > 6:
+            return "solver_error"
+        status = original(problem, solver, **settings)
+        (w,) = problem.variables()
+        if w.size in answers:
+            w.save_value(np.array(answers[w.size]))
+        return status
+
+    monkeypatch.setattr(optimizer, "_run_solver", fake)
+    wanted = {"S000": 0.2, "S001": 0.05, "S002": 0.05, "S003": 0.05}
+    pod = weight_pod("a", wanted, budget=1.0)
+    out = run([pod], model, config=dusty(max_gross=0.2))
+    assert out.report.status == OptimizerStatus.OPTIMAL
+    assert len(calls) == 4  # three passes, each keeping the pins before it
+    assert out.report.dust == ("S001", "S002", "S003") and out.report.dust_kept == ()
+    assert dict(out.target.weights) == {"S000": pytest.approx(0.2, abs=1e-4)}
+
+
+def test_p3_a_seeded_world_with_several_dust_passes_ends_clean() -> None:
+    out = solve_world(seeded_world(10))
+    assert out.report.status == OptimizerStatus.OPTIMAL
+    assert sum(a.startswith("fund:") for a in out.report.solver_attempts) >= 3
+    assert small_names(out.target.weights) == [] and out.report.dust_kept == ()
+
+
+def test_p3_pins_that_empty_the_book_under_a_net_floor_keep_the_last_book() -> None:
+    model = two_stock_world()
+    book = long_book(6, 0.0015)
+    both = {s: 2 * v for s, v in book.items()}
+    pods = [weight_pod("a", book, budget=0.5), weight_pod("b", book, budget=0.5)]
+    config = dusty(net_min=0.01, target_vol_annual=0.75 * vol_of(model, both))
+    out = run(pods, model, config=config)
+    assert out.report.status == OptimizerStatus.OPTIMAL
+    assert out.report.dust_kept == tuple(book) and out.report.dust == ()
+    assert math.fsum(out.target.weights.values()) >= 0.01
+    assert alerts_with(out, "dust kept", "fund")
+
+
+def test_p3_a_re_solve_that_is_infeasible_keeps_the_last_book() -> None:
+    """The vol cut takes four names below the floor; without them the net floor is out of
+    reach of `S000` alone."""
+    model = diagonal_model([1e-4] * 5)
+    wanted = {"S000": 0.05, **{f"S{i:03d}": 0.003 for i in range(1, 5)}}
+    config = dusty(net_min=0.04, target_vol_annual=0.75 * vol_of(model, wanted))
+    out = run([weight_pod("a", wanted, budget=1.0)], model, config=config)
+    assert out.report.status == OptimizerStatus.OPTIMAL
+    assert "fund:CLARABEL:infeasible" in out.report.solver_attempts
+    assert out.report.dust_kept == ("S001", "S002", "S003", "S004")
+    assert alerts_with(out, "dust kept", "fund", "S001")
+
+
+def test_p3_an_emptied_re_solve_is_judged_at_the_relaxed_limits() -> None:
+    """A held long book and shorts wanted: the least turnover closes everything, and the
+    empty book left by the dust meets the relaxed turnover, not the true one."""
+    model = two_stock_world()
+    book = long_book(6, 0.2)
+    pod = weight_pod("a", {s: -0.01 for s in book}, book=book, budget=1.0)
+    out = run([pod], model, config=dusty(max_turnover=1.0))
+    assert out.report.status == OptimizerStatus.RELAXED, out.report.alerts
+    assert dict(out.target.weights) == {} and out.report.dust_kept == ()
+    assert alerts_with(out, "dust kept") == []
+
+
+def test_p4_each_style_takes_its_own_slack() -> None:
+    model = styled_model(value_of=[0.5] * 12)
+    limits = loose_limits(net_min=0.3, max_style_exposure_sigma=0.1)
+    out = run([weight_pod("a", long_book(12, 0.05), budget=1.0)], model, config=config_with(limits))
+    expected = {"style:momentum": 0.3, "style:value": 0.15}
+    check_relaxed(out, model, limits, market(model.symbols), {}, expected)
+
+
+def nine_book_beta_cut(
+    model: RiskModel, book: Mapping[str, float], by: float
+) -> tuple[float, float]:
+    """The beta cap `by` below the book's beta, and the least turnover that meets it (a
+    fractional knapsack: sell the highest beta first)."""
+    truth = oracle_of(model, loose_limits(), market(model.symbols), {})
+    beta = dict(zip(truth.symbols, truth.betas.tolist(), strict=True))
+    cap = math.fsum(beta[s] * v for s, v in book.items()) - by
+    excess, sold = by + M, 0.0
+    for s in sorted(book, key=lambda name: -beta[name]):
+        take = min(book[s], excess / beta[s])
+        sold, excess = sold + take, excess - take * beta[s]
+        if excess <= 1e-15:
+            break
+    return cap, sold
+
+
+@pytest.mark.parametrize("case", ["sector", "single", "adv", "beta", "turnover_only_order"])
+def test_p6_phase_1_honours_every_hard_family(case: str) -> None:
+    model = styled_model()
+    book = long_book(9, 0.1)
+    mk = market(model.symbols)
+    over: dict[str, Any] = {"max_style_exposure_sigma": 5.0}
+    pod: Any = held_pod("h", book, budget=1.0)
+    order: tuple[str, ...] = ()
+    if case == "sector":
+        over["max_sector_net"], expected = 0.15, 0.3
+    elif case == "single":
+        over["max_single_long"], expected = 0.06, 0.36 + 9 * M
+        pod = weight_pod("a", book, book=book, budget=1.0)
+    elif case == "adv":
+        mk = market(model.symbols, adv=0.06 * 1e7 / 0.3)
+        expected = 0.36 + 9 * M
+        pod = weight_pod("a", book, book=book, budget=1.0)
+    elif case == "beta":
+        over["beta_max"], expected = nine_book_beta_cut(model, book, 0.05)
+    else:
+        over["max_style_exposure_sigma"], expected = 0.5, 0.4
+        order = ("turnover",)
+    config = config_with(loose_limits(max_turnover=0.1, **over))
+    if order:
+        config = with_order(config, *order)
+    out = run([pod], model, mk=mk, config=config)
+    assert out.report.status == OptimizerStatus.RELAXED, out.report.alerts
+    assert relaxed_of(out) == {"turnover": approx_from(expected)}
+
+
+def test_p6_a_fund_of_one_name_still_has_its_beta_cap() -> None:
+    model = two_stock_world()
+    truth = oracle_of(model, loose_limits(), market(model.symbols), {})
+    beta = truth.betas[truth.symbols.index("S000")]
+    limits = loose_limits(beta_max=0.5 * 0.2 * beta)
+    out = run([weight_pod("a", {"S000": 0.2}, budget=1.0)], model, config=config_with(limits))
+    assert out.target.weights["S000"] == pytest.approx(0.1, abs=1e-5)
+    assert "beta_max" in out.report.binding_constraints
+
+
+def test_p8_a_relaxed_report_still_says_what_binds_and_who_solved() -> None:
+    model, limits, book = turnover_only(1)
+    out = held_run(model, limits, book)
+    assert out.report.binding_constraints == ("gross",)
+    assert out.report.solver == "CLARABEL"
+    styled = styled_model()
+    limits = loose_limits(max_style_exposure_sigma=0.5, max_turnover=0.1)
+    out = held_run(styled, limits, long_book(9, 0.1), "turnover", "style")
+    assert "style:momentum" in out.report.binding_constraints
+
+
+def test_p9_a_held_pod_scaled_below_the_minimum_is_solved_again() -> None:
+    model = diagonal_model([1e-4] * 2)
+    book = {"S000": 0.004, "S001": 0.004}
+    config = dusty(target_vol_annual=0.5 * vol_of(model, book))
+    out = run([held_pod("h", book, budget=1.0)], model, config=config)
+    assert out.report.pod_books["h"] == {}
+    assert out.report.dust == ("S000", "S001")
+
+
+def test_p9_a_failed_level_1_re_solve_counts_the_dust_once(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    out = level1_dust_fails(monkeypatch)
+    book = out.report.pod_books["v"]
+    small = math.fsum(book[s] for s in small_names(book))
+    assert out.report.dust_gross["v"] == pytest.approx(small, rel=1e-12)
+
+
+def test_p9_the_dust_alert_is_logged() -> None:
+    model = two_stock_world()
+    with capture_logs() as logs:
+        run([weight_pod("a", {"S000": 0.008, "S001": 0.0024}, budget=1.0)], model, config=dusty())
+    messages = [r["message"] for r in logs if r["event"] == "optimizer.alert"]
+    assert any(m.startswith("pod a: dust took") for m in messages) is False
+    with capture_logs() as logs:
+        run([weight_pod("a", {"S000": 0.004, "S001": 0.0024}, budget=1.0)], model, config=dusty())
+    messages = [r["message"] for r in logs if r["event"] == "optimizer.alert"]
+    assert any(m.startswith("pod a: dust took") for m in messages)
+
+
+def test_p9_a_dust_short_that_cannot_be_shorted_is_closed_as_not_shortable() -> None:
+    model = two_stock_world()
+    pod = weight_pod("a", {"S000": 0.05, "S001": -0.002}, book={"S001": -0.002})
+    out = run([pod], model, mk=bars("S001"), config=dusty())
+    assert out.report.closed == {"not_shortable": ("S001",)}
+
+
+def test_p9_a_relaxed_close_out_lists_its_dust() -> None:
+    model = two_stock_world()
+    pod = weight_pod("a", {"S000": -1e-4}, book=CLOSED_BOOK)
+    out = run([pod], model, config=dusty(max_turnover=1.0))
+    assert out.report.status == OptimizerStatus.RELAXED
+    assert out.report.dust == ("S000",)
+
+
+def test_p10_a_missing_variable_raises_even_with_an_old_value() -> None:
+    problem, w, s = slack_problem()
+    s.save_value(np.array([100.0]))
+    with pytest.raises(ValueError, match="variable"):
+        optimizer._meets(problem, {w: np.array([0.0, 0.0])})
+
+
+def test_p10_the_held_book_with_its_slacks_disproves_a_false_infeasible(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Zero misses the net floor, so only the held book (value has room to spare: its slack is
+    0, not negative) shows that phase 1 is feasible."""
+    model = styled_model()
+    limits = loose_limits(net_min=0.3, max_style_exposure_sigma=0.1, max_turnover=0.1)
+    iterations = spy_iterations(monkeypatch)
+    on_phase1_solve(monkeypatch, 1, "infeasible")
+    out = held_run(model, limits, long_book(6, 0.1))
+    assert "fund:style:SCS:optimal" in out.report.solver_attempts
+    assert out.report.status == OptimizerStatus.RELAXED, out.report.alerts
+    assert max(iterations) < 20_000
+
+
+def test_p3_an_emptied_re_solve_of_held_names_passes_at_the_relaxed_turnover() -> None:
+    """A gross cap of 3e-6 leaves dust of six held names; turnover is relaxed by just enough
+    that selling all of it is allowed. No name is unheld, so only the re-solve can drop them."""
+    model = two_stock_world()
+    book = long_book(6, 0.1)
+    pod = weight_pod("a", book, book=book, budget=1.0)
+    out = run([pod], model, config=dusty(max_gross=3 * M, max_turnover=0.1))
+    assert out.report.status == OptimizerStatus.RELAXED, out.report.alerts
+    assert dict(out.target.weights) == {} and out.report.dust_kept == ()
+    assert out.report.dust == tuple(book)
+
+
+def test_b4_a_held_small_name_stays_even_when_dropping_it_would_pass(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A style is relaxed (the beta floor forces it), turnover is loose, and `S006` has no
+    beta and no style: dropping it would pass, but the fund holds it, so it stays."""
+    drawn = styled_model()
+    x = drawn.x.copy()
+    x[6, 0] = 0.0  # no market exposure, and SPY no sector: with a diagonal F, beta 0
+    x[6, drawn.factors.index("momentum")] = 0.0
+    x[drawn.symbols.index("SPY"), 1:5] = 0.0
+    model = dataclasses.replace(drawn, x=x, f=np.diag(np.diag(drawn.f)))
+    truth = oracle_of(model, loose_limits(), market(model.symbols), {})
+    beta = math.fsum(truth.betas[truth.symbols.index(s)] * 0.1 for s in STOCKS12[:6])
+    limits = loose_limits(beta_min=0.5 * beta, max_style_exposure_sigma=0.1, min_position=FLOOR)
+    original = optimizer._run_solver
+    mains: list[str] = []
+
+    def fake(problem: cp.Problem, solver: str, **settings: Any) -> str:
+        if phase1_solve(problem):
+            return original(problem, solver, **settings)
+        mains.append(solver)
+        if len(mains) > 2:
+            return "solver_error"
+        status = original(problem, solver, **settings)
+        if len(mains) == 2:
+            (w,) = problem.variables()
+            changed = np.array(w.value)
+            changed[6] = 0.002
+            w.save_value(changed)
+        return status
+
+    monkeypatch.setattr(optimizer, "_run_solver", fake)
+    wanted = {**long_book(6, 0.1), "S006": 0.0033}
+    pod = weight_pod("a", wanted, budget=1.0, book={"S006": 0.002})
+    out = run([pod], model, config=config_with(limits))
+    assert out.report.status == OptimizerStatus.RELAXED, out.report.alerts
+    assert len(mains) == 5  # the infeasible one, the answer, three failed re-solves
+    assert out.report.dust_kept == ("S006",)
+    assert out.target.weights["S006"] == pytest.approx(0.002)

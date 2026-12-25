@@ -1,0 +1,497 @@
+[
+[
+"P03",
+"every style relaxed by the largest slack",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"slacks = np.maximum(found[n:], 0.0).tolist()",
+"slacks = [float(np.maximum(found[n:], 0.0).max())] * k"
+]
+]
+],
+[
+"P10",
+"slack threshold 1e-6",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"if slack > _ZERO_TOL:\n                found.append",
+"if slack > 1e-6:\n                found.append"
+]
+]
+],
+[
+"P13",
+"style dropped in phase 1 though not in the order",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"dropped=frozenset(important_first[i:]),",
+"dropped=frozenset(important_first[i:]) | (frozenset({\"style\"}) - set(order)),"
+]
+]
+],
+[
+"P14",
+"a relaxed book lists no binding limit",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"binding = tuple(n for n in active_constraints(book, cs) if n not in gone)",
+"binding = () if gone else tuple(n for n in active_constraints(book, cs))"
+]
+]
+],
+[
+"P16",
+"known points with negative slacks",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"                max(\n                    0.0,\n                    float(",
+"                max(\n                    -1.0,\n                    float("
+]
+]
+],
+[
+"P17",
+"w0 is not a known point",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"known = [point_of(np.zeros(n)), point_of(np.array(cs.w0))]",
+"known = [point_of(np.zeros(n))]"
+]
+]
+],
+[
+"P22",
+"an emptied re-solve is accepted unchecked",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"if check_constraints(full(np.zeros(0)), cs, relaxed=relaxed):",
+"if False:"
+]
+]
+],
+[
+"P23",
+"an emptied re-solve is judged at the true limits",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"if check_constraints(full(np.zeros(0)), cs, relaxed=relaxed):",
+"if check_constraints(full(np.zeros(0)), cs):"
+]
+]
+],
+[
+"P24",
+"an infeasible dust re-solve gives KEPT_BOOK",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"        attempts += again.attempts\n        if again.book is None:\n",
+"        attempts += again.attempts\n        if again.outcome == \"infeasible\":\n            return _Netted(None, failure=_INFEASIBLE)\n        if again.book is None:\n"
+]
+]
+],
+[
+"P25",
+"a second level-2 pass forgets the pins",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"pinned = pinned | small\n        pinned_at",
+"pinned = frozenset(small)\n        pinned_at"
+]
+]
+],
+[
+"P26",
+"one level-2 pass only",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"        book, result = again.book, again\n    return done(",
+"        book, result = again.book, again\n        break\n    return done("
+]
+]
+],
+[
+"P27",
+"a held name trimmed below the minimum stays",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"small = _dust(book, config.limits.min_position) - pinned",
+"small = _dust(book, config.limits.min_position) - pinned - set(held)"
+]
+]
+],
+[
+"P28",
+"no dust pass for held pods",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"        if not small:\n            break\n        again = solve(",
+"        if not small or status in _HELD:\n            break\n        again = solve("
+]
+]
+],
+[
+"P29",
+"a failed level-1 re-solve counted as lost",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"                f\"position failed: {', '.join(sorted(small))}; the fund drops those that stay \"\n                \"below it\"\n            )\n            break",
+"                f\"position failed: {', '.join(sorted(small))}; the fund drops those that stay \"\n                \"below it\"\n            )\n            dust_lost += math.fsum(abs(book[s]) for s in small)\n            break"
+]
+]
+],
+[
+"P31",
+"the dust alert is not logged",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"alerts.append(text)\n                _log.warning(\"optimizer.alert\", message=text)",
+"alerts.append(text)"
+]
+]
+],
+[
+"P35",
+"not_shortable missing for a dust short",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"if what is None or (what == \"covered\" and flag == \"unknown\" and symbol in dust):",
+"if what is None or (what == \"covered\" and symbol in dust):"
+]
+]
+],
+[
+"P36",
+"phase 1 drops the beta band",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"groups = cvxpy_constraints(w, cs, drop=dropped, relaxed=relaxed)",
+"groups = cvxpy_constraints(w, cs, drop=dropped | frozenset({\"beta_min\", \"beta_max\"}), relaxed=relaxed)"
+]
+]
+],
+[
+"P37",
+"phase 1 drops the sector caps",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"groups = cvxpy_constraints(w, cs, drop=dropped, relaxed=relaxed)",
+"groups = cvxpy_constraints(w, cs, drop=dropped | frozenset({\"sector\"}), relaxed=relaxed)"
+]
+]
+],
+[
+"P38",
+"phase 1 drops the ADV caps",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"groups = cvxpy_constraints(w, cs, drop=dropped, relaxed=relaxed)",
+"groups = cvxpy_constraints(w, cs, drop=dropped | frozenset({\"adv\"}), relaxed=relaxed)"
+]
+]
+],
+[
+"P39",
+"phase 1 drops the single-name caps",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"groups = cvxpy_constraints(w, cs, drop=dropped, relaxed=relaxed)",
+"groups = cvxpy_constraints(w, cs, drop=dropped | frozenset({\"single_long\", \"single_short\"}), relaxed=relaxed)"
+]
+]
+],
+[
+"P41",
+"relaxations lost after a failed re-solve",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"            if small:\n                alerts.append(",
+"            relaxations = []\n            if small:\n                alerts.append("
+]
+]
+],
+[
+"P42",
+"solver lost after a failed re-solve",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"            if small:\n                alerts.append(",
+"            result = replace(result, solver=None)\n            if small:\n                alerts.append("
+]
+]
+],
+[
+"P43",
+"a kept name counted as dust",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"            if small:\n                alerts.append(",
+"            pinned_at |= {n: weights[n] for n in small}\n            if small:\n                alerts.append("
+]
+]
+],
+[
+"P44",
+"a left-over value of a missing variable is accepted",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"missing = [v.name() for v in problem.variables() if v not in values]",
+"missing = [v.name() for v in problem.variables() if v not in values and v.value is None]"
+]
+]
+],
+[
+"P45",
+"zero beta for a one-name fund",
+[
+[
+"src/atlas/portfolio/constraints.py",
+"            if names\n            else np.zeros(0)",
+"            if len(names) > 1\n            else np.zeros(len(names))"
+]
+]
+],
+[
+"P48",
+"dust of a relaxed close-out not listed",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"return done(zero, None, (), relaxations=closing)",
+"return done(zero, None, (), relaxations=closing, pinned_at={})"
+]
+]
+],
+[
+"P53",
+"a relaxed report without its solver",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"        result.solver,\n        tuple(attempts),\n        result.info == 1.0,",
+"        None if relaxations else result.solver,\n        tuple(attempts),\n        result.info == 1.0,"
+]
+]
+],
+[
+"P61",
+"other soft limits left out of a relaxed book's binding list",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"binding = tuple(n for n in active_constraints(book, cs) if n not in gone)",
+"binding = tuple(n for n in active_constraints(book, cs) if not gone or n.split(\":\")[0] not in (\"turnover\", \"style\"))"
+]
+]
+],
+[
+"Q01",
+"slack measured from the true limit",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"soft[m][0] <= _upper_inward(soft[m][1]) + slack[i]",
+"soft[m][0] <= soft[m][1] + slack[i]"
+]
+]
+],
+[
+"Q02",
+"relaxed_to without its margin",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"relaxed_to=limit + slack + _MARGIN",
+"relaxed_to=limit + slack"
+]
+]
+],
+[
+"Q03",
+"relaxed_to with two margins",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"relaxed_to=limit + slack + _MARGIN",
+"relaxed_to=limit + slack + 2.0 * _MARGIN"
+]
+]
+],
+[
+"Q04",
+"the stage-2 stage is never skipped",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"if worst > _ZERO_TOL:",
+"if worst > -1.0:"
+]
+]
+],
+[
+"Q05",
+"P-1 comes back",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"if worst is None:  # `top` is a variable of this stage's problem only",
+"if top in problem.variables():  # `top` is a variable of this stage's problem only"
+]
+]
+],
+[
+"Q06",
+"no phase-1 fallback",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"if result.book is None and phase1.book is not None:",
+"if False:"
+]
+]
+],
+[
+"Q07",
+"the fallback is not post-checked",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"if book is not None and not breaches:",
+"if True:\n                book = np.clip(phase1.book, free.lower, free.upper)"
+]
+]
+],
+[
+"Q08",
+"the fallback raises no alert",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"alerts.append(\n                    \"the fund book meets every limit but is not the closest book to the \"",
+"str(\n                    \"the fund book meets every limit but is not the closest book to the \""
+]
+]
+],
+[
+"Q09",
+"the fallback names no solver",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"result = _ChainResult(\"solved\", full_book, phase1.solver, ())",
+"result = _ChainResult(\"solved\", full_book, None, ())"
+]
+]
+],
+[
+"Q10",
+"OSQP scales although a wanted name is pinned",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"                and not dropped.any()\n",
+""
+]
+]
+],
+[
+"Q11",
+"no drop of unheld dust in a relaxed fund",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"if relaxations:  # selling needs turnover",
+"if False:  # selling needs turnover"
+]
+]
+],
+[
+"Q12",
+"a held small name is dropped as unheld",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"if held[n] * weights[n] <= 0.0}",
+"if held[n] * weights[n] <= 1.0}"
+]
+]
+],
+[
+"Q13",
+"an unheld name of no holding is not dropped",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"if held[n] * weights[n] <= 0.0}",
+"if held[n] * weights[n] < 0.0}"
+]
+]
+],
+[
+"Q14",
+"no fallback to the request",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"if failure == _INFEASIBLE and dust:",
+"if False:"
+]
+]
+],
+[
+"Q15",
+"the request is returned without its post-check",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"if not check_constraints(s, whole):",
+"if True:"
+]
+]
+],
+[
+"Q16",
+"dust_gross from the pods' own books",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"abs(at_pin[name].get(s, 0.0)) - abs(share.get(s, 0.0))",
+"abs(book.get(s, 0.0)) - abs(share.get(s, 0.0))"
+]
+]
+],
+[
+"Q17",
+"the empty book's slack from the true limit",
+[
+[
+"src/atlas/portfolio/optimizer.py",
+"slack = breaches[0].value - _upper_inward(cs.turnover_cap)",
+"slack = breaches[0].value - cs.turnover_cap"
+]
+]
+]
+]

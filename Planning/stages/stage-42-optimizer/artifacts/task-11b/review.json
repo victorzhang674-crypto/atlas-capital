@@ -1,0 +1,553 @@
+{
+ "summary": "Review the relaxation order and the dust rules of Stage 42, then verify every finding",
+ "agentCount": 3,
+ "logs": [
+  "19 findings from 2 reviewers"
+ ],
+ "result": {
+  "missing": [],
+  "reviews": [
+   {
+    "lens": "behaviour",
+    "result": {
+     "findings": [
+      {
+       "id": "B-1",
+       "severity": "major",
+       "title": "The dust rule makes positions flicker: names asked for every day at 0.28-0.39% are bought, sold and bought again, and quiet-day turnover doubles",
+       "location": "src/atlas/portfolio/optimizer.py, _net: the pre-solve drop `dust = _dust(_as_dict(s), floor)` and the loop after `# Dust the netting left`. Plan R9.",
+       "scenario": "No pod says anything new. All five pods stand, with the shipped sizes (stat-arb legs 0.375%) and shipped limits. Requests and books move only with prices (2% a day). A netting limit binds on most days, so some legs are cut to about 0.25%. A small move elsewhere decides each day which legs fall below the minimum and are sold in full. Example (seed 0, style cap 0.2, net_max 0.10): S037 is asked at -37.5, -38.6, -38.2, -38.7, -38.1, -37.6 bp and the fund holds 0, -26.2, 0, -26.5, 0, -26.5 bp. The same happens with no netting at all at the exact boundary: the Event-Driven pod's smallest pre-event trade is 0.005 x conviction 0.5 = 0.0025 = min_position, so its first down day sells it.",
+       "evidence": "21 synthetic worlds x 15 quiet days, same draws with the rule on and off (marks.py). Shipped limits: turnover 0.547% of NAV a day against 0.279% without the rule (6.9 against 3.5 bp of NAV a year at the 5 bp half spread, no impact); 0.59 in/out switches a day against 0.04. Tighter limits (style 0.2, net_max 0.10): 0.877% against 0.506% (11.1 against 6.4 bp a year). With identical requests every day there is no flicker: 116 worlds over 7-8 days all reached a fixed book. With the same views and an unchanged stat-arb request, one world (seed 14) kept moving 1.7-3.5% of NAV on most days up to day 23. Event pod at conviction 0.5: in the book 49% of days, sold at least once within 10 days on 83% of 20,000 paths. The rule is built as R9 says, so this is a gap in the plan.",
+       "fix": "Give a name the fund already holds on that side a lower exit level (a band). Tried on the same worlds with exit at 60% of min_position: shipped 0.388% a day and 0.28 switches; tighter 0.568% and 0.31. It is a new config key and changes 'no weight below the minimum', so it needs a plan decision and an oracle change. Without a new parameter: in the loop, pin the names not already held first and re-solve before pinning held ones; this helps only a little (0.498% and 0.725% a day). At least record the cost in docs/optimizer.md and the Backlog before Stage 56 measures turnover."
+      },
+      {
+       "id": "B-2",
+       "severity": "major",
+       "title": "KEPT_BOOK although phase 1 already holds a valid relaxed book: the main solve gets only 1e-6 of room and every solver gives up",
+       "location": "src/atlas/portfolio/optimizer.py, _net: `if result.book is None: return kept(...)` after `_relax`; _relaxation (limit + slack + 2M, solver held at limit + slack + M). This is the executor's seed 333.",
+       "scenario": "The fund problem is infeasible and phase 1 finds the least slacks. The main solve then has a feasible set about 1e-6 wide. Clarabel returns optimal_inaccurate or solver_error, SCS optimal_inaccurate, OSQP user_limit or an infeasible scaled book. Example: relax.py world 634 needs momentum at 0.0289 and turnover at 1.2964. The report is KEPT_BOOK and the kept book breaks 12 hard limits (gross 1.173 against 0.826, net 0.05 against a floor of 0.221). The closings are refused too.",
+       "evidence": "8 of 1,895 relaxable worlds (6 of 1,190 with the dust rule off, 2 of 705 with it on); 5 of the 96 worlds that need both families with the default order. In 7 of these 8 and in seed 333 the last phase-1 book, clipped to the box, passes every hard limit and the relaxed soft ones (own oracle for six, check_constraints for two). World 1594 fails inside phase 1 itself. In 4 of the 7 failing cases I inspected closely (seed 333 included), Clarabel's rejected optimal_inaccurate candidate also passes the post-check. More room is not a reliable cure: +6M solves 6 of those 7 cases, +11M solves 4, +101M solves all 7. Such a day took 1.3-3.4 s with about 35 names. The counts depend on the solver build, so CI's Linux will fail on other seeds.",
+       "fix": "Return the last accepted phase-1 book from `_relax`. If the main solve does not finish, use it: clip, post-check at the relaxed limits, status RELAXED, with an alert that it meets the limits but is not the closest book to the request. KEPT_BOOK stays for a phase 1 that fails."
+      },
+      {
+       "id": "B-3",
+       "severity": "minor",
+       "title": "Phase 1 measures a slack from the true limit but the next problems hold the limit one margin inside: a false KEPT_BOOK ('no book meets the fund limits'), and innocent limits listed as relaxed",
+       "location": "src/atlas/portfolio/optimizer.py, _smallest_slacks (`soft[m][0] <= soft[m][1] + slack[i]`), _relax (`unrelaxed`), and the retry in _net",
+       "scenario": "(1) Style: 6 names at 0.1, z = 1, net_min 0.3, style cap 0.3 + 1e-6 to 0.3 + 1.9e-6, max_turnover 1.0. The style slack is 0, so the turnover phase holds the style at cap - M, which is infeasible. The retry covers only the main solve, so the result is KEPT_BOOK. At cap 0.3 the same fund is RELAXED, at 0.300002 it is OPTIMAL. (2) Turnover: turnover_only(1) with a cap of 0.5000011 to 0.5000019 lists style:momentum 5.0 -> 5.000002, style:value 5.0 -> 5.000002 and turnover, while the styles are 0.011 and 0.291 and the book meets every true limit.",
+       "evidence": "Random worlds with the style cap set 1e-6 below the need: 167 of 223 KEPT_BOOK. At the need: 59 of 223. More than about 2e-6 away: 0 to 2%. With ordinary random limits the retry was used in 0 of 1,184 relaxed worlds, so the window is about 2e-6 wide and rare. When it is used, it lists every other soft limit.",
+       "fix": "Measure the slack from the limit the main solve uses: `soft <= _upper_inward(limit) + slack` (also in `point_of`), record `limit + slack + M`, add M in `_empty_book_relaxations`, and delete the retry. Tried in a private copy: recorded values unchanged to 1e-9 on 600 worlds, one more world solved, the style window gone (0 of 45 at 1e-6 below, was 75%), only the culprit listed. 76 of the 77 t10 tests pass; the one that fails is the test that forces the retry."
+      },
+      {
+       "id": "B-4",
+       "severity": "minor",
+       "title": "On a relaxed day the dust rule is all-or-nothing: one held name that cannot be sold keeps all the dust, including new positions of 1e-6 of NAV",
+       "location": "src/atlas/portfolio/optimizer.py, _net, the `again.book is None` branch of the dust loop",
+       "scenario": "Turnover is relaxed to its minimum, so only 1e-6 of room is left. The re-solve pins every small name at once. Selling a held small name needs more turnover, so the whole re-solve is infeasible. Example (days.py seed 36): the fund closes a short of 2.87% in SPY and buys 0.000001 of NAV long (10 USD on 10M). `dust_kept`, defined as names 'that could not be dropped', lists SPY.",
+       "evidence": "140 worlds whose starting books hold nothing below 0.25%: 41 days with dust kept, 116 names, 38 of them not held on that side, 24 at most 2e-6 of NAV. On 23 of the 31 days with such a name, the book without those names meets every limit at its relaxed value. In a second sweep 139 of 703 RELAXED books kept dust.",
+       "fix": "When the re-solve fails, first set to 0 the small names with `w0 * w <= 0` (removing them only lowers turnover). If that book passes the post-check, accept it without a solve, list them in `dust`, and leave only the rest in `dust_kept`."
+      },
+      {
+       "id": "B-5",
+       "severity": "minor",
+       "title": "Dropping the request's dust before any solve can turn a book that meets every limit into KEPT_BOOK, every day",
+       "location": "src/atlas/portfolio/optimizer.py, _net: `boxed` replaces `s` before the first check, and the KEPT_BOOK paths never try `s`",
+       "scenario": "A standing request equal to the current book: 5 names at 2% and 20 at 0.24% (net 0.148), net_min 0.12. Without the small names the net is 0.10, so no book exists: KEPT_BOOK on every one of three days, and an exit asked on day 2 is refused. The same with relaxation_order [style] and max_turnover 0.04. With the default order, turnover is relaxed to 0.048 although the request already met every limit with no trade.",
+       "evidence": "bandkept.py and dustedge.py section 3; the first case is OPTIMAL with min_position 0. It cannot happen as KEPT_BOOK with the shipped limits, because 0 lies inside both bands and turnover may be relaxed. It appeared in 0 of 1,000 random worlds.",
+       "fix": "R9 already says that dust whose removal is infeasible is kept with an alert. Apply it to the first drop too: when the problem without the small names has no solution (hard limits, or turnover outside the order) and `s` passes every check, return `s` with those names in `dust_kept`. Otherwise state the case in docs/optimizer.md."
+      },
+      {
+       "id": "B-6",
+       "severity": "minor",
+       "title": "The level-1 alert says 'dust kept' while the fund drops the same names",
+       "location": "src/atlas/portfolio/optimizer.py, _level1, the `again.weights is None` branch (`dust kept: ...`)",
+       "scenario": "A view pod whose dust re-solve fails at every solver: the pod book keeps S006 at -0.133%. Level 2 then drops it, because a sum below the minimum leaves the box before any solve. The report shows the alert 'pod a: dust kept: ... S006', `dust` = (S006) and `dust_kept` = ().",
+       "evidence": "dustedge.py section 5, with every solve after the first patched to fail. Not seen without the patch.",
+       "fix": "Reword the alert: 'the pod still asks for names below the minimum position, the solve without them failed: ...; the fund drops those that stay below it'. `dust_kept` stays the one statement about the final book."
+      },
+      {
+       "id": "B-7",
+       "severity": "minor",
+       "title": "`dust_gross` and 'dust took X of its gross' blame dust for what another limit cut",
+       "location": "src/atlas/portfolio/optimizer.py, optimize: `lost = level.dust_lost + sum(|book| - |share|)` over netted.dust",
+       "scenario": "A weight pod asks 3% of S000 and 3% of S004, whose ADV cap is 0.2% of NAV. The ADV cap takes S004 to 0.2% and dust takes the last 0.2%. The alert says 'dust took 0.03 of its gross 0.06'. `adv:S004` is not in binding_constraints because the weight is 0, so nothing names the real cause.",
+       "evidence": "dustedge.py section 6: dust_gross 0.03, while dust itself removed 0.002. A standing pod with an ADV-capped 5% name gives 'dust took 0.056 of its gross 0.136'. The plan's pairs case (dust_gross = the full level-1 gross) needs this formula, so the number follows the plan; the wording misleads.",
+       "fix": "Keep the number and change the words: 'X of its gross Y is lost in names that ended below the minimum position', and name those whose own ADV cap is below min_position."
+      }
+     ],
+     "answers": [
+      {
+       "question": "(a) The retry after phase 1 records every zero-slack limit at limit + 2M: how often, does it mislead, and what is the smallest honest rule?",
+       "answer": "It is very rare: only when the need lies within about 2e-6 of the limit. When it happens it misleads, because every other soft limit is listed, and sometimes the book meets all true limits and nothing was needed. The smallest honest rule is to measure the slack in phase 1 from the inward limit the main solve uses (limit - M) and record limit + slack + M. Then only the limit that needed room has a slack, and the retry can go. If the retry stays, list only the limits that the final book exceeds at their true value, and report OPTIMAL if there are none.",
+       "evidence": "0 retries in 1,184 relaxed random worlds. Scan of the turnover cap: at 0.5000011, 0.5000015 and 0.5000019 three limits are listed and the oracle finds no true breach. The rule was tried in a private copy: values unchanged to 1e-9 on 600 worlds. See B-3."
+      },
+      {
+       "question": "(b) A name asked for every day and dropped as dust every day: is what the owner sees right, and is it noise?",
+       "answer": "The numbers are right and the same every day: the name is in `pod_books`, absent from the target, in `dust` and not in `closed`, and it costs no turnover after the first day. The alert fires only above 25% of the pod's gross. A daily alert for a pod that loses most of its book is worth having; small losses stay silent. Two gaps: nothing separates a name that was held and is now sold as dust from one that was never bought (only `turnover` shows it), and with drifting prices the name does not stay dropped (B-1).",
+       "evidence": "Own audit of 116 worlds over 7-8 days, 48 of them again with view and held pods over 8 days: gross, net, beta, vol, turnover, dust, dust_kept, pod_targets, closed and binding_constraints all matched. In the view-pod run my check also flagged level-1 dust as names nobody asks for; that is expected, because level 1 removes them from `pod_books`."
+      },
+      {
+       "question": "(c) A held pod now sells a position below 0.25%: can that cost more than it saves, or break a hedge or a pair?",
+       "answer": "Yes to both, with small amounts. The objective contains no saving from closing a small position, so each sale is a pure cost: at most 0.0125 bp of NAV per name one way. It does break pairs: with legs near the minimum it sells about a quarter of the gross and takes away no risk. A held pod cannot buy the leg back. At the shipped leg size (0.375%) nothing happens in one day; at 0.30% it is rare. It matters for a pairs book already cut to about 0.26%.",
+       "evidence": "40 same-sector pairs, legs drifted by 6%, 25 draws. Legs of 0.26%: 21 of 80 legs sold, 16 pairs left with one leg, gross -24%, vol 53.4 -> 53.2 bp (worst draw vol 69 bp), mean |net| 10 -> 75 bp of NAV, cost 0.25 bp. Legs of 0.30%: 0.4 legs sold. Legs of 0.375%: none. The dust alert fired in only 52% of the 0.26% cases, so half of these days pass without one."
+      },
+      {
+       "question": "Is anything relaxed more than needed, needlessly, or without being reported? Does any hard limit move?",
+       "answer": "No. The relaxations equal an independent reference (linear programmes with cutting planes for the vol cone) for both orders and for the shortened ones, with and without the dust rule. No hard limit moved.",
+       "evidence": "2,799 worlds compared, 1,887 of them relaxed. Largest style slack: at most 1e-6 above the reference, which is the margin the plan allows; sum of slacks within 1.2e-7; turnover within 8e-9. 0 needless entries, 0 unreported breaches, 0 oracle breaches at the true or relaxed limits. The margins themselves add at most 1.8e-4 of turnover to a slack."
+      },
+      {
+       "question": "How often is KEPT_BOOK returned where a relaxation existed, and why? What is seed 333?",
+       "answer": "About 0.4% of the relaxable worlds, and 5% when both families must be relaxed. Phase 1 succeeds, then the main solve has only 1e-6 of room and Clarabel, SCS and OSQP all fail to finish. Seed 333 is this case, with turnover alone relaxed to 0.607. The phase-1 book would have been a valid answer. A second, much rarer cause is the margin mismatch in B-3.",
+       "evidence": "See B-2: worlds 97, 162, 274, 438, 634 and 1594 of relax.py, 74 and 691 of relaxd.py, and the executor's 333."
+      },
+      {
+       "question": "Closing everything and the shortcuts (Task 10 (k))",
+       "answer": "Correct in every case tried. At the cap, one ulp below and 5e-10 below it is OPTIMAL. From 2e-9 below it is RELAXED at the full closing trade + 2M. No solver call and no `vol` in the binding limits. A hard band without 0 gives KEPT_BOOK, and so does an order without turnover.",
+       "evidence": "closeall.py: FLAT, ZERO_BUDGET, WEIGHTS {}, STANDING {}, and OPTIMIZED and HELD with every name closed, each with 1, 2 and 3 pods, at six cap positions: one identical result per position. Also two pods that offset exactly, every short barred, an unmodelled name, no pods, and a 1 bp leftover with the dust rule on (same status as none) and off."
+      },
+      {
+       "question": "Several days in a row with standing requests, dust and a relaxed limit: same book, flicker, fading?",
+       "answer": "With identical requests the book is the same every day once the turnover cap stops binding. Nothing fades and nothing cycles, also when a style stays relaxed every day. While a build is spread over days, at most 1% of the build is traded back on average. With price drift the book flickers (B-1).",
+       "evidence": "70 worlds x 7 days and 46 worlds x 8 days with forced style relaxation: the last-day move is at most 1e-6, except one build that was still finishing under a 0.15 turnover cap. churn.py: 24 worlds, waste 0.3-1.0% of the build with the rule on, 0.04-0.2% with it off."
+      },
+      {
+       "question": "Level-1 dust: vol cap, end of the loop, boundary, pins together with shortability and ADV",
+       "answer": "All correct. The pod sits at its vol cap after the re-solve and the loop ended in every run. A weight exactly at the minimum stays and one ulp below goes, also for sums over pods. Pinning all small names in one pass loses almost nothing against dropping the smallest first.",
+       "evidence": "dust_l1.py, 40 view pods of shipped size: vol/budget 1.0000 whenever the pod's gross cap was slack; objective loss from dust at most about 3 bp a year of roughly 200, and at most about 1.4 bp of it from pinning all at once. Level 2 with vol as the only fund limit: largest |vol/t - 1| 1.0e-6 in 20 cases with up to 81 dust names."
+      }
+     ],
+     "checked": [
+      "Commits 61307ec and e677558, run from an archive of e677558 in my own directory; the import path of atlas.portfolio.optimizer is asserted in every script that imports lib.py",
+      "Relaxation against an own reference with scipy: 1,799 worlds with the dust rule off and 1,000 with it on; turnover, style, both and mixed causes; orders [turnover, style], [style, turnover], [turnover], [style] and []",
+      "Hard limits of every relaxed or optimal book in those worlds with the test oracle (gross, net, beta, names, sectors, ADV, shortability, vol, box) at their true values",
+      "Limits within 1e-5 of the need (seven offsets, 700 seeds) and hand scans of the retry window",
+      "Every KEPT_BOOK with a possible relaxation: solver statuses, the rejected candidates, the phase-1 book, and more room for the main solve",
+      "Closing everything: six pod inputs, 1 to 3 pods, six cap positions, hard bands without 0, short orders, leftovers, exact offsets",
+      "Dust edges at both levels: exact minimum and one ulp below, everything dust, bands that dust makes infeasible, unusable or small ADV with barred and unknown shorts, a failed level-1 re-solve",
+      "Every report number over several days in 116 worlds with weight and standing pods and in 48 with view, held and weight pods",
+      "Quiet days with price drift, dust rule on, off and in two gentler forms",
+      "Reruns and reversed pod order: 60 of 60 bit-identical",
+      "A trial fix for B-3 in a private copy, with the t10 tests"
+     ],
+     "not_checked": [
+      "Linux: every solver-dependent count (B-2, B-3, B-4) is from this Mac",
+      "The 500-name size: how long a day takes when Clarabel fails and SCS and OSQP run to their iteration caps (Task 13)",
+      "Real data and the stored risk models; every world is synthetic, and the drift runs assume 2% independent daily moves and a 5 bp half spread without impact",
+      "The proposed fixes of B-2, B-4 and B-5 were not implemented; for B-2 and B-4 I only checked that the proposed books pass every limit",
+      "A failed dust re-solve at level 2 caused by the solvers rather than by infeasibility, beyond the executor's own test",
+      "OSQP-only and SCS-only configurations with relaxation",
+      "The executor's fault proofs and the full test suite were not re-run"
+     ],
+     "notes": "No wrong book was found against the plan as written: the least relaxation, the hard limits, the closing shortcuts and the report numbers all held. B-1 is a consequence of rule R9, not a coding error, and needs a decision by the orchestrator before Task 14 and Stage 56. B-2 and B-3 touch the same few lines and can be fixed together.\n\nOne attribution that follows Task 8d's text but can mislead: a held short of unknown shortability that the netting itself takes to 0 is reported as 'shortability unknown, the held short is covered' and closed as `not_shortable` (dustedge.py section 4, S002). I did not list it as a finding because rule B2 says so literally.\n\nScripts and raw results are in /tmp/claude-501/revB-behaviour-7k3/scripts, the trial fix in /tmp/claude-501/revB-behaviour-7k3/fix. Nothing in the repository was changed. No [context-guard] message was seen."
+    }
+   },
+   {
+    "lens": "proof",
+    "result": {
+     "findings": [
+      {
+       "id": "P-1",
+       "severity": "major",
+       "title": "optimize raises a bare Exception when a solver answers 'infeasible' in the second stage of phase 1",
+       "location": "src/atlas/portfolio/optimizer.py:1041 (_smallest_slacks, feasible_at)",
+       "scenario": "Fund with two styles, relaxation_order [turnover, style]: held book 9 x 0.1, z = 1, style cap 0.5, max_turnover 0.1 (test (d)). The second phase-1 solve (sum of slacks) returns a false 'infeasible'. R5 says a known point must then send the chain to the next solver. Instead `if top in problem.variables()` compares cvxpy Variables with `==`, which builds an Equality, and its truth value raises. In that stage `top` is not a variable of the problem, so no identity match saves it. `optimize` raises although its docstring says it does not, and there is no KEPT_BOOK, alert or error log.",
+       "evidence": "Reproduced with _run_solver patched. First phase-1 solve says infeasible: RELAXED through SCS. Second says infeasible: 'Exception: Cannot evaluate the truth value of a constraint or chain constraints'. The executor's test of this (test_t10i_a_false_infeasible_in_phase_1_goes_on_to_the_next_solver) uses order 'turnover' only, which has one slack and no second stage. Not seen naturally: 0 of about 280 Clarabel and 80 SCS second-stage solves returned 'infeasible'.",
+       "fix": "Replace `if top in problem.variables():` by `if worst is None:`. Add the test with the default order and the second phase-1 solve faked as infeasible. With this fix (and those of P-2 and P-7) both test files stay green, 732 passed."
+      },
+      {
+       "id": "P-2",
+       "severity": "major",
+       "title": "Task 11 made OSQP's level-2 shortcut wrong: a book that is not the closest one, with no 'approximation' alert",
+       "location": "src/atlas/portfolio/optimizer.py:1247-1252 (attempt in nearest)",
+       "scenario": "The shortcut used to test `s` itself. It now tests `target`, which is `s` with every pinned name at 0: dust, and also wanted shorts that are not shortable and new names with an unusable ADV. If `target` breaks only vol, it is scaled to the cap and returned with info 0. Scaling is exact only when nothing with s != 0 was pinned. Example: longs 0.10/0.08/0.06, wanted shorts -0.10/-0.08 not shortable, vol cap 0.6 x the longs' vol, OSQP the solver.",
+       "evidence": "In the example Clarabel gives 0.06435/0.04419/0.03397 at 0.980 of the cap. OSQP gives 0.060/0.048/0.036 at the cap, no approximation alert. At ebb14ec OSQP gave Clarabel's book. Over 150 random worlds (shorts wanted, none shortable): now 140 have a larger tracking error than Clarabel's, up to +32%, single names off by up to 0.085 of NAV, 0 flagged. At ebb14ec the worst gap was 0.14% and every gap above 1e-6 was flagged. All limits still hold. The path is reached only when Clarabel and SCS both fail, or with OSQP alone configured. test_t11_osqp_scales_the_book_without_the_dust checks only the vol.",
+       "fix": "`if scaled and breached == {\"vol\"} and not dropped.any():`, otherwise solve the QP and scale, which sets the flag. Measured: this restores the ebb14ec figures exactly, and both test files pass. Add a test with a pinned wanted short: OSQP against Clarabel, plus the alert whenever the book was scaled."
+      },
+      {
+       "id": "P-3",
+       "severity": "major",
+       "title": "The level-2 dust loop is proven only for one successful pass and one solver error",
+       "location": "tests/unit/portfolio/test_optimizer.py:5114, 5129, 5284; optimizer.py:1220-1224, 1308-1324",
+       "scenario": "Three cases have no test. (1) Several passes. (2) A re-solve that is infeasible, which R9 names beside a failing one. (3) Pins that empty the book while net_min > 0. Example for (3): two pods with 6 names at 0.15% each, vol cap 0.75 of the sum, net_min 0.01. The cut takes every name to 0.225%.",
+       "evidence": "Survivors: P22 (an emptied book accepted without a check: an empty OPTIMAL book although net_min is 0.01), P23, P24 (infeasible re-solve gives KEPT_BOOK), P25 (second pass forgets the pins: endless loop), P26 (one pass only), P64 (short dust ignored). The 20-seed test test_t11_no_target_weight_is_below_the_minimum makes 0 level-2 solves. In 750 random dust worlds 218 needed three or more level-2 solves (up to 10) and 7 kept dust after an infeasible re-solve, so these are ordinary cases. The code was right in all 750: no oracle breach, no unlisted small weight.",
+       "fix": "Tests only: the net_min example (dust_kept is every name, an alert, status OPTIMAL, net >= 0.01); a seeded world with several passes (dust_world seeds 3, 6, 10, 13, 16, 24 in my file); one with an infeasible re-solve (seeds 131, 205, 226); and a short that the netting cuts below the minimum."
+      },
+      {
+       "id": "P-4",
+       "severity": "major",
+       "title": "One slack per style is not proven when two styles need different slacks",
+       "location": "tests/unit/portfolio/test_optimizer.py:4634 and 4969; optimizer.py:1100-1104",
+       "scenario": "Case (e) has one style with a slack and one without. The other test has two equal slacks. Nothing covers two positive, unequal slacks, for example momentum z = 1 and value z = 0.5 on all names, net_min 0.3, cap 0.1. That must give momentum about 0.3 and value about 0.15.",
+       "evidence": "P03 (every style with a slack is relaxed by the largest slack) passes all 732 tests. It would let value go to 0.3 and record it as needed. The real code gives 0.3 and 0.15.",
+       "fix": "Add that case with check_relaxed({momentum: 0.3, value: 0.15}). It kills P03."
+      },
+      {
+       "id": "P-5",
+       "severity": "major",
+       "title": "The retry's widened limits are not shown to be applied, although a natural case exists",
+       "location": "tests/unit/portfolio/test_optimizer.py:4756; optimizer.py:1300-1304",
+       "scenario": "The test fakes the second main solve as infeasible and patches _meets to False, so the third solve succeeds at the old limits too. Natural case: (a) with max_turnover 0.5000015. The phase-1 slack is 0, but the main solve, one margin inside, is infeasible, so the retry is really needed.",
+       "evidence": "P07 (retry recorded but not applied) survives. In the natural case that fault gives KEPT_BOOK, and the real code gives RELAXED with turnover at 0.5000035. P09 (retry also after a solver failure) and P10 (slack threshold 1e-6) survive as well.",
+       "fix": "Add the natural case, assert turnover = cap + 2M, and assert exactly 4 main-solve attempts in (i) 'main'. For P10, a cap of 0.5000005 must list turnover alone."
+      },
+      {
+       "id": "P-6",
+       "severity": "major",
+       "title": "No test shows that phase 1 honours each hard family, or that a KEPT_BOOK was unavoidable",
+       "location": "tests/unit/portfolio/test_optimizer.py:4830 (t10j)",
+       "scenario": "t10j accepts any KEPT_BOOK without asking whether a hard-feasible book exists, and needs only 15 RELAXED of 60 (35 occur). A phase 1 that forgets a hard cap finds too small a slack, the main solve stays infeasible, and the fund keeps its book for no reason. The same holds for relaxation_order [turnover] with a style that forces the trade: (h) tests one-family orders only where the answer is KEPT_BOOK or no style matters.",
+       "evidence": "Survivors: P36 (beta band dropped in phase 1), P37 (sector), P38 (ADV), P39 (single name), P13 (style dropped when it is not in the order).",
+       "fix": "In t10j, for each KEPT_BOOK, prove with an independent convex or linear feasibility solve that no book meets the hard limits. Add four small cases with book 9 x 0.1: sector cap 0.15 gives 0.30; single-name or ADV cap 0.06 as a weight pod gives 0.36 + 11M; a beta cap 0.05 below the book's beta; and (d) with order [turnover] gives 0.4. All five faults then die."
+      },
+      {
+       "id": "P-7",
+       "severity": "minor",
+       "title": "SCS is no real fallback in phase 1: the sum-of-slacks solve does not converge, and the tests avoid it",
+       "location": "src/atlas/portfolio/optimizer.py:1071-1072",
+       "scenario": "Clarabel fails in phase 1 and SCS takes over. With two styles the second stage has a band 1e-6 wide. SCS runs 100,000 iterations and ends optimal_inaccurate, so the fund keeps its book. That is safe, but the relaxation is lost.",
+       "evidence": "This Mac, SCS 3.4.0. With Clarabel failing only in phase 1, 19 of 35 RELAXED worlds of random_infeasible(0-59) became KEPT_BOOK, all in stage two. With SCS alone the Task 10 cases (a, seeds 0-7), (b), (c), (d), (e) and the 1 bp case all end KEPT_BOOK. The only test of SCS in phase 1 uses order 'turnover', which has no second stage, and the worklog does not say so. Clarabel itself failed in 0 phase-1 solves of the 400-world sweep. SCS on Linux may differ.",
+       "fix": "Skip the second stage when `slacks.max() <= _ZERO_TOL`, as there is nothing left to minimise. Measured: 35 of 35 worlds stay RELAXED. When a style really needs a slack SCS still fails (18 of 26), so record that limit or choose another second-stage form (orchestrator's decision)."
+      },
+      {
+       "id": "P-8",
+       "severity": "minor",
+       "title": "What a RELAXED report says besides its relaxations is not tested",
+       "location": "tests/unit/portfolio/test_optimizer.py:4532 (check_relaxed) and 5129",
+       "scenario": "check_relaxed asserts only that relaxed limits are absent from binding_constraints. No test looks at the limits that do bind, at the solver, or at a relaxed fund whose dust re-solve fails.",
+       "evidence": "Survivors: P14 (a relaxed book lists no binding limit), P61 (other soft limits left out), P53 (solver None), P41 (relaxations lost after a failed re-solve, so the book is reported OPTIMAL), P42 (solver lost), P43 (a kept name counted in dust_gross). The real code is right in each.",
+       "fix": "Assert binding_constraints == ('gross',) and solver == 'CLARABEL' in (a), and 'style:momentum' binding in (d) turnover first. Copy test_t11_a_dust_re_solve_keeps_the_relaxed_limits with a failing third main solve: RELAXED, dust_kept (S006), solver CLARABEL, dust_gross 0."
+      },
+      {
+       "id": "P-9",
+       "severity": "minor",
+       "title": "Several Task 11 points have a weaker test than the plan asks for",
+       "location": "tests/unit/portfolio/test_optimizer.py:5053, 5151; optimizer.py:923-940, 1606-1610",
+       "scenario": "'A held name trimmed below 0.25% is sold out' is tested with a name already at 0.2%, whose removal level 2 would do anyway. The held pod's own re-solve (R7: view and held pods) is never seen. The structlog line of the dust alert (R12), dust_gross after a failed level-1 re-solve, a not-shortable held short that is dust, and dust in a relaxed close-out are not asserted.",
+       "evidence": "Survivors: P27 (a name held above the minimum and trimmed below it stays), P28 (no dust pass for held pods), P29 (its loss counted twice), P31 (alert not logged), P35 (not_shortable not reported), P48 (dust not listed).",
+       "fix": "Held pod with 2 names at 0.4% and half their vol as budget: pod_books must be empty. Assert pod_books['h'] == {'S001': 0.05} in the existing test. Assert dust_gross in the failed level-1 test. Add one capture_logs test, one with a False shortable flag, and the 1 bp close-out with min_position 0.0025."
+      },
+      {
+       "id": "P-10",
+       "severity": "minor",
+       "title": "(l) does not cover a missing variable that still holds an old value",
+       "location": "tests/unit/portfolio/test_optimizer.py:4963",
+       "scenario": "The danger behind (l) is a left-over slack being judged. The missing-variable test uses a slack that was never set.",
+       "evidence": "P44 (raise only if the missing variable has no value) survives. Also surviving: P16 (known points with negative slacks) and P17 (w0 is no known point of phase 1). After the P-1 fix a false infeasible with the default order kills both.",
+       "fix": "Call s.save_value([100.0]) before the pytest.raises. For P17 use net_min 0.3 with a held net of 0.6, where only w0 disproves the false infeasible."
+      },
+      {
+       "id": "P-11",
+       "severity": "minor",
+       "title": "Three new tests need SCS to converge and do not say so",
+       "location": "tests/unit/portfolio/test_optimizer.py:4735, 4931, 4983",
+       "scenario": "In the 1 bp test Clarabel ends the main solve optimal_inaccurate after 20 iterations, and the RELAXED result is SCS's. If SCS stops short on another platform the test turns red. The post-check test (2 cases) and the false-infeasible test need SCS to report 'optimal' in phase 1.",
+       "evidence": "This Mac: SCS takes 575 iterations in the 1 bp test and 275 in the other three cases, of a cap of 100,000. That is a wide margin, but none is asserted. The worklog records CI green on Linux.",
+       "fix": "Use a leftover that Clarabel solves cleanly, or assert the solver and an iteration margin as T-10 did, so that a failure explains itself."
+      },
+      {
+       "id": "P-12",
+       "severity": "minor",
+       "title": "Task 10's fault proof no longer describes the code, and its test count is one too high",
+       "location": "Planning/stages/stage-42-optimizer/artifacts/task-10/fault-proof.md (F30, F36); worklog.md, Task 10",
+       "scenario": "F30 is called equivalent because the shortcut 'returns s itself, which is then scaled exactly'. Since Task 11 that is false (P-2). The worklog and the proof speak of four added tests.",
+       "evidence": "The edit strings of F30 and F36 no longer occur in optimizer.py at e677558. The two files collect 629 tests at ebb14ec and 732 at e677558: 77 for Task 10 (74 + 3, not 4) and 26 for Task 11.",
+       "fix": "A worklog entry that corrects both. Re-run F30 and F36 with updated strings once P-2 is fixed."
+      }
+     ],
+     "answers": [
+      {
+       "question": "(a) Which points of Tasks 10 and 11 are not really proven?",
+       "answer": "Task 10. Proven: (a), (b), (c), (d), (f), (g), (h) as written, (k), and the 6d carry-over. (e) partly: two unequal slacks are untested (P-4). (i): solver failures and 'OSQP never in phase 1' are proven, but the retry is not shown to apply its limits (P-5), and a false infeasible in stage two crashes (P-1). (j): the hard limits are proven by the oracle, but 'no infeasible problem raises' is broken by P-1, and a needless KEPT_BOOK is not detected (P-6). (l): the first two points are proven, the missing variable only when it was never set (P-10).\n\nTask 11. Proven: view pod at its vol cap; dropped without a solve; +0.40%/-0.20%; min_position 0; failed re-solve; both sleeves; vol accuracy with its counterfactual. Weak: 'held name trimmed' starts below the minimum (P-9). 'No weight below the minimum' never reaches a level-2 solve (P-3). 'The loop ends' counts solves for one view pod, so only level 1 is exercised (P-3). An infeasible re-solve (R9) has no test (P-3).",
+       "evidence": "Tests: (a) t10a, 20 seeds; (b)(c) t10bc; (d) t10d; (e) t10e, two tests; (f) t10f; (g) t10g and test_an_infeasible_fund_keeps_its_book_and_logs_an_error (error log); (h) t10h; (i) six t10i tests; (j) t10j; (k) six t10k tests; (l) three t10l tests; 6d: test_t10_without_a_conic_solver_nothing_is_relaxed_and_the_alert_says_so. Task 11: the test_t11_* section."
+      },
+      {
+       "question": "(b) The full list of my faults",
+       "answer": "64 faults: 31 killed, 33 survived. Two survivors are equivalent (P55, and P59 in practice); I killed each of the other 31 with a test that passes on the correct code.\n\nKILLED: P01 Relaxation.limit reports the slackened value; P02 one slack shared by all styles; P04 phase-1 post-check at the true limit of the held family; P05 phase-1 solver at the true limit, post-check relaxed; P06 retry applied, not recorded; P08 retry records only the first limit; P11 slack threshold 1e-5; P12 turnover always dropped in phase 1; P15 KEPT_BOOK carries relaxations; P18 known point's largest slack 0; P19 zero book not a known point; P20 failed phase 1 skipped; P21 close-out relaxed when turnover is not in a non-empty order; P30 alert share fixed at 25%; P32 each pod charged the fund's whole dust; P33 tracking error ignores pinned names; P34 pre-solve floor halved; P40 net_max dropped in phase 1; P46 order hard-coded; P47 slacks under the wrong style; P49 minimum measured against pod gross; P50 retry widened by 5e-6 more; P51 the more important family's zero slacks not retried; P52 SCS first in phase 1; P54 approximation flag dropped (killed by an older test); P56 a level-1 pin forgotten; P57 hard breach hidden behind turnover in a close-out; P58 dust_kept adds level-1 names; P60 slack below 2M recorded as 0; P62 netting dust alert without names; P63 a view pod's dust alert dropped.\n\nSURVIVED: P03 every style relaxed by the largest slack; P07 retry recorded, not applied; P09 retry after a solver failure; P10 slack threshold 1e-6; P13 style dropped in phase 1 though not in the order; P14 relaxed book lists no binding limit; P16 known points with negative slacks; P17 w0 not a known point; P22 emptied re-solve accepted unchecked; P23 emptied re-solve judged at the true limits; P24 infeasible dust re-solve gives KEPT_BOOK; P25 second level-2 pass forgets the pins; P26 one level-2 pass only; P27 held name trimmed below the minimum stays; P28 no dust pass for held pods; P29 failed level-1 re-solve counted as lost; P31 dust alert not logged; P35 not_shortable missing for a dust short; P36 beta, P37 sector, P38 ADV, P39 single-name caps dropped in phase 1; P41 relaxations lost after a failed re-solve; P42 solver lost after it; P43 kept name counted in dust_gross; P44 left-over value of a missing variable accepted; P45 zero beta for a one-name fund; P48 dust of a relaxed close-out not listed; P53 relaxed report without solver; P55 re-solve target built from s (equivalent); P59 phase-1 book not clipped (equivalent in practice); P61 other soft limits left out of a relaxed book's binding list; P64 short dust ignored at level 2.",
+       "evidence": "Each fault was injected in a private copy. The Task 10 and 11 tests ran first, then the rest of test_optimizer.py and test_constraints.py if none failed. Control: 732 passed. Candidate tests: /tmp/claude-501/s42-proof-lens-P-7f3a/kill/test_p_kill.py. All 40 cases pass on a copy with the fixes of P-1, P-2 and P-7. On the unfixed code only the two that hit the P-1 crash failed; the last three (k09, k16, k23) ran only on the fixed copy."
+      },
+      {
+       "question": "Do the expected numbers of (a) to (f) and of the sleeves hold by independent arithmetic?",
+       "answer": "Yes. With M = 1e-6: (a) 2.5 - (2.0 - M) = 0.5 + M, relaxed to 0.500003. (b) net >= 0.3 + M with z = 1 gives 0.300003. (c) the same, and from cash turnover equals net: 0.300003. (d) 0.9 - (0.5 - M) gives 0.400003; the other order 0.9 - (0.1 - M) gives 0.800003. (e) 0.300003, value inside 0.1. (f) slack 1.05e-6, relaxed to 0.500003; a cap of 0.501 is feasible. Sleeves: 0.40% x 0.6 = 0.24% < 0.25%, so all four legs go and dust_gross = 4 x 0.24% = 0.96% of NAV, 100% of the pod's gross; 0.50% x 0.9 = 0.45% stays. Vol pod: kappa c = 0.004, so weak/strong = 0.0264/0.396 = 0.0667, weights 0.185% and 2.77%. Dropping the weak names without a re-solve misses the vol by 1.7%.",
+       "evidence": "Measured relaxed_to: 0.500003000, 0.300003000, 0.400003000 and 0.800003000. Style slack noise with Clarabel is about 3e-13 against the 1e-9 threshold, so exact relaxation keys are safe with that solver. Measured vol after the re-solve: -1.0e-6 relative; without it -1.73%."
+      },
+      {
+       "question": "Did any existing test change or get weaker?",
+       "answer": "No. The diff of tests/ from ebb14ec to e677558 is one hunk of added lines at the end of test_optimizer.py. No line was removed or changed and no other test file or helper was touched.",
+       "evidence": "git diff shows a single hunk '@@ -4497,3 +4497,903 @@' and no removed line. The test count goes from 629 to 732."
+      },
+      {
+       "question": "Which new tests depend on the platform, the last bit, timing or order?",
+       "answer": "Only those of P-11 (SCS must converge). The no-conic-solver test runs OSQP, but its assertion holds for any failed status. I found no dependence on timing or test order. The exact equality of two solved books in the failed netting re-solve test compares two identical single-threaded Clarabel runs. Seed 4 of the two-pass test stays 7.5e-5 away from the minimum, and t10j has 35 RELAXED and 2 KEPT_BOOK against needs of 15 and 1.",
+       "evidence": "A plug-in recorded every SCS, OSQP and unclean Clarabel solve of the 103 new tests: five test cases had any."
+      },
+      {
+       "question": "Do the worklog's claims match what can be counted?",
+       "answer": "Nearly all. The sweep (253 RELAXED, 134 OPTIMAL, 13 KEPT_BOOK, no breach, seed 333 the only solver failure), 57 red and 17 green for the first 74 Task 10 tests, no changed test, and 706 and 732 passed all agree. Two do not: 'four' added fault-proof tests are three, and F30's equivalence no longer holds (P-12). The worklog also does not mention that Task 11 changed what OSQP's shortcut tests (P-2), or that SCS cannot finish phase 1 with styles (P-7).",
+       "evidence": "I re-ran the 400 worlds with the test's own generator. The final Task 10 tests on ebb14ec's source give 60 failed and 17 passed, which is 57 plus the 3 later tests. The Task 11 tests on 61307ec's source give 20 failed and 6 passed."
+      }
+     ],
+     "checked": [
+      "The source and test diffs from ebb14ec to e677558, plan R4 to R13, Tasks 6d (carried items), 8b to 8d, 9, 10 and 11, the brief, the Task 10 and 11 worklog entries and the executor's two fault lists",
+      "Each point of Task 10 (a) to (l), of Task 11 and the carried 6d point against the test that should prove it",
+      "The expected numbers of (a) to (f), the two sleeves and the vol-accuracy pod by hand",
+      "64 injected faults; 31 of the 33 survivors killed by candidate tests that pass on the correct code, and the other 2 judged equivalent",
+      "400 random tight worlds (reproduces the executor's sweep) and 750 random dust worlds: no oracle breach, no unlisted small weight, pod targets add up to the fund book",
+      "OSQP against Clarabel at level 2 in 150 worlds, before and after Task 11",
+      "SCS as fallback in phase 1 on random_infeasible seeds 0-59, on the Task 10 cases and on 40 style-tight worlds",
+      "The suggested fixes of P-1, P-2 and P-7 together on a copy: test_optimizer.py and test_constraints.py, 732 passed"
+     ],
+     "not_checked": [
+      "Behaviour on Linux: all numbers are from this Mac, and CI was not looked up (no network); its green status is the worklog's statement",
+      "The whole repository suite, mypy and ruff, also for the suggested fixes",
+      "Whether each relaxation is the smallest possible in random worlds, by an independent solver; I checked only that every relaxed limit was really exceeded in the final book",
+      "The executor's own 70 faults were not re-run; I only checked whether their edit strings still match the code",
+      "Large funds (500 names) with relaxation or dust, and the time that many dust passes take there: Task 13 should include them, since up to 10 level-2 solves occurred with 24 names",
+      "The working files the executor is editing now"
+     ],
+     "notes": "Nothing in the repository was changed. All runs used copies under /tmp/claude-501/s42-proof-lens-P-7f3a, and atlas.portfolio.optimizer.__file__ was printed from there. No [context-guard] message was seen.\n\nFor a short while I had more than three processes running, while the fault runner was busy with its three copies.\n\nNo book of the default solver chain that I produced breached a limit. P-1 and P-2 are code defects on fallback paths. P-3 to P-6 are gaps in the tests: the real code behaved correctly in every case I tried.\n\nDecision for the orchestrator: whether SCS must be able to relax styles (P-7), or whether KEPT_BOOK is accepted when Clarabel fails there. For Task 12, the property 'not KEPT_BOOK whenever 0 meets every hard limit' would also catch several of the P-6 faults.\n\nThe candidate tests in kill/test_p_kill.py can be copied into test_optimizer.py after tidying. They are in a temporary folder, so copy them soon if wanted."
+    }
+   }
+  ],
+  "verified": {
+   "verdicts": [
+    {
+     "id": "B-1",
+     "verdict": "confirmed",
+     "severity": "minor",
+     "evidence": "My own simulation: 160 stocks, four standing pods of shipped sizes (stat-arb legs 0.375%), price moves of about 2% a day, 12 days, averaged over days 3-12, same draws with the rule on, off and banded. Shipped limits, 4 worlds: turnover 0.110% of NAV a day with the rule, 0.024% without; 0.35 against 0 in/out switches a day. net_max 0.10 and style 0.2, 8 worlds: 0.62% against 0.33%; switches 0.65 against 0.33. At the 5 bp half spread the extra cost is about 1.1 and 3.7 bp of NAV a year. The event-pod case holds: config gives pre_event_max_weight 0.005 x min_conviction_open 0.5 = 0.0025. A 200,000-path run gives 82.8% sold at least once in 10 days and 49.3% of days in the book. Severity lowered: the code does exactly what R9 and the brief ('drop dust < 0.25%') say, no limit is touched, and the cost is a few bp a year.",
+     "fix_comment": "An exit band at 60% cut most of the excess in my worlds (shipped 0.049%, tighter 0.38% a day). But it leaves positions of 0.15-0.25% in the book. That contradicts the brief's rule, R9, Task 11 and the committed Task 12 assertion that every name below the minimum is in dust_kept. It also adds a tuned parameter (Rule 8.3). So no code change in this stage: state the cost in docs/optimizer.md and add a Backlog row with these numbers for Stage 56.",
+     "duplicate_of": ""
+    },
+    {
+     "id": "B-2",
+     "verdict": "confirmed",
+     "severity": "major",
+     "evidence": "random_infeasible seed 333 and my own generator (seed 119, 1 of 506 tight worlds) end KEPT_BOOK after a successful phase 1. In both, the last phase-1 book clipped to its box has no breach by the oracle at the relaxed limits, vol cap included, while the kept books break 13 and 5 limits. The seven tight seeds the executor lists under Task 12 (333, 530, 587, 733, 2096, 2867, 2930) are all KEPT_BOOK, with 2 to 13 breaches in the kept book. The strongest argument for major: Task 12's own property ('not KEPT_BOOK when both bands contain 0') FAILS on seeds 1045 and 1445 of its own generator seeded_world, so the brief's acceptance criterion holds only for the drawn examples. The failing seeds depend on the solver build, so CI's Linux will have other ones.",
+     "fix_comment": "The fix is right. In a prototype (together with the B-3 change) all seven seeds become RELAXED with no oracle breach, 6 through the phase-1 book and 1 because SCS now finishes. Task 12 seeds 88, 1045 and 1445 pass, and so do both Task 12 tests. Widening the margin instead is not reliable: the executor's table shows seeds that solve at one gap and fail at a larger one. The finding does not say that the fix contradicts R10 ('every solver failing anywhere here -> KEPT_BOOK') and Task 10 (i). test_t10i_a_solver_failure_anywhere_keeps_the_book[main] then fails and must change because the rule changes, so amend plan.md first. Also: send the fallback book through the dust loop (seed 119's holds 4 names below the minimum), name phase 1's solver in the report, raise the 'not the closest book' alert, and keep KEPT_BOOK for a failed phase 1. The fallback book need not be the same the next day.",
+     "duplicate_of": ""
+    },
+    {
+     "id": "B-3",
+     "verdict": "confirmed",
+     "severity": "minor",
+     "evidence": "(1) Style: cap 0.3 + 1.0e-6, 1.5e-6 and 1.9e-6 give KEPT_BOOK (Clarabel user_limit and SCS optimal_inaccurate, or infeasible, in the turnover phase). Cap 0.3 is RELAXED and 0.300002 is OPTIMAL. In 60 random worlds with the cap 1.5e-6 above the least style exposure, 60 of 60 are KEPT_BOOK. At 0.5e-6 above and at 8.5e-6 below it, 60 of 60 are RELAXED. (2) Turnover cap 0.50000105 to 0.5000019: style:momentum and style:value are listed at 5.000002 beside turnover, although the styles are 0.011 and 0.291 and the oracle finds no true breach. The window is about 2e-6 wide, so minor is right.",
+     "fix_comment": "Correct and simpler than today's code. In my copy: 60 of 60 RELAXED, only turnover listed in case (2). Over 200 random worlds every status is equal, relaxed values are equal to 2e-13 and weights to 4e-11. 540 of 541 tests of test_optimizer.py pass; the one failure is the test that forces the retry. R10's two sentences on zero slacks and the retry must be amended. Do it before the tests of P-5 and P-8 are written: the retry disappears with it.",
+     "duplicate_of": ""
+    },
+    {
+     "id": "B-4",
+     "verdict": "confirmed",
+     "severity": "minor",
+     "evidence": "Seed 36 of the reviewer's worlds, replayed in my copy: SPY held at -2.87%, the target is +1.0e-6, and it is in dust_kept. The counts reproduce exactly with my own oracle check: 41 days with dust kept, 116 names, 38 not held on that side, 24 at or below 2e-6, 31 such days, and on 23 the book without those names passes. The frequency depends on the world. In three generators of mine (about 590 relaxed worlds) dust was kept on 27 days, 13 of them with such a name, and on none of the 13 could the names simply be dropped, because they carried a net or style limit.",
+     "fix_comment": "Right idea, but limit it to a RELAXED fund. As written it also fires on an OPTIMAL day, and the vol-accuracy rule expects a re-solve there. It then breaks test_t11_a_netting_re_solve_that_fails_keeps_the_book_and_the_name, because S002 is not held in that test, and it contradicts Task 11's item on a failed re-solve. R9 needs one sentence. Dropping names one by one gained nothing over dropping them all at once: the same 24 names went.",
+     "duplicate_of": ""
+    },
+    {
+     "id": "B-5",
+     "verdict": "confirmed",
+     "severity": "minor",
+     "evidence": "5 names at 2% and 20 at 0.24%, net_min 0.12, request equal to the book. The oracle finds no breach in the request, yet the result is KEPT_BOOK on three days in a row, and an exit of S000 is refused. With min_position 0 both cases are OPTIMAL without a solve. relaxation_order [style] with max_turnover 0.04 is KEPT_BOOK too. The default order gives RELAXED with turnover at 0.048002 for a request that needed no trade. It is not reachable as KEPT_BOOK with the shipped limits (both bands contain 0 and turnover may be relaxed).",
+     "fix_comment": "Sound, and in the spirit of R9 (dust whose removal is infeasible is kept with an alert). The alert must contain 'dust kept' and the names must be in dust_kept, because the Task 12 property checks both. Leave the default-order case as it is: 'dropping dust that breaks the turnover cap is a relaxation' is a recorded reading with a test. Documenting the case in docs/optimizer.md is acceptable if the code change is not wanted now.",
+     "duplicate_of": ""
+    },
+    {
+     "id": "B-6",
+     "verdict": "confirmed",
+     "severity": "minor",
+     "evidence": "View pod on the diagonal model with every solve after the first patched to fail: the alert says 'pod v: dust kept: ... S005...S009', while dust = (S005..S009), dust_kept = () and the fund holds none of them. Reached only when all three solvers fail on the level-1 re-solve, so it is a wording defect on a rare path.",
+     "fix_comment": "The rewording is right. test_t11_a_level_1_re_solve_that_fails_keeps_the_pod_book asserts the words 'dust kept' in the pod's alert, so either keep those words ('dust kept in the pod's request; the fund drops ...') or change that assertion and say why.",
+     "duplicate_of": ""
+    },
+    {
+     "id": "B-7",
+     "verdict": "confirmed",
+     "severity": "minor",
+     "evidence": "Weight pod asking 3% of S000 and 3% of S004 with an ADV cap of 0.2%: dust_gross 0.03 and the alert 'dust took 0.03 of its gross 0.06', while the dust rule itself removed 0.002. adv:S004 is not in binding_constraints. A standing pod with a 5% ADV-capped name: 'dust took 0.05 of its gross 0.136'. Beyond the wording, the number does not match R9 ('each pod's gross lost to dust'). The statement that the plan's pairs case needs this formula is wrong (see disputed_answers).",
+     "fix_comment": "Better than rewording: measure the loss from the book the netting had when it pinned the name. Record each dust name's weight at that moment, attribute it with _attribute and subtract the final share. In my copy both examples then give 0.001999 with no false alert, and all 541 tests of test_optimizer.py pass, the pairs sleeve (100% of its gross) included. Rewording alone is acceptable but leaves a misleading number in the report.",
+     "duplicate_of": ""
+    },
+    {
+     "id": "P-1",
+     "verdict": "confirmed",
+     "severity": "major",
+     "evidence": "Styled fund, 9 x 0.1 held, style cap 0.5, turnover cap 0.1. Second phase-1 solve faked as 'infeasible': optimize raises 'Exception: Cannot evaluate the truth value of a constraint or chain constraints'. The first and third solves faked: RELAXED through SCS. With the order [style, turnover] the third solve raises the same way. It breaks R5 (a known point sends the chain on), Task 10 (j) ('no infeasible problem raises') and optimize's docstring. It needs a false 'infeasible' from a solver, which nobody has seen naturally.",
+     "fix_comment": "Correct: `top` is a variable of the problem exactly when `worst is None`. With it the default order gives RELAXED. With [style, turnover] the false answer on the style's second stage goes on to SCS, which does not converge there (P-7), so the result is KEPT_BOOK, which is safe. Add a test for each order, or for the default order at least.",
+     "duplicate_of": ""
+    },
+    {
+     "id": "P-2",
+     "verdict": "confirmed",
+     "severity": "minor",
+     "evidence": "The example reproduces: Clarabel 0.06435/0.04419/0.03397 at 0.980 of the cap; OSQP 0.060/0.048/0.036 at the cap with no approximation alert. 98 random worlds with wanted, unshortable shorts: at e677558 all 98 OSQP books are further from the request than Clarabel's (median +11%, worst +49%, single names off by up to 0.081 of NAV) and none is flagged. At ebb14ec 11 of 98 are, worst +0.6%, and every one is flagged. With only dust pinned the worst gap is 0.09%. Severity lowered: no limit is broken, and the path needs Clarabel and SCS both to fail, or OSQP configured alone. It is still a regression against the Task 8b (M4) decision and should be fixed now.",
+     "fix_comment": "The one-line fix restores the ebb14ec figures exactly (11 of 98, worst 0.6%, all flagged) and the tests stay green. test_t11_osqp_scales_the_book_without_the_dust then makes a real OSQP solve (1,175 iterations here, cap 200,000), so give it an iteration margin for CI's Linux. The proposed test with a pinned wanted short, plus the alert, is right.",
+     "duplicate_of": ""
+    },
+    {
+     "id": "P-3",
+     "verdict": "confirmed",
+     "severity": "major",
+     "evidence": "With my own edits P22, P23, P24, P25, P26 and P64 all survive the 541 tests of test_optimizer.py. The 20-seed test makes 0 level-2 solves. My kill tests pass on the reviewed code and kill every one: two pods of 6 names at 0.15% with net_min 0.01 (P22, P24); a relaxed fund whose only name becomes dust (P23); 30-name worlds with a tight gross cap, 4 of 6 of which need three or more level-2 solves (P26; P25 is an endless loop); a short cut below the minimum (P64). P22 would return an empty OPTIMAL book under a hard net floor. The Task 12 tests committed since (0b9efd7) kill P25, P26 and P64; P22, P23 and P24 still survive them.",
+     "fix_comment": "Tests only, as proposed. Priority: the net_min case and a natural infeasible re-solve (the executor saw 48 in 955 tries). Keep a direct test for the multi-pass loop even though Task 12 catches it: there P25 shows up only as a hang.",
+     "duplicate_of": ""
+    },
+    {
+     "id": "P-4",
+     "verdict": "confirmed",
+     "severity": "major",
+     "evidence": "My version of the fault (every style with a slack is relaxed by the largest slack) passes all 541 tests and the Task 12 tests. Momentum 1 and value 0.5 on 12 names, net_min 0.3, cap 0.1: the real code gives 0.300003 and 0.1500025, and the test kills the fault. The code is right, but the plan's 'one slack per style' is not proven, and the fault would give up a style limit beyond the need and record it as needed.",
+     "fix_comment": "Correct and sufficient: one case with check_relaxed({momentum: 0.3, value: 0.15}). It also passes with the B-3 change.",
+     "duplicate_of": ""
+    },
+    {
+     "id": "P-5",
+     "verdict": "confirmed",
+     "severity": "minor",
+     "evidence": "P07 (retry recorded, not applied), P09 (retry after a solver failure) and P10 (threshold 1e-6) survive all 541 tests and the Task 12 tests. The natural case works: cap 0.5000015 makes the second main solve infeasible and the retry gives RELAXED with turnover at cap + 2e-6. My tests for the three faults kill them. Severity lowered: the retry matters only in a window of about 2e-6, and a failure there gives KEPT_BOOK.",
+     "fix_comment": "If B-3 is adopted the retry is deleted and P07 and P09 have no code left. Then keep only the natural case with new numbers (turnover alone listed, relaxed_to 0.500003, not cap + 2M) and the 0.5000005 case. If B-3 is not adopted, the proposed tests are right as written.",
+     "duplicate_of": ""
+    },
+    {
+     "id": "P-6",
+     "verdict": "confirmed",
+     "severity": "major",
+     "evidence": "P36 (beta), P37 (sector), P38 (ADV), P39 (single name) and P13 (style dropped when not in the order) survive all 541 tests with my own edits. t10j accepts any KEPT_BOOK without a reason (35 RELAXED, 23 OPTIMAL and 2 KEPT_BOOK in its 60 seeds). The Task 12 property now kills P38 and P39; P13, P36 and P37 still survive it. With such a fault relaxation silently stops working when beta or a sector forces the trade, and the fund keeps an over-limit book. The code itself is right: over 150 worlds my own linear-programme reference agrees with every relaxation (style within 2e-6, turnover within 1e-5) and with all 4 kept books.",
+     "fix_comment": "The four small cases are right and cheap. On the real code: sector cap 0.15 gives turnover 0.30; single-name or ADV cap 0.06 as a weight pod gives 0.36 + 11M; a beta cap 0.05 below the book's; order [turnover] with style gives 0.4. Together they kill all five faults. For t10j a linear feasibility solve per KEPT_BOOK is enough when the vol cap is loose; otherwise it needs the cone.",
+     "duplicate_of": ""
+    },
+    {
+     "id": "P-7",
+     "verdict": "confirmed",
+     "severity": "minor",
+     "evidence": "SCS 3.4.0 on this Mac. SCS alone: cases (a), (b), (c), (d) and (e) all end KEPT_BOOK with 'style:SCS:optimal, style:SCS:optimal_inaccurate'. Clarabel failing only in phase 1: 10 of the 20 RELAXED worlds among seeds 0-29 become KEPT_BOOK, all in the second stage. Clarabel failed in none of the roughly 8,150 phase-1 problems in the executor's Task 12 record, so the fallback is hardly ever needed and it fails safe. SCS on CI's Linux may differ.",
+     "fix_comment": "Skipping the second stage when the largest slack is at most _ZERO_TOL is correct: all slacks are then nothing. Together with B-3 (slack measured from the inward limit) 20 of 20 worlds stay RELAXED, and (a) and (d) solve with SCS alone. (b), (c) and (e), where a style really needs a slack, still fail; record that limit. No test other than the retry test changes.",
+     "duplicate_of": ""
+    },
+    {
+     "id": "P-8",
+     "verdict": "confirmed",
+     "severity": "minor",
+     "evidence": "P14, P41, P42, P43, P53 and P61 survive all 541 tests with my edits, and also the Task 12 tests. The real code is right in each. My tests kill all six: (a) binding == ('gross',) and solver == 'CLARABEL'; (d) turnover first gives binding == ('style:momentum',); a relaxed fund whose third main solve fails stays RELAXED with dust_kept (S006), solver CLARABEL and dust_gross 0.",
+     "fix_comment": "Correct as proposed. P41 is the one that matters: a relaxed book reported as OPTIMAL.",
+     "duplicate_of": ""
+    },
+    {
+     "id": "P-9",
+     "verdict": "confirmed",
+     "severity": "minor",
+     "evidence": "P27, P28, P29, P31, P35 and P48 survive all 541 tests and the Task 12 tests. Each is killed by one small test that passes on the real code: held pod 2 x 0.4% at half its vol gives an empty pod book; held 0.2% and 5% gives pod_books['h'] == {'S001': 0.05}; dust_gross after a failed level-1 re-solve equals the small names' sum; the 'dust took' log line; a False-flag held short that is dust gives closed not_shortable; the 1 bp close-out with the shipped minimum lists S000 in dust.",
+     "fix_comment": "Correct as proposed, all six are cheap. The first one also closes Task 11's item 'a held name trimmed below 0.25% is sold out', which today starts from a name already at 0.2%.",
+     "duplicate_of": ""
+    },
+    {
+     "id": "P-10",
+     "verdict": "confirmed",
+     "severity": "minor",
+     "evidence": "P44 (raise only when the missing variable has no value) survives all tests; the real code raises with s = 100 left over, and that test kills it. P16 and P17 survive too. One correction: they can be killed without the P-1 fix. Faking only the first phase-1 solve as infeasible kills P16 with the default order and test (d), and P17 with net_min 0.3 and a held net of 0.6.",
+     "fix_comment": "Correct. Fake only the first phase-1 solve and assert 'fund:style:SCS:optimal' in solver_attempts. That relies on SCS solving the first stage, so mention it with P-11.",
+     "duplicate_of": ""
+    },
+    {
+     "id": "P-11",
+     "verdict": "confirmed",
+     "severity": "minor",
+     "evidence": "Recorded on this Mac: in the 1 bp test Clarabel ends the main solve optimal_inaccurate after 20 iterations and SCS solves it in 575. In the false-infeasible and post-check tests SCS needs 275 iterations in phase 1. The cap is 100,000. No test asserts the solver or a margin. This rests on the solver build, so CI's Linux could turn red without a code change.",
+     "fix_comment": "Correct. For the 1 bp test prefer a leftover that Clarabel finishes. For the other two assert the iteration margin. If the B-2 fallback is built, the 1 bp test no longer depends on SCS.",
+     "duplicate_of": ""
+    },
+    {
+     "id": "P-12",
+     "verdict": "confirmed",
+     "severity": "minor",
+     "evidence": "The edit strings of F30 and F36 occur once in optimizer.py at 61307ec and not at all at e677558. F30's reason for equivalence is false since Task 11 (P-2). Collected tests of the two files: 629 at ebb14ec, 706 at 61307ec, 732 at e677558, so 77 for Task 10 (74 + 3) and 26 for Task 11. The proof names four faults killed by added tests, but F31 and F33 share one, so three tests were added.",
+     "fix_comment": "A correcting worklog entry is enough; do not rewrite the old one. Re-run F30 and F36 after P-2 and B-3 are in, because both change those lines again.",
+     "duplicate_of": ""
+    }
+   ],
+   "disputed_answers": [
+    "Finding B-7 (behaviour) says the plan's pairs case needs today's dust_gross formula. It does not. In the pairs test the pod is scaled at level 1 and its legs are dropped before any fund solve, so the weight at the moment of pinning already equals the level-1 weight. With dust_gross measured from the book at pinning, all 541 tests of test_optimizer.py pass, the pairs case still gives 100% of the pod's gross, and the ADV example gives 0.001999 instead of 0.03."
+   ],
+   "notes": "All 19 findings are confirmed with my own scripts, in a private copy of e677558 (atlas.portfolio.optimizer.__file__ checked). For B-4 I also replayed the reviewer's worlds. src and config are unchanged from e677558 to 0b9efd7, so the findings still apply to the current code. Nothing in the repository was changed.\n\n**Severity changes:** B-1 major to minor, P-2 major to minor, P-5 major to minor. The rest stand.\n\n**Suggested order**\n1. P-1, P-2, B-3 and P-7 together. With all four, 540 of 541 tests of test_optimizer.py pass; only the test that forces the retry fails, and it goes with the retry.\n2. B-2.\n3. The tests of P-3, P-4, P-6, P-8, P-9 and P-10, written after B-3 because it removes the retry.\n4. B-4 to B-7 and the records.\n\nWith prototypes of these four plus B-2 and B-4, both Task 12 tests also pass.\n\n**Plan text that must be amended first**\n- R10 and Task 10 (i), for B-2: every solver failing in the main solve no longer means KEPT_BOOK. One existing test changes with the rule.\n- R10's sentences on zero slacks and the retry, for B-3.\n- R9 and Task 11's item on a failed dust re-solve, for B-4. One existing test changes if the fix is not limited to RELAXED funds.\n\n**New fact for the orchestrator:** Task 12's property is false on seeds 1045 and 1445 of its own generator seeded_world: KEPT_BOOK although both bands contain 0. The cause is B-2. The committed tests pass because the 150 drawn examples and 60 seeds do not hit it here; another solver build may.\n\n**Faults still alive with the Task 12 tests:** P03, P07, P09, P10, P13, P14, P16, P17, P22, P23, P24, P27, P28, P29, P31, P35, P36, P37, P41, P42, P43, P44, P48, P53, P61. Task 12 kills P25 (as an endless loop), P26, P38, P39 and P64.\n\n**Not checked**\n- The reviewer's 21-world averages in B-1 and the counts from its other sweeps, except where a verdict says so.\n- P45, P55 and P59 as the reviewer injected them. Of the 31 faults reported as killed I re-injected my own versions of six (P02, P12, P19, P34, P50, P63); all were killed.\n- Behaviour of SCS and OSQP on CI's Linux. B-2, P-7 and P-11 rest on this Mac's solver builds.\n- Timing.\n\nNo [context-guard] message was seen. My files are in /tmp/claude-501/s42-verify-Vq81: scripts/test_kill_v.py holds 29 kill tests that all pass on the reviewed code, and the prototypes are in fix, fix2 and fix3."
+  }
+ },
+ "workflowProgress": [
+  {
+   "type": "workflow_phase",
+   "index": 1,
+   "title": "Review"
+  },
+  {
+   "type": "workflow_phase",
+   "index": 2,
+   "title": "Verify"
+  },
+  {
+   "type": "workflow_agent",
+   "index": 1,
+   "label": "review:behaviour",
+   "phaseIndex": 1,
+   "phaseTitle": "Review",
+   "agentId": "acbd218537e3d6fad",
+   "model": "claude-opus-5-6",
+   "state": "done",
+   "startedAt": 1798213508288,
+   "queuedAt": 1798213507652,
+   "attempt": 1,
+   "lastToolName": "StructuredOutput",
+   "lastToolSummary": "No wrong book was found against the plan as written: the le\u2026",
+   "promptPreview": "You work for the orchestrator of Stage 42 (portfolio optimizer, cvxpy) of Atlas Capital, a paper-trading system. You review; you change nothing in the repository.\n\nUnder review: commits 61307ec (Task 10, infeasibility and the relaxation order) and e677558 (Task 11, dust) on top of ebb14ec. See \"git -C /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/priceless-meninsky-922c93 diff ebb\u2026",
+   "promptFramed": true,
+   "lastProgressAt": 1798215617726,
+   "tokens": 353604,
+   "toolCalls": 49,
+   "durationMs": 2109437,
+   "resultPreview": "{\"findings\":[{\"id\":\"B-1\",\"severity\":\"major\",\"title\":\"The dust rule makes positions flicker: names asked for every day at 0.28-0.39% are bought, sold and bought again, and quiet-day turnover doubles\",\"location\":\"src/atlas/portfolio/optimizer.py, _net: the pre-solve drop `dust = _dust(_as_dict(s), floor)` and the loop after `# Dust the netting left`. Plan R9.\",\"scenario\":\"No pod says anything new. A\u2026"
+  },
+  {
+   "type": "workflow_agent",
+   "index": 2,
+   "label": "review:proof",
+   "phaseIndex": 1,
+   "phaseTitle": "Review",
+   "agentId": "ac3841ad622dd477d",
+   "model": "claude-opus-5-6",
+   "state": "done",
+   "startedAt": 1798213508296,
+   "queuedAt": 1798213507654,
+   "attempt": 1,
+   "lastToolName": "StructuredOutput",
+   "lastToolSummary": "Nothing in the repository was changed. All runs used copies\u2026",
+   "promptPreview": "You work for the orchestrator of Stage 42 (portfolio optimizer, cvxpy) of Atlas Capital, a paper-trading system. You review; you change nothing in the repository.\n\nUnder review: commits 61307ec (Task 10, infeasibility and the relaxation order) and e677558 (Task 11, dust) on top of ebb14ec. See \"git -C /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/priceless-meninsky-922c93 diff ebb\u2026",
+   "promptFramed": true,
+   "lastProgressAt": 1798215793097,
+   "tokens": 340123,
+   "toolCalls": 54,
+   "durationMs": 2280752,
+   "resultPreview": "{\"findings\":[{\"id\":\"P-1\",\"severity\":\"major\",\"title\":\"optimize raises a bare Exception when a solver answers 'infeasible' in the second stage of phase 1\",\"location\":\"src/atlas/portfolio/optimizer.py:1041 (_smallest_slacks, feasible_at)\",\"scenario\":\"Fund with two styles, relaxation_order [turnover, style]: held book 9 x 0.1, z = 1, style cap 0.5, max_turnover 0.1 (test (d)). The second phase-1 solve\u2026"
+  },
+  {
+   "type": "workflow_agent",
+   "index": 3,
+   "label": "verify:all",
+   "phaseIndex": 2,
+   "phaseTitle": "Verify",
+   "agentId": "a355f46f18fa28c76",
+   "model": "claude-opus-5-6",
+   "state": "done",
+   "startedAt": 1798215800355,
+   "queuedAt": 1798215800341,
+   "attempt": 1,
+   "lastToolName": "StructuredOutput",
+   "lastToolSummary": "All 19 findings are confirmed with my own scripts, in a pri\u2026",
+   "promptPreview": "You work for the orchestrator of Stage 42 (portfolio optimizer, cvxpy) of Atlas Capital, a paper-trading system. You review; you change nothing in the repository.\n\nUnder review: commits 61307ec (Task 10, infeasibility and the relaxation order) and e677558 (Task 11, dust) on top of ebb14ec. See \"git -C /Users/zzjsmacbookair/Projects/atlas-capital/.claude/worktrees/priceless-meninsky-922c93 diff ebb\u2026",
+   "promptFramed": true,
+   "lastProgressAt": 1798217687723,
+   "tokens": 358220,
+   "toolCalls": 57,
+   "durationMs": 1887367,
+   "resultPreview": "{\"verdicts\":[{\"id\":\"B-1\",\"verdict\":\"confirmed\",\"severity\":\"minor\",\"evidence\":\"My own simulation: 160 stocks, four standing pods of shipped sizes (stat-arb legs 0.375%), price moves of about 2% a day, 12 days, averaged over days 3-12, same draws with the rule on, off and banded. Shipped limits, 4 worlds: turnover 0.110% of NAV a day with the rule, 0.024% without; 0.35 against 0 in/out switches a da\u2026"
+  }
+ ],
+ "totalTokens": 1051947,
+ "totalToolCalls": 160
+}

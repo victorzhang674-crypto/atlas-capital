@@ -1,0 +1,6 @@
+zero_everything  test_property_every_constraint_is_honoured: FAILED AssertionError at `assert vol_of(world.mod
+zero_everything  test_random_problems_are_mostly_solved: FAILED AssertionError at `assert non_empty >= 0.8 * s
+zero_fund        test_property_every_constraint_is_honoured: FAILED AssertionError at `assert weights == uncli
+zero_fund        test_random_problems_are_mostly_solved: FAILED AssertionError at `assert non_empty >= 0.8 * s
+kept_always      test_property_every_constraint_is_honoured: FAILED AssertionError at `assert not zero_is_hard
+kept_always      test_random_problems_are_mostly_solved: FAILED AssertionError at `assert solved >= 0.6 * 60, 

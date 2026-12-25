@@ -595,3 +595,58 @@ failing solve **can** cost more than 3 s; about 30,000 iterations would keep it 
 occurred on `world500` (the only non-converging ones were the 20,000 probes), and OSQP is reached
 only when Clarabel and SCS both fail. The plan says to ask: the cap is unchanged until the
 orchestrator decides.
+
+**Task 13 pushed and green** (executor, part 10): `052ca940b17f6f1b7d230202b8d318ceb613809e`, CI run
+51815378007 success (both steps; the three budget tests passed on CI's runner).
+
+### 2026-12-25 — Task 11b, the review of Tasks 10 and 11 (executor, part 10)
+
+The orchestrator's review (`wf_e73f1dc0-162`, `artifacts/task-11b/review.json`) and its amendments of
+R9, R10 and Task 10 (i) are committed with this task. No owner message is involved.
+
+**Built, test first** (22 of the new tests failed before the code):
+- P-1: phase 1's second stage no longer compares cvxpy variables, so a false "infeasible" there
+  goes to the next solver instead of raising.
+- B-3, P-5: slacks are measured from `limit − M`, `relaxed_to = limit + s + M`, no retry.
+- P-7: the second stage is skipped when the largest slack is at most `_ZERO_TOL`.
+- B-2: if phase 1 succeeds and no solver finishes the netting problem, phase 1's last book is
+  clipped, post-checked, taken through the dust rule and reported `RELAXED` with its solver and an
+  alert. `KEPT_BOOK` only if it fails the post-check.
+- P-2: OSQP scales the sum without a solve only when no wanted name was pinned.
+- B-4, B-5, B-6 as R9 now says. B-7: `dust_gross` is measured from the share each pod had when a
+  name was pinned.
+
+**Tests only:** P-3, P-4, P-6, P-8, P-9, P-10, P-11. In Task 12's property and in Task 10 (j) every
+`KEPT_BOOK` is now shown to be unavoidable: a linear programme over the hard linear limits, and,
+where that is feasible, the least vol against the target.
+
+**Existing tests changed, each because a rule changed:**
+- `test_t10i_a_solver_failure_anywhere_keeps_the_book`: the `main` case is gone (B-2: phase 1's book
+  is the answer; new tests `test_b2_*`).
+- `test_t10i_a_main_solve_that_is_still_infeasible_gets_the_zero_slacks_and_one_retry`: removed
+  (B-3: there is no retry).
+- `test_t11_osqp_scales_the_book_without_the_dust`: now a real OSQP solve (P-2); it also asserts the
+  iteration margin and the approximation alert.
+- Strengthened only: the two phase-1 SCS tests assert an iteration margin (P-11); (j) and the
+  Task 12 property gained the linear programme.
+
+**Correction to Task 10's record (P-12):** Task 10 added 77 tests: 74, then **3** (not the "four" its
+entry and fault proof name) for the survivors. Its reason for F30 ("the shortcut returns `s` itself")
+was not true from Task 11 until P-2. F30 and F36 were run again with today's code
+(`artifacts/task-11b/f30-f36.txt`): F30 equivalent again, F36 killed.
+
+**Re-run on the result:**
+- Task 12: both tests pass; statuses and event shares unchanged (`OPTIMAL` 44.7%, `RELAXED` 36.0%,
+  `KEPT_BOOK` 19.3%); 0 Clarabel fallbacks in 1,213 solves; the three lazy optimisers still fail
+  both tests.
+- The two sweeps (3,000 tight worlds, 1,500 acceptance worlds; `artifacts/task-11b/sweep-after.txt`):
+  no `KEPT_BOOK` for "every solver failed" (10 before), phase 1's book used 8 times, no oracle
+  breach. A fund dust re-solve still keeps a small name in 49 of the 1,500 acceptance worlds.
+- Task 13 (`timings.txt`): `optimize` 0.30 s cold, 0.23 s warm, 0.30 s turnover-infeasible, SCS
+  alone 0.32 s, OSQP alone 5.0 s; `solve_mvo` with 500 variables 0.07 s (OSQP 2.9 s).
+
+**Fault proof** (`artifacts/task-11b/fault-proof.md`): 45 faults, 44 killed (P25 by a hang in the
+whole run and by its direct test alone), P43 equivalent.
+
+**Carried to Task 15:** `docs/optimizer.md` must state B-1's turnover cost and P-7's SCS limit, and
+the `relaxation_order: []` close-out (Task 10 (k)).

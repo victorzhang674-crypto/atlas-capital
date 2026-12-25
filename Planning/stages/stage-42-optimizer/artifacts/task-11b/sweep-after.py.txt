@@ -1,0 +1,27 @@
+"""Statuses of the two sweeps after Task 11b. usage: after.py <tight|accept> <first> <last>"""
+import collections, logging, sys, warnings
+sys.path[:0] = ["tests/unit/portfolio"]
+warnings.filterwarnings("ignore")
+import structlog
+import test_optimizer as tm
+structlog.configure(wrapper_class=structlog.make_filtering_bound_logger(logging.CRITICAL))
+kind, first, last = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
+c = collections.Counter()
+for seed in range(first, last):
+    if kind == "tight":
+        model, limits, mk, pods, book = tm.random_infeasible(seed)
+        out = tm.run(pods, model, mk=mk, config=tm.config_with(limits))
+        truth = tm.oracle_of(model, limits, mk, book)
+    else:
+        world = tm.seeded_world(seed)
+        out = tm.solve_world(world)
+        truth = tm.world_oracle(world)
+    r = out.report
+    c[r.status.value] += 1
+    if r.status.value == "KEPT_BOOK":
+        c["kept: " + r.alerts[-1].split(";")[0]] += 1
+    elif truth.breaches(dict(out.target.weights), relaxed=tm.relaxed_of(out)):
+        c["ORACLE BREACH"] += 1
+    c["phase-1 book used"] += any("not the closest book" in a for a in r.alerts)
+    c["dust kept (fund)"] += bool(r.dust_kept)
+print(kind, first, last, dict(c))

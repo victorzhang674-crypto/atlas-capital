@@ -1,0 +1,4 @@
+tight 0 1500 {'RELAXED': 967, 'phase-1 book used': 4, 'dust kept (fund)': 0, 'OPTIMAL': 494, 'KEPT_BOOK': 39, 'kept: the fund keeps its current book: no book meets the fund limits': 39}
+tight 1500 3000 {'RELAXED': 1012, 'phase-1 book used': 2, 'dust kept (fund)': 0, 'OPTIMAL': 457, 'KEPT_BOOK': 31, 'kept: the fund keeps its current book: no book meets the fund limits': 31}
+accept 0 750 {'OPTIMAL': 274, 'phase-1 book used': 0, 'dust kept (fund)': 30, 'KEPT_BOOK': 156, 'kept: the fund keeps its current book: no book meets the fund limits': 156, 'RELAXED': 320}
+accept 750 1500 {'KEPT_BOOK': 156, 'kept: the fund keeps its current book: no book meets the fund limits': 156, 'phase-1 book used': 2, 'dust kept (fund)': 19, 'OPTIMAL': 299, 'RELAXED': 295}

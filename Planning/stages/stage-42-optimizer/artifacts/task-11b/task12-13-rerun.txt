@@ -1,0 +1,14 @@
+    - 150 passing, 0 failing, and 0 invalid test cases
+      * 44.67%, status OPTIMAL
+      * 36.00%, repeated
+      * 36.00%, status RELAXED
+      * 29.33%, a view pod with slack caps
+      * 19.33%, status KEPT_BOOK
+      * 11.33%, the pod sum passes
+7.10s call     tests/unit/portfolio/test_optimizer.py::test_property_every_constraint_is_honoured
+2.56s call     tests/unit/portfolio/test_optimizer.py::test_random_problems_are_mostly_solved
+0.51s call     tests/unit/portfolio/test_optimizer.py::test_optimize_500_names_turnover_infeasible_under_3s
+0.40s call     tests/unit/portfolio/test_optimizer.py::test_optimize_500_names_under_3s
+0.40s call     tests/unit/portfolio/test_optimizer.py::test_t13_scs_alone_solves_the_500_names
+0.15s call     tests/unit/portfolio/test_optimizer.py::test_solve_mvo_500_names_with_every_family_under_3s
+7 passed, 586 deselected in 12.48s

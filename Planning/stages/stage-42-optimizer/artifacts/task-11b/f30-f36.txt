@@ -1,0 +1,7 @@
+control (unmodified copy): 784 passed, 11 warnings in 29.60s
+faults: 2; SURVIVES: 1, killed: 1
+
+| Fault | What | Result | First test that failed |
+|---|---|---|---|
+| F30 | the OSQP shortcut ignores relaxed limits | SURVIVES |  |
+| F36 | the main solve keeps the true limits | killed | test_t10i_the_attempts_name_the_phase_1_problem |

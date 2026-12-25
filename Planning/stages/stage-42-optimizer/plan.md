@@ -117,7 +117,7 @@ Each pod is sized on its **own pod-alone posterior** (`expected_returns` with th
 - Otherwise minimise the tracking error `‖[G Xᵀ(w−s) ; √(P·d)⊙(w−s)]‖² / σ(s)²` subject to all fund families and the **netting box** `w_i ∈ [min(0,s_i), max(0,s_i)]`: no new name, no flip, nothing above what the pods want.
 - Names with `|s_i| < min_position` are dropped as dust before any solve: the box means they can never reach the minimum. If what is left passes every check, it is the answer, again with no solve.
 - Only names with `|s_i| > _ZERO_TOL` are variables. All books empty: no solve, `OPTIMAL`, `target_vol = 0`.
-- **Dust:** same drop-and-re-solve. If a dust re-solve fails or is infeasible, keep the last accepted book, list the names in `dust_kept`, alert. `dust_gross[pod]` reports each pod's gross lost to dust; alert above `dust_alert_share` of its level-1 gross.
+- **Dust:** same drop-and-re-solve. If a dust re-solve fails or is infeasible, keep the last accepted book, list the names in `dust_kept`, alert. (Part 10, B-4) In a fund with a relaxed limit, first set to 0 the small names that the fund does not already hold on that side: that only lowers turnover. If the book then passes the post-check it is accepted without a solve, those names go to `dust`, and only the rest stay in `dust_kept`. (B-5) If the request without its dust has no solution but the request itself passes every check, the request is the answer, with its small names in `dust_kept` and an alert. `dust_gross[pod]` reports each pod's gross lost to dust; alert above `dust_alert_share` of its level-1 gross.
 - **Attribution (`pod_targets`):** for `s_i > 0` (mirror for `< 0`), pods on the side of `s_i` keep the share `f = (w_i − Σ_opposite)/Σ_same`; opposite-side pods keep their weight; for `s_i = 0` nobody changes. The targets sum to `w` and never exceed the level-1 books.
 - `_net` is private. Stage 44 builds its own RESIZE from `ConstraintSet` (Rule 4.3).
 
@@ -143,8 +143,8 @@ Each pod is sized on its **own pod-alone posterior** (`expected_returns` with th
   1. *style*, turnover dropped: minimise the largest slack, then, holding it, the sum of slacks (one slack per style);
   2. *turnover*, styles held at their relaxed limits: minimise the slack;
   3. solve the main problem.
-- For each slack `s* > _ZERO_TOL`: record `Relaxation(constraint, limit, relaxed_to = limit + s* + 2M)`; the solver gets `relaxed_to − M`; the post-check uses `relaxed_to`. A slack at or below `_ZERO_TOL` keeps the true limit; if the main solve then fails as infeasible, record it at `limit + 2M` and retry once.
-- A family missing from `relaxation_order` is never relaxed. Phase 1 infeasible, or every solver failing anywhere here → **`KEPT_BOOK`**.
+- **Slacks are measured from the limit that the solver holds, `limit − M` (part 10, B-3).** For each slack `s* > _ZERO_TOL`: record `Relaxation(constraint, limit, relaxed_to = limit + s* + M)`; the solver gets `relaxed_to − M`; the post-check uses `relaxed_to`. A slack at or below `_ZERO_TOL` keeps the true limit, and nothing is recorded for it. There is no retry: it listed innocent limits and missed the phases themselves. The recorded values do not change by more than 1e-9.
+- A family missing from `relaxation_order` is never relaxed. Phase 1 infeasible, or every solver failing in phase 1 → **`KEPT_BOOK`**. (Part 10, B-2) If phase 1 succeeds and no solver finishes the main problem, the **last phase-1 book** is used: clipped, post-checked at the relaxed limits, taken through the dust rule, `RELAXED`, with phase 1's solver in the report and an alert that it meets every limit but is not the closest book to the request. It is `KEPT_BOOK` only if that book fails the post-check.
 - **`KEPT_BOOK`:** the target is `w0` exactly, `pod_targets =` the current books, `pod_books` and `pod_vols` stay the level-1 ones (part 10: what a pod asked for on a kept day must not be lost, or its older request comes back), `closed` and `dust` empty, at least one alert, and an error log `optimizer.kept_book`. Exits are **not** applied (the brief: "keep the current book"); the alert names them.
 
 ### R11 Fail safe and point in time
@@ -532,7 +532,7 @@ Workflow `wf_45f3aa30-021`: two reviewers and a verifier on `31372a5`; 18 findin
 - [ ] (f) **Barely infeasible:** a turnover cap 5e-8 below the minimum is recorded; one 1e-3 above it is not.
 - [ ] (g) **Hard-infeasible:** `net_max` = −0.05 and every name unshortable. `KEPT_BOOK`; the target equals `w0` exactly; `pod_targets =` the current books, `pod_books` the level-1 ones; an alert; the error log `optimizer.kept_book`; pending exits named in the alert and not applied.
 - [ ] (h) (a) with `relaxation_order: []`, and with `[style]`, gives `KEPT_BOOK`.
-- [ ] (i) Every solver failing, in phase 1 or in the main solve, gives `KEPT_BOOK`. OSQP is never called for a phase-1 problem.
+- [ ] (i) Every solver failing in phase 1 gives `KEPT_BOOK`; in the main solve it gives the phase-1 book (part 10, Task 11b). OSQP is never called for a phase-1 problem.
 - [ ] (l) (part 10; `step-reviews/task-6/chain-REPORT.md` §5) **`_meets` with slacks.** A phase-1 problem has the weights and the slacks as variables, and `_meets` sets one variable only, so a point would be judged with unset or left-over slacks. It takes a mapping of variable to value, and every variable of the problem must be in it (else `ValueError`). Tests: a feasible point with its own slacks is accepted; the same point with a slack too small is refused; left-over slacks of an earlier solve change nothing; a missing variable raises.
 - [ ] (j) No infeasible problem raises. Hard limits hold at their true values in every `RELAXED` book, by the oracle.
 - [ ] (k) **Closing everything (part 10; M1, S5; amends R9's "All books empty: no solve, `OPTIMAL`").** The empty book is checked like any other. It passes: `OPTIMAL`, no solve, no `vol` in `binding_constraints`. Only turnover is breached: `RELAXED`, `turnover` recorded at `Σ|w0| + 2M`, no solver call (the slack is a constant). A hard band without 0 (`net_min > 0`, `net_max < 0`): `KEPT_BOOK`. The same three results when every name is pinned (`if not free.symbols` in `_net`), when two pods offset exactly, and for `FLAT`, `ZERO_BUDGET` and `WEIGHTS {}`. A 1 bp leftover gives the same status as none. With `relaxation_order: []` a close-out above the cap is `KEPT_BOOK`; `docs/optimizer.md` says so.
@@ -546,6 +546,25 @@ Workflow `wf_45f3aa30-021`: two reviewers and a verifier on `31372a5`; 18 findin
 - [ ] **Sleeves, stated in advance:** a pairs pod with ±0.40% legs scaled to 0.6 (±0.24%) loses every leg: `dust_gross` equals its level-1 gross, and an alert fires. An event pod with ten names at 0.50% scaled to 0.9 (0.45%) loses nothing.
 - [ ] The loop ends within the number of names.
 - [ ] (from Task 9; T:m9, N5) Vol accuracy with dust on: a view pod with many names near 0.25%, some of which are really dropped (assert it), still ends with `|σ/t − 1| ≤ 0.005`, because dust is re-solved inside level 1. The counterfactual, the same names dropped after level 1 without a re-solve, misses 0.005.
+
+### Task 11b — the review of Tasks 10 and 11: decisions and fixes (part 10)
+Workflow `wf_e73f1dc0-162` (its first run was lost to a network failure): two reviewers and a verifier on `e677558`; 19 findings, all confirmed. No hard limit ever moved, and the relaxations equal an independent linear-programme reference for every order. Full text: `artifacts/task-11b/review.json` (copied by the executor). Where a finding and this list differ, this list wins.
+
+**Code,** test first, in this order:
+- [ ] **P-1 (crash):** a false "infeasible" in the second stage of phase 1 raises from comparing cvxpy variables. Test `worst is None` instead. One test per order.
+- [ ] **B-3, and P-5 with it:** slacks from the inward limit, no retry (R10 as amended). The test that forced the retry goes with the rule. Style cap `0.3 + 1e-6` to `0.3 + 1.9e-6` and turnover cap `0.5000011` to `0.5000019` are `RELAXED` or `OPTIMAL`, with only the culprit listed.
+- [ ] **P-7:** skip phase 1's second stage when the largest slack is at most `_ZERO_TOL`. When a style really needs a slack, SCS alone does not finish: `KEPT_BOOK`, written down in `docs/optimizer.md` and the Backlog.
+- [ ] **B-2:** the phase-1 book as the answer when the main solve does not finish (R10 as amended). Regression worlds: seeds 88, 1045 and 1445 of `seeded_world`, seed 333 of the Task 10 sweep. Widening the margin is rejected: some worlds solve at one width and fail at a larger one. `test_t10i_a_solver_failure_anywhere_keeps_the_book[main]` changes because the rule did.
+- [ ] **P-2:** OSQP's shortcut (scale the sum, no solve) only when nothing with a non-zero request was pinned; otherwise the QP, the scaling and the "approximation" alert. A test with a pinned wanted short; `test_t11_osqp_scales_the_book_without_the_dust` now solves, so assert its iteration margin.
+- [ ] **B-4, B-5:** R9 as amended.
+- [ ] **B-6:** the level-1 alert keeps the words "dust kept" and says it is the pod's request, and that the fund drops the names that stay below the minimum.
+- [ ] **B-7:** `dust_gross` is measured from the book the netting had when it pinned the name (its share by `_attribute`, less the final share), so that dust is not blamed for what an ADV cap took.
+
+**No change: B-1 (flicker).** With price drift, names asked for at 0.28–0.39% can be bought, sold and bought again: 0.55% of NAV a day against 0.28% without the dust rule in a synthetic quiet market, about 3.5 bp of NAV a year at the 5 bp half spread. A lower exit level would halve it, but it leaves positions below 0.25%, which the brief rules out, and adds a tuned parameter. `docs/optimizer.md` states the cost; Backlog row for Stage 56, which measures turnover on real data.
+
+**Tests,** after the code: P-3 (several dust passes, a pass that ends infeasible), P-4 (two styles that need different slacks), P-6 (phase 1 honours every hard family, one case each; and in Task 12's property each `KEPT_BOOK` is shown to be unavoidable by an independent linear programme over the hard linear limits), P-8, P-9, P-10, P-11. The 25 faults that the verifier lists as still alive with Task 12's tests must be killed or explained.
+
+**Records:** P-12 (Task 10's fault table and test count, as a correction), the worklog entry, Decisions-log rows for R9 and R10, the Backlog rows for B-1 and P-7.
 
 ### Task 12 — Acceptance: random problems (the brief's criterion; T:M4, T:M6, S:M6, N16, C:M5)
 Hypothesis draws a seed and structural choices; numpy builds the arrays, valid by construction.
