@@ -493,3 +493,21 @@ exit 0 (Task 11: 10316 passed, 3 timing), `make test-integration` 53 passed, 15 
 CI: `61307ecc5f65c761a9ab4a75fbb4e5e7f8ecfb6e` run 51724684101 success;
 `e677558afecb061a22c295833bd2817bb674f038` run 51728495190 success. This records commit is not
 pushed; it goes out with the next push.
+
+### 2026-12-25 — Merge of `main` (`2c36d56`, Rule 7 relaxed) (executor, part 10)
+
+- Owner's words, relayed by the orchestrator: "Merge with settings", and "Yes, do it yourself" in
+  answer to "May I make the settings edit and its one commit myself, as a one-time exception to
+  Rule 9?". The orchestrator made the edit and commit `0cc8619` (`.claude/settings.json`, now
+  identical to `main`). The executor touched nothing under `.claude/` and skipped no hook.
+- Merge commit `d688addc303a7d249945fd75a7a7a05c210b2c88` (parents `0cc8619`, `2c36d56`). One
+  conflict, `Planning/PROGRESS.md`: the Decisions-log rows of both sides kept; `main`'s version
+  (DONE) of the three context-guard Backlog items. That drops the branch's own 2026-12-23 sentence
+  in the first of them (compactions at 341,181 and 380,730 tokens), which `main`'s measurement of
+  71 compactions covers.
+- Rows (base / branch / `main` / merged): Decisions log 312 / 334 / 313 / 335; Backlog
+  305 / 314 / 305 / 314. No row lost, none doubled, no conflict marker left.
+- `git diff --stat 0cc8619 d688add`: the six files of `main`'s commit (its seventh,
+  `.claude/settings.json`, was already identical).
+- On the merged tree: `make check` exit 0 (10325 passed, then 3 timing), `make test-integration`
+  53 passed, 15 skipped. Raw output: `artifacts/merge-main/`.
